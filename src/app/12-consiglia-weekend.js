@@ -7,8 +7,8 @@ function refCode() {
     localStorage.setItem(LSG + 'ref', c); return c; } catch (e) { return ''; }
 }
 function recommend() {
-  var c = refCode(), url = homeUrl() + (c ? '?r=' + c : '');
-  var txt = (window.LX_T || String)('Ti consiglio Reelta: per mandarvi i Reel in due in un posto solo, privato e senza account. Create il vostro cerchio da qui: ') + url;
+  var c = refCode(), url = homeUrl() + 'scopri.html' + (c ? '?r=' + c : '');
+  var txt = (window.LX_T || String)('Ti consiglio Reelta: chiedi cosa comprare, dove mangiare o cosa fare e ti mostra video veri, poi decidete insieme. Senza account: ') + url;
   track('consiglia');
   if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
