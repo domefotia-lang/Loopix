@@ -673,3 +673,6 @@ body.ctyp .tipb{display:none!important}
 .ivsv{margin-left:auto;width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center}
 .ivsv .ico{width:20px;height:20px;margin:0}.ivsv[aria-pressed=true]{background:var(--g);color:var(--bg,#111)}.ivsv[aria-pressed=true] .ico path{fill:currentColor}
 .xsav h3{margin:0 0 6px}.xsav .rgrow{display:flex;align-items:center;gap:8px}.xsav .savt{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 📍 scheda del locale sotto il video (Cerca) */
+.plc{margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:var(--s2,rgba(79,70,229,.07))}.plc b{display:block;font-size:15px}.plm{font-size:13px;opacity:.8;margin-top:2px}

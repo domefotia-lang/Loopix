@@ -312,8 +312,9 @@ function inspLoad(q, loc, qx) {
     var items = x.via === 'cerca' ? x.items : keep.length >= 4 ? keep : x.items;
     if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
     var act = x.via === 'cerca' && x.k ? actForK(x.k, x.shop, q) : inspAct(qx || q, qq);
-    if (x.via === 'cerca' && x.cmp) { L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); xplAuto = false; track('cerca-confronto'); }
-    var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: v.t, d: v.ch, l: act ? act.u : loc ? gmaps(qq) : u, b: act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
+    if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); xplAuto = false; track('cerca-confronto'); }
+    var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.p, p.t].filter(Boolean).join(' · ') }; };
+    var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id, pp = plOf(v); return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: pp ? v.pl.n : v.t, d: pp ? pp.d.replace(/^📍 $/, '📍 ' + (city || v.ch)) : v.ch, l: pp ? pp.u : act ? act.u : loc ? gmaps(qq) : u, b: pp ? 'Mappa' : act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
     var FT = (x.feat || []).map(function (f) { return { k: 'ft-' + f.id, it: { s: 'ft-' + f.id, e: '⭐', t: f.name, d: '⭐ ' + LXT('In evidenza'), l: f.action_url, b: f.action_label || 'Prenota' }, st: { u: f.video_url } }; });
     if (FT.length) { LV = FT.concat(LV); FT.forEach(function (o2, fi) { var c = el('div', 'insc feat'), th = el('button', 'inth'); th.type = 'button'; th.appendChild(el('span', 'inpl', '▶')); th.onclick = function () { IV.list = LV; ideaView(fi); track('feat-guarda'); }; c.appendChild(th); c.appendChild(el('div', 'ftag', '⭐ ' + LXT('In evidenza'))); c.appendChild(el('div', 'intt', o2.it.t)); var ab = el('a', 'btn wide inact', LXT(o2.it.b) + ' ↗'); ab.href = o2.it.l; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('feat-azione'); }; c.appendChild(ab); L.appendChild(c); }); }
     if (xplAuto) { xplAuto = false; IV.list = LV; setTimeout(function () { ideaView(0); }, 60); track('cerca-video'); }
@@ -322,10 +323,12 @@ function inspLoad(q, loc, qx) {
       var c = el('div', 'insc'), th = el('button', 'inth'); th.type = 'button'; th.setAttribute('aria-label', (window.LX_T || String)('Guarda') + ': ' + v.t);
       var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
       th.onclick = function () { IV.list = LV; ideaView(vi); track('insp-guarda'); }; // a schermo intero, come le storie: si scorre al video dopo
-      c.appendChild(th); c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', v.ch));
+      c.appendChild(th);
+      var pp = plOf(v); if (pp) { var pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + v.pl.n)); var meta = [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '); if (meta) pc.appendChild(el('div', 'plm', meta)); c.appendChild(pc); }
+      c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', v.ch));
       var go = el('button', sent ? 'btn-o wide' : 'btn', sent ? '✓ Nel cerchio' : '➕ Mandalo'); go.type = 'button'; go.disabled = sent;
       go.onclick = function () { postAll(u, ''); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.className = 'btn-o wide'; go.disabled = true; track('insp-manda'); };
-      c.appendChild(go); if (act) { var ab = el('a', 'btn-o wide inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; c.appendChild(ab); } L.appendChild(c);
+      c.appendChild(go); if (pp) { var mp = el('a', 'btn-o wide inact', '📍 ' + LXT('Mappa, indirizzo e prezzi')); mp.href = pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-locale-mappa'); }; c.appendChild(mp); } else if (act) { var ab = el('a', 'btn-o wide inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; c.appendChild(ab); } L.appendChild(c);
     });
   }, function () { L.textContent = ''; L.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: la ricerca torna con la rete.') : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); L.appendChild(elsewhere(qe)); });
 }
@@ -370,12 +373,14 @@ function cmpCard(m, k, vu) {
   var c = el('div', 'ogf cmpc'); c.appendChild(el('h3', null, '⚖️ ' + LXT('Confronto rapido')));
   (m.rows || []).forEach(function (r) {
     var row = el('div', 'cmpr'), h = el('div', 'cmph'); h.appendChild(el('b', null, r.n)); if (r.p) h.appendChild(el('span', 'cmpp', r.p)); row.appendChild(h);
+    var place = k === 'cibo' || k === 'viaggio' || k === 'esperienza';
+    if (place && r.a) row.appendChild(el('div', 'cmpo', '📍 ' + r.a));
     if (r.pro) row.appendChild(el('div', 'cmpo', '👍 ' + r.pro)); if (r.con) row.appendChild(el('div', 'cmpo', '👎 ' + r.con));
-    var a = actForK(k || 'compra', r.n); if (a) { var l = el('a', 'lnk', LXT(a.t) + ' ↗'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; l.onclick = function () { track('cerca-confronto-link'); }; row.appendChild(l); }
+    var a = actForK(k || 'compra', place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : r.n); if (a) { var l = el('a', 'lnk', LXT(a.t) + ' ↗'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; l.onclick = function () { track('cerca-confronto-link'); }; row.appendChild(l); }
     c.appendChild(row);
   });
   if (m.tip) c.appendChild(el('p', 'refn', '💡 ' + m.tip));
-  c.appendChild(el('p', 'refn cmpn', LXT('Riassunto dell’AI dai video: controlla prezzo e dettagli prima di comprare.')));
+  c.appendChild(el('p', 'refn cmpn', LXT(k === 'cibo' || k === 'viaggio' || k === 'esperienza' ? 'Riassunto dell’AI dai video: prezzi e indirizzi sono indicativi, controllali sulla mappa prima di andare.' : 'Riassunto dell’AI dai video: controlla prezzo e dettagli prima di comprare.')));
   if (vu) { var sh = withIco(el('button', 'btn-o wide', ''), 'heart', LXT('Decidete insieme: mandalo')); sh.type = 'button'; sh.onclick = function () { var txt = '⚖️ ' + (m.rows || []).map(function (r) { return r.n + (r.p ? ' (' + r.p + ')' : ''); }).join(' · '); postAll(vu, txt.slice(0, 280)); sh.textContent = '✓ ' + LXT('Mandato'); sh.disabled = true; track('cerca-confronto-manda'); }; c.appendChild(sh); }
   return c;
 }
