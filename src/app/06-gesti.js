@@ -171,7 +171,7 @@ function build(r) {
   var d = el('div', 'item'), nd = { el: d, open: false }; d.dataset.id = r.id;
   if (seenIds && !seenIds[r.id] && Date.now() - (+r.ts || 0) < 120000) d.classList.add('fresh'); if (seenIds) seenIds[r.id] = 1; // appena arrivato: entra con un'animazione
   var f = el('div', 'from'); f.appendChild(avatar(r.n)); f.appendChild(el('span', null, r.n)); var tm = el('time', null, ago(r.ts)); f.appendChild(tm); nd.sb = el('button', 'sumb'); nd.sb.hidden = true; nd.sb.onclick = function () { sumOpen(r); }; f.appendChild(nd.sb);
-  nd.kb = el('button', 'keepb'); nd.kb.onclick = function () { keepToggle(r.id); }; f.appendChild(nd.kb); d.appendChild(f);
+  nd.kb = el('button', 'keepb'); nd.kb.onclick = function () { keepToggle(r.id); }; f.appendChild(nd.kb); try { f.appendChild(etiBtn(r)); } catch (e) {} d.appendChild(f);
   if (r.c) d.appendChild(el('div', 'cm', r.c));
   d.appendChild(lazyMedia(r));
   nd.ac = el('div', 'aic'); nd.ac.hidden = true; d.appendChild(nd.ac);
@@ -278,12 +278,15 @@ function render() {
   var vis0 = feed.filter(function (r) { return !isMuted(r.n); }), cc = {}; vis0.forEach(function (r) { var c = rcat(r); if (c) cc[c] = (cc[c] || 0) + 1; });
   var cats = Object.keys(RCATS).filter(function (c) { return cc[c]; }), showCats = vis0.length >= 3 && cats.length >= 2;
   if (fview.indexOf('c:') === 0 && !cc[fview.slice(2)]) fview = 'all';
-  if (feed.length && (nk || fview === 'keep' || showCats)) {
-    var fv = el('div', 'fview'), F = [['all', 'Tutti']]; if (nk || fview === 'keep') F.push(['keep', '⭐ Tenuti (' + nk + ')']);
+  var lF = []; try { libChips(vis0, lF); } catch (e) {} if (fview.indexOf('l:') === 0 && !lF.some(function (x) { return x[0] === fview; })) fview = 'all';
+  if (feed.length >= 3) box.appendChild(libSearch(function (v) { fview = v; render(); }));
+  if (feed.length && (nk || fview === 'keep' || showCats || lF.length)) {
+    var fv = el('div', 'fview'), F = [['all', 'Tutti']]; if (nk || fview === 'keep') F.push(['keep', '⭐ Tenuti (' + nk + ')']); lF.forEach(function (x) { F.push(x); });
     if (showCats) cats.forEach(function (c) { F.push(['c:' + c, RCATS[c] + ' ' + cc[c]]); });
     F.forEach(function (x) { var b = el('button', 'chip', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(fview === x[0])); b.onclick = function () { fview = x[0]; if (x[0] !== 'all') track('filtro-' + x[0].replace('c:', '')); render(); }; fv.appendChild(b); });
     box.appendChild(fv);
   }
+  var lv = null; try { lv = libFilter(vis0, fview); } catch (e) {} if (lv) { if (!lv.length) box.appendChild(el('div', 'empty', LXT('Nessun Reel qui.'))); lv.forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = box.scrollHeight; return; }
   if (fview.indexOf('c:') === 0) { var cf = fview.slice(2); vis0.filter(function (r) { return rcat(r) === cf; }).forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = box.scrollHeight; return; }
   if (fview === 'keep') { var kl = feed.filter(function (r) { return keeps[r.id] && !isMuted(r.n); }); if (!kl.length) box.appendChild(el('div', 'empty', 'Nessun Reel tenuto.\n\nTocca ☆ accanto al nome su un Reel che vuoi conservare: resta qui anche quando gli altri si puliscono.')); kl.forEach(function (r) { box.appendChild(build(r)); }); return; }
   if (!feed.length) { box.appendChild(emptyFeed()); return; }

@@ -48,6 +48,7 @@ function titoOnce(key, msg, btns) {
 function titoWelcome(force) {
   if (!titoOn() || (titoSeen().indexOf('tour') >= 0 && !force)) return false;
   if (!force && (navigator.webdriver && !window.LX_TITO)) return false;
+  if (!force && !scopoGet() && !window.LX_TITO) return false; // prima la domanda «cosa vuoi fare», poi il benvenuto
   var S = titoSeen(); if (S.indexOf('tour') < 0) { S.push('tour'); try { localStorage.setItem(LSG + 'titoS', JSON.stringify(S)); } catch (e) {} }
   var steps = [
     LXT('Ciao, sono Tito! 🎟️ Chiedimi quello che ti serve: un regalo, dove mangiare, cosa fare stasera.'),

@@ -724,3 +724,16 @@ body.ctyp .tipb{display:none!important}
 /* TikTok: il permesso dei cookie la prima volta */
 .tthint{position:absolute;left:10px;right:10px;top:56px;z-index:5;display:flex;gap:8px;align-items:flex-start;background:#FFD23F;color:#16151A;border:2px solid #16151A;border-radius:14px;padding:10px 8px 10px 12px;font-size:14px;line-height:1.3;box-shadow:3px 3px 0 #16151A}.tthint span{flex:1}.tthint button{background:none;border:0;font-size:16px;min-width:36px;min-height:36px;color:#16151A}
 .tthint .ttgo{display:inline-block;margin-top:8px;font-weight:800;color:#16151A;text-decoration:underline}
+
+/* 📚 libreria: etichette e ricerca nei Reel · 🚪 la domanda del primo avvio */
+.etib{margin-left:6px;background:none;border:1.5px solid var(--b,rgba(0,0,0,.15));border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;color:inherit;min-height:32px;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.etib.on{background:#FFD23F;color:#16151A;border-color:#16151A}.etib.sug{border-style:dashed;opacity:.85}
+.etim{position:fixed;inset:0;z-index:70;background:rgba(10,10,15,.45);display:flex;align-items:flex-end;justify-content:center}
+.etibx{width:100%;max-width:560px;background:var(--s1,#fff);color:var(--t,#16151A);border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.etibx h3{margin:0 0 6px;font-size:18px}.etibx .chip.etisug{background:#FFD23F;color:#16151A;border:2px solid #16151A}.etibx .chip.etibase{opacity:.75}
+.etibx .afr{margin-top:10px}.etibx .etie{flex:0 0 52px;text-align:center;font-size:20px}
+.libs{padding:8px 12px 2px}.libs input{width:100%;min-height:42px;border-radius:999px;padding:0 16px}
+.scopo .etibx{border-radius:22px;margin:auto 12px;max-width:520px}.scph{display:flex;align-items:center;gap:12px;margin-bottom:10px}.scph h3{font-size:20px;margin:0}
+.scpb{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin:10px 0;padding:16px;border:2.5px solid #16151A;border-radius:18px;background:#fff;color:#16151A;box-shadow:4px 4px 0 #16151A;font:inherit;cursor:pointer}
+.scpb:first-of-type{background:#FFD23F}.scpe{font-size:32px}.scpt b{display:block;font-size:17px}.scpt span{display:block;font-size:13.5px;margin-top:2px;opacity:.85}
+.scpb:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #16151A}
