@@ -183,11 +183,24 @@ function rgShared(L) {
     });
   });
   var ad = withIco(el('button', 'btn-o wide', ''), 'plus', LXT('Aggiungi un regalo')); ad.type = 'button'; ad.onclick = function () { giftAdd({}); }; B.appendChild(ad);
+  if (gifts.some(function (g) { return !g.got; })) { var wa = el('button', 'btn-o wide', '📲 ' + LXT('Manda la lista a nonni e parenti')); wa.type = 'button'; wa.id = 'rgWa'; wa.onclick = function () { var t = rgListText(); if (!t) return; track('regali-lista-manda'); if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; } window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); }; B.appendChild(wa); }
   if (old) old.replaceWith(B); else L.insertBefore(B, L.firstChild);
+}
+// 🎄 a Natale (dal 20 novembre al 24 dicembre) i regali vanno in primo piano: in Cerca, negli esempi e come occasione già scelta
+function giftXmas() { var d = new Date(window.LX_NOW || Date.now()), m = d.getMonth(), g = d.getDate(); return (m === 10 && g >= 20) || (m === 11 && g <= 24); }
+function rgXmas() { var p = rgPref(); p.occ = 'natale'; lsSet(LSG + 'regali', JSON.stringify(p)); track('natale-apri'); inspLoad('§regali'); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+// 📲 la lista regali fuori dal cerchio (nonni, zii): un messaggio pronto con quello che manca, e il link a Reelta in fondo
+function rgListText() {
+  var miss = gifts.filter(function (g) { return !g.got; }); if (!miss.length) return '';
+  var lab = {}; GPER.forEach(function (g) { lab[g[0]] = g[1] + ' ' + LXT(g[2]); });
+  var out = ['🎁 ' + LXT('La nostra lista regali') + (giftXmas() ? ' 🎄' : ''), ''];
+  GPER.forEach(function (g) { var G = miss.filter(function (x) { return x.per === g[0]; }); if (!G.length) return; out.push(lab[g[0]]); G.forEach(function (x) { out.push('• ' + x.t); }); out.push(''); });
+  out.push(LXT('Dimmi cosa prendi, così non lo compriamo due volte.')); out.push(LXT('Fatta con Reelta:') + ' ' + homeUrl() + 'scopri.html');
+  return out.join('\n');
 }
 function rgForm() {
   var p = rgPref(), F = el('div', 'ogf');
-  F.appendChild(el('h3', null, '🎁 ' + LXT('Idee regalo')));
+  F.appendChild(el('h3', null, giftXmas() && p.occ === 'natale' ? '🎄 ' + LXT('Idee regalo per Natale') : '🎁 ' + LXT('Idee regalo')));
   F.appendChild(el('p', 'refn', LXT('Scegli per chi e trovo 6 idee concrete, con il link per cercarle. Quello che salvi lo vedi solo tu.')));
   var row = function (lab, key, opts) {
     var r = el('div', 'ogr'); r.appendChild(el('span', 'ogl', LXT(lab))); var w = el('div', 'ogc');
@@ -260,9 +273,10 @@ function xplBuild() {
   var go = function (v) { v = clean(v, 60); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; xRecAdd(v, go); track('cerca'); inspLoad(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
   qb.onclick = function () { go(qi.value); }; qi.onkeydown = function (e) { if (e.key === 'Enter') go(qi.value); };
   var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
+  if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Idee per chi vuoi e una lista da fare in famiglia, così nessuno compra due volte.'))); xb.onclick = rgXmas; C.appendChild(xb); }
   // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
-  var ex = el('div', 'xex'); [['🎁', 'Un regalo'], ['🍽️', 'Dove mangiare'], ['🎟️', 'Cosa fare questo weekend'], ['🛒', 'Qualcosa da comprare']].forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; b.onclick = function () { track('cerca-esempio'); go(LXT(t[1])); }; ex.appendChild(b); }); C.appendChild(ex);
+  var ex = el('div', 'xex'); [['🎁', 'Un regalo'], ['🍽️', 'Dove mangiare'], ['🎟️', 'Cosa fare questo weekend'], ['🛒', 'Qualcosa da comprare']].forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; b.onclick = function () { track('cerca-esempio'); if (t[1] === 'Un regalo' && giftXmas()) { rgXmas(); return; } go(LXT(t[1])); }; ex.appendChild(b); }); C.appendChild(ex);
   var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
   C.appendChild(tp);
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
