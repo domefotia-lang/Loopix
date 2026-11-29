@@ -6,6 +6,8 @@ var ETI_BASE = [
   ['cibo', '🍝', 'Cibo', /ricett|recipe|ristorant|restaurant|food|cucina|pizza|pasta|sushi|brunch|street food|cena|pranzo/i],
   ['viaggi', '✈️', 'Viaggi', /travel|viaggi|hotel|volo|flight|weekend a|trip|vacanz|holiday|spiaggia|beach/i],
   ['ridere', '😂', 'Divertimento', /funny|divertent|\blol\b|meme|comedy|ridere|scherzo|prank|😂|🤣/i],
+  ['film', '🎬', 'Film e serie', /\bfilm\b|serie tv|tv series|\bseries\b|movie|cinema|netflix|prime video|disney\+|trailer|episod|stagione|season|lord of the rings|marvel|star wars/i],
+  ['fare', '🎟️', 'Da fare', /mostra|concerto|concert|evento|event|museum|museo|teatro|theatre|spettacolo|festival|mercatin|market/i],
   ['comprare', '🛍️', 'Da comprare', /amazon|unboxing|review|recensione|gadget|best buy|da comprare|prodotto|offerta|deal/i],
   ['sport', '💪', 'Allenamento', /workout|allenament|gym|palestra|fitness|esercizi|running|corsa|yoga/i],
   ['calcio', '⚽', 'Calcio', /calcio|football|soccer|\bgol\b|\bgoal\b|serie a|premier league|champions|pallone|partita/i],
@@ -21,9 +23,12 @@ function etiText(r) { var x = r.aiX || {}; return [r.c, r.s, x.p, x.o, r.u, r.ti
 function etiGuess(r) {
   var t = etiText(r); if (!t) return null;
   var mine = etiDefs().filter(function (d) { return d.n && t.toLowerCase().indexOf(d.n.toLowerCase()) >= 0; })[0]; if (mine) return { id: mine.id, e: mine.e, n: mine.n };
-  for (var i = 0; i < ETI_BASE.length; i++) if (ETI_BASE[i][3].test(t)) return { id: ETI_BASE[i][0], e: ETI_BASE[i][1], n: LXT(ETI_BASE[i][2]), base: 1 };
-  return null;
+  for (var i = 0; i < ETI_BASE.length; i++) if (ETI_BASE[i][3].test(t)) return etiBase(ETI_BASE[i][0]);
+  // altrimenti la categoria che l'AI ha già riconosciuto (cibo, viaggio, da comprare…)
+  var K = { cibo: 'cibo', ricetta: 'cibo', viaggio: 'viaggi', compra: 'comprare', esperienza: 'fare' }[(r.aiX || {}).k];
+  return K ? etiBase(K) : null;
 }
+function etiBase(id) { for (var i = 0; i < ETI_BASE.length; i++) if (ETI_BASE[i][0] === id) { var mine = etiDef(id); return mine ? { id: id, e: mine.e, n: mine.n } : { id: id, e: ETI_BASE[i][1], n: LXT(ETI_BASE[i][2]), base: 1 }; } return null; }
 function etiOf(r) { var id = etiMap()[r.id]; return id ? etiDef(id) : null; }
 function etiSet(rid, lab) {
   var defs = etiDefs(), map = etiMap();
@@ -34,7 +39,7 @@ function etiSet(rid, lab) {
 // il pulsante sull'intestazione del Reel: la sua etichetta, o la proposta con «?»
 function etiBtn(r) {
   var b = el('button', 'etib'); b.type = 'button';
-  var draw = function () { var l = etiOf(r), g = l ? null : etiGuess(r); b.className = 'etib' + (l ? ' on' : g ? ' sug' : ''); b.textContent = l ? l.e + ' ' + l.n : g ? g.e + ' ' + g.n + '?' : '🏷️'; b.setAttribute('aria-label', l ? LXT('Etichetta') + ': ' + l.n : LXT('Aggiungi un’etichetta')); };
+  var draw = function () { var l = etiOf(r), g = l ? null : etiGuess(r); b.className = 'etib' + (l ? ' on' : g ? ' sug' : ''); b.textContent = l ? l.e + ' ' + l.n : g ? g.e + ' ' + g.n + '?' : '🏷️ ' + LXT('Etichetta'); b.setAttribute('aria-label', l ? LXT('Etichetta') + ': ' + l.n : LXT('Aggiungi un’etichetta')); };
   b.onclick = function () { etiPick(r, draw); }; draw(); return b;
 }
 // scegliere (o creare) l'etichetta: la proposta in cima, poi le tue, poi «Nuova»
@@ -85,4 +90,26 @@ function scopoAsk(force) {
   });
   box.appendChild(el('p', 'refn', LXT('Puoi usare tutte e due quando vuoi: cambia solo la schermata di apertura.')));
   document.body.appendChild(M); track('scopo-chiesto'); return true;
+}
+
+// 🧹 «Sistema i tuoi Reel»: tutti quelli senza etichetta in una lista, con la proposta pronta; un tocco ciascuno o tutte insieme
+function libTodo(vis) { var map = etiMap(); return vis.filter(function (r) { return !map[r.id]; }); }
+function libSort(vis) {
+  var M = el('div', 'etim'); M.id = 'sortM'; var box = el('div', 'etibx'); M.appendChild(box);
+  var close = function () { M.remove(); try { render(); } catch (e) {} }; M.onclick = function (e) { if (e.target === M) close(); };
+  var draw = function () {
+    box.textContent = ''; var todo = libTodo(vis), sug = todo.map(function (r) { return [r, etiGuess(r)]; });
+    box.appendChild(el('h3', null, '🧹 ' + LXT('Sistema i tuoi Reel')));
+    if (!todo.length) { box.appendChild(el('p', 'refn', '✓ ' + LXT('Tutto in ordine: ogni Reel ha la sua etichetta.'))); var ok = el('button', 'btn wide', LXT('Fatto')); ok.type = 'button'; ok.onclick = close; box.appendChild(ok); return; }
+    var withS = sug.filter(function (x) { return x[1]; });
+    if (withS.length) { var all = el('button', 'btn wide', '✓ ' + LXT('Accetta tutte le proposte') + ' (' + withS.length + ')'); all.type = 'button'; all.id = 'sortAll'; all.onclick = function () { withS.forEach(function (x) { etiSet(x[0].id, x[1]); }); track('libreria-tutte'); draw(); }; box.appendChild(all); }
+    sug.slice(0, 40).forEach(function (x) {
+      var r = x[0], g = x[1], row = el('div', 'srow'), t = (r.aiX && r.aiX.p) || r.c || r.s || ''; if (!t) { try { t = new URL(r.u).hostname.replace(/^www\./, ''); } catch (e) { t = 'Reel'; } }
+      row.appendChild(el('span', 'srt', clean(t, 60)));
+      if (g) { var c = el('button', 'chip etisug', g.e + ' ' + g.n); c.type = 'button'; c.onclick = function () { etiSet(r.id, g); draw(); }; row.appendChild(c); }
+      var o = el('button', 'chip', g ? LXT('Altro…') : '🏷️ ' + LXT('Scegli')); o.type = 'button'; o.onclick = function () { M.style.display = 'none'; etiPick(r, function () { M.style.display = ''; draw(); }); }; row.appendChild(o);
+      box.appendChild(row);
+    });
+  };
+  draw(); document.body.appendChild(M); track('libreria-sistema');
 }

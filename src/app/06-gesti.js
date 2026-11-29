@@ -279,7 +279,8 @@ function render() {
   var cats = Object.keys(RCATS).filter(function (c) { return cc[c]; }), showCats = vis0.length >= 3 && cats.length >= 2;
   if (fview.indexOf('c:') === 0 && !cc[fview.slice(2)]) fview = 'all';
   var lF = []; try { libChips(vis0, lF); } catch (e) {} if (fview.indexOf('l:') === 0 && !lF.some(function (x) { return x[0] === fview; })) fview = 'all';
-  if (feed.length >= 3) box.appendChild(libSearch(function (v) { fview = v; render(); }));
+  if (feed.length >= 3) { var ls = libSearch(function (v) { fview = v; render(); }), td = 0; try { td = libTodo(vis0).length; } catch (e) {} if (td) { var sb = el('button', 'btn-o sm libsb', '🧹 ' + LXT('Sistema') + ' (' + td + ')'); sb.type = 'button'; sb.id = 'libSort'; sb.onclick = function () { libSort(vis0); }; ls.appendChild(sb); } box.appendChild(ls); }
+  else if (feed.length) { var td1 = 0; try { td1 = libTodo(vis0).length; } catch (e) {} if (td1) { var ls1 = el('div', 'libs'), sb1 = el('button', 'btn-o sm libsb', '🧹 ' + LXT('Sistema i tuoi Reel') + ' (' + td1 + ')'); sb1.type = 'button'; sb1.id = 'libSort'; sb1.onclick = function () { libSort(vis0); }; ls1.appendChild(sb1); box.appendChild(ls1); } }
   if (feed.length && (nk || fview === 'keep' || showCats || lF.length)) {
     var fv = el('div', 'fview'), F = [['all', 'Tutti']]; if (nk || fview === 'keep') F.push(['keep', '⭐ Tenuti (' + nk + ')']); lF.forEach(function (x) { F.push(x); });
     if (showCats) cats.forEach(function (c) { F.push(['c:' + c, RCATS[c] + ' ' + cc[c]]); });

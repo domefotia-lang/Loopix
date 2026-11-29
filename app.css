@@ -737,3 +737,6 @@ body.ctyp .tipb{display:none!important}
 .scpb{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin:10px 0;padding:16px;border:2.5px solid #16151A;border-radius:18px;background:#fff;color:#16151A;box-shadow:4px 4px 0 #16151A;font:inherit;cursor:pointer}
 .scpb:first-of-type{background:#FFD23F}.scpe{font-size:32px}.scpt b{display:block;font-size:17px}.scpt span{display:block;font-size:13.5px;margin-top:2px;opacity:.85}
 .scpb:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #16151A}
+
+.libs{display:flex;gap:8px;align-items:center}.libs input{flex:1;min-width:0}.libsb{flex:none;width:auto;min-height:42px;padding:0 14px;border-radius:999px;white-space:nowrap}
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}.srt{flex:1 1 100%;font-size:14px;font-weight:600}
