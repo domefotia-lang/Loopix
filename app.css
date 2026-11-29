@@ -751,3 +751,12 @@ body.ctyp .tipb{display:none!important}
 .iempty ol.isteps li{counter-increment:st;position:relative;background:none;border:0;border-radius:0;padding:10px 0 10px 40px;font-size:15.5px}
 .iempty ol.isteps li::before{content:counter(st);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;background:var(--a,#4F46E5);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:1}
 .iempty ol.isteps li:not(:last-child)::after{content:'';position:absolute;left:12px;top:36px;bottom:-9px;width:2px;background:var(--line,rgba(0,0,0,.15))}
+
+/* Insieme: video in una card arrotondata (niente bande «incastrate»), riassunto sempre a vista, cestino più discreto, menu più chiaro */
+.item>.mph{margin:0;width:100%;border-radius:18px;overflow:hidden;background:#15141a}
+.igcv{background:#15141a}
+.suml{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 2px 2px;font:inherit;color:inherit;cursor:pointer}
+.suml b{font-size:13.5px;font-weight:700;color:var(--a,#4F46E5)}.suml span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;margin-top:2px;opacity:.9}
+.suml:not(.has) b{font-weight:600;opacity:.85}
+.r-btn.trash{opacity:.55}.r-btn.trash:hover,.r-btn.trash:focus-visible{opacity:1}
+#actX{margin-top:18px!important}

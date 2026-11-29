@@ -69,7 +69,7 @@ function renderNov() {
     var lov = ideas.filter(function (i) { return i.d && i.w && Object.keys(i.f || {}).some(function (n) { return i.f[n] === '❤️'; }) && Date.now() - new Date(i.w + 'T12:00:00') > 7 * 864e5; });
     if (lov.length && Math.floor(Date.now() / 864e5) % 2) { var lm = lov[Math.floor(Date.now() / 1728e5) % lov.length]; chip('🕰 Ricordate? ' + lm.p.slice(0, 22) + ' ❤️', function () { ifilter = 'fatte'; showPane('ideas'); }); }
     var mem = memPick(); if (mem) chip('🕰 Un ricordo · ' + ago(mem.ts), function () { goReel(mem.id); var nd = nodes[mem.id]; if (nd) { nd.el.classList.remove('flash'); void nd.el.offsetWidth; nd.el.classList.add('flash'); } });
-    if (Object.keys(keeps).length) chip('⭐ Rivedi i tenuti', function () { fview = 'keep'; render(); });
+    if (Object.keys(keeps).length) chip('🔖 Rivedi i tenuti', function () { fview = 'keep'; render(); });
   }
   box.hidden = !box.children.length;
 }

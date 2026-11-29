@@ -38,7 +38,7 @@ function dwOpen() {
   if (typeof dropOk === 'function' && dropOk()) { var db2 = el('button', 'it'); db2.type = 'button'; db2.appendChild(el('span', null, '📲')); db2.appendChild(document.createTextNode('Condividi da Instagram → Reelta')); db2.onclick = function () { dwClose(); dropOpen(); }; var sd = el('div', 'sec'); sd.appendChild(db2); P.appendChild(sd); }
   if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) { var ib2 = el('button', 'it'); ib2.type = 'button'; ib2.appendChild(el('span', null, '📲')); ib2.appendChild(document.createTextNode('Installa Reelta sulla Home')); ib2.onclick = function () { dwClose(); instGo(); }; var sx = el('div', 'sec'); sx.appendChild(ib2); P.appendChild(sx); }
   sec('I tuoi contenuti', [
-    ['⭐', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep, 0, n.keep ? 1 : 0],
+    ['🔖', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep, 0, n.keep ? 1 : 0],
     ['📌', 'Messaggi fissati', function () { dwGo('chat', null, pinOpen); }, n.pin, 0, n.pin ? 1 : 0],
     ['💘', 'Piani da decidere', function () { dwGo('ideas', null, n.dec ? decOpen : null); }, n.dec, 1, n.dec ? 1 : 0]
   ]);
@@ -99,14 +99,14 @@ function trashHide(r) {
 }
 function reelMenu(r) {
   var opts = [
-    { t: keeps[r.id] ? '⭐ Non tenere più' : '⭐ Tieni questo Reel', f: function () { keepToggle(r.id); } },
+    { t: keeps[r.id] ? '🔖 Non tenere più' : '🔖 Tieni questo Reel', f: function () { keepToggle(r.id); } },
     { t: '✨ Trasforma in piano', f: function () { openIdea(r.id); } },
     { t: '🎁 ' + LXT('Nella lista regali'), f: function () { giftAdd({ t: r.c || '', r: r.id }); } },
     { t: '📝 Di cosa parla?', f: function () { sumOpen(r); } },
     { t: '🔗 Apri l’originale', f: function () { window.open(r.u, '_blank', 'noopener'); } }
   ];
   if (r.n !== me.name) opts.push({ t: '⋯ Altre azioni', f: function () { moreFor('reel', r); } });
-  if (r.n === me.name || me.role === 'host') opts.push({ t: '🗑 Elimina per tutti', f: function () { delReel(r.id); } });
+  if (r.n === me.name || me.role === 'host') opts.push({ t: '🗑 Elimina per tutti', red: true, f: function () { delReel(r.id); } });
   if (r.n !== me.name) opts.push({ t: '🙈 Togli solo dal mio telefono', f: function () { hideReel(r.id); } });
   sheet(r.c ? '“' + r.c.slice(0, 40) + '”' : 'Reel di ' + r.n, '', opts);
 }
@@ -174,6 +174,7 @@ function build(r) {
   nd.kb = el('button', 'keepb'); nd.kb.onclick = function () { keepToggle(r.id); }; f.appendChild(nd.kb); try { f.appendChild(etiBtn(r)); } catch (e) {} d.appendChild(f);
   if (r.c) d.appendChild(el('div', 'cm', r.c));
   d.appendChild(lazyMedia(r));
+  nd.sl = el('button', 'suml'); nd.sl.type = 'button'; nd.sl.onclick = function () { track('riassunto-riga'); sumOpen(r); }; d.appendChild(nd.sl);
   nd.ac = el('div', 'aic'); nd.ac.hidden = true; d.appendChild(nd.ac);
   nd.bar = el('div', 'bar'); d.appendChild(nd.bar);
   nd.cp = el('div', 'cpanel'); nd.cp.hidden = true; nd.list = el('div', 'cl'); nd.cp.appendChild(nd.list);
@@ -214,6 +215,7 @@ function sumLabel(r) {
 }
 function refresh(r) {
   var nd = nodes[r.id]; if (!nd) return; try { aiCard(r, nd); } catch (e) {}
+  if (nd.sl) { var hs = r.s || '', lab0 = sumLabel(r); nd.sl.textContent = ''; nd.sl.appendChild(el('b', null, hs ? '📝 ' + LXT('Riassunto') : lab0 ? lab0[0] : '📝 ' + LXT('Di cosa parla?'))); if (hs) nd.sl.appendChild(el('span', null, hs)); nd.sl.classList.toggle('has', !!hs); }
   if (nd.sb) { var sl = sumLabel(r); if (sl && sl[1] !== 'ask') sl = null; nd.sb.hidden = !sl; if (sl) { nd.sb.textContent = sl[0]; nd.sb.className = 'sumb' + (sl[1] ? ' ' + sl[1] : ''); } }
   if (nd.kb) { var kp = !!keeps[r.id]; nd.kb.hidden = !kp; nd.kb.textContent = ''; nd.kb.appendChild(icoEl('mark')); nd.kb.className = 'keepb' + (kp ? ' on' : ''); nd.kb.setAttribute('aria-label', kp ? 'Tenuto: tocca per non tenerlo più' : 'Tieni questo Reel'); nd.kb.title = kp ? 'Tenuto' : 'Tieni'; }
   nd.bar.textContent = '';
@@ -250,7 +252,7 @@ var keeps = get('keep', {}), rhid = get('rhid', []), fview = 'all';
 var RCATS = { viaggio: '✈️ Viaggi', cibo: '🍝 Cibo', compra: '🛍️ Da comprare', esperienza: '🎟️ Da fare', ricetta: '👨‍🍳 Ricette' };
 function rcat(r) { var k = r && r.aiX && r.aiX.k; if (!RCATS[k]) { try { k = r && r.c ? guessKind(r.c) : ''; } catch (e) { k = ''; } } return RCATS[k] ? k : ''; } // categoria del Reel: quella dell'AI, altrimenti dal commento
 function keepToggle(id) {
-  if (keeps[id]) delete keeps[id]; else { keeps[id] = Date.now(); $('mh').textContent = '⭐ Tenuto: lo ritrovi in “⭐ Tenuti”.'; }
+  if (keeps[id]) delete keeps[id]; else { keeps[id] = Date.now(); $('mh').textContent = '🔖 Tenuto: lo ritrovi in “🔖 Tenuti”.'; }
   put('keep', keeps); var r = find(id); if (r) refresh(r); if (fview === 'keep' || Object.keys(keeps).length <= 1) render();
 }
 function rkeepDays() { return +get('rkeep', 0) || 0; }
@@ -282,7 +284,7 @@ function render() {
   if (feed.length >= 3) { var ls = libSearch(function (v) { fview = v; render(); }), td = 0; try { td = libTodo(vis0).length; } catch (e) {} if (td) { var sb = el('button', 'btn-o sm libsb', '🧹 ' + LXT('Sistema') + ' (' + td + ')'); sb.type = 'button'; sb.id = 'libSort'; sb.onclick = function () { libSort(vis0); }; ls.appendChild(sb); } box.appendChild(ls); }
   else if (feed.length) { var td1 = 0; try { td1 = libTodo(vis0).length; } catch (e) {} if (td1) { var ls1 = el('div', 'libs'), sb1 = el('button', 'btn-o sm libsb', '🧹 ' + LXT('Sistema i tuoi Reel') + ' (' + td1 + ')'); sb1.type = 'button'; sb1.id = 'libSort'; sb1.onclick = function () { libSort(vis0); }; ls1.appendChild(sb1); box.appendChild(ls1); } }
   if (feed.length && (nk || fview === 'keep' || showCats || lF.length)) {
-    var fv = el('div', 'fview'), F = [['all', 'Tutti']]; if (nk || fview === 'keep') F.push(['keep', '⭐ Tenuti (' + nk + ')']); lF.forEach(function (x) { F.push(x); });
+    var fv = el('div', 'fview'), F = [['all', 'Tutti']]; if (nk || fview === 'keep') F.push(['keep', '🔖 Tenuti (' + nk + ')']); lF.forEach(function (x) { F.push(x); });
     if (showCats) cats.forEach(function (c) { F.push(['c:' + c, RCATS[c] + ' ' + cc[c]]); });
     F.forEach(function (x) { var b = el('button', 'chip', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(fview === x[0])); b.onclick = function () { fview = x[0]; if (x[0] !== 'all') track('filtro-' + x[0].replace('c:', '')); render(); }; fv.appendChild(b); });
     box.appendChild(fv);
