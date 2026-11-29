@@ -262,7 +262,48 @@ function rgRun(p, F) {
   }, function () { L.querySelectorAll('.og.skel').forEach(function (n) { n.remove(); }); hd.textContent = navigator.onLine === false ? LXT('Sei offline: ecco le idee pronte. Quelle nuove tornano con la rete.') : LXT('Non sono riuscito a trovare idee adesso: riprova tra poco.'); });
 }
 // ✨ Idee per uscire: ora è una scheda fissa in basso (prima era una finestra). inspOpen(q) ci porta e, se serve, apre un argomento.
-var xplQ = '', xplAuto = false, xplAns = '';
+var xplQ = '', xplAuto = false, xplAns = '', xplStory = false;
+// 🟣 storie in evidenza: temi pronti che girano ogni giorno (quelli di stagione e del giorno davanti), con l'anello sui non visti questa settimana
+var STORIE = [
+  ['natale', '🎄', 'Natale in città', 'mercatini di Natale e luci', 1, function (m, g) { return (m === 10 && g >= 20) || m === 11; }],
+  ['vale', '💝', 'San Valentino', 'idee per San Valentino in coppia', 1, function (m, g) { return m === 1 && g <= 14; }],
+  ['estate', '☀️', 'Fuori all’aperto', 'cose da fare all’aperto d’estate', 1, function (m) { return m >= 5 && m <= 7; }],
+  ['domenica', '🍝', 'Pranzo della domenica', 'pranzo della domenica al ristorante', 1, null, 0],
+  ['cena', '💕', 'Cena romantica', 'ristorante romantico per una cena', 1, null, 5],
+  ['cocktail', '🍸', 'Cocktail bar', 'cocktail bar consigliati', 1, null, 6],
+  ['bimbi', '🧒', 'Con i bimbi', 'cose da fare con i bambini', 1],
+  ['pioggia', '☔', 'Se piove', 'cose da fare al chiuso quando piove', 1],
+  ['gite', '🚆', 'Gite di un giorno', 'gite di un giorno in treno', 1],
+  ['brunch', '☕', 'Brunch', 'migliori brunch', 1],
+  ['parchi', '🌳', 'Passeggiate', 'passeggiate e parchi più belli', 1],
+  ['show', '🎭', 'Spettacoli e mostre', 'spettacoli e mostre da vedere', 1],
+  ['casa', '🏠', 'Serata a casa', 'idee per una serata a casa in coppia', 0],
+  ['ricette', '🍳', 'Ricette veloci', 'ricette veloci per cena', 0],
+  ['regali', '🎁', 'Regali per bimbi', 'idee regalo per bambini', 0],
+  ['gadget', '🛍️', 'Gadget utili', 'gadget utili per la casa', 0]
+];
+function storieOggi() {
+  var d = new Date(window.LX_NOW || Date.now()), m = d.getMonth(), g = d.getDate(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5), wd = (day + 4) % 7;
+  var top = [], rest = [];
+  STORIE.forEach(function (t) { if (t[5]) { if (t[5](m, g)) top.push(t); return; } if (t[6] === wd || (t[6] === 5 && wd === 6)) top.push(t); else rest.push(t); });
+  // ogni giorno un ordine diverso (sempre lo stesso per tutto il giorno)
+  rest.sort(function (a, b) { var h = function (t) { var x = day * 31; for (var i = 0; i < t[0].length; i++) x = (x * 33 + t[0].charCodeAt(i)) % 9973; return x; }; return h(a) - h(b); });
+  return top.concat(rest).slice(0, 8);
+}
+function storieWeek() { return Math.floor((new Date(window.LX_NOW || Date.now()).getTime() / 864e5 + 3) / 7); }
+function storieSeen() { try { var o = JSON.parse(localStorage.getItem(LSG + 'storie') || '{}'); return o.w === storieWeek() ? o.s || [] : []; } catch (e) { return []; } }
+function storieMark(id) { var s = storieSeen(); if (s.indexOf(id) < 0) s.push(id); try { localStorage.setItem(LSG + 'storie', JSON.stringify({ w: storieWeek(), s: s })); } catch (e) {} }
+function storieBar() {
+  var B = el('div', 'xst'); B.id = 'xSt'; B.setAttribute('aria-label', LXT('Storie in evidenza'));
+  var seen = storieSeen();
+  storieOggi().forEach(function (t) {
+    var b = el('button', 'xsc' + (seen.indexOf(t[0]) < 0 ? ' new' : '')), r = el('span', 'xsr'); b.type = 'button'; b.dataset.id = t[0];
+    r.appendChild(el('span', 'xse', t[1])); var tk = el('span', 'xsb'); tk.appendChild(r); tk.appendChild(el('span', 'xsl', LXT(t[2]))); b.appendChild(tk);
+    b.onclick = function () { storieMark(t[0]); b.classList.remove('new'); track('storia'); var q = LXT(t[3]); if (t[4]) q = inspCity(q); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(q, !!t[4]); };
+    B.appendChild(b);
+  });
+  return B;
+}
 function xplBuild() {
   var C = $('inspM'); if (!C || C.children.length) return;
   // 🔍 «Chiedi. Guarda. Compra.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
@@ -273,6 +314,7 @@ function xplBuild() {
   var go = function (v) { v = clean(v, 60); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; xRecAdd(v, go); track('cerca'); inspLoad(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
   qb.onclick = function () { go(qi.value); }; qi.onkeydown = function (e) { if (e.key === 'Enter') go(qi.value); };
   var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
+  C.appendChild(storieBar());
   if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Idee per chi vuoi e una lista da fare in famiglia, così nessuno compra due volte.'))); xb.onclick = rgXmas; C.appendChild(xb); }
   // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
@@ -326,12 +368,13 @@ function inspLoad(q, loc, qx) {
     var items = x.via === 'cerca' ? x.items : keep.length >= 4 ? keep : x.items;
     if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
     var act = x.via === 'cerca' && x.k ? actForK(x.k, x.shop, q) : inspAct(qx || q, qq);
-    if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); xplAuto = false; track('cerca-confronto'); }
+    if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); if (!xplStory) xplAuto = false; track('cerca-confronto'); }
     var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.p, p.t].filter(Boolean).join(' · ') }; };
     var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id, pp = plOf(v); return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: pp ? v.pl.n : v.t, d: pp ? pp.d.replace(/^📍 $/, '📍 ' + (city || v.ch)) : v.ch, l: pp ? pp.u : act ? act.u : loc ? gmaps(qq) : u, b: pp ? 'Mappa' : act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
     var FT = (x.feat || []).map(function (f) { return { k: 'ft-' + f.id, it: { s: 'ft-' + f.id, e: '⭐', t: f.name, d: '⭐ ' + LXT('In evidenza'), l: f.action_url, b: f.action_label || 'Prenota' }, st: { u: f.video_url } }; });
     if (FT.length) { LV = FT.concat(LV); FT.forEach(function (o2, fi) { var c = el('div', 'insc feat'), th = el('button', 'inth'); th.type = 'button'; th.appendChild(el('span', 'inpl', '▶')); th.onclick = function () { IV.list = LV; ideaView(fi); track('feat-guarda'); }; c.appendChild(th); c.appendChild(el('div', 'ftag', '⭐ ' + LXT('In evidenza'))); c.appendChild(el('div', 'intt', o2.it.t)); var ab = el('a', 'btn wide inact', LXT(o2.it.b) + ' ↗'); ab.href = o2.it.l; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('feat-azione'); }; c.appendChild(ab); L.appendChild(c); }); }
-    if (xplAuto) { xplAuto = false; IV.list = LV; setTimeout(function () { ideaView(0); }, 60); track('cerca-video'); }
+    if (xplAuto) { xplAuto = false; IV.list = LV; setTimeout(function () { ideaView(0); }, 60); track(xplStory ? 'storia-video' : 'cerca-video'); }
+    xplStory = false;
     items.forEach(function (v, vi) {
       var u = 'https://www.youtube.com/shorts/' + v.id, sent = feed.some(function (r) { return r.u === u; });
       var c = el('div', 'insc'), th = el('button', 'inth'); th.type = 'button'; th.setAttribute('aria-label', (window.LX_T || String)('Guarda') + ': ' + v.t);
