@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v237', errLog = [];
+var APP_VER = 'v238', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -252,7 +252,7 @@ function mediaRaw(r, pl) {
     ov.appendChild(document.createTextNode('Apri')); wrap.appendChild(ov);
     // TikTok, la prima volta su un telefono, chiede il permesso dei cookie dentro il video (in UK ed Europa è obbligatorio, noi non possiamo toglierlo): diciamo cosa toccare
     var ttk = false; try { ttk = localStorage.getItem('loopix3:ttck') !== '1'; } catch (e) {}
-    if (pl && fr.className === 'tt' && ttk) { var th = el('div', 'tthint'); th.appendChild(el('span', null, LXT('TikTok chiede una volta il permesso per i cookie: tocca «Decline optional cookies» (rifiuta i facoltativi) e il video parte.'))); var tx = el('button', null, '✕'); tx.type = 'button'; tx.setAttribute('aria-label', LXT('Chiudi')); tx.onclick = function (e) { e.stopPropagation(); try { localStorage.setItem('loopix3:ttck', '1'); } catch (x) {} th.remove(); }; th.appendChild(tx); wrap.appendChild(th); }
+    if (pl && fr.className === 'tt' && ttk) { var th = el('div', 'tthint'); var tsp = el('span', null, LXT('TikTok chiede una volta il permesso per i cookie: tocca «Decline optional cookies» (rifiuta i facoltativi) e il video parte.')); var tgo = el('a', 'ttgo', '▶ ' + LXT('Non si tocca? Guardalo su TikTok')); tgo.href = r.u; tgo.target = '_blank'; tgo.rel = 'noopener noreferrer'; tgo.onclick = function () { track('tiktok-cookie-apri'); }; tsp.appendChild(el('br')); tsp.appendChild(tgo); th.appendChild(tsp); var tx = el('button', null, '✕'); tx.type = 'button'; tx.setAttribute('aria-label', LXT('Chiudi')); tx.onclick = function (e) { e.stopPropagation(); try { localStorage.setItem('loopix3:ttck', '1'); } catch (x) {} th.remove(); }; th.appendChild(tx); wrap.appendChild(th); }
     // Instagram a volte non lascia guardare il Reel fuori da Instagram («Watch on Instagram»): lo diciamo chiaro e diamo la strada
     if (/instagram\.com\/p\//.test(src)) {
       wrap.classList.add('igw');
