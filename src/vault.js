@@ -1,4 +1,15 @@
-(function () { var f = document.getElementById('lxFonts'); if (f) f.media = 'all'; })();
+// caratteri: solo quelli dello stile in uso (meno dati alla prima apertura); cambiando stile si caricano gli altri
+window.LX_FONTS = function (t) {
+  var f = document.getElementById('lxFonts'); if (!f) return;
+  if (!t) { try { t = JSON.parse(localStorage.getItem('loopix3:theme') || '"reelta"'); } catch (e) { t = 'reelta'; } }
+  var u = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600';
+  if (t === 'pop') u += '&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800';
+  if (t === 'classico') u += ';9..144,700&family=Figtree:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,600;9..40,700&family=Inter:wght@400;500;600;700';
+  u += '&display=swap';
+  if (f.getAttribute('href') !== u) f.setAttribute('href', u);
+  f.media = 'all';
+};
+window.LX_FONTS();
 /* ---- Cassaforte: con il PIN attivo, i dati di Reelta sono salvati cifrati.
    Una chiave dati casuale cifra tutto; la chiave dati è chiusa due volte: con il PIN e (se attivo) con Face ID / impronta. ---- */
 // parte dopo l'archivio (store.js), così legge e scrive passando da lì

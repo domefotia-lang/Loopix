@@ -180,6 +180,7 @@ function applyTheme(t) {
   if (!THEMES[t]) t = 'reelta';
   var c = THEMES[t], L = t === 'pop' ? true : isLight(), r = document.documentElement;
   r.classList.toggle('light', L); r.classList.toggle('rs', t !== 'classico'); r.classList.toggle('pop', t === 'pop');
+  if (window.LX_FONTS) window.LX_FONTS(t);
   r.style.setProperty('--g', L ? c[3] : c[1]); r.style.setProperty('--gl', L ? c[4] : c[2]);
   var tc = document.querySelector('meta[name="theme-color"]'); if (tc) { var bg = ''; try { bg = getComputedStyle(r).getPropertyValue('--bg').trim(); } catch (e) {} tc.setAttribute('content', bg || (L ? '#F5F4FB' : '#0E0E11')); }
 }

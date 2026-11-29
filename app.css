@@ -679,3 +679,6 @@ body.ctyp .tipb{display:none!important}
 
 /* 🎄 Regali di Natale in Cerca */
 .xmas{display:block;width:100%;text-align:left;margin:12px 0 4px;padding:14px 16px;border-radius:18px;border:2.5px solid #16151A;background:#FFD23F;color:#16151A;box-shadow:4px 4px 0 #16151A;font:inherit;cursor:pointer}.xmas b{display:block;font-size:17px;font-weight:800}.xmas span{display:block;font-size:14px;margin-top:2px}.xmas:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #16151A}
+
+/* pulsante «+» della chat: area di tocco almeno 44px */
+.madd{min-width:44px;min-height:44px;padding:4px 8px;margin-left:-10px;display:inline-flex;align-items:center;justify-content:center}
