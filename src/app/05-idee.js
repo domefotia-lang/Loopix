@@ -319,6 +319,7 @@ function xplBuild() {
   // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
   var ex = el('div', 'xex'); [['🎁', 'Un regalo'], ['🍽️', 'Dove mangiare'], ['🎟️', 'Cosa fare questo weekend'], ['🛒', 'Qualcosa da comprare']].forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; b.onclick = function () { track('cerca-esempio'); if (t[1] === 'Un regalo' && giftXmas()) { rgXmas(); return; } go(LXT(t[1])); }; ex.appendChild(b); }); C.appendChild(ex);
+  var ex2 = el('div', 'xex xex2'); [['💞', 'Mettetevi d’accordo', '§accordo'], ['⚙️', 'I tuoi gusti', '§gusti']].forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; b.id = t[2] === '§accordo' ? 'xAcc' : 'xGst'; b.onclick = function () { inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }; ex2.appendChild(b); }); C.appendChild(ex2);
   var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
   C.appendChild(tp);
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
@@ -345,6 +346,8 @@ function inspLoad(q, loc, qx) {
   document.querySelectorAll('#inspT .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q === q)); });
   if (q === '§pack') { packLoad(); return; }
   if (q === '§regali') { var L1 = $('inspL'); L1.textContent = ''; L1.appendChild(rgForm()); rgSaved(L1); rgShared(L1); track('regali-apri'); return; }
+  if (q === '§accordo') { var La = $('inspL'); La.textContent = ''; La.appendChild(accordoForm()); track('accordo-apri'); return; }
+  if (q === '§gusti') { var Lg = $('inspL'); Lg.textContent = ''; Lg.appendChild(gustiForm()); return; }
   if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
   if (q.charAt(0) === '§') xplAuto = false;
   var L = $('inspL'); L.textContent = ''; for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
@@ -355,11 +358,11 @@ function inspLoad(q, loc, qx) {
   var featP = featFor(qe);
   var RG2 = ((navigator.language || '').split('-')[1] || '').slice(0, 2), ins = function () { return mbCall({ a: 'insp', q: qq, lang: window.LX_LANG || 'it', reg: RG2 }); };
   // 🔍 dalla barra: l'AI capisce la richiesta (una domanda se serve), sceglie i video giusti e confronta; se non risponde, la ricerca di prima
-  var call = xplAuto ? mbCall({ a: 'cerca', q: q, ans: xplAns, lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
+  var call = xplAuto ? mbCall({ a: 'cerca', q: q, ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
   call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {
     L.textContent = '';
     if (x && x.ask) { xplAuto = false; L.appendChild(askCard(x.ask, function (a) { xplAns = a; xplAuto = true; track('cerca-domanda'); inspLoad(q, loc, qx); })); return; }
-    xplAns = '';
+    xplAnsShown = xplAns; xplAns = '';
     if (!x || x.error || !x.items) { L.appendChild(el('p', null, x && x.error === 'insp-off' ? 'L’ispirazione non è ancora attiva: arriva a breve.' : x && x.error === 'limite' ? 'Per oggi le nostre ricerche sono finite (domani si ricaricano): intanto guarda i video veri direttamente lì.' : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); if (!x || x.error !== 'insp-off') L.appendChild(elsewhere(qe)); return; }
     if (!x.items.length) { L.appendChild(el('p', null, 'Niente su questo argomento: provane un altro.')); L.appendChild(elsewhere(qe)); return; }
     // via i video fuori tema: tengo quelli che nel titolo o nel canale nominano qualcosa della ricerca (se ne restano almeno 4)
@@ -369,6 +372,7 @@ function inspLoad(q, loc, qx) {
     if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
     var act = x.via === 'cerca' && x.k ? actForK(x.k, x.shop, q) : inspAct(qx || q, qq);
     if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); if (!xplStory) xplAuto = false; track('cerca-confronto'); }
+    if (x.via === 'cerca' && items && items.length && !xplStory) L.appendChild(refineCard(q, loc, qx, x.k));
     var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.p, p.t].filter(Boolean).join(' · ') }; };
     var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id, pp = plOf(v); return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: pp ? v.pl.n : v.t, d: pp ? pp.d.replace(/^📍 $/, '📍 ' + (city || v.ch)) : v.ch, l: pp ? pp.u : act ? act.u : loc ? gmaps(qq) : u, b: pp ? 'Mappa' : act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
     var FT = (x.feat || []).map(function (f) { return { k: 'ft-' + f.id, it: { s: 'ft-' + f.id, e: '⭐', t: f.name, d: '⭐ ' + LXT('In evidenza'), l: f.action_url, b: f.action_label || 'Prenota' }, st: { u: f.video_url } }; });
@@ -385,7 +389,7 @@ function inspLoad(q, loc, qx) {
       c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', v.ch));
       var go = el('button', sent ? 'btn-o wide' : 'btn', sent ? '✓ Nel cerchio' : '➕ Mandalo'); go.type = 'button'; go.disabled = sent;
       go.onclick = function () { postAll(u, ''); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.className = 'btn-o wide'; go.disabled = true; track('insp-manda'); };
-      c.appendChild(go); if (pp) { var mp = el('a', 'btn-o wide inact', '📍 ' + LXT('Mappa, indirizzo e prezzi')); mp.href = pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-locale-mappa'); }; c.appendChild(mp); } else if (act) { var ab = el('a', 'btn-o wide inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; c.appendChild(ab); } L.appendChild(c);
+      c.appendChild(go); if (pp) { var mp = el('a', 'btn-o wide inact', '📍 ' + LXT('Mappa, indirizzo e prezzi')); mp.href = pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-locale-mappa'); }; c.appendChild(mp); c.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: v.pl.n, o: [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '), q: [v.pl.n, v.pl.a, city].filter(Boolean).join(' ') })); } else if (act) { var ab = el('a', 'btn-o wide inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; c.appendChild(ab); } L.appendChild(c);
     });
   }, function () { L.textContent = ''; L.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: la ricerca torna con la rete.') : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); L.appendChild(elsewhere(qe)); });
 }
@@ -426,6 +430,47 @@ function askCard(a, cb) {
   var sk = el('button', 'lnk', LXT('Salta, mostrami i video')); sk.type = 'button'; sk.onclick = function () { cb('-'); }; c.appendChild(w); c.appendChild(sk); return c;
 }
 // ⚖️ confronto rapido scritto dall'AI dai video trovati: pro, contro, prezzo indicativo, e il link per cercarlo
+// 📅 dal risultato al piano: entra in Piani (con data, calendario, «com'è andata?» e il ricordo); vote = il mio sì già dato
+function xPlan(o) { var v = {}; if (o.vote) v[me.name] = 1; var k = KINDS[o.k] ? o.k : 'altro', id = uid(8); ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: k, p: clean(o.p, 60), o: clean(o.o || '', 200), ts: Date.now(), v: v, q: clean(o.q || '', 60) } }); track(o.vote ? 'cerca-facciamolo' : 'cerca-votate'); return id; }
+function planBtn(o) { var b = el('button', 'btn-o sm xpb', '📅 ' + LXT('Facciamolo')); b.type = 'button'; b.onclick = function () { if (b.dataset.done) { showPane('ideas'); return; } xPlan({ k: o.k, p: o.p, o: o.o, q: o.q, vote: true }); b.dataset.done = '1'; b.textContent = '✓ ' + LXT('Nei Piani · apri'); }; return b; }
+// 🎛️ «affina parlando»: più economico, più vicino… rifà la scelta sugli stessi video cercati, senza ricominciare
+function refineCard(q, loc, qx, k) {
+  var c = el('div', 'ogf afn'); c.appendChild(el('h3', null, '🎛️ ' + LXT('Affina i risultati')));
+  if (xplAnsShown && xplAnsShown !== '-') c.appendChild(el('p', 'refn', '✓ ' + LXT('Adesso:') + ' ' + xplAnsShown));
+  var CH = k === 'cibo' ? ['Più economico', 'Più elegante', 'Vicino al centro', 'Senza glutine', 'Vegetariano'] : k === 'compra' ? ['Più economico', 'Il migliore', 'Per principianti', 'Più piccolo'] : k === 'viaggio' ? ['Più economico', 'Con i bimbi', 'Weekend breve', 'Al mare'] : ['Più economico', 'Con i bimbi', 'Al chiuso', 'Più vicino'];
+  var go = function (t) { t = clean(t, 40); if (t.length < 2) return; xplAuto = true; xplAns = t; track('cerca-affina'); inspLoad(q, loc, qx); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ block: 'start' }); } catch (e) {} };
+  var w = el('div', 'xex'); CH.forEach(function (t) { var b = el('button', 'chip', LXT(t)); b.type = 'button'; b.onclick = function () { go(LXT(t)); }; w.appendChild(b); }); c.appendChild(w);
+  var r = el('div', 'afr'), i = el('input'); i.type = 'text'; i.maxLength = 40; i.placeholder = LXT('Oppure scrivilo tu: es. vicino a Soho, sotto 40 £'); i.id = 'afnQ'; var b = el('button', 'btn sm', LXT('Affina')); b.type = 'button'; b.onclick = function () { go(i.value); }; i.onkeydown = function (e) { if (e.key === 'Enter') go(i.value); };
+  r.appendChild(i); r.appendChild(b); c.appendChild(r);
+  return c;
+}
+var xplAnsShown = '';
+// 💞 «mettetevi d'accordo»: a uno piace una cosa, all'altro un'altra → posti che vanno bene a tutti e due
+function accordoForm() {
+  var F = el('div', 'ogf acc'); F.appendChild(el('h3', null, '💞 ' + LXT('Mettetevi d’accordo')));
+  F.appendChild(el('p', 'refn', LXT('Scrivete cosa piace a ciascuno: Reelta cerca i posti che vanno bene a tutti e due.')));
+  var kind = 'cibo', bud = '';
+  var kw = el('div', 'xex'); [['cibo', '🍽️ Dove mangiare'], ['fare', '🎟️ Cosa fare']].forEach(function (t, ix) { var b = el('button', 'chip', LXT(t[1])); b.type = 'button'; b.setAttribute('aria-pressed', String(ix === 0)); b.onclick = function () { kind = t[0]; kw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; kw.appendChild(b); }); F.appendChild(kw);
+  var a = el('input'), b2 = el('input'); a.type = b2.type = 'text'; a.maxLength = b2.maxLength = 25; a.id = 'accA'; b2.id = 'accB'; a.placeholder = LXT('A me piace… (es. sushi)'); b2.placeholder = LXT('All’altra persona piace… (es. pizza)'); F.appendChild(a); F.appendChild(b2);
+  var bw = el('div', 'xex'); ['£', '££', '£££'].forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.onclick = function () { bud = bud === t ? '' : t; bw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === bud)); }); }; bw.appendChild(b); }); F.appendChild(bw);
+  var go = withIco(el('button', 'btn wide', ''), 'search', LXT('Trova posti per tutti e due')); go.type = 'button'; go.id = 'accGo';
+  go.onclick = function () { var x = clean(a.value, 25), y = clean(b2.value, 25); if (!x || !y) { (x ? b2 : a).focus(); return; } var q = (kind === 'cibo' ? LXT('Dove mangiare') : LXT('Cosa fare')) + ': ' + x + ' + ' + y + ' ' + LXT('insieme'); if (kind === 'cibo' || kind === 'fare') q = inspCity(q); track('cerca-accordo'); xplAuto = true; xplAns = bud ? LXT('budget') + ' ' + bud : '-'; inspLoad(clean(q, 80), true); };
+  F.appendChild(go); return F;
+}
+// ⚙️ i tuoi gusti: restano sul telefono e accompagnano ogni ricerca (così l'app non chiede ogni volta)
+function gustiGet() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gusti') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function gustiPref() { var g = gustiGet(), L = []; if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); return clean(L.join('; '), 100); }
+function gustiForm() {
+  var g = gustiGet(), F = el('div', 'ogf gst'); F.appendChild(el('h3', null, '⚙️ ' + LXT('I tuoi gusti')));
+  F.appendChild(el('p', 'refn', LXT('Restano solo su questo telefono. Reelta li usa per scegliere i risultati, così non ti chiede ogni volta.')));
+  var bw = el('div', 'xex'); ['£', '££', '£££'].forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(g.b === t)); b.onclick = function () { g.b = g.b === t ? '' : t; bw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === g.b)); }); }; bw.appendChild(b); });
+  F.appendChild(el('label', 'gsl', LXT('Budget di solito'))); F.appendChild(bw);
+  var mk = function (key, lab, ph) { F.appendChild(el('label', 'gsl', LXT(lab))); var i = el('input'); i.type = 'text'; i.maxLength = 30; i.id = 'gs_' + key; i.placeholder = LXT(ph); i.value = g[key] || ''; F.appendChild(i); return i; };
+  var d = mk('d', 'Cosa non mangiate o preferite', 'es. vegetariani, niente pesce'), k = mk('k', 'Bimbi (età)', 'es. 9 e 10 anni'), z = mk('z', 'Zona preferita', 'es. Soho, Clapham');
+  var sv = el('button', 'btn wide', '✓ ' + LXT('Salva')); sv.type = 'button'; sv.id = 'gsSave';
+  sv.onclick = function () { g.d = clean(d.value, 30); g.k = clean(k.value, 30); g.z = clean(z.value, 30); try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Salvato'); };
+  F.appendChild(sv); return F;
+}
 function cmpCard(m, k, vu) {
   var c = el('div', 'ogf cmpc'); c.appendChild(el('h3', null, '⚖️ ' + LXT('Confronto rapido')));
   (m.rows || []).forEach(function (r) {
@@ -433,11 +478,13 @@ function cmpCard(m, k, vu) {
     var place = k === 'cibo' || k === 'viaggio' || k === 'esperienza';
     if (place && r.a) row.appendChild(el('div', 'cmpo', '📍 ' + r.a));
     if (r.pro) row.appendChild(el('div', 'cmpo', '👍 ' + r.pro)); if (r.con) row.appendChild(el('div', 'cmpo', '👎 ' + r.con));
-    var a = actForK(k || 'compra', place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : r.n); if (a) { var l = el('a', 'lnk', LXT(a.t) + ' ↗'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; l.onclick = function () { track('cerca-confronto-link'); }; row.appendChild(l); }
+    var a = actForK(k || 'compra', place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : r.n); var rb = el('div', 'cmpb'); if (a) { var l = el('a', 'lnk', LXT(a.t) + ' ↗'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; l.onclick = function () { track('cerca-confronto-link'); }; rb.appendChild(l); }
+    rb.appendChild(planBtn({ k: k === 'come' ? 'altro' : k, p: r.n, o: [r.a, r.p, r.pro].filter(Boolean).join(' · '), q: place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : '' })); row.appendChild(rb);
     c.appendChild(row);
   });
   if (m.tip) c.appendChild(el('p', 'refn', '💡 ' + m.tip));
   c.appendChild(el('p', 'refn cmpn', LXT(k === 'cibo' || k === 'viaggio' || k === 'esperienza' ? 'Riassunto dell’AI dai video: prezzi e indirizzi sono indicativi, controllali sulla mappa prima di andare.' : 'Riassunto dell’AI dai video: controlla prezzo e dettagli prima di comprare.')));
+  if (circleSize() >= 2 && (m.rows || []).length >= 2) { var vt = el('button', 'btn wide', '🗳️ ' + LXT('Votate insieme')); vt.type = 'button'; vt.id = 'cmpVote'; vt.onclick = function () { if (vt.dataset.done) { showPane('ideas'); return; } (m.rows || []).slice(0, 4).forEach(function (r) { var pl = k === 'cibo' || k === 'viaggio' || k === 'esperienza'; xPlan({ k: k === 'come' ? 'altro' : k, p: r.n, o: [r.a, r.p, r.pro].filter(Boolean).join(' · '), q: pl ? [r.n, r.a, m.city].filter(Boolean).join(' ') : '', vote: false }); }); vt.dataset.done = '1'; vt.textContent = '✓ ' + LXT('Sono in Piani: votate sì o passo, dove siete d’accordo si fa'); }; c.appendChild(vt); }
   if (vu) { var sh = withIco(el('button', 'btn-o wide', ''), 'heart', LXT('Decidete insieme: mandalo')); sh.type = 'button'; sh.onclick = function () { var txt = '⚖️ ' + (m.rows || []).map(function (r) { return r.n + (r.p ? ' (' + r.p + ')' : ''); }).join(' · '); postAll(vu, txt.slice(0, 280)); sh.textContent = '✓ ' + LXT('Mandato'); sh.disabled = true; track('cerca-confronto-manda'); }; c.appendChild(sh); }
   return c;
 }

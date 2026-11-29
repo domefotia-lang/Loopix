@@ -695,3 +695,13 @@ body.ctyp .tipb{display:none!important}
 .xsl{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:auto 0;padding:0 5px;font-size:11px;font-weight:700;line-height:1.2;text-align:center;align-self:center;max-height:28px}
 .xsc:not(.new) .xsb::after{content:'';position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#16151A;opacity:.85}
 .xsc:active{transform:translate(2px,2px) rotate(0);filter:drop-shadow(1px 1px 0 #16151A)}
+
+/* 📅 Facciamolo · 🎛️ Affina · 💞 D'accordo · ⚙️ Gusti */
+.cmpb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:6px}
+.xpb{min-height:38px;padding:6px 14px;font-size:14px;border-radius:999px;width:auto}
+.insc .xpb{margin-top:8px;width:100%}
+.afn .xex{margin:8px 0}
+.afr{display:flex;gap:8px;align-items:center}.afr input{flex:1;min-width:0;min-height:44px}.afr .btn{width:auto;min-height:44px;padding:0 16px}
+.acc input,.gst input{width:100%;min-height:46px;margin:6px 0}
+.gsl{display:block;font-size:13px;font-weight:700;margin:12px 0 2px;opacity:.85}
+.xex2{margin-top:-2px}
