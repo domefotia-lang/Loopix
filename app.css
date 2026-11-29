@@ -740,3 +740,14 @@ body.ctyp .tipb{display:none!important}
 
 .libs{display:flex;gap:8px;align-items:center}.libs input{flex:1;min-width:0}.libsb{flex:none;width:auto;min-height:42px;padding:0 14px;border-radius:999px;white-space:nowrap}
 .srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}.srt{flex:1 1 100%;font-size:14px;font-weight:600}
+
+/* pagina Cerca più ariosa: una fila sola di scorciatoie; «Oggi» compatto con il pulsante sempre a portata */
+.xone{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-top:4px}.xone::-webkit-scrollbar{display:none}.xone .chip{flex:none}.xone .chip.on{background:var(--a,#4F46E5);color:#fff}
+.ogf .ogc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ogf .ogc::-webkit-scrollbar{display:none}.ogf .ogc .chip{flex:none}
+.ogf .ogr{margin-top:8px}.ogf>.btn{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
+/* Piani vuoti: i 4 passi sono una mini-guida (una card sola, numerata e collegata), non pulsanti */
+.iempty ol.isteps{counter-reset:st;gap:0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:8px 14px}
+.iempty ol.isteps li{counter-increment:st;position:relative;background:none;border:0;border-radius:0;padding:10px 0 10px 40px;font-size:15.5px}
+.iempty ol.isteps li::before{content:counter(st);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;background:var(--a,#4F46E5);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:1}
+.iempty ol.isteps li:not(:last-child)::after{content:'';position:absolute;left:12px;top:36px;bottom:-9px;width:2px;background:var(--line,rgba(0,0,0,.15))}

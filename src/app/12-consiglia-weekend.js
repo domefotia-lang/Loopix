@@ -236,6 +236,7 @@ function remSync() {
 setTimeout(function () { try { remSync(); } catch (e) {} }, 5000);
 function renderIdeas() {
   try { dwDot(); } catch (e) {}
+  try { $('inew').hidden = !ideas.length; } catch (e) {} // con la pagina vuota resta solo «+ Crea un piano» in basso
   renderNov();
   // due viste sole: i piani da fare (divisi per «a che punto siamo») e quelli fatti
   if (ifilter !== 'fatte') ifilter = 'tutte';
@@ -568,14 +569,14 @@ function starterAuto() { try { if (window.LX_NOSTART) return; if (!get('starter'
 setTimeout(starterAuto, 3500);
 function ideaGuide() {
   var g = el('div', 'iempty');
-  if (starterOn()) { var sb = el('button', 'aibtn love'); sb.type = 'button'; sb.appendChild(el('b', null, '💞 ' + LXT('Il vostro primo piano in 60 secondi'))); sb.appendChild(el('span', null, LXT('5 idee vere vicino a voi: 👍 o 👎. Dove siete d’accordo, nasce il piano.'))); sb.onclick = starterOpen; g.appendChild(sb); }
+  if (starterOn()) { var sb = el('button', 'aibtn love'); sb.type = 'button'; sb.appendChild(el('b', null, '💞 ' + LXT('Il vostro primo piano in 60 secondi') + ' →')); sb.appendChild(el('span', null, LXT('5 idee vere vicino a voi: 👍 o 👎. Dove siete d’accordo, nasce il piano.'))); sb.onclick = starterOpen; g.appendChild(sb); }
   g.appendChild(el('h3', null, 'Dai Reel ai piani'));
-  var ol = el('ol'); ['🎬 Vedete un Reel che vi piace', '✨ Toccate Piano sotto il video', '💘 Dite sì o passo: se piace a entrambi, si fa', '📅 Scegliete la data e mettetela in calendario'].forEach(function (t) { ol.appendChild(el('li', null, t)); }); g.appendChild(ol);
+  var ol = el('ol', 'isteps'); ['🎬 Vedete un Reel che vi piace', '✨ Toccate Piano sotto il video', '💘 Dite sì o passo: se piace a entrambi, si fa', '📅 Scegliete la data e mettetela in calendario'].forEach(function (t) { ol.appendChild(el('li', null, t)); }); g.appendChild(ol);
   var ex = el('div', 'card idea ex'); ex.appendChild(el('span', 'tag', 'ESEMPIO'));
   ex.appendChild(el('div', 'k', KINDS.viaggio)); ex.appendChild(el('h3', null, 'Weekend a Lisbona'));
   var ac = el('div', 'acts'); ['👍 2', '📍 Mappa', '✈️ Voli', '🏨 Hotel'].forEach(function (t) { ac.appendChild(el('span', 'r-btn', t)); }); ex.appendChild(ac);
   ex.setAttribute('aria-label', 'Esempio di piano'); g.appendChild(ex);
-  var r2 = el('div', 'row2'), a = el('button', 'btn', '▶ Vai ai Reel'), b = el('button', 'btn-o', '+ Crea un piano');
+  var r2 = el('div', 'row2'), a = el('button', 'btn', '▶ ' + LXT('Apri Insieme')), b = el('button', 'btn-o', '+ Crea un piano');
   a.onclick = function () { showPane('main'); }; b.onclick = function () { openIdea(); };
   r2.appendChild(a); r2.appendChild(b); g.appendChild(r2);
   return g;

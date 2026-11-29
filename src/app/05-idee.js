@@ -319,10 +319,16 @@ function xplBuild() {
   if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Idee per chi vuoi e una lista da fare in famiglia, così nessuno compra due volte.'))); xb.onclick = rgXmas; C.appendChild(xb); }
   // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
-  var ex = el('div', 'xex'); [['🎁', 'Un regalo'], ['🍽️', 'Dove mangiare'], ['🎟️', 'Cosa fare questo weekend'], ['🛒', 'Qualcosa da comprare']].forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; b.onclick = function () { track('cerca-esempio'); if (t[1] === 'Un regalo' && giftXmas()) { rgXmas(); return; } go(LXT(t[1])); }; ex.appendChild(b); }); C.appendChild(ex);
-  var ex2 = el('div', 'xex xex2'); [['💞', 'Mettetevi d’accordo', '§accordo'], ['⚙️', 'I tuoi gusti', '§gusti']].forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; b.id = t[2] === '§accordo' ? 'xAcc' : 'xGst'; b.onclick = function () { inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }; ex2.appendChild(b); }); C.appendChild(ex2);
+  // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
+  var ex = el('div', 'xex xone'); ex.id = 'xOne';
+  var P = [['🗓️', 'Oggi', '§oggi'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['⚙️', 'I tuoi gusti', '§gusti']];
+  if (!giftXmas()) P.splice(1, 0, ['🎁', 'Un regalo', '']);
+  P.forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; if (t[2] === '§accordo') b.id = 'xAcc'; if (t[2] === '§gusti') b.id = 'xGst'; if (t[2]) b.dataset.q = t[2];
+    b.onclick = function () { track('cerca-esempio'); if (!t[2]) { go(LXT(t[1])); return; } ex.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
+    ex.appendChild(b); });
+  C.appendChild(ex);
   var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
-  C.appendChild(tp);
+  tp.hidden = true; C.appendChild(tp);
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
   C.appendChild(el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'));
   var T = INSP_T[window.LX_LANG] || INSP_T.it;

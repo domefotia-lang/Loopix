@@ -20,7 +20,7 @@ function titoBar() {
   var q = $('inspQ'); if (!q) return; var bar = q.parentNode, ico = bar && bar.firstChild; if (!ico) return;
   var on = titoOn(), isT = ico.classList && ico.classList.contains('tito');
   if (on && !isT) bar.replaceChild(titoSvg('tbar'), ico); else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
-  q.placeholder = on ? LXT('Chiedi a Tito…') : LXT('Cosa cerchi?');
+  q.placeholder = on ? LXT('Chiedi a Tito: posti, regali, piani…') : LXT('Cosa cerchi?');
 }
 // il fumetto: uno alla volta, sopra le schede, si chiude con un tocco
 var titoT = 0, titoLast = 0;
