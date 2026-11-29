@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v236', errLog = [];
+var APP_VER = 'v237', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -250,6 +250,9 @@ function mediaRaw(r, pl) {
     var ov = el('a', 'ovl'); ov.href = r.u; ov.target = '_blank'; ov.rel = 'noopener noreferrer'; ov.setAttribute('aria-label', 'Apri il video originale');
     ov.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
     ov.appendChild(document.createTextNode('Apri')); wrap.appendChild(ov);
+    // TikTok, la prima volta su un telefono, chiede il permesso dei cookie dentro il video (in UK ed Europa è obbligatorio, noi non possiamo toglierlo): diciamo cosa toccare
+    var ttk = false; try { ttk = localStorage.getItem('loopix3:ttck') !== '1'; } catch (e) {}
+    if (pl && fr.className === 'tt' && ttk) { var th = el('div', 'tthint'); th.appendChild(el('span', null, LXT('TikTok chiede una volta il permesso per i cookie: tocca «Decline optional cookies» (rifiuta i facoltativi) e il video parte.'))); var tx = el('button', null, '✕'); tx.type = 'button'; tx.setAttribute('aria-label', LXT('Chiudi')); tx.onclick = function (e) { e.stopPropagation(); try { localStorage.setItem('loopix3:ttck', '1'); } catch (x) {} th.remove(); }; th.appendChild(tx); wrap.appendChild(th); }
     // Instagram a volte non lascia guardare il Reel fuori da Instagram («Watch on Instagram»): lo diciamo chiaro e diamo la strada
     if (/instagram\.com\/p\//.test(src)) {
       wrap.classList.add('igw');
