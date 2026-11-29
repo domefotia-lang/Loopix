@@ -3,7 +3,9 @@
    nel lettore: ← → Reel dopo / prima, ↓ chiude. (Sopra il video i tocchi vanno al video stesso.) */
 var TABS = ['xpl', 'main', 'ideas', 'chat'];
 function curPane() { var p = document.querySelector('.pane.show'); return p ? p.id : ''; }
-function gestOk(t) { return !document.querySelector('.mod.open,#dw.open') && !(t && t.closest && t.closest('input,textarea,select,.fview,.retr,#decC')); }
+// dentro una fila che scorre di lato (storie, esempi, schermate): lo scorrimento è suo, non cambia scheda
+function inHScroll(t) { for (var e = t; e && e !== document.body && e.nodeType === 1; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2) { var o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
+function gestOk(t) { return !document.querySelector('.mod.open,#dw.open') && !(t && t.closest && t.closest('input,textarea,select,.fview,.retr,#decC')) && !inHScroll(t); }
 // ☰ menu laterale: le cose che si usano ogni tanto. Quelle di tutti i giorni restano nelle schede in basso.
 function dwNews() {
   var n = { keep: 0, pin: 0, dec: 0 };
@@ -137,7 +139,7 @@ function reelMenu(r) {
     if (bm) { bm.classList.remove('swp'); bm.style.transform = ''; if (Math.abs(dx) > Math.abs(dy) * 1.5 && Math.abs(dx) > 20) { if (dx > 55) startReply(bm.dataset.id); return; } }
     var horiz = Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && dt < 700;
     if ($('dw').classList.contains('open')) { if (horiz && dx < 0) dwClose(); return; }
-    if (horiz && dx > 0 && x0 < 28 && curPane() !== 'pl' && curPane() !== 'setup' && !document.querySelector('.mod.open')) { dwOpen(); return; }
+    if (horiz && dx > 0 && x0 < 28 && !inHScroll(t) && curPane() !== 'pl' && curPane() !== 'setup' && !document.querySelector('.mod.open')) { dwOpen(); return; }
     if (!gestOk(t)) return;
     var pane = curPane();
     // sul Reel nel feed: verso sinistra = ✨ Piano; sopra i video niente cambio di scheda per sbaglio
