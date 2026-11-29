@@ -61,7 +61,7 @@ function regLabel() {
 /* ---- modalità sviluppatore (chiave firmata) e beta su invito ---- */
 var BETA_CHIUSA = false;          // true = solo lo sviluppatore crea cerchi; gli altri entrano con un invito
 var BIG_MAX = 10;                 // persone in un "Gruppo grande" (solo sviluppatore)
-var DEV_PUB = { kty: 'EC', crv: 'P-256', x: 'tpTFlyJrTobDI6bpVw9hhnqjNoMqhQQ6FsLvQ4WsSvI', y: 'uHJoIFyyxZBnbfoVqNELDyg4clgRrX12LeQQgCk-zfY', ext: true };
+var DEV_PUB = { kty: 'EC', crv: 'P-256', x: 'KHynf84-0bAP6hdZ-bah1tb1YVeeXpYsyViSbOfEn5s', y: '6MMUyZL5OEqqPiYQs80Ux_lYZqFg14hvg9elNOuwFfA', ext: true };
 var isDev = false;
 function b64u(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var b = atob(t), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 function checkDev(tok) {
