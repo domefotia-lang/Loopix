@@ -329,6 +329,7 @@ function xplBuild() {
   P.forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; if (t[2] === '§accordo') b.id = 'xAcc'; if (t[2] === '§gusti') b.id = 'xGst'; if (t[2]) b.dataset.q = t[2];
     b.onclick = function () { track('cerca-esempio'); if (!t[2]) { go(LXT(t[1])); return; } ex.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
     ex.appendChild(b); });
+  ex.addEventListener('scroll', function () { ex.classList.toggle('fine', ex.scrollLeft + ex.clientWidth >= ex.scrollWidth - 4); }, { passive: true });
   C.appendChild(ex);
   var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
   tp.hidden = true; C.appendChild(tp);
@@ -339,6 +340,8 @@ function xplBuild() {
   var ob = el('button', 'chip', '🗓️ ' + (window.LX_T || String)('Oggi')); ob.type = 'button'; ob.dataset.q = '§oggi'; ob.onclick = function () { inspLoad('§oggi'); }; tp.appendChild(ob);
   var gb = el('button', 'chip', '🎁 ' + (window.LX_T || String)('Regali')); gb.type = 'button'; gb.dataset.q = '§regali'; gb.onclick = function () { inspLoad('§regali'); }; tp.appendChild(gb);
   var pb = el('button', 'chip', '📍 ' + (window.LX_T || String)('Idee in città')); pb.type = 'button'; pb.dataset.q = '§pack'; pb.onclick = function () { inspLoad('§pack'); }; tp.appendChild(pb);
+  // la sfumatura a destra dice «continua»: sparisce quando sei arrivato in fondo
+  tp.addEventListener('scroll', function () { tp.classList.toggle('fine', tp.scrollLeft + tp.clientWidth >= tp.scrollWidth - 4); }, { passive: true });
   T.forEach(function (t, i) { if (INSP_QEN[i] === 'gift ideas') return; var b = el('button', 'chip', t); b.type = 'button'; b.dataset.q = t; b.onclick = function () { inspLoad(t, i === 0 || i === 1 || i === 3, INSP_QEN[i]); }; tp.appendChild(b); });
 }
 // quando le nostre ricerche finiscono: la stessa ricerca, già scritta, nelle app dei video (risultati veri, nessun limite)

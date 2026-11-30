@@ -992,3 +992,27 @@ body.ctyp .tipb{display:none!important}
 .tito .tconf{animation:tconf 2.4s ease-in-out infinite;transform-origin:50% 0}
 @keyframes tconf{50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.tito .tconf{animation:none}}
+/* 🏷️ le «pillole» diventano adesivi: bordo, ombra piena e si schiacciano al tocco (stessa famiglia dei biglietti) */
+.chip{border:1.5px solid rgba(255,255,255,.26);box-shadow:2px 3px 0 rgba(0,0,0,.6);transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.chip:active{transform:translate(2px,3px);box-shadow:0 0 0 rgba(0,0,0,.6)}
+.chip[aria-pressed="true"],.xone .chip.on,.lbar .chip[aria-pressed="true"]{border:1.5px solid #16151A;box-shadow:2px 3px 0 #000}
+.light .chip{border:1.5px solid #16151A;box-shadow:2px 3px 0 #16151A;background:#fff}
+.light .chip[aria-pressed="true"]{box-shadow:2px 3px 0 #16151A}
+/* in Cerca le scorciatoie hanno ognuna il suo colore, un po' storte come adesivi attaccati a mano */
+#inspT,#xOne{padding:2px 2px 8px;gap:9px;-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}
+#inspT.fine,#xOne.fine{-webkit-mask-image:none;mask-image:none}
+#inspT .chip,#xOne .chip{--c:#FF8A5B;background:var(--c)!important;color:#16151A!important;border:2px solid #16151A!important;box-shadow:2px 3px 0 #000!important;font-weight:800;font-size:14px;padding:0 13px;min-height:38px;transform:rotate(var(--r,0deg))}
+#inspT .chip:active,#xOne .chip:active{transform:translate(2px,3px) rotate(var(--r,0deg));box-shadow:0 0 0 #000!important}
+#inspT .chip:nth-child(5n+1),#xOne .chip:nth-child(5n+1){--c:#FFB23F;--r:-1.5deg}
+#inspT .chip:nth-child(5n+2),#xOne .chip:nth-child(5n+2){--c:#FF7A66;--r:1deg}
+#inspT .chip:nth-child(5n+3),#xOne .chip:nth-child(5n+3){--c:#A99BFF;--r:-1deg}
+#inspT .chip:nth-child(5n+4),#xOne .chip:nth-child(5n+4){--c:#5FD3C6;--r:1.5deg}
+#inspT .chip:nth-child(5n+5),#xOne .chip:nth-child(5n+5){--c:#FF9BC4;--r:-.5deg}
+#inspT .chip[aria-pressed="true"],#xOne .chip[aria-pressed="true"]{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.chip,#inspT .chip,#xOne .chip{transition:none}}
+#xOne{margin-top:2px}#xOne .chip.on{outline:2px solid var(--t,#fff);outline-offset:2px}
+/* i «ponti» (Libreria ↔ Tito): un tagliando tratteggiato, non un rettangolo grigio */
+.lnk.xbridge{display:inline-block;width:auto;max-width:100%;background:transparent!important;border:1.5px dashed var(--line,rgba(255,255,255,.3))!important;border-radius:999px;padding:7px 14px;color:var(--t);box-shadow:none;font-size:14px;font-weight:700;line-height:1.3;white-space:normal;text-align:left}
+.light .lnk.xbridge{border-color:rgba(22,21,26,.35)!important}
+.lnk.xbridge:active{background:rgba(255,255,255,.06)!important}
+#xOne{margin-top:12px!important}
