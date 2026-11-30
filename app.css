@@ -791,3 +791,18 @@ body.ctyp .tipb{display:none!important}
 .scpb2{display:block;width:100%;text-align:left;margin:6px 0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line,rgba(0,0,0,.15));background:var(--s1,#fff);color:inherit;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
 .scpb2[aria-pressed="true"]{border-color:var(--spec,#FF5A3C);box-shadow:0 0 0 2px var(--spec,#FF5A3C) inset}
 .etipv{margin:0 0 8px}
+
+/* Tito «Aiuto» in ogni pagina */
+.thelp{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:3px 11px 3px 4px;border-radius:99px;border:1.5px solid var(--ac,#ff5a36);background:var(--bg2,#fff);color:inherit;font:600 13px/1 inherit;cursor:pointer;position:relative;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.thelp .tmini{width:24px;height:24px}
+.thelp .thd{display:none;position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:#ff3b30;border:2px solid var(--bg,#fff)}
+.thelp.dot .thd{display:block}
+.thelp[hidden]{display:none}
+.head .thelp{margin-left:8px}
+.xhero .thelp{margin-top:8px;min-height:30px;font-size:12.5px}
+.thp .tht{display:block;font-size:16px;margin-bottom:4px}
+.thp .thl{margin:8px 0 10px;padding-left:18px;font-size:14px;line-height:1.4}
+.thp .thl li{margin:4px 0}
+.thelp.nudge{animation:thn 2.4s ease-in-out 3}
+@keyframes thn{0%,100%{box-shadow:0 2px 0 rgba(0,0,0,.08)}50%{box-shadow:0 0 0 6px rgba(255,90,54,.25)}}
+@media (prefers-reduced-motion:reduce){.thelp.nudge{animation:none}}

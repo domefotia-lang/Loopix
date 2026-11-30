@@ -288,6 +288,7 @@ function render() {
   if (fview.indexOf('l:') === 0 && !shv.some(function (x) { return 'l:' + x.id === fview; })) fview = 'all';
   if (feed.length) {
     var fv = el('div', 'fview lbar'); fv.id = 'libBar';
+    try { if (titoOn()) fv.appendChild(titoHelpBtn('main')); } catch (e) {}
     var lb = el('button', 'chip libb', '📚 ' + LXT('Libreria')); lb.type = 'button'; lb.id = 'libOpen'; lb.onclick = function () { libOpen(vis0, function (v) { fview = v; render(); }); }; fv.appendChild(lb);
     var F = [['all', LXT('Tutti')]];
     if (fview === 'keep') F.push(['keep', '🔖 ' + LXT('Tenuti') + ' · ' + nk + ' ✕']);

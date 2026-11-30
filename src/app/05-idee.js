@@ -285,7 +285,7 @@ var STORIE = [
 function storieOggi() {
   var d = new Date(window.LX_NOW || Date.now()), m = d.getMonth(), g = d.getDate(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5), wd = (day + 4) % 7;
   var top = [], rest = [];
-  STORIE.forEach(function (t) { if (t[5]) { if (t[5](m, g)) top.push(t); return; } if (t[6] === wd || (t[6] === 5 && wd === 6)) top.push(t); else rest.push(t); });
+  STORIE.forEach(function (t) { if (t[5]) { if (t[5](m, g)) top.push(t); return; } if (t[6] === wd || (t[6] === 5 && wd === 6)) top.push(t); else if (t[0] === 'domenica' && wd >= 1 && wd <= 4) return; /* il pranzo della domenica solo da venerdì a domenica */ else rest.push(t); });
   // ogni giorno un ordine diverso (sempre lo stesso per tutto il giorno)
   rest.sort(function (a, b) { var h = function (t) { var x = day * 31; for (var i = 0; i < t[0].length; i++) x = (x * 33 + t[0].charCodeAt(i)) % 9973; return x; }; return h(a) - h(b); });
   return top.concat(rest).slice(0, 8);
@@ -308,6 +308,7 @@ function xplBuild() {
   var C = $('inspM'); if (!C || C.children.length) return;
   // 🔍 «Chiedi. Guarda. Compra.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
   var hero = el('div', 'xhero'); hero.appendChild(el('h2', 'xh1', LXT('Chiedi. Guarda. Compra.'))); hero.appendChild(el('p', 'refn', LXT('Scrivi cosa ti serve: ti mostro i video veri, e da lì compri o prenoti con un tocco.'))); C.appendChild(hero);
+  try { if (titoOn()) hero.appendChild(titoHelpBtn('xpl')); } catch (e) {}
   var tp = el('div', 'fview'); tp.id = 'inspT';
   var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 60; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
   var qb = el('button', 'btn', ''); qb.type = 'button'; qb.setAttribute('aria-label', LXT('Cerca')); qb.appendChild(icoEl('search'));

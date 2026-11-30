@@ -232,7 +232,8 @@ function showPane(id) {
   if (id !== 'pl' && $('pl').classList.contains('show')) { try { pzQuiet = Date.now(); } catch (e) {} pauseIn($('st')); }
   if (id !== 'chat') pauseIn($('chat'));
   if (id === 'style') try { trUI(); } catch (e) {}
-  if (id === 'ideas') setTimeout(function () { try { starterAuto(); } catch (e) {} }, 700); // «primo piano in 60 secondi»: quando entri in Piani
+  if (id === 'ideas') setTimeout(function () { try { starterAuto(); } catch (e) {} }, 700);
+  try { titoHelpMount(); } catch (e) {} // «primo piano in 60 secondi»: quando entri in Piani
   if (id !== 'main') stopFeed();
   ['setup', 'main', 'pl', 'xpl', 'ideas', 'circle', 'style', 'prof', 'chat'].forEach(function (p) { $(p).classList.toggle('show', p === id); });
   var on = id !== 'setup' && id !== 'pl';
