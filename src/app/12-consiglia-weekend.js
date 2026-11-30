@@ -6,10 +6,19 @@ function refCode() {
     var A = 'ABCDEFGHJKMNPQRSTVWXYZ23456789', u = crypto.getRandomValues(new Uint8Array(6)); c = 'R-'; for (var i = 0; i < 6; i++) c += A.charAt(u[i] % A.length);
     localStorage.setItem(LSG + 'ref', c); return c; } catch (e) { return ''; }
 }
+// «Consiglia Reelta»: prima si sceglie la lingua di chi lo riceve (testo, pagina e anteprima di WhatsApp nella stessa lingua)
 function recommend() {
-  var c = refCode(), url = homeUrl() + 'scopri.html' + (c ? '?r=' + c : '');
-  var txt = (window.LX_T || String)('Ti consiglio Reelta: chiedi cosa comprare, dove mangiare o cosa fare e ti mostra video veri, poi decidete insieme. Senza account: ') + url;
-  track('consiglia');
+  $('actT').textContent = '🌍 ' + LXT('In che lingua lo mandi?'); $('actP').textContent = LXT('Il messaggio e l’anteprima arrivano in questa lingua.');
+  var B = $('actB'); B.textContent = ''; var w = el('div', 'ogc');
+  [['it', '🇮🇹 Italiano'], ['en', '🇬🇧 English'], ['es', '🇪🇸 Español']].forEach(function (x) { var b = el('button', 'chip', x[1]); b.type = 'button'; b.dataset.l = x[0]; b.setAttribute('aria-pressed', String(invLang() === x[0])); b.onclick = function () { $('actM').classList.remove('open'); recommendGo(x[0]); }; w.appendChild(b); });
+  B.appendChild(w); $('actX').onclick = function () { $('actM').classList.remove('open'); }; $('actM').classList.add('open');
+}
+function recommendGo(lg) {
+  try { lsSet(LSG + 'invLang', lg); } catch (e) {}
+  var c = refCode(), url = homeUrl() + 'scopri' + (lg === 'en' || lg === 'es' ? '-' + lg : '') + '.html' + (c ? '?r=' + c : '');
+  var T = lg === 'it' ? String : (window.LX_TL ? function (x) { return window.LX_TL(x, lg); } : (window.LX_T || String));
+  var txt = T('Ti consiglio Reelta: chiedi cosa comprare, dove mangiare o cosa fare e ti mostra video veri, poi decidete insieme. Senza account: ') + url;
+  track('consiglia-' + lg);
   if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
 }
