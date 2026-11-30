@@ -135,7 +135,7 @@ function rgShop(v, reg) {
 function rgList() { return get('regaliS', []); }
 function rgSaved(L) {
   var old = $('rgS'); if (old) old.remove(); var S = rgList(); if (!S.length) return;
-  var B = el('div', 'ogf'); B.id = 'rgS'; B.appendChild(el('h3', null, '⭐ ' + LXT('I regali che hai salvato')));
+  var B = el('div', 'ogf'); B.id = 'rgS'; B.appendChild(el('h3', null, '🤫 ' + LXT('I tuoi regali segreti (li vedi solo tu)')));
   B.appendChild(el('p', 'refn', LXT('Li vedi solo tu, su questo telefono.')));
   S.forEach(function (v) {
     var r = el('div', 'rgrow'), a = document.createElement('a'), sh = rgShop(v, rgReg()); a.href = sh.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (v.k === 'experience' ? '🎟️ ' : '🎁 ') + v.n + (v.p ? ' · ' + v.p : '') + ' ↗'; r.appendChild(a);
@@ -168,7 +168,7 @@ function giftAdd(pre) {
 function rgShared(L) {
   var old = $('rgL'), B = el('div', 'ogf'); B.id = 'rgL';
   B.appendChild(el('h3', null, '🎁 ' + LXT('La lista regali del cerchio')));
-  B.appendChild(el('p', 'refn', gifts.length ? LXT('La vedete tutti: chi compra segna ✓, così nessuno lo prende due volte.') : LXT('Tieni premuto un Reel → «Nella lista regali», oppure aggiungilo qui. La vedete tutti.')));
+  B.appendChild(el('p', 'refn', gifts.length ? LXT('Lista condivisa nel cerchio: chi compra segna ✓ e gli altri lo vedono, così niente doppioni. Puoi mandarla anche a nonni e parenti: loro ti rispondono su cosa prendono.') : LXT('Tieni premuto un Reel → «Nella lista regali», oppure aggiungilo qui. La vedete tutti.')));
   GPER.forEach(function (g) {
     var G = gifts.filter(function (x) { return x.per === g[0]; }); if (!G.length) return;
     B.appendChild(el('div', 'gph', g[1] + ' ' + LXT(g[2])));
@@ -243,8 +243,8 @@ function rgRun(p, F) {
       var gp = { bimbi: 'bimbi', casa: 'casa', noi: 'noi', amici: 'amici' }[p.per];
       if (gp) { var inL = gifts.some(function (z) { return z.t === clean(v.n, 80); }), gl = el('button', inL ? 'btn-o wide' : 'btn wide', inL ? '✓ ' + LXT('Nella lista regali') : '🎁 ' + LXT('Nella lista regali del cerchio')); gl.type = 'button'; gl.disabled = inL; gl.onclick = function () { giftPut(v.n, gp, ''); gl.textContent = '✓ ' + LXT('Nella lista regali'); gl.className = 'btn-o wide'; gl.disabled = true; }; card.appendChild(gl); } else {
       var saved = rgList().some(function (z) { return z.n === v.n; });
-      var sv = el('button', saved ? 'btn-o wide' : 'btn wide', saved ? '✓ ' + LXT('Salvato') : '⭐ ' + LXT('Salva (lo vedi solo tu)')); sv.type = 'button'; sv.disabled = saved;
-      sv.onclick = function () { var S = rgList().filter(function (z) { return z.n !== v.n; }); S.unshift({ n: v.n, k: v.k, p: v.p, s: v.s }); put('regaliS', S.slice(0, 30)); sv.textContent = '✓ ' + LXT('Salvato'); sv.className = 'btn-o wide'; sv.disabled = true; rgSaved(L); track('regali-salva'); };
+      var sv = el('button', saved ? 'btn-o wide' : 'btn wide', saved ? '✓ ' + LXT('Tenuto segreto') : '🤫 ' + LXT('Tienilo segreto (lo vedi solo tu)')); sv.type = 'button'; sv.disabled = saved;
+      sv.onclick = function () { var S = rgList().filter(function (z) { return z.n !== v.n; }); S.unshift({ n: v.n, k: v.k, p: v.p, s: v.s }); put('regaliS', S.slice(0, 30)); sv.textContent = '✓ ' + LXT('Tenuto segreto'); sv.className = 'btn-o wide'; sv.disabled = true; rgSaved(L); track('regali-segreto'); };
       card.appendChild(sv);
       }
       if (shared) {
@@ -316,7 +316,7 @@ function xplBuild() {
   var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
   setTimeout(function () { try { titoBar(); } catch (e) {} }, 0); setTimeout(function () { try { if (curPane() === 'xpl') titoWelcome(); } catch (e) {} }, 1200);
   C.appendChild(storieBar());
-  if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Idee per chi vuoi e una lista da fare in famiglia, così nessuno compra due volte.'))); xb.appendChild(el('i', 'xchev', '›')); xb.onclick = rgXmas; C.appendChild(xb); }
+  if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Idee per chi vuoi e una lista condivisa per non comprare doppioni, da girare anche a nonni e parenti.'))); xb.appendChild(el('i', 'xchev', '›')); xb.onclick = rgXmas; C.appendChild(xb); }
   // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
   // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
@@ -380,6 +380,7 @@ function inspLoad(q, loc, qx) {
     if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
     var act = x.via === 'cerca' && x.k ? actForK(x.k, x.shop, q) : inspAct(qx || q, qq);
     if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); if (!xplStory) xplAuto = false; track('cerca-confronto'); }
+    if (x.via === 'cerca' && items && items.length) try { act1(); } catch (e) {}
     if (x.via === 'cerca' && items && items.length && !xplStory) L.appendChild(refineCard(q, loc, qx, x.k));
     var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.p, p.t].filter(Boolean).join(' · ') }; };
     var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id, pp = plOf(v); return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: pp ? v.pl.n : v.t, d: pp ? pp.d.replace(/^📍 $/, '📍 ' + (city || v.ch)) : v.ch, l: pp ? pp.u : act ? act.u : loc ? gmaps(qq) : u, b: pp ? 'Mappa' : act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });

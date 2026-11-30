@@ -165,7 +165,8 @@ function instGo() {
 if (inBrowser) {
   $('iosT').querySelector('small').textContent = me && me.role !== 'host' ? 'Così ritrovi il cerchio e ricevi le notifiche.' : 'Si apre come un’app, con le notifiche.';
 }
-$('ios').hidden = !inBrowser || seenBanner;
+$('ios').hidden = !inBrowser || seenBanner || !get('act1', 0); // «Mettila sulla Home» dopo la prima azione vera (primo Reel o prima ricerca), non all'avvio
+function act1() { if (get('act1', 0)) return; put('act1', 1); try { if (inBrowser && !seenBanner && !window.__inst) $('ios').hidden = false; } catch (e) {} }
 // chi apre Reelta dal browser per la seconda volta: invito chiaro a installarla (al massimo una volta al giorno, 3 volte in tutto)
 (function () {
   if (!inBrowser || inApp || navigator.webdriver) return;

@@ -382,7 +382,7 @@ function post(u, c) {
   var r = { id: uid(8), u: url, c: clean(c, 300), n: me.name, ts: Date.now() };
   tcount('r');
   try { track('reel-' + (new URL(url).hostname.replace(/^(www|m|vm|vt)\./, '').split('.')[0] || 'altro')); } catch (e) {}
-  addReel(r, true);
+  addReel(r, true); try { act1(); } catch (e) {}
   if (me.role === 'host') cast({ t: 'reel', r: r });
   else if (hostConn && hostConn.open) { hostConn.send({ t: 'reel', r: r }); if (srvOn()) mbToHost({ t: 'reel', r: r }, null, true); }
   else if (srvOn()) { mbToHost({ t: 'reel', r: r }, function () { outbox.push(r); put('outbox', outbox); }); $('mh').textContent = 'Mandato: arriva appena l’altra persona apre Reelta.'; }

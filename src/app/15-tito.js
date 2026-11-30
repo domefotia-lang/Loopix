@@ -50,16 +50,8 @@ function titoWelcome(force) {
   if (!force && (navigator.webdriver && !window.LX_TITO)) return false;
   if (!force && !scopoGet() && !window.LX_TITO) return false; // prima la domanda «cosa vuoi fare», poi il benvenuto
   var S = titoSeen(); if (S.indexOf('tour') < 0) { S.push('tour'); try { localStorage.setItem(LSG + 'titoS', JSON.stringify(S)); } catch (e) {} }
-  var steps = [
-    LXT('Ciao, sono Tito! 🎟️ Chiedimi quello che ti serve: un regalo, dove mangiare, cosa fare stasera.'),
-    LXT('Ti mostro video veri e un confronto onesto. Con «Facciamolo» diventa un piano, con data e mappa.'),
-    LXT('Siete in due? «Mettetevi d’accordo» trova cosa piace a tutti e due. Se preferisci fare da solo, mi spegni nelle Impostazioni.')
-  ];
-  var i = 0, show = function () {
-    var last = i === steps.length - 1;
-    titoSay(steps[i], [{ t: last ? LXT('Iniziamo!') : LXT('Avanti') + ' (' + (i + 1) + '/' + steps.length + ')', f: function () { if (last) { titoHide(); track('tito-tour-fine'); var q = $('inspQ'); if (q) try { q.focus(); } catch (e) {} return; } i++; show(); } }].concat(last ? [] : [{ t: LXT('Salta'), f: function () { titoHide(); track('tito-tour-salta'); } }]));
-  };
-  show(); track('tito-tour'); return true;
+  titoSay(LXT('Ciao, sono Tito! 🎟️ Chiedimi un regalo, dove mangiare o cosa fare: ti mostro video veri e un confronto.'), [{ t: LXT('Ok'), f: function () { titoHide(); track('tito-tour-fine'); } }], 12000);
+  track('tito-tour'); return true;
 }
 // Impostazioni: Tito acceso o spento
 (function () { var t = $('titoT'); if (!t) return; t.checked = titoOn(); t.addEventListener('change', function () { titoSet(t.checked); track(t.checked ? 'tito-on' : 'tito-off'); }); })();

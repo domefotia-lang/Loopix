@@ -47,6 +47,7 @@ function etiPick(r, done) {
   var cur = etiOf(r), g = cur ? null : etiGuess(r);
   var M = el('div', 'etim'); M.id = 'etiM'; var box = el('div', 'etibx'); M.appendChild(box);
   box.appendChild(el('h3', null, '🏷️ ' + LXT('In quale scaffale lo metti?')));
+  box.appendChild(el('p', 'refn etipv', '🔒 ' + LXT('Le etichette sono visibili solo sul tuo telefono.')));
   var close = function () { M.remove(); if (done) done(); try { render(); } catch (e) {} };
   M.onclick = function (e) { if (e.target === M) close(); };
   var w = el('div', 'xex'), add = function (lab, cls) { var c = el('button', 'chip' + (cls ? ' ' + cls : ''), lab.e + ' ' + lab.n); c.type = 'button'; c.setAttribute('aria-pressed', String(!!(cur && cur.id === lab.id))); c.onclick = function () { etiSet(r.id, lab); close(); }; w.appendChild(c); };
@@ -132,7 +133,18 @@ function libOpen(vis, go) {
   add('🎬 ' + LXT('Tutti i Reel'), vis.length, 'all');
   var nk = vis.filter(function (x) { return keeps[x.id]; }).length; if (nk) add('🔖 ' + LXT('Tenuti'), nk, 'keep');
   shelvesOf(vis).forEach(function (x) { add(x.e + ' ' + x.n, x.c, 'l:' + x.id); });
+  // ⭐ quello che hai salvato da Cerca (video e regali segreti): privato, resta su questo telefono e non va al cerchio
+  var nS = 0, nG = 0; try { nS = savList().length; } catch (e) {} try { nG = rgList().length; } catch (e) {}
+  if (nS + nG) { var ds = el('button', 'libi'); ds.type = 'button'; ds.id = 'libDaCerca'; ds.appendChild(el('span', null, '⭐ ' + LXT('Da Cerca (solo tuoi)'))); ds.appendChild(el('b', null, String(nS + nG))); ds.onclick = function () { close(); showPane('xpl'); setTimeout(function () { var t = $(nS ? 'xSav' : 'rgS'); if (!t && nG) { inspLoad('§regali'); t = $('rgS'); } if (t && t.scrollIntoView) try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 250); track('libreria-dacerca'); }; L.appendChild(ds); }
   box.appendChild(L);
-  box.appendChild(el('p', 'refn', LXT('Le etichette restano solo su questo telefono. Per cambiarne una tocca «🏷️» sotto il Reel.')));
+  box.appendChild(el('p', 'refn', LXT('I Reel sono del cerchio; etichette e «Da Cerca» restano solo su questo telefono. Per cambiare un’etichetta tocca «🏷️» sotto il Reel.')))
   document.body.appendChild(M); track('libreria-apri');
 }
+
+// 🚪 la scelta iniziale sta nella schermata di ingresso (nome + cosa vuoi fare): niente finestra in più dopo
+(function () {
+  var c = $('sScC'), l = $('sScL'), g = $('go'); if (!c || !l || !g) return; var pick = 'cerca';
+  var paint = function () { c.setAttribute('aria-pressed', String(pick === 'cerca')); l.setAttribute('aria-pressed', String(pick === 'lib')); };
+  c.onclick = function () { pick = 'cerca'; paint(); }; l.onclick = function () { pick = 'lib'; paint(); };
+  g.addEventListener('click', function () { if (!clean($('nm').value, 30)) return; scopoSet(pick); track(pick === 'lib' ? 'scopo-libreria' : 'scopo-cerca'); if (navigator.webdriver && !window.LX_TITO) return; setTimeout(function () { try { if (me && me.name) showPane(pick === 'lib' ? 'main' : 'xpl'); } catch (e) {} }, 400); }, true);
+})();

@@ -14,7 +14,7 @@ function hostHi(c, d) {
         function accept() {
           var prevN = known && allowed[k] !== nm ? allowed[k] : null;
           if (prevN && people().indexOf(nm) >= 0) nm = prevN; // nome già usato da un altro: resta quello di prima
-          if (k) { if (!known) { track('ospite-accettato'); setTimeout(starterAuto, 2500); } allowed[k] = nm; put('allowed', allowed); }
+          if (k) { if (!known) { track('ospite-accettato'); } allowed[k] = nm; put('allowed', allowed); }
           if (prevN && prevN !== nm) { renameIn(prevN, nm); Object.keys(aka).forEach(function (o) { if (aka[o] === prevN) aka[o] = nm; }); aka[prevN] = nm; put('aka', aka); cast({ t: 'ren', a: prevN, b: nm }); }
           if (code && srvOn()) mbBox(me.hostId + '_' + code, 'w').then(function (b) { return mbCall({ a: 'ack', box: b, upto: 9e15 }); }).catch(function () {}); // il pacchetto di benvenuto non serve più
           c.ok = true; c.name = nm; c.k = k; if (!c.virt) conns.push(c); if (!known && srvOn()) pushSync(); ntQuietUntil = Date.now() + 3000; trillOut(c);
@@ -232,6 +232,7 @@ function showPane(id) {
   if (id !== 'pl' && $('pl').classList.contains('show')) { try { pzQuiet = Date.now(); } catch (e) {} pauseIn($('st')); }
   if (id !== 'chat') pauseIn($('chat'));
   if (id === 'style') try { trUI(); } catch (e) {}
+  if (id === 'ideas') setTimeout(function () { try { starterAuto(); } catch (e) {} }, 700); // «primo piano in 60 secondi»: quando entri in Piani
   if (id !== 'main') stopFeed();
   ['setup', 'main', 'pl', 'xpl', 'ideas', 'circle', 'style', 'prof', 'chat'].forEach(function (p) { $(p).classList.toggle('show', p === id); });
   var on = id !== 'setup' && id !== 'pl';

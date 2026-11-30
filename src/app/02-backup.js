@@ -1,5 +1,5 @@
 /* ---- copia di sicurezza (cifrata con password) ---- */
-var BK_KEYS = ['me', 'feed', 'allowed', 'ideas', 'msgs', 'gone', 'seen', 'codes', 'outbox', 'guided', 'muted', 'reps', 'ttl', 'pics', 'aka', 'mhid', 'keep', 'rhid', 'rkeep'], BK_GLOBAL = ['theme', 'big', 'mode', 'speed', 'riserv', 'nt', 'rcpt'];
+var BK_KEYS = ['me', 'feed', 'allowed', 'ideas', 'msgs', 'gone', 'seen', 'codes', 'outbox', 'guided', 'muted', 'reps', 'ttl', 'pics', 'aka', 'mhid', 'keep', 'rhid', 'rkeep', 'gifts', 'regaliS'], BK_GLOBAL = ['theme', 'big', 'mode', 'speed', 'riserv', 'nt', 'rcpt', 'etl', 'eti', 'gusti', 'salvati', 'scopo', 'tito']; // dalla v245 anche lista regali, regali segreti, etichette della libreria, gusti e salvati di Cerca
 if (window.__lxPend) {
   // il ripristino appena fatto non risulta salvato: lo riapplico (succede di rado, se il telefono ricarica troppo in fretta)
   try { if (!REG.list.some(function (x) { return localStorage.getItem(lsOf(x.id) + 'me'); })) { applyBackup(window.__lxPend); LS = lsOf(REG.active); } } catch (e) {}

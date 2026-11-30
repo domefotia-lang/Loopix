@@ -566,7 +566,7 @@ function starterOpen() {
 }
 // si apre da solo una volta, quando siete in due e non avete ancora piani
 function starterAuto() { try { if (window.LX_NOSTART) return; if (!get('starter', 0) && starterOn() && !document.querySelector('.mod.open') && !document.hidden) starterOpen(); } catch (e) {} }
-setTimeout(starterAuto, 3500);
+// si apre solo quando entrate in Piani (vedi showPane), mai all’avvio
 function ideaGuide() {
   var g = el('div', 'iempty');
   if (starterOn()) { var sb = el('button', 'aibtn love'); sb.type = 'button'; sb.appendChild(el('b', null, '💞 ' + LXT('Il vostro primo piano in 60 secondi') + ' →')); sb.appendChild(el('span', null, LXT('5 idee vere vicino a voi: 👍 o 👎. Dove siete d’accordo, nasce il piano.'))); sb.onclick = starterOpen; g.appendChild(sb); }

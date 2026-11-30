@@ -215,8 +215,9 @@ function sumLabel(r) {
 }
 function refresh(r) {
   var nd = nodes[r.id]; if (!nd) return; try { aiCard(r, nd); } catch (e) {}
-  if (nd.sl) { var hs = r.s || '', lab0 = sumLabel(r); nd.sl.textContent = ''; nd.sl.appendChild(el('b', null, hs ? '📝 ' + LXT('Riassunto') : lab0 ? lab0[0] : '📝 ' + LXT('Di cosa parla?'))); if (hs) nd.sl.appendChild(el('span', null, hs)); nd.sl.classList.toggle('has', !!hs); }
-  if (nd.sb) { var sl = sumLabel(r); if (sl && sl[1] !== 'ask') sl = null; nd.sb.hidden = !sl; if (sl) { nd.sb.textContent = sl[0]; nd.sb.className = 'sumb' + (sl[1] ? ' ' + sl[1] : ''); } }
+  // 💬 la nota scritta da chi ha mandato il Reel (umana, non AI): la riga c'è solo se c'è una nota o una domanda; se no «Di cosa parla?» resta nel menu …
+  if (nd.sl) { var hs = r.s || '', asks0 = Object.keys(r.q || {}).length, show0 = !!hs || asks0 > 0; nd.sl.hidden = !show0; nd.sl.textContent = ''; if (show0) { nd.sl.appendChild(el('b', null, hs ? '💬 ' + LXT('La nota di') + ' ' + r.n : r.n === me.name ? '❓ ' + asks0 + ' ' + LXT(asks0 === 1 ? 'chiede di cosa parla: rispondi' : 'chiedono di cosa parla: rispondi') : '❓ ' + LXT('Hai chiesto di cosa parla'))); if (hs) nd.sl.appendChild(el('span', null, hs)); } nd.sl.classList.toggle('has', !!hs); }
+  if (nd.sb) { var sl = sumLabel(r); if (sl && sl[1] !== 'ask') sl = null; nd.sb.hidden = true; /* la domanda ora è nella riga 💬 sotto il video */ if (sl) { nd.sb.textContent = sl[0]; nd.sb.className = 'sumb' + (sl[1] ? ' ' + sl[1] : ''); } }
   if (nd.kb) { var kp = !!keeps[r.id]; nd.kb.hidden = !kp; nd.kb.textContent = ''; nd.kb.appendChild(icoEl('mark')); nd.kb.className = 'keepb' + (kp ? ' on' : ''); nd.kb.setAttribute('aria-label', kp ? 'Tenuto: tocca per non tenerlo più' : 'Tieni questo Reel'); nd.kb.title = kp ? 'Tenuto' : 'Tieni'; }
   nd.bar.textContent = '';
   // reazioni in un solo tasto: un tocco = ❤️, tenuto premuto = 😂 😮 🔥
@@ -274,7 +275,8 @@ function render() {
   var bad = feed.filter(function (r) { return isInvite(r.u); });
   if (bad.length) { bad.forEach(function (r) { if (gone.indexOf(r.id) < 0) gone.push(r.id); }); feed = feed.filter(function (r) { return !isInvite(r.u); }); put('feed', feed); put('gone', gone); }
   syncComp();
-  var box = $('feed'); box.textContent = ''; nodes = {}; try { storiesRender(); } catch (e) {}
+  var box = $('feed'); box.textContent = ''; nodes = {}; // niente storie in Insieme: qui solo i Reel del cerchio (le idee sono in Cerca)
+  try { var sw = $('storW'); if (sw) sw.textContent = ''; } catch (e) {}
   var nk = feed.filter(function (r) { return keeps[r.id]; }).length;
   // filtri: ⭐ tenuti e le categorie che l'AI ha riconosciuto (viaggi, cibo…), solo quelle presenti
   var vis0 = feed.filter(function (r) { return !isMuted(r.n); }), cc = {}; vis0.forEach(function (r) { var c = rcat(r); if (c) cc[c] = (cc[c] || 0) + 1; });

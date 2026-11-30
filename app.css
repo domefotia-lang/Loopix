@@ -785,3 +785,9 @@ body.ctyp .tipb{display:none!important}
 .item .bar .etib.ebar{flex:0 0 auto;margin-right:4px;padding:0 10px}
 .item .bar .etib.ebar+.r-btn.plan{padding:0 12px}
 @media (max-width:380px){.item .bar .etib.ebar{max-width:44px;width:44px;padding:0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:clip;font-size:16px}}
+
+/* v245 · ingresso in una schermata: nome + cosa vuoi fare */
+#scopoBox{margin:4px 0 12px}.scq{margin:0 0 6px}
+.scpb2{display:block;width:100%;text-align:left;margin:6px 0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line,rgba(0,0,0,.15));background:var(--s1,#fff);color:inherit;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.scpb2[aria-pressed="true"]{border-color:var(--spec,#FF5A3C);box-shadow:0 0 0 2px var(--spec,#FF5A3C) inset}
+.etipv{margin:0 0 8px}
