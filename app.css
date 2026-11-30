@@ -838,3 +838,8 @@ body.ctyp .tipb{display:none!important}
 .lrow{padding:8px 14px}
 .lrow .thelp.nudge{animation:none}
 #idm .idh h2{font-size:22px;line-height:1.15}
+/* v249: iOS Safari non restringeva la striscia in flex → «Aiuto» usciva a destra. Ora: striscia a blocco con margine fisso, «Aiuto» ancorato a destra */
+.lrow{display:block!important;position:sticky;top:0}
+.lrow .lbar{display:flex;width:auto!important;max-width:none;margin:0 108px 0 0!important}
+.lrow .thelp{position:absolute;right:14px;top:50%;transform:translateY(-50%);margin:0;max-width:96px}
+.lrow .thelp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
