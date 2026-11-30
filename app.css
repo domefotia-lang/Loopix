@@ -901,3 +901,21 @@ body.ctyp .tipb{display:none!important}
 #immR button.imp{padding:0 12px;font-size:14.5px}
 #immR button.ima{width:42px}
 @media (max-width:370px){#immR button.imt{width:34px;height:36px;font-size:17px}}
+
+/* v255: telefono in orizzontale (iPhone non si può bloccare): intestazione e barra basse, contenuto largo, video a tutto schermo */
+@media (orientation:landscape) and (max-height:540px){
+  .app{max-width:920px;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  header{padding:calc(4px + env(safe-area-inset-top,0px)) 14px 4px!important;gap:8px}
+  header .logo{font-size:19px!important}header .logo .mark{width:26px;height:26px}
+  .tabs{padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px))}
+  .tabs button{font-size:0!important;padding:4px 2px;gap:0}.tabs button svg{width:22px;height:22px}
+  .tabs .fab .ring{width:44px;height:44px;margin-top:-10px}.tabs .fab .ring svg{width:22px;height:22px}
+  .tabs button span:not(.ring){display:none}
+  #inspL{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .xhero{padding:0 0 6px}.xh1{font-size:22px;margin:0 0 2px}.xhero .refn{display:none}
+  #xpl.scr{-webkit-mask-image:none;mask-image:none}
+  .titob,.ttour .ttb2{max-width:560px}
+  #pl.imm .stage{height:calc(100% - 52px - env(safe-area-inset-bottom,0px))}
+  #pl #immR{height:calc(52px + env(safe-area-inset-bottom,0px));justify-content:center;gap:24px}
+  #immR button.imt{height:36px}#immR button.imp{height:36px}
+}
