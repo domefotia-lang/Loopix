@@ -254,7 +254,8 @@ function renderIdeas() {
   if (!kc.hidden) [''].concat(kinds).forEach(function (k) { var b = el('button', 'chip', k ? (window.LX_T ? LX_T(KINDS[k]) : KINDS[k]) : 'Tutti i tipi'); b.setAttribute('aria-pressed', String(ikind === k)); b.onclick = function () { ikind = k; renderIdeas(); }; kc.appendChild(b); });
   var box = $('ilist'); box.textContent = '';
   var todo = toDecide();
-  if (todo.length > 1 && ifilter !== 'fatte') { var db0 = el('button', 'aibtn love'); db0.appendChild(el('b', null, '💘 Decidete insieme')); db0.appendChild(el('span', null, todo.length + ' piani aspettano il tuo sì o no')); db0.onclick = decOpen; box.appendChild(db0); }
+  if (typeof wrapOn === 'function' && wrapOn() && (feed.length >= 3 || ideas.length >= 2) && !get('wrapSeen', 0)) { var wr = el('button', 'wrapban'); wr.type = 'button'; wr.appendChild(el('span', null, '🎁')); var wt = el('div'); wt.appendChild(el('b', null, LXT('Il vostro anno con Reelta'))); wt.appendChild(el('small', null, LXT('Reel, piani, uscite: guardate il vostro riassunto'))); wr.appendChild(wt); wr.onclick = function () { put('wrapSeen', 1); wrapOpen(); renderIdeas(); }; box.appendChild(wr); }
+  if (todo.length > 1 && ifilter !== 'fatte') { var db0 = el('button', 'aibtn love'); db0.appendChild(el('b', null, '💘 ' + LXT('Decidete con lo swipe'))); db0.appendChild(el('span', null, todo.length + ' ' + LXT('piani: a destra sì, a sinistra passo'))); db0.onclick = decOpen; box.appendChild(db0); }
   var list = ideas.filter(function (i) { return ifilter === 'fatte' ? i.d : !i.d && (!ikind || i.k === ikind); });
   if (!list.length) {
     if (ifilter === 'fatte') box.appendChild(el('div', 'empty', 'Qui arrivano i vostri ricordi.\nIl giorno dopo un piano, Reelta vi chiede «Com’è andata?»: con un tocco diventa un ricordo, anche con una vostra foto.'));
@@ -331,7 +332,7 @@ function circleSize() { return me.role === 'host' ? Object.keys(allowed).length 
 function isMatch(i) { var n = circleSize(); return n >= 2 && Object.keys(i.v || {}).length >= n; }
 function toDecide() { var sk = get('iskip', {}); return ideas.filter(function (i) { return !i.d && !i.v[me.name] && !sk[i.id]; }); }
 var decCur = null;
-function decOpen() { decMode = ''; $('decT').textContent = LXT('Decidete insieme'); $('decP').textContent = LXT('Ti va? Se piace anche all’altra persona, lo organizzate insieme.'); $('decM').classList.add('open'); decShow(); }
+function decOpen() { decMode = ''; $('decT').textContent = LXT('Decidete insieme'); $('decP').textContent = LXT('Scorri a destra se ti va, a sinistra se passi. Se piace anche all’altra persona, è un match!'); $('decM').classList.add('open'); decShow(); }
 /* ---- 🗓 Il piano del weekend: i Reel della settimana, ognuno dice ❤️ o passo; se piace a tutti è un match ---- */
 var decMode = '';
 function LXT(x) { return (window.LX_T || String)(x); }
@@ -585,3 +586,13 @@ function ideaGuide() {
   r2.appendChild(a); r2.appendChild(b); g.appendChild(r2);
   return g;
 }
+
+// 💘 swipe come Tinder: a destra «sì», a sinistra «passo». Quando piace a tutti e due: «È un match!» (c'era già, ora si decide col pollice)
+(function () {
+  var C = $('decC'); if (!C) return; var x0 = 0, y0 = 0, dx = 0, on = false;
+  var stamp = function (v) { var s = C.querySelector('.dstamp'); if (!s) { s = el('div', 'dstamp'); C.appendChild(s); } s.textContent = v > 0 ? LXT('SÌ!') : LXT('PASSO'); s.className = 'dstamp ' + (v > 0 ? 'y' : 'n'); s.style.opacity = String(Math.min(1, Math.abs(v) / 90)); };
+  C.addEventListener('pointerdown', function (e) { if ($('decB').hidden || e.target.closest('a,button')) return; on = true; x0 = e.clientX; y0 = e.clientY; dx = 0; C.style.transition = 'none'; try { C.setPointerCapture(e.pointerId); } catch (x) {} });
+  C.addEventListener('pointermove', function (e) { if (!on) return; dx = e.clientX - x0; var dy = e.clientY - y0; if (Math.abs(dy) > Math.abs(dx) * 1.5 && Math.abs(dx) < 12) return; C.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)'; stamp(dx); });
+  var end = function () { if (!on) return; on = false; C.style.transition = ''; C.style.transform = ''; var s = C.querySelector('.dstamp'); if (s) s.remove(); if (Math.abs(dx) > 90) { track('swipe-' + (dx > 0 ? 'si' : 'passo')); $(dx > 0 ? 'decSi' : 'decNo').click(); } dx = 0; };
+  C.addEventListener('pointerup', end); C.addEventListener('pointercancel', end);
+})();
