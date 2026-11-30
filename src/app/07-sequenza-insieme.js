@@ -117,7 +117,7 @@ function swCtl(fr) { return !!fr && /youtube(-nocookie)?\.com\/embed|tiktok\.com
 function swLayer(m) {
   if (!m || !m.classList || !m.classList.contains('mwrap')) return; var fr = m.querySelector('iframe'); if (!fr) return;
   if (swCtl(fr)) { var a = el('div', 'swz'); a.dataset.tap = '1'; m.appendChild(a); }
-  else ['l', 'r'].forEach(function (k) { m.appendChild(el('div', 'swz ' + k)); });
+  else { var z = el('div', 'swz'); z.dataset.tap = 'pass'; m.appendChild(z); } // Instagram & co.: si scorre su TUTTO il video; un tocco apre il video per 2,5 s (poi il tocco va al suo ▶)
 }
 function swToggle() {
   var fr = $('st').querySelector('iframe'); if (!fr || !fr.contentWindow) return; fr.__pz = !fr.__pz; var s = fr.src, w = fr.contentWindow, on = !fr.__pz;
@@ -188,7 +188,7 @@ function openSeq() {
         // doppio tocco = ❤️ (come Reels); un tocco solo = audio la prima volta, poi pausa/play
         var now = Date.now(), cur = seq.q[seq.i] && find(seq.q[seq.i]);
         if (now - plTap < 330) { clearTimeout(plTm); plTap = 0; if (cur) { if ((cur.x || {})[me.name] !== '❤️') react(cur.id, '❤️'); immFloat('❤️'); heartAt($('st')); track('doppio-tocco-visore'); } }
-        else { plTap = now; var tp = tgt.dataset.tap; clearTimeout(plTm); plTm = setTimeout(function () { plTap = 0; if (!tp) return; var snd = $('st').querySelector('.sndp'); if (snd) { snd.click(); track('audio-tocco'); } else swToggle(); }, 300); }
+        else { plTap = now; var tp = tgt.dataset.tap, zt = tgt; clearTimeout(plTm); plTm = setTimeout(function () { plTap = 0; if (!tp) return; if (tp === 'pass') { zt.style.pointerEvents = 'none'; clearTimeout(zt._back); zt._back = setTimeout(function () { zt.style.pointerEvents = ''; }, 2500); var n = +get('swPass', 0); if (n < 3) { put('swPass', n + 1); immFloat('▶'); var h = el('div', 'swtip', LXT('Tocca ancora ▶ per avviare il video')); $('pl').appendChild(h); setTimeout(function () { h.remove(); }, 2200); } return; } var snd = $('st').querySelector('.sndp'); if (snd) { snd.click(); track('audio-tocco'); } else swToggle(); }, 300); }
       } // primo tocco: accende l'audio (su iPhone parte muto), poi pausa/play
       y0 = null; dy = 0; return;
     }
