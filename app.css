@@ -956,3 +956,4 @@ body.ctyp .tipb{display:none!important}
 .cmoreb{margin:2px 0 8px}
 .card.idea.yourturn{box-shadow:0 0 0 3px #FFD43B,3px 3px 0 3px #111}
 .iturn{width:100%;margin-bottom:8px;padding:8px 12px;border-radius:12px;background:#FFD43B;color:#111;font-weight:800;font-size:14.5px;border:2px solid #111}
+.spl{list-style:none;padding:0;margin:8px 0}.spl li{padding:6px 0;border-bottom:1px dashed var(--line)}.spl label{display:flex;align-items:center;gap:10px;font-size:15px}.spl input{width:20px;height:20px;accent-color:var(--g)}.spl small{margin-left:auto;opacity:.65}.spl input:checked+span{text-decoration:line-through;opacity:.5}.spr{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}

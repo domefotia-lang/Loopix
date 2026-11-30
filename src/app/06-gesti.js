@@ -104,7 +104,7 @@ function reelMenu(r) {
     { t: '✨ Trasforma in piano', f: function () { openIdea(r.id); } },
     { t: '🎁 ' + LXT('Nella lista regali'), f: function () { giftAdd({ t: r.c || '', r: r.id }); } },
     { t: '📝 Di cosa parla?', f: function () { sumOpen(r); } },
-    { t: '⚠️ ' + LXT('Da sapere prima di andare'), f: function () { saperOpen(saperFromReel(r)); } },
+    (r.aiX && r.aiX.k === 'ricetta') ? { t: '🛒 ' + LXT('Lista della spesa'), f: function () { spesaOpen({ n: r.aiX.p || clean(r.c || '', 80), v: ytIdOf(r.u) }); } } : { t: '⚠️ ' + LXT('Da sapere prima di andare'), f: function () { saperOpen(saperFromReel(r)); } },
     { t: '💬 ' + LXT('Leggi i commenti') + ' (' + (/tiktok/.test(r.u) ? 'TikTok' : /youtu/.test(r.u) ? 'YouTube' : /instagram/.test(r.u) ? 'Instagram' : LXT('originale')) + ')', f: function () { track('leggi-commenti'); window.open(r.u, '_blank', 'noopener'); } }
   ];
   if (r.n !== me.name) opts.push({ t: '⋯ Altre azioni', f: function () { moreFor('reel', r); } });

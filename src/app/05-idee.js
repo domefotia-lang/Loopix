@@ -474,16 +474,16 @@ function accordoForm() {
 }
 // ⚙️ i tuoi gusti: restano sul telefono e accompagnano ogni ricerca (così l'app non chiede ogni volta)
 function gustiGet() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gusti') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-function gustiPref() { var g = gustiGet(), L = []; if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); return clean(L.join('; '), 100); }
+function gustiPref() { var g = gustiGet(), L = []; if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); if (g.n) L.push(LXT('da evitare') + ': ' + g.n); return clean(L.join('; '), 120); }
 function gustiForm() {
-  var g = gustiGet(), F = el('div', 'ogf gst'); F.appendChild(el('h3', null, '⚙️ ' + LXT('I tuoi gusti')));
-  F.appendChild(el('p', 'refn', LXT('Restano solo su questo telefono. Reelta li usa per scegliere i risultati, così non ti chiede ogni volta.')));
+  var g = gustiGet(), F = el('div', 'ogf gst'); F.appendChild(el('h3', null, '🧠 ' + LXT('Cosa conta per voi')));
+  F.appendChild(el('p', 'refn', LXT('Tito se lo ricorda e lo usa da solo: nelle ricerche, nel consiglio e in «Da sapere prima di andare». Resta solo su questo telefono.')));
   var bw = el('div', 'xex'); ['£', '££', '£££'].forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(g.b === t)); b.onclick = function () { g.b = g.b === t ? '' : t; bw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === g.b)); }); }; bw.appendChild(b); });
   F.appendChild(el('label', 'gsl', LXT('Budget di solito'))); F.appendChild(bw);
   var mk = function (key, lab, ph) { F.appendChild(el('label', 'gsl', LXT(lab))); var i = el('input'); i.type = 'text'; i.maxLength = 30; i.id = 'gs_' + key; i.placeholder = LXT(ph); i.value = g[key] || ''; F.appendChild(i); return i; };
-  var d = mk('d', 'Cosa non mangiate o preferite', 'es. vegetariani, niente pesce'), k = mk('k', 'Bimbi (età)', 'es. 9 e 10 anni'), z = mk('z', 'Zona preferita', 'es. Soho, Clapham');
+  var d = mk('d', 'Cosa non mangiate o preferite', 'es. vegetariani, niente pesce'), k = mk('k', 'Bimbi (età)', 'es. 9 e 10 anni'), z = mk('z', 'Zona preferita', 'es. Soho, Clapham'), nv = mk('n', 'Da evitare', 'es. scale (passeggino), posti rumorosi');
   var sv = el('button', 'btn wide', '✓ ' + LXT('Salva')); sv.type = 'button'; sv.id = 'gsSave';
-  sv.onclick = function () { g.d = clean(d.value, 30); g.k = clean(k.value, 30); g.z = clean(z.value, 30); try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Salvato'); };
+  sv.onclick = function () { g.d = clean(d.value, 30); g.k = clean(k.value, 30); g.z = clean(z.value, 30); g.n = clean(nv.value, 30); try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Salvato'); };
   F.appendChild(sv); return F;
 }
 function cmpCard(m, k, vu) {

@@ -103,7 +103,7 @@ function titoHelpData(p) {
   var mine = function () { return (typeof ideas !== 'undefined' ? ideas : []).filter(function (i) { return !i.done && !(i.v || {})[me.name] && Object.keys(i.v || {}).length; }).length; };
   if (p === 'xpl') return { t: LXT('Cerca'), w: LXT('Qui chiedi cosa comprare, dove mangiare o cosa fare: ti mostro video veri e un confronto onesto.'),
     tips: [LXT('Scrivi come lo diresti a un amico: «regalo per un bimbo di 10 anni», «cena romantica a Soho».'), LXT('I biglietti in alto cambiano ogni giorno: toccane uno per partire.'), LXT('Dopo i risultati puoi affinare («più economico») o fare «📅 Facciamolo».')],
-    act: [['💞 ' + LXT('Mettetevi d’accordo'), function () { inspLoad('§accordo'); }], ['⚙️ ' + LXT('I tuoi gusti'), function () { inspLoad('§gusti'); }]] };
+    act: [['💞 ' + LXT('Mettetevi d’accordo'), function () { inspLoad('§accordo'); }], ['🧠 ' + LXT('Cosa conta per voi'), function () { inspLoad('§gusti'); }]] };
   if (p === 'main') { var n0 = (typeof feed !== 'undefined' ? feed : []).length, td = 0; try { td = libTodo(feed).length; } catch (e) {}
     return { t: LXT('Insieme'), w: LXT('Qui arrivano i Reel che vi mandate. Da ognuno puoi fare un piano, e li tieni in ordine negli scaffali.'),
       tips: [LXT('Copia il link di un Reel da Instagram, TikTok o YouTube e tocca 📋 Incolla.'), LXT('Tocca 🏷️ sotto un Reel per metterlo su uno scaffale; li ritrovi in 📚 Libreria.'), LXT('Tocca ✨ Piano per trasformare il Reel in un\'uscita.')],
@@ -226,7 +226,7 @@ function saperBox(o, auto) {
     var day = new Date().toISOString().slice(0, 10), C = get('sapQ', {}); if (C.d !== day) C = { d: day, n: 0 };
     if (C.n >= 15) { out.textContent = ''; out.appendChild(titoLine(LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!'))); out.appendChild(plusTeaser('limite-sapere', LXT('Di più ogni giorno con'))); return; }
     C.n++; put('sapQ', C); b.disabled = true; b.hidden = true; out.textContent = ''; out.appendChild(titoLine(LXT('Leggo recensioni e commenti recenti…'), true));
-    mbCall({ a: 'sapere', n: clean(o.n || '', 80), city: clean(o.city || '', 40), k: o.k || 'altro', v: o.v || '', lang: window.LX_LANG || 'it' }, 40000).then(function (x) {
+    mbCall({ a: 'sapere', n: clean(o.n || '', 80), city: clean(o.city || '', 40), k: o.k || 'altro', v: o.v || '', p: (typeof gustiPref === 'function' ? gustiPref() : ''), lang: window.LX_LANG || 'it' }, 40000).then(function (x) {
       out.textContent = ''; if (!x || x.error) throw new Error(x && x.error);
       if (x.noweb) { out.appendChild(titoLine(LXT('Per questo non ho trovato recensioni da leggere. Guarda i commenti nell’app originale: spesso lì c’è quello che serve.'))); out.appendChild(plusTeaser('sapere', LXT('Le recensioni dal web arrivano con'))); if (o.u) { var a0 = el('a', 'btn-o sm', '💬 ' + LXT('Leggi i commenti') + ' ↗'); a0.href = o.u; a0.target = '_blank'; a0.rel = 'noopener'; out.appendChild(a0); } return; }
       out.appendChild(titoLine(x.none ? LXT('Nessun problema segnalato di recente 👍') : LXT('Ecco cosa conviene sapere, dalle persone che ci sono state:')));
@@ -234,6 +234,7 @@ function saperBox(o, auto) {
       if (x.good) out.appendChild(el('p', 'sapg', '👍 ' + x.good));
       if (x.src && x.src.length) { var sr = el('div', 'saps'); sr.appendChild(el('small', null, LXT('Fonti:') + ' ')); x.src.forEach(function (z) { var a = el('a', null, z.t || LXT('recensione')); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; sr.appendChild(a); }); out.appendChild(sr); }
       out.appendChild(el('small', 'sapn', LXT('Riassunto di Tito da recensioni e commenti: può sbagliare, controlla sempre prima di prenotare.')));
+      if (typeof gustiPref === 'function' && !gustiPref()) { var gl = el('button', 'lnk xbridge', '🧠 ' + LXT('Di’ a Tito cosa conta per voi (bimbi, dieta, scale…)') + ' →'); gl.type = 'button'; gl.onclick = function () { var M0 = $('sapM'); if (M0) M0.remove(); showPane('xpl'); inspLoad('§gusti'); }; out.appendChild(gl); }
       if (!x.web) out.appendChild(plusTeaser('sapere-yt', LXT('Anche le recensioni dal web, con')));
     }).catch(function (e) { out.textContent = ''; b.disabled = false; b.hidden = false; out.appendChild(titoLine(navigator.onLine === false ? LXT('Sei offline: riprova con la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'))); });
   };
@@ -265,3 +266,25 @@ function plusOpen(from) {
   document.body.appendChild(M);
 }
 function plusTeaser(from, txt) { var d = el('button', 'plust'); d.type = 'button'; d.appendChild(el('span', null, '🔒 ' + txt)); d.appendChild(el('b', null, LXT('Tito Plus') + ' ›')); d.onclick = function () { plusOpen(from); }; return d; }
+
+// 🛒 dalla ricetta alla lista della spesa (idea presa da Muse di Meta, ma gratis e per la coppia: si manda nei Messaggi)
+function sendText(t) { var m = addMsg({ id: uid(8), n: me.name, t: clean(t, 1000), ts: Date.now() }); if (m) sendEv({ t: 'msg', m: m }); return !!m; }
+function spesaOpen(o) {
+  track('spesa-apri');
+  var M = el('div', 'etim'); M.id = 'spM'; var box = el('div', 'etibx'); M.appendChild(box); M.onclick = function (e) { if (e.target === M) M.remove(); };
+  box.appendChild(el('h3', null, '🛒 ' + (o.n || LXT('Lista della spesa'))));
+  var out = el('div'); box.appendChild(out); out.appendChild(titoLine(LXT('Preparo la lista della spesa…'), true));
+  var x0 = el('button', 'btn-o wide', LXT('Chiudi')); x0.type = 'button'; x0.onclick = function () { M.remove(); };
+  document.body.appendChild(M);
+  mbCall({ a: 'spesa', n: clean(o.n || '', 80), v: o.v || '', lang: window.LX_LANG || 'it' }, 30000).then(function (x) {
+    out.textContent = ''; if (!x || x.error || !x.it) throw new Error(x && x.error);
+    out.appendChild(titoLine(x.src === 'video' ? LXT('Ecco gli ingredienti presi dal video, per') + ' ' + x.per + ' ' + LXT('persone') + ':' : LXT('Ecco la lista tipica per questo piatto, per') + ' ' + x.per + ' ' + LXT('persone. Controlla la ricetta del video:') ));
+    var ul = el('ul', 'spl'); x.it.forEach(function (i) { var li = el('li'), lb = el('label'), cb = document.createElement('input'); cb.type = 'checkbox'; lb.appendChild(cb); lb.appendChild(el('span', null, i.t)); if (i.q) lb.appendChild(el('small', null, i.q)); li.appendChild(lb); ul.appendChild(li); }); out.appendChild(ul);
+    var txt = '🛒 ' + (o.n || '') + '\n' + x.it.map(function (i) { return '• ' + i.t + (i.q ? ' — ' + i.q : ''); }).join('\n');
+    var row = el('div', 'spr');
+    if (circleSize() >= 2) { var sb = el('button', 'btn sm', '📤 ' + LXT('Manda nei Messaggi')); sb.type = 'button'; sb.onclick = function () { if (sendText(txt)) { sb.textContent = '✓ ' + LXT('Mandata'); sb.disabled = true; track('spesa-mandata'); } }; row.appendChild(sb); }
+    var cp = el('button', 'btn-o sm', '📋 ' + LXT('Copia')); cp.type = 'button'; cp.onclick = function () { try { navigator.clipboard.writeText(txt); cp.textContent = '✓ ' + LXT('Copiata'); } catch (e) {} track('spesa-copia'); }; row.appendChild(cp);
+    out.appendChild(row);
+  }).catch(function (e) { out.textContent = ''; out.appendChild(titoLine(navigator.onLine === false ? LXT('Sei offline: riprova con la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho fatto abbastanza liste: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'))); });
+  box.appendChild(x0);
+}

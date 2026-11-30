@@ -239,6 +239,7 @@ function aiPlan(focus, img) {
     if (sure) { setKind(x.k); if (x.p) $('ip').value = x.p; if (x.o) { $('io').value = x.o; $('idm').classList.add('note'); } aiLast = { k: x.k, p: clean(x.p || '', 60), q: clean(x.shop || '', 60), done: avoid.concat(x.p ? [x.p] : []) }; lb.textContent = '↻ ' + LXT('Un’altra idea'); b.querySelector('span').textContent = ''; $('idm').classList.add('aid'); }
     else { lb.textContent = '✨ Riprova'; $('idm').classList.remove('auto');  }
     out.textContent = (x.sum ? '✨ ' + x.sum : '') + (sure ? '' : ' Scegli tu qui sotto: ci metti un attimo.'); out.hidden = !out.textContent;
+    if (sure && x.p && x.k === 'ricetta') { var spb = el('button', 'sapb', ''); spb.type = 'button'; if (titoOn()) spb.appendChild(titoSvg('tmini')); spb.appendChild(el('span', null, '🛒 ' + LXT('Lista della spesa'))); spb.onclick = function () { spesaOpen({ n: clean(x.p, 80), v: ytIdOf(r.u) }); }; var spw = el('div', 'sapw'); spw.appendChild(spb); out.appendChild(spw); }
     if (sure && x.p && ['cibo', 'viaggio', 'esperienza', 'compra'].indexOf(x.k) >= 0) try { out.appendChild(saperBox({ n: clean(x.p, 80), k: x.k, v: ytIdOf(r.u), u: r.u, city: cityGet() })); } catch (e) {}
     if (sure && x.p && x.k !== 'altro') { var lk = el('div', 'ailinks'); linksFor({ k: x.k, p: clean(x.p, 60), q: aiLast.q }).forEach(function (L) { var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener'; lk.appendChild(a); }); out.appendChild(lk); }
     ideaSug();
