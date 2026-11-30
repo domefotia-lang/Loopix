@@ -256,7 +256,7 @@ function renderIdeas() {
   var todo = toDecide();
   if (typeof wrapOn === 'function' && wrapOn() && (feed.length >= 3 || ideas.length >= 2) && !get('wrapSeen', 0)) { var wr = el('button', 'wrapban'); wr.type = 'button'; wr.appendChild(el('span', null, '🎁')); var wt = el('div'); wt.appendChild(el('b', null, LXT('Il vostro anno con Reelta'))); wt.appendChild(el('small', null, LXT('Reel, piani, uscite: guardate il vostro riassunto'))); wr.appendChild(wt); wr.onclick = function () { put('wrapSeen', 1); wrapOpen(); renderIdeas(); }; box.appendChild(wr); }
   if (todo.length > 1 && ifilter !== 'fatte') { var db0 = el('button', 'aibtn love'); db0.appendChild(el('b', null, '💘 ' + LXT('Decidete con lo swipe'))); db0.appendChild(el('span', null, todo.length + ' ' + LXT('piani: a destra sì, a sinistra passo'))); db0.onclick = decOpen; box.appendChild(db0); }
-  var list = ideas.filter(function (i) { return ifilter === 'fatte' ? i.d : !i.d && (!ikind || i.k === ikind); });
+  var list = ideas.filter(function (i) { return !undoHid[i.id] && (ifilter === 'fatte' ? i.d : !i.d && (!ikind || i.k === ikind)); });
   if (!list.length) {
     if (ifilter === 'fatte') box.appendChild(el('div', 'empty', 'Qui arrivano i vostri ricordi.\nIl giorno dopo un piano, Reelta vi chiede «Com’è andata?»: con un tocco diventa un ricordo, anche con una vostra foto.'));
     else box.appendChild(ideaGuide());
@@ -325,7 +325,7 @@ function ideaMenu(i, links) {
   if (!i.d && i.w) o.push({ t: '🗓️ Metti in calendario', f: function () { toCal(i); } });
   if (!i.d) o.push({ t: mine ? '👎 Non mi va più' : '👍 Mi va', f: function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: !mine }); } });
   o.push({ t: i.d ? '↺ Rimetti tra quelli da fare' : '✓ Segna come fatto', f: function () { ideaAct({ t: 'idea', a: 'done', id: i.id, on: !i.d }); } });
-  o.push({ t: '🗑 Elimina', f: function () { ask('Eliminare questo piano?', 'Sparisce per tutto il cerchio.', 'Elimina', true).then(function (y) { if (y) ideaAct({ t: 'idea', a: 'del', id: i.id }); }); } });
+  o.push({ t: '🗑 Elimina', f: function () { undoDo(i.id, LXT('Piano eliminato'), function () { ideaAct({ t: 'idea', a: 'del', id: i.id }); }, renderIdeas); } });
   sheet(i.p, '', o);
 }
 function circleSize() { return me.role === 'host' ? Object.keys(allowed).length + 1 : Math.max(names.length, circMax ? 2 : 2); }

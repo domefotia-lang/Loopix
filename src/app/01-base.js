@@ -13,6 +13,7 @@ try {
   if (lxPend) { sessionStorage.removeItem('lxRestore'); window.__lxPend = JSON.parse(lxPend); }
 } catch (e) {}
 var LS = lsOf(REG.active);
+var undoHid = {}; // ↩️ cose appena eliminate ma ancora annullabili (vedi 18-casa.js)
 var GLOBALK = { big: 1, pin: 1, theme: 1, dev: 1, riserv: 1, rcpt: 1, bkAt: 1, bkFirst: 1, nt: 1, regaliS: 1 };
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }

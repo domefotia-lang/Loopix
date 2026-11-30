@@ -161,7 +161,7 @@ var CHAT_STEP = 150, chatWin = CHAT_STEP;
 function renderChat(keep) {
   pruneMsgs(); ttlNote(); var b = $('clog'), st = b.scrollTop, atBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 60; b.textContent = '';
   if (!msgs.length) { b.appendChild(el('div', 'empty', 'Nessun messaggio ancora.\n\nScrivetevi qui: lo legge solo chi è nel cerchio.')); return; }
-  var L = msgs.filter(function (m) { return !isMuted(m.n); }), more = L.length - chatWin;
+  var L = msgs.filter(function (m) { return !isMuted(m.n) && !undoHid[m.id]; }), more = L.length - chatWin;
   if (more > 0) { b.appendChild(olderBtn(more, 'chat', function () { chatWin += CHAT_STEP; renderChat(true); })); L = L.slice(-chatWin); }
   L.forEach(function (m) { b.appendChild(msgNode(m)); }); if (!keepPos) b.scrollTop = keep && !atBottom ? st : b.scrollHeight;
   if ($('chat').classList.contains('show')) markSeen();

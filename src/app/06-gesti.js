@@ -282,7 +282,7 @@ function render() {
   try { var sw = $('storW'); if (sw) sw.textContent = ''; } catch (e) {}
   var nk = feed.filter(function (r) { return keeps[r.id]; }).length;
   // filtri: ⭐ tenuti e le categorie che l'AI ha riconosciuto (viaggi, cibo…), solo quelle presenti
-  var vis0 = feed.filter(function (r) { return !isMuted(r.n); }), cc = {}; vis0.forEach(function (r) { var c = rcat(r); if (c) cc[c] = (cc[c] || 0) + 1; });
+  var vis0 = feed.filter(function (r) { return !isMuted(r.n) && !undoHid[r.id]; }), cc = {}; vis0.forEach(function (r) { var c = rcat(r); if (c) cc[c] = (cc[c] || 0) + 1; });
   var cats = Object.keys(RCATS).filter(function (c) { return cc[c]; }), showCats = vis0.length >= 3 && cats.length >= 2;
   if (fview.indexOf('c:') === 0 && !cc[fview.slice(2)]) fview = 'all';
   // 📚 una barra sola: [Libreria] [Tutti] e gli scaffali che hanno almeno un Reel (le tue etichette e le categorie dell'AI sono la stessa cosa)

@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v264', errLog = [];
+var APP_VER = 'v265', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -166,7 +166,8 @@ function hideReel(id) {
 }
 function delReel(id) {
   var r = find(id); if (!r) return;
-  ask('Eliminare questo Reel?', 'Sparisce per tutto il cerchio, con reazioni e commenti. Non si può annullare.', 'Elimina', true).then(function (y) { if (y && dropReel(id)) sendEv({ t: 'rdel', id: id }); });
+  // come Gmail: sparisce subito, e per 5 secondi c'è «Annulla» (niente più «sei sicuro?»)
+  undoDo(id, LXT('Reel eliminato per tutti'), function () { if (dropReel(id)) sendEv({ t: 'rdel', id: id }); }, render);
 }
 var FIX = { a: null, n: -1, m: null };
 function findIdx() { var m = {}; for (var i = 0; i < feed.length; i++) m[feed[i].id] = i; FIX = { a: feed, n: feed.length, m: m }; }

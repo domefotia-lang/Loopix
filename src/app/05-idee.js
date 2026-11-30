@@ -362,7 +362,7 @@ function inspLoad(q, loc, qx) {
   if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
   if (q.charAt(0) === '§') xplAuto = false;
   var L = $('inspL'); L.textContent = ''; var tTip = $('titoTip'); if (tTip) tTip.hidden = true; /* un Tito solo alla volta: mentre ci sono le risposte parla lui lì */
-  if (q.charAt(0) !== '§') L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true));
+  if (q.charAt(0) !== '§') { L.appendChild(qBubble(qx || q, xplAns)); L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true)); }
   for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
   var qq = loc ? inspCity(qx || q) : (qx || q);
   // un oggetto da comprare: cerco recensioni e confronti, non video qualsiasi dove compare per caso
@@ -374,6 +374,7 @@ function inspLoad(q, loc, qx) {
   var call = xplAuto ? mbCall({ a: 'cerca', q: q, ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
   call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {
     L.textContent = '';
+    if (q.charAt(0) !== '§') L.appendChild(qBubble(qx || q, xplAns && xplAns !== '-' ? xplAns : ''));
     if (x && x.ask) { xplAuto = false; L.appendChild(askCard(x.ask, function (a) { xplAns = a; xplAuto = true; track('cerca-domanda'); inspLoad(q, loc, qx); })); return; }
     xplAnsShown = xplAns; xplAns = '';
     if (!x || x.error || !x.items) { L.appendChild(el('p', null, x && x.error === 'insp-off' ? 'L’ispirazione non è ancora attiva: arriva a breve.' : x && x.error === 'limite' ? 'Per oggi le nostre ricerche sono finite (domani si ricaricano): intanto guarda i video veri direttamente lì.' : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); if (!x || x.error !== 'insp-off') L.appendChild(elsewhere(qe)); return; }
