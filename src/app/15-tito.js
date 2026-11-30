@@ -194,7 +194,7 @@ function titoAskRow(pg) {
   f.onsubmit = function (e) {
     e.preventDefault(); var q = clean(i.value, 200); if (q.length < 2) { i.focus(); return; }
     var day = new Date().toISOString().slice(0, 10), C = get('titoQ', {}); if (C.d !== day) C = { d: day, n: 0 };
-    if (C.n >= 20) { out.textContent = LXT('Per oggi ho risposto abbastanza: domani ci sono di nuovo!'); return; }
+    if (C.n >= 20) { out.textContent = LXT('Per oggi ho risposto abbastanza: domani ci sono di nuovo!'); out.appendChild(plusTeaser('limite-tito', LXT('Di più ogni giorno con'))); return; }
     C.n++; put('titoQ', C); track('tito-chiedi');
     out.textContent = '💭 ' + LXT('Ci penso…'); b.disabled = true;
     mbCall({ a: 'tito', q: q, lang: window.LX_LANG || 'it', pg: pg === 'main' && $('libM') ? 'lib' : pg }, 20000).then(function (x) {
@@ -219,21 +219,22 @@ function titoLine(txt, think) {
 function ytIdOf(u) { var m = /(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; }
 function saperBox(o, auto) {
   var W = el('div', 'sapw'), b = el('button', 'sapb'); b.type = 'button';
-  if (titoOn()) b.appendChild(titoSvg('tmini')); b.appendChild(el('span', null, '⚠️ ' + LXT('Da sapere prima di andare')));
+  if (titoOn()) b.appendChild(titoSvg('tmini')); b.appendChild(el('span', null, '🔎 ' + LXT('Da sapere prima di andare')));
   var out = el('div', 'sapo'); W.appendChild(b); W.appendChild(out);
   var go = function () {
     if (b.disabled) return; track('sapere-' + (o.k || 'x'));
     var day = new Date().toISOString().slice(0, 10), C = get('sapQ', {}); if (C.d !== day) C = { d: day, n: 0 };
-    if (C.n >= 15) { out.textContent = ''; out.appendChild(titoLine(LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!'))); return; }
+    if (C.n >= 15) { out.textContent = ''; out.appendChild(titoLine(LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!'))); out.appendChild(plusTeaser('limite-sapere', LXT('Di più ogni giorno con'))); return; }
     C.n++; put('sapQ', C); b.disabled = true; b.hidden = true; out.textContent = ''; out.appendChild(titoLine(LXT('Leggo recensioni e commenti recenti…'), true));
     mbCall({ a: 'sapere', n: clean(o.n || '', 80), city: clean(o.city || '', 40), k: o.k || 'altro', v: o.v || '', lang: window.LX_LANG || 'it' }, 40000).then(function (x) {
       out.textContent = ''; if (!x || x.error) throw new Error(x && x.error);
-      if (x.noweb) { out.appendChild(titoLine(LXT('Per questo non ho trovato recensioni da leggere. Guarda i commenti nell’app originale: spesso lì c’è quello che serve.'))); if (o.u) { var a0 = el('a', 'btn-o sm', '💬 ' + LXT('Leggi i commenti') + ' ↗'); a0.href = o.u; a0.target = '_blank'; a0.rel = 'noopener'; out.appendChild(a0); } return; }
+      if (x.noweb) { out.appendChild(titoLine(LXT('Per questo non ho trovato recensioni da leggere. Guarda i commenti nell’app originale: spesso lì c’è quello che serve.'))); out.appendChild(plusTeaser('sapere', LXT('Le recensioni dal web arrivano con'))); if (o.u) { var a0 = el('a', 'btn-o sm', '💬 ' + LXT('Leggi i commenti') + ' ↗'); a0.href = o.u; a0.target = '_blank'; a0.rel = 'noopener'; out.appendChild(a0); } return; }
       out.appendChild(titoLine(x.none ? LXT('Nessun problema segnalato di recente 👍') : LXT('Ecco cosa conviene sapere, dalle persone che ci sono state:')));
       if (x.pts && x.pts.length) { var ul = el('ul', 'sapl'); x.pts.forEach(function (p) { var li = el('li'); li.appendChild(el('span', 'sape', p.e || '⚠️')); var tx = el('span', null, p.t); li.appendChild(tx); if (p.w || p.s) li.appendChild(el('small', null, [p.w, p.s === 'video' ? LXT('commenti del video') : LXT('recensioni')].filter(Boolean).join(' · '))); ul.appendChild(li); }); out.appendChild(ul); }
       if (x.good) out.appendChild(el('p', 'sapg', '👍 ' + x.good));
       if (x.src && x.src.length) { var sr = el('div', 'saps'); sr.appendChild(el('small', null, LXT('Fonti:') + ' ')); x.src.forEach(function (z) { var a = el('a', null, z.t || LXT('recensione')); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; sr.appendChild(a); }); out.appendChild(sr); }
       out.appendChild(el('small', 'sapn', LXT('Riassunto di Tito da recensioni e commenti: può sbagliare, controlla sempre prima di prenotare.')));
+      if (!x.web) out.appendChild(plusTeaser('sapere-yt', LXT('Anche le recensioni dal web, con')));
     }).catch(function (e) { out.textContent = ''; b.disabled = false; b.hidden = false; out.appendChild(titoLine(navigator.onLine === false ? LXT('Sei offline: riprova con la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'))); });
   };
   b.onclick = go; if (auto) setTimeout(go, 50); return W;
@@ -247,3 +248,20 @@ function saperOpen(o) {
   document.body.appendChild(M);
 }
 function saperFromReel(r) { var ax = r.aiX || {}; return { n: ax.p || clean(r.c || '', 80), k: ax.k || 'altro', v: ytIdOf(r.u), u: r.u, city: cityGet() }; }
+
+// ✨ Tito Plus: per ora SOLO un'anteprima (niente pagamenti prima del sì scritto dell'HR). Contiamo chi è interessato, in forma anonima.
+function plusOpen(from) {
+  track('plus-vista-' + (from || 'x'));
+  var M = el('div', 'etim'); M.id = 'plusM'; var box = el('div', 'etibx plusbx'); M.appendChild(box); M.onclick = function (e) { if (e.target === M) M.remove(); };
+  var hd = el('div', 'plush'); if (titoOn()) hd.appendChild(titoSvg('tbig hop')); var ht = el('div'); ht.appendChild(el('h3', null, '✨ Tito Plus')); ht.appendChild(el('p', null, LXT('Tito che lavora ancora di più per voi. In arrivo: per ora è un’anteprima.'))); hd.appendChild(ht); box.appendChild(hd);
+  var L = el('ul', 'plusl');
+  [['⚠️', LXT('Recensioni dal web in «Da sapere prima di andare»: menù bimbi, lavori in corso, costi nascosti')], ['🔍', LXT('Più ricerche e più domande a Tito ogni giorno')], ['🤝', LXT('Tito che fa le cose per voi: «organizza sabato con il Reel del sushi»')], ['🎬', LXT('Più video da guardare quando fate un piano')]].forEach(function (x) { var li = el('li'); li.appendChild(el('span', null, x[0])); li.appendChild(el('span', null, x[1])); L.appendChild(li); });
+  box.appendChild(L);
+  box.appendChild(el('p', 'refn', LXT('Tutto il resto di Reelta resta gratis.')));
+  var done = !!get('plusInt', 0), b = el('button', done ? 'btn-o wide' : 'btn wide', done ? '✓ ' + LXT('Te lo diciamo qui in Reelta appena arriva') : '🙋 ' + LXT('Mi interessa'));
+  b.type = 'button'; b.disabled = done; b.onclick = function () { put('plusInt', Date.now()); track('plus-interesse-' + (from || 'x')); b.textContent = '✓ ' + LXT('Grazie! Te lo diciamo qui in Reelta appena arriva'); b.className = 'btn-o wide'; b.disabled = true; };
+  box.appendChild(b);
+  var x = el('button', 'btn-o wide', LXT('Chiudi')); x.type = 'button'; x.onclick = function () { M.remove(); }; box.appendChild(x);
+  document.body.appendChild(M);
+}
+function plusTeaser(from, txt) { var d = el('button', 'plust'); d.type = 'button'; d.appendChild(el('span', null, '🔒 ' + txt)); d.appendChild(el('b', null, LXT('Tito Plus') + ' ›')); d.onclick = function () { plusOpen(from); }; return d; }

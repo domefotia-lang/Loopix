@@ -105,11 +105,12 @@ function immBuild(r) {
   var ac = el('div', 'imac');
   var pb = el('button', 'imp'); pb.type = 'button'; pb.appendChild(icoEl('spark')); pb.appendChild(el('span', null, LXT('Piano'))); pb.setAttribute('aria-label', LXT('Trasforma in piano')); pb.onclick = function () { immSet(false); openIdea(r.id); }; ac.appendChild(pb);
   var mk = function (ico, lab, f) { var b = el('button', 'ima'); b.type = 'button'; b.appendChild(icoEl(ico)); b.appendChild(el('small', null, lab)); b.setAttribute('aria-label', lab); b.onclick = f; ac.appendChild(b); };
-  if (canDel(r)) mk('trash', LXT('Elimina'), function () { pdel(r); });
+  var nk = (r.k || []).length; mk('chat', nk ? LXT('Commenti') + ' ' + nk : LXT('Commenta'), function () { immCmt(r); });
+  // «Elimina» resta nel menu ••• del Reel: nel video a schermo intero è troppo facile toccarlo per sbaglio
   mk('next', LXT('Prossimo'), function () { $('pn').click(); });
   box.appendChild(ac);
   var X = $('immX'), tc = X && X.querySelector('.imsap'); if (tc) tc.remove();
-  if (X) { tc = el('button', 'imsap'); tc.type = 'button'; if (titoOn()) tc.appendChild(titoSvg('tmini')); tc.appendChild(el('span', null, '⚠️ ' + LXT('Da sapere'))); tc.setAttribute('aria-label', LXT('Da sapere prima di andare')); tc.onclick = function () { saperOpen(saperFromReel(r)); }; X.appendChild(tc); }
+  if (X) { tc = el('button', 'imsap'); tc.type = 'button'; if (titoOn()) tc.appendChild(titoSvg('tmini')); tc.appendChild(el('span', null, LXT('Da sapere'))); tc.setAttribute('aria-label', LXT('Da sapere prima di andare')); tc.onclick = function () { saperOpen(saperFromReel(r)); }; X.appendChild(tc); }
 }
 function immFloat(e) { var st = $('st'); if (!st) return; var f = el('span', 'fl', e); f.style.left = (18 + Math.random() * 55) + '%'; st.appendChild(f); setTimeout(function () { f.remove(); }, 2100); }
 function immSet(on) { $('pl').classList.toggle('imm', on); $('immR').hidden = !on; $('immX').hidden = !on; setTimeout(igFit, 30); setTimeout(igFit, 350); setTimeout(fbFit, 30); setTimeout(fbFit, 350); }
@@ -400,3 +401,17 @@ function post(u, c) {
   }
 }
 
+
+// 💬 commenti tra voi anche dal video a schermo intero (restano nel cerchio: non vanno su Instagram o TikTok)
+function immCmt(r) {
+  var M = el('div', 'etim'); M.id = 'cmtM'; var box = el('div', 'etibx'); M.appendChild(box); M.onclick = function (e) { if (e.target === M) M.remove(); };
+  box.appendChild(el('h3', null, '💬 ' + LXT('Commenti tra voi')));
+  box.appendChild(el('p', 'refn', LXT('Li vedete solo voi del cerchio. Per scrivere sotto il video originale apri l’app di provenienza.')));
+  var L = el('div', 'cmtl'); var draw = function () { L.textContent = ''; var K = (find(r.id) || r).k || []; if (!K.length) L.appendChild(el('p', 'refn', LXT('Ancora nessun commento: scrivi il primo.'))); K.slice(-30).forEach(function (c) { var d = el('div', 'cmti'); d.appendChild(el('b', null, c.n + ' ')); d.appendChild(el('span', null, c.t)); L.appendChild(d); }); L.scrollTop = L.scrollHeight; }; draw(); box.appendChild(L);
+  var row = el('div', 'afr'), inp = el('input'), go = el('button', 'btn sm', LXT('Invia')); inp.placeholder = LXT('Scrivi un commento…'); inp.maxLength = 300; inp.setAttribute('aria-label', LXT('Commento'));
+  go.type = 'button'; go.onclick = function () { var v = clean(inp.value, 300); if (!v) return; comment(r.id, v); inp.value = ''; draw(); immBuild(find(r.id) || r); track('commento-visore'); };
+  inp.onkeydown = function (e) { if (e.key === 'Enter') go.click(); }; row.appendChild(inp); row.appendChild(go); box.appendChild(row);
+  var orig = el('a', 'lnk', '↗ ' + LXT('Commenta sotto il video originale')); orig.href = r.u; orig.target = '_blank'; orig.rel = 'noopener'; box.appendChild(orig);
+  var x = el('button', 'btn-o wide', LXT('Chiudi')); x.type = 'button'; x.onclick = function () { M.remove(); }; box.appendChild(x);
+  document.body.appendChild(M);
+}

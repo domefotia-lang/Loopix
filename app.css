@@ -894,7 +894,7 @@ body.ctyp .tipb{display:none!important}
 #immR button.imp .ico{width:18px;height:18px;stroke:#fff}
 #immR button.ima{border-radius:12px;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:46px;height:44px;min-height:0;padding:0;border:0!important;background:transparent!important;color:#fff;opacity:.85;box-shadow:none}
 #immR button.ima .ico{width:22px;height:22px;stroke:#fff}#immR button.ima small{font-size:10px;font-weight:700;opacity:.85}
-@media (max-width:370px){#immR button.imt{width:40px;height:38px;font-size:18px}#immR button.imp span{display:none}#immR button.imp{padding:0 11px}}
+@media (max-width:370px){#immR button.imt{width:34px;height:38px;font-size:18px}#immR button.imp span{display:none}#immR button.imp{padding:0 11px}}
 @media (prefers-reduced-motion:reduce){#immR button.imt.stamp{animation:none}}
 #immR .imrx{gap:4px}#immR .imac{gap:2px}#pl #immR{gap:6px;padding:0 8px env(safe-area-inset-bottom,0px)}
 #immR button.imt{width:38px;height:40px;font-size:19px}
@@ -928,3 +928,20 @@ body.ctyp .tipb{display:none!important}
 .saps{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0;font-size:12.5px}.saps a{color:var(--g);text-decoration:underline}.sapn{display:block;opacity:.6;font-size:12px;margin-top:4px}
 #immX .imsap{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:auto;height:38px;display:flex;align-items:center;gap:4px;padding:0 12px 0 5px;border-radius:999px;border:2px solid #111!important;background:#FFD43B!important;color:#111;font-weight:800;font-size:13px;opacity:1;box-shadow:2px 2px 0 #000;-webkit-backdrop-filter:none;backdrop-filter:none}
 #immX .imsap .tmini{width:26px;height:26px}
+
+/* ✨ Tito Plus (anteprima) */
+.dwplus{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:10px 12px;border-radius:16px;border:2px solid #111;background:#FFD43B;color:#111;text-align:left;cursor:pointer;box-shadow:2px 2px 0 #111}
+.dwplus .tmini{width:34px;height:34px;flex:none}.dwplus b{display:block;font-size:15px}.dwplus small{opacity:.75}
+.plush{display:flex;gap:10px;align-items:center}.plush .tbig{width:64px;height:64px;flex:none}.plush h3{margin:0}.plush p{margin:4px 0 0;font-size:14px}
+.plusl{list-style:none;padding:0;margin:12px 0}.plusl li{display:grid;grid-template-columns:28px 1fr;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.35}
+.plust{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:8px;padding:8px 12px;border-radius:12px;border:1.5px dashed #111;background:#FFF4C2;color:#111;font-size:13.5px;cursor:pointer}.plust b{white-space:nowrap}
+
+/* a schermo intero l'avviso dei cookie di TikTok scende sotto i pulsanti in alto (✕ e «Da sapere») invece di coprirli */
+#pl.imm .tthint{top:calc(64px + env(safe-area-inset-top,0px))}
+
+/* v258: «Da sapere» non copre più l'avviso di TikTok né la ✕: va in basso a sinistra, sopra i bigliettini */
+#immX .imsap{top:auto;right:auto;left:12px;bottom:calc(64px + 12px + env(safe-area-inset-bottom,0px))}
+@media (orientation:landscape) and (max-height:540px){#immX .imsap{bottom:calc(52px + 10px + env(safe-area-inset-bottom,0px))}}
+.cmtl{max-height:40vh;overflow-y:auto;margin:6px 0 10px}.cmti{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px}.cmti b{margin-right:4px}
+@media (max-width:420px){#immR button.imt{width:33px;height:38px;font-size:17px}#immR button.ima{width:38px}#immR button.ima small{font-size:9.5px}#immR button.imp{padding:0 10px}}
+@media (max-width:420px){#immR button.imt{width:36px}#immR button.ima{width:52px}#immR button.ima small{font-size:10px}}
