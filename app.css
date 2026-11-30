@@ -945,3 +945,4 @@ body.ctyp .tipb{display:none!important}
 .cmtl{max-height:40vh;overflow-y:auto;margin:6px 0 10px}.cmti{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px}.cmti b{margin-right:4px}
 @media (max-width:420px){#immR button.imt{width:33px;height:38px;font-size:17px}#immR button.ima{width:38px}#immR button.ima small{font-size:9.5px}#immR button.imp{padding:0 10px}}
 @media (max-width:420px){#immR button.imt{width:36px}#immR button.ima{width:52px}#immR button.ima small{font-size:10px}}
+.xhero .xsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

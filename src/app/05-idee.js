@@ -306,8 +306,8 @@ function storieBar() {
 }
 function xplBuild() {
   var C = $('inspM'); if (!C || C.children.length) return;
-  // 🔍 «Chiedi. Guarda. Compra.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
-  var hero = el('div', 'xhero'); hero.appendChild(el('h2', 'xh1', LXT('Chiedi. Guarda. Compra.'))); hero.appendChild(el('p', 'refn', LXT('Scrivi cosa ti serve: ti mostro i video veri, e da lì compri o prenoti con un tocco.'))); C.appendChild(hero);
+  // 🔍 «Chiedi. Guarda. Scegli.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
+  var hero = el('div', 'xhero'); hero.appendChild(el('h2', 'xh1', LXT('Chiedi. Guarda. Scegli.'))); hero.appendChild(el('p', 'refn xsub', LXT('Video veri per uscite, gite e regali.'))); C.appendChild(hero);
   try { if (titoOn()) hero.appendChild(titoHelpBtn('xpl')); } catch (e) {}
   var tp = el('div', 'fview'); tp.id = 'inspT';
   var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 60; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
