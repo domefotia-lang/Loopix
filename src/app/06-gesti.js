@@ -204,7 +204,7 @@ function aiCard(r, nd) {
   if (!x || !x.p || x.k === 'altro' || x.ask) { c.hidden = true; return; }
   if (c.dataset.k === x.k + x.p + (x.o || '')) { c.hidden = false; return; } c.dataset.k = x.k + x.p + (x.o || ''); c.textContent = ''; c.hidden = false;
   var L = linksFor0({ k: x.k, p: x.p, q: x.shop || '' }), pick = L[0];
-  if (x.k === 'compra') pick = L[2] || L[0]; if (x.k === 'viaggio') pick = L.filter(function (l) { return /Hotel/.test(l.t); })[0] || L[0]; if (x.k === 'esperienza') pick = L.filter(function (l) { return /Attivit/.test(l.t); })[0] || L[0];
+  if (x.k === 'compra') pick = L[2] || L[0]; if (x.k === 'viaggio') pick = L.filter(function (l) { return /Hotel/.test(l.t); })[0] || L[0]; if (x.k === 'esperienza') pick = L.filter(function (l) { return /Attivit/.test(l.t); })[0] || L[0]; if (isCruise({ p: x.p, o: x.o })) pick = L[0];
   var lab = { cibo: 'Prenota', esperienza: 'Prenota', viaggio: 'Hotel', compra: 'Dove comprarlo', ricetta: 'Ricetta' }[x.k] || 'Mappa';
   var info = el('button', 'aici'); info.type = 'button'; info.appendChild(icoEl(AIC_IC[x.k] || 'pin'));
   var tx = el('span', 'aict'); tx.appendChild(el('b', null, x.p)); if (x.o) tx.appendChild(el('span', null, x.o)); info.appendChild(tx);

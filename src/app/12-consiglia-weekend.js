@@ -127,6 +127,7 @@ function ideaAct(m) { var out = applyIdea(m, me.name); if (out) sendEv(out); }
 function enc(t) { return encodeURIComponent(t); }
 function amzDom() { var g = ((navigator.language || '').split('-')[1] || '').toUpperCase(), l = window.LX_LANG || 'it'; return { GB: 'co.uk', IT: 'it', ES: 'es', DE: 'de', FR: 'fr', US: 'com' }[g] || { it: 'it', es: 'es', en: 'co.uk' }[l] || 'co.uk'; }
 function linksFor(i) { var L0 = linksFor0(i); if (i.u) L0.unshift({ t: '📅 ' + LXT('Prenota'), u: i.u }); return L0; }
+function isCruise(i) { return /crocier|cruise|crucero|of the seas|msc (world|grandiosa|seaside|virtuosa|bellissima|meraviglia)|costa (smeralda|toscana|firenze)|carnival|norwegian (prima|encore)|celebrity (edge|beyond)|nave da crociera/i.test((i.p || '') + ' ' + (i.o || '') + ' ' + (i.q || '')); }
 function linksFor0(i) {
   var G = 'https://www.google.com/search?q=', MAP = 'https://www.google.com/maps/search/?api=1&query=';
   var LW = { it: ['sito ufficiale', 'prezzo'], en: ['official site', 'price'], es: ['sitio oficial', 'precio'] }[window.LX_LANG || 'it'] || ['sito ufficiale', 'prezzo'];
@@ -134,7 +135,10 @@ function linksFor0(i) {
   if (i.k === 'ricetta') return [{ t: '🔎 La ricetta', u: G + enc('ricetta ' + i.p) }, { t: '▶ Video', u: 'https://www.youtube.com/results?search_query=' + enc('ricetta ' + i.p) }];
   if (i.k === 'cibo' && i.q) return [{ t: '📍 Vicino a te', u: MAP + enc(i.q) }, { t: '📍 Mappa', u: MAP + enc(i.p) }];
   if (i.k === 'altro') return [{ t: '🔎 Cerca', u: G + enc(i.p) }, { t: '📍 Mappa', u: MAP + enc(i.p) }];
+  // 🚢 una crociera (o una nave): niente voli e hotel, serve il sito della compagnia per prenotarla
+  if (isCruise(i)) return [{ t: '🚢 Prenota la crociera', u: G + enc(i.p + ' cruise ' + ({ it: 'prenota', en: 'book', es: 'reservar' }[window.LX_LANG || 'it'] || 'book')) }, { t: '🌐 Sito ufficiale', u: G + enc(i.p + ' ' + LW[0]) }, { t: '🎟️ Attività', u: 'https://www.getyourguide.com/s/?q=' + enc(i.p) + (PARTNER.gyg ? '&partner_id=' + enc(PARTNER.gyg) : ''), p: !!PARTNER.gyg }];
   var L = [{ t: '📍 Mappa', u: MAP + enc(i.p) }];
+  if (i.k === 'esperienza') L.push({ t: '🌐 Sito ufficiale', u: G + enc(i.p + ' ' + LW[0]) }); // il posto o l'evento ha quasi sempre un sito: è lì che si prenota
   if (i.k === 'viaggio') L.push({ t: '✈️ Voli', u: 'https://www.google.com/travel/flights?q=' + enc('Flights to ' + i.p) });
   if (i.k === 'viaggio') L.push({ t: '🏨 Hotel', u: 'https://www.booking.com/searchresults.html?ss=' + enc(i.p) + (PARTNER.booking ? '&aid=' + enc(PARTNER.booking) : ''), p: !!PARTNER.booking });
   if (i.k === 'viaggio' || i.k === 'esperienza') L.push({ t: '🎟️ Attività', u: 'https://www.getyourguide.com/s/?q=' + enc(i.p) + (PARTNER.gyg ? '&partner_id=' + enc(PARTNER.gyg) : ''), p: !!PARTNER.gyg });
