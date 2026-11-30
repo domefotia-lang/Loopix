@@ -171,7 +171,7 @@ function build(r) {
   var d = el('div', 'item'), nd = { el: d, open: false }; d.dataset.id = r.id;
   if (seenIds && !seenIds[r.id] && Date.now() - (+r.ts || 0) < 120000) d.classList.add('fresh'); if (seenIds) seenIds[r.id] = 1; // appena arrivato: entra con un'animazione
   var f = el('div', 'from'); f.appendChild(avatar(r.n)); f.appendChild(el('span', null, r.n)); var tm = el('time', null, ago(r.ts)); f.appendChild(tm); nd.sb = el('button', 'sumb'); nd.sb.hidden = true; nd.sb.onclick = function () { sumOpen(r); }; f.appendChild(nd.sb);
-  nd.kb = el('button', 'keepb'); nd.kb.onclick = function () { keepToggle(r.id); }; f.appendChild(nd.kb); try { f.appendChild(etiBtn(r)); } catch (e) {} d.appendChild(f);
+  nd.kb = el('button', 'keepb'); nd.kb.onclick = function () { keepToggle(r.id); }; f.appendChild(nd.kb); d.appendChild(f);
   if (r.c) d.appendChild(el('div', 'cm', r.c));
   d.appendChild(lazyMedia(r));
   nd.sl = el('button', 'suml'); nd.sl.type = 'button'; nd.sl.onclick = function () { track('riassunto-riga'); sumOpen(r); }; d.appendChild(nd.sl);
@@ -231,12 +231,12 @@ function refresh(r) {
   rxPress(hb, r); nd.bar.appendChild(hb);
   var nk0 = (r.k || []).length, cb = el('button', 'r-btn ic'); cb.appendChild(icoEl('chat')); if (nk0) cb.appendChild(el('span', 'cnt', String(nk0))); cb.setAttribute('aria-label', LXT('Risposte') + (nk0 ? ': ' + nk0 : ''));
   cb.onclick = function () { nd.open = !nd.open; nd.cp.hidden = !nd.open; if (nd.open) { nd.list.scrollTop = nd.list.scrollHeight; nd.cp.scrollIntoView({ block: 'nearest' }); } }; nd.bar.appendChild(cb);
-  var kp0 = !!keeps[r.id], sb0 = el('button', 'r-btn ic' + (kp0 ? ' mine' : '')); var mi = icoEl('mark'); if (kp0) mi.classList.add('fill'); sb0.appendChild(mi); sb0.setAttribute('aria-label', kp0 ? 'Tenuto: tocca per non tenerlo più' : 'Tieni questo Reel'); sb0.setAttribute('aria-pressed', String(kp0)); sb0.onclick = function () { keepToggle(r.id); }; nd.bar.appendChild(sb0);
+  var kp0 = !!keeps[r.id], sb0 = el('button', 'r-btn ic' + (kp0 ? ' mine' : '')); var mi = icoEl('mark'); if (kp0) mi.classList.add('fill'); sb0.appendChild(mi); sb0.setAttribute('aria-label', kp0 ? 'Tenuto: tocca per non tenerlo più' : 'Tieni questo Reel'); sb0.setAttribute('aria-pressed', String(kp0)); sb0.onclick = function () { keepToggle(r.id); }; // 🔖 il segnalibro ora vive nel menu «…» e nella Libreria: qui c'è l'etichetta
   var mb = el('button', 'r-btn ic'); mb.appendChild(icoEl('dots')); mb.setAttribute('aria-label', 'Altro: di cosa parla, tieni, elimina…'); mb.onclick = function () { reelMenu(r); }; nd.bar.appendChild(mb);
   var tb = el('button', 'r-btn ic trash'); tb.appendChild(icoEl('trash')); tb.setAttribute('aria-label', 'Cestino: togli questo Reel'); tb.onclick = function () { reelTrash(r); }; nd.bar.appendChild(tb);
   var has = ideas.some(function (i) { return i.r === r.id; });
   var tip = !has && !get('ptip', 0) && !document.querySelector('.r-btn.plan.tip');
-  var ib = el('button', 'r-btn plan' + (tip ? ' tip' : '')); ib.appendChild(icoEl(has ? 'check' : 'spark')); ib.appendChild(document.createTextNode(LXT('Piano'))); if (tip) setTimeout(function () { put('ptip', 1); }, 6000); ib.setAttribute('aria-label', has ? 'Piano salvato' : 'Trasforma in piano'); ib.onclick = function () { openIdea(r.id); }; nd.bar.appendChild(ib);
+  var ib = el('button', 'r-btn plan' + (tip ? ' tip' : '')); ib.appendChild(icoEl(has ? 'check' : 'spark')); ib.appendChild(document.createTextNode(LXT('Piano'))); if (tip) setTimeout(function () { put('ptip', 1); }, 6000); ib.setAttribute('aria-label', has ? 'Piano salvato' : 'Trasforma in piano'); ib.onclick = function () { openIdea(r.id); }; try { var eb = etiBtn(r); eb.classList.add('ebar'); nd.bar.appendChild(eb); } catch (e) {} nd.bar.appendChild(ib);
   nd.list.textContent = '';
   (r.k || []).forEach(function (c) { var l = el('div', 'cmt'); l.appendChild(el('b', null, c.n)); l.appendChild(document.createTextNode(' ' + c.t)); nd.list.appendChild(l); });
   if (nd.open) nd.list.scrollTop = nd.list.scrollHeight; // l'ultimo messaggio resta in vista
@@ -280,13 +280,18 @@ function render() {
   var vis0 = feed.filter(function (r) { return !isMuted(r.n); }), cc = {}; vis0.forEach(function (r) { var c = rcat(r); if (c) cc[c] = (cc[c] || 0) + 1; });
   var cats = Object.keys(RCATS).filter(function (c) { return cc[c]; }), showCats = vis0.length >= 3 && cats.length >= 2;
   if (fview.indexOf('c:') === 0 && !cc[fview.slice(2)]) fview = 'all';
-  var lF = []; try { libChips(vis0, lF); } catch (e) {} if (fview.indexOf('l:') === 0 && !lF.some(function (x) { return x[0] === fview; })) fview = 'all';
-  if (feed.length >= 3) { var ls = libSearch(function (v) { fview = v; render(); }), td = 0; try { td = libTodo(vis0).length; } catch (e) {} if (td) { var sb = el('button', 'btn-o sm libsb', '🧹 ' + LXT('Sistema') + ' (' + td + ')'); sb.type = 'button'; sb.id = 'libSort'; sb.onclick = function () { libSort(vis0); }; ls.appendChild(sb); } box.appendChild(ls); }
-  else if (feed.length) { var td1 = 0; try { td1 = libTodo(vis0).length; } catch (e) {} if (td1) { var ls1 = el('div', 'libs'), sb1 = el('button', 'btn-o sm libsb', '🧹 ' + LXT('Sistema i tuoi Reel') + ' (' + td1 + ')'); sb1.type = 'button'; sb1.id = 'libSort'; sb1.onclick = function () { libSort(vis0); }; ls1.appendChild(sb1); box.appendChild(ls1); } }
-  if (feed.length && (nk || fview === 'keep' || showCats || lF.length)) {
-    var fv = el('div', 'fview'), F = [['all', 'Tutti']]; if (nk || fview === 'keep') F.push(['keep', '🔖 Tenuti (' + nk + ')']); lF.forEach(function (x) { F.push(x); });
-    if (showCats) cats.forEach(function (c) { F.push(['c:' + c, RCATS[c] + ' ' + cc[c]]); });
-    F.forEach(function (x) { var b = el('button', 'chip', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(fview === x[0])); b.onclick = function () { fview = x[0]; if (x[0] !== 'all') track('filtro-' + x[0].replace('c:', '')); render(); }; fv.appendChild(b); });
+  // 📚 una barra sola: [Libreria] [Tutti] e gli scaffali che hanno almeno un Reel (le tue etichette e le categorie dell'AI sono la stessa cosa)
+  if (fview.indexOf('c:') === 0) fview = 'l:' + (shelfFromCat(fview.slice(2)) || ''); // vecchi filtri per categoria → lo scaffale corrispondente
+  var shv = []; try { shv = shelvesOf(vis0); } catch (e) {}
+  if (fview.indexOf('l:') === 0 && !shv.some(function (x) { return 'l:' + x.id === fview; })) fview = 'all';
+  if (feed.length) {
+    var fv = el('div', 'fview lbar'); fv.id = 'libBar';
+    var lb = el('button', 'chip libb', '📚 ' + LXT('Libreria')); lb.type = 'button'; lb.id = 'libOpen'; lb.onclick = function () { libOpen(vis0, function (v) { fview = v; render(); }); }; fv.appendChild(lb);
+    var F = [['all', LXT('Tutti')]];
+    if (fview === 'keep') F.push(['keep', '🔖 ' + LXT('Tenuti') + ' · ' + nk + ' ✕']);
+    if (fview === 's' && libQ) F.push(['s', '🔎 «' + libQ + '» ✕']);
+    shv.forEach(function (x) { F.push(['l:' + x.id, x.e + ' ' + x.n + ' ' + x.c]); });
+    F.forEach(function (x) { var b = el('button', 'chip', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(fview === x[0])); b.onclick = function () { fview = (fview === x[0] && x[0] !== 'all') || x[0] === 'keep' || x[0] === 's' ? 'all' : x[0]; if (x[0] === 's') libQ = ''; if (fview.indexOf('l:') === 0) track('filtro-scaffale'); render(); }; fv.appendChild(b); });
     box.appendChild(fv);
   }
   var lv = null; try { lv = libFilter(vis0, fview); } catch (e) {} if (lv) { if (!lv.length) box.appendChild(el('div', 'empty', LXT('Nessun Reel qui.'))); lv.forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = box.scrollHeight; return; }

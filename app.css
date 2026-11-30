@@ -742,7 +742,7 @@ body.ctyp .tipb{display:none!important}
 .srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}.srt{flex:1 1 100%;font-size:14px;font-weight:600}
 
 /* pagina Cerca più ariosa: una fila sola di scorciatoie; «Oggi» compatto con il pulsante sempre a portata */
-.xone{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-top:4px}.xone::-webkit-scrollbar{display:none}.xone .chip{flex:none}.xone .chip.on{background:var(--a,#4F46E5);color:#fff}
+.xone{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-top:4px}.xone::-webkit-scrollbar{display:none}.xone .chip{flex:none}.xone .chip.on{background:var(--spec,#FF5A3C);border-color:var(--spec,#FF5A3C);color:#fff}
 .ogf .ogc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ogf .ogc::-webkit-scrollbar{display:none}.ogf .ogc .chip{flex:none}
 .ogf .ogr{margin-top:8px}.ogf>.btn{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 
@@ -760,3 +760,28 @@ body.ctyp .tipb{display:none!important}
 .suml:not(.has) b{font-weight:600;opacity:.85}
 .r-btn.trash{opacity:.55}.r-btn.trash:hover,.r-btn.trash:focus-visible{opacity:1}
 #actX{margin-top:18px!important}
+
+/* Cerca: la fila scorre (la quarta pillola spunta tagliata), chevron sul banner di Natale, Tito in fondo con i suggerimenti */
+.xone .chip{padding:0 12px;font-size:14.5px;min-height:40px}
+.xmas{position:relative;padding-right:44px}.xchev{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:30px;font-weight:800;line-height:1}
+.wvid{border-color:var(--spec,#FF5A3C)!important;color:var(--t)!important;background:transparent!important}
+.ttip{display:flex;gap:10px;align-items:flex-end;margin:22px 0 6px}.ttip .tito{width:58px;height:58px}
+.tito.tflo svg{animation:tflo 3.2s ease-in-out infinite}@keyframes tflo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ttb{flex:1;background:var(--s1,#fff);border:2px solid #16151A;border-radius:18px 18px 18px 4px;box-shadow:3px 3px 0 #16151A;padding:10px 12px}
+.ttb.in{animation:tin .3s ease-out}.ttm{margin:0 0 8px;font-size:14.5px;line-height:1.35;font-weight:600}
+.ttp{display:flex;flex-wrap:wrap;gap:6px}.ttp .chip{min-height:36px;padding:0 12px;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){.tito.tflo svg,.ttb.in{animation:none}}
+/* Insieme: una barra sola per la libreria; l'etichetta accanto a «Piano» (solo emoji sui telefoni stretti) */
+.lbar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.lbar::-webkit-scrollbar{display:none}.lbar .chip{flex:none}
+.lbar .libb{border:1.5px solid var(--spec,#FF5A3C);font-weight:800}
+.lbar .chip[aria-pressed="true"]{background:var(--spec,#FF5A3C);border-color:var(--spec,#FF5A3C);color:#fff}
+.bar .etib.ebar{margin-left:auto;margin-right:8px;max-width:38%;min-height:40px;padding:0 12px;font-size:13.5px}
+.bar .etib.ebar+.plan{margin-left:0}
+@media (max-width:370px){.bar .etib.ebar{max-width:48px;padding:0;width:44px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:clip;font-size:16px}}
+.libl{display:flex;flex-direction:column;margin:10px 0 4px}.libi{display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));padding:13px 2px;font:inherit;font-size:16px;color:inherit;text-align:left;cursor:pointer}.libi b{opacity:.7;font-size:14px}
+.lbar{position:sticky;top:0;z-index:4;background:var(--bg,#0E0E11);padding:8px 0;margin:0}
+.item .bar .etib.ebar{max-width:46%}
+.item .bar .etib.ebar+.r-btn.plan{flex:0 0 auto;padding:0 16px}
+.item .bar .etib.ebar{flex:0 0 auto;margin-right:4px;padding:0 10px}
+.item .bar .etib.ebar+.r-btn.plan{padding:0 12px}
+@media (max-width:380px){.item .bar .etib.ebar{max-width:44px;width:44px;padding:0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:clip;font-size:16px}}

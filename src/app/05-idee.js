@@ -316,7 +316,7 @@ function xplBuild() {
   var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
   setTimeout(function () { try { titoBar(); } catch (e) {} }, 0); setTimeout(function () { try { if (curPane() === 'xpl') titoWelcome(); } catch (e) {} }, 1200);
   C.appendChild(storieBar());
-  if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Idee per chi vuoi e una lista da fare in famiglia, così nessuno compra due volte.'))); xb.onclick = rgXmas; C.appendChild(xb); }
+  if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Idee per chi vuoi e una lista da fare in famiglia, così nessuno compra due volte.'))); xb.appendChild(el('i', 'xchev', '›')); xb.onclick = rgXmas; C.appendChild(xb); }
   // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
   // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
@@ -330,6 +330,7 @@ function xplBuild() {
   var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
   tp.hidden = true; C.appendChild(tp);
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
+  try { C.appendChild(titoTips()); } catch (e) {}
   C.appendChild(el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'));
   var T = INSP_T[window.LX_LANG] || INSP_T.it;
   var ob = el('button', 'chip', '🗓️ ' + (window.LX_T || String)('Oggi')); ob.type = 'button'; ob.dataset.q = '§oggi'; ob.onclick = function () { inspLoad('§oggi'); }; tp.appendChild(ob);
@@ -563,6 +564,9 @@ function packFor(c) {
 var CITY_TZ = { 'Europe/London': 'Londra', 'America/New_York': 'New York', 'Europe/Paris': 'Parigi', 'Europe/Madrid': 'Madrid', 'Europe/Berlin': 'Berlino', 'Europe/Dublin': 'Dublino', 'Europe/Amsterdam': 'Amsterdam', 'America/Los_Angeles': 'Los Angeles', 'America/Chicago': 'Chicago', 'Europe/Lisbon': 'Lisbona' };
 var CITY_IT = ['Milano', 'Roma', 'Napoli', 'Torino', 'Firenze', 'Bologna'];
 function tzName() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+// il nome della città nella lingua dell'app (Londra / London / Londres…)
+var CITY_N = { londra: 'Londra', london: 'Londra', londres: 'Londra', roma: 'Roma', rome: 'Roma', milano: 'Milano', milan: 'Milano', 'milán': 'Milano', parigi: 'Parigi', paris: 'Parigi', napoli: 'Napoli', naples: 'Napoli', 'nápoles': 'Napoli', firenze: 'Firenze', florence: 'Firenze', florencia: 'Firenze', venezia: 'Venezia', venice: 'Venezia', venecia: 'Venezia', torino: 'Torino', turin: 'Torino', 'turín': 'Torino' };
+function cityShow(c) { var k = CITY_N[String(c || '').trim().toLowerCase()]; return k ? LXT(k) : c; }
 function cityGet() { var c = ''; try { c = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} return c || CITY_TZ[tzName()] || ''; }
 function citySet(c) { lsSet(LSG + 'city', c); pkvBusy = 0; setTimeout(function () { try { storiesRender(); packPrefetch(); } catch (e) {} }, 0); track('citta-' + c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 24)); }
 function cityRegion(c) { return isLon(c) ? 'GB' : CITY_IT.indexOf(c) >= 0 || tzName() === 'Europe/Rome' ? 'IT' : tzName().indexOf('America/') === 0 ? 'US' : ((navigator.language || '').split('-')[1] || 'GB').slice(0, 2); }
@@ -575,7 +579,7 @@ function packLoad(keep) {
   var L = $('inspL'), c = cityGet(); if (!keep) L.textContent = '';
   if (!c) { cityPick(function () { packLoad(); }); L.appendChild(el('p', 'refn', '📍 ' + (window.LX_T || String)('Scegli la tua città.'))); return; }
   var top = el('div'); top.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px';
-  top.appendChild(el('b', null, '📍 ' + c)); var ch = el('button', 'chip', (window.LX_T || String)('Cambia città')); ch.type = 'button'; ch.onclick = function () { cityPick(function () { packLoad(); }); }; top.appendChild(ch); L.appendChild(top);
+  top.appendChild(el('b', null, '📍 ' + cityShow(c))); var ch = el('button', 'chip', (window.LX_T || String)('Cambia città')); ch.type = 'button'; ch.onclick = function () { cityPick(function () { packLoad(); }); }; top.appendChild(ch); L.appendChild(top);
   var hL = null, loc = packFor(c), P = loc.concat(packLon()), cards = [], slug = c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 16);
   P.forEach(function (it, i) {
     if (loc.length && i === loc.length) { var h = el('p', null, '✈️ ' + (window.LX_T || String)('Se venite a Londra')); h.style.cssText = 'grid-column:1/-1;font-weight:800;margin:10px 0 0'; L.appendChild(h); hL = h; }
@@ -593,7 +597,7 @@ function packLoad(keep) {
     L.appendChild(card); cards.push({ th: th, st: st, it: it, k: k, card: card, sec: i < loc.length ? 0 : 1, reg: i < loc.length ? cityRegion(c) : 'GB' });
   });
   IV.list = cards;
-  var wv = withIco(el('button', 'btn wide', ''), 'play', (window.LX_T || String)('Guarda i video delle idee')); wv.type = 'button'; wv.style.gridColumn = '1/-1'; wv.onclick = function () { ideaView(0); }; L.insertBefore(wv, top.nextSibling);
+  var wv = withIco(el('button', 'btn-o wide wvid', ''), 'play', (window.LX_T || String)('Guarda i video delle idee')); wv.type = 'button'; wv.style.gridColumn = '1/-1'; wv.onclick = function () { ideaView(0); }; L.insertBefore(wv, top.nextSibling);
   var ft = el('p', 'refn', (window.LX_T || String)('Idee scelte da Reelta. I video vengono dai canali ufficiali e da YouTube.')); L.appendChild(ft);
   track('idee-viste-' + (loc.length ? 'altra-citta' : 'londra'));
   var fill = function (off) { return function (x) {

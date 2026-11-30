@@ -21,7 +21,7 @@ function etiDef(id) { return etiDefs().filter(function (d) { return d.id === id;
 function etiText(r) { var x = r.aiX || {}; return [r.c, r.s, x.p, x.o, r.u, r.ti].filter(Boolean).join(' '); }
 // la proposta: una delle etichette tue che il testo nomina, altrimenti una di quelle di base
 function etiGuess(r) {
-  var t = etiText(r); if (!t) return null;
+  var t = etiText(r); if (!t) { var K0 = shelfFromCat((r.aiX || {}).k); return K0 ? etiBase(K0) : null; }
   var mine = etiDefs().filter(function (d) { return d.n && t.toLowerCase().indexOf(d.n.toLowerCase()) >= 0; })[0]; if (mine) return { id: mine.id, e: mine.e, n: mine.n };
   for (var i = 0; i < ETI_BASE.length; i++) if (ETI_BASE[i][3].test(t)) return etiBase(ETI_BASE[i][0]);
   // altrimenti la categoria che l'AI ha già riconosciuto (cibo, viaggio, da comprare…)
@@ -67,8 +67,13 @@ function libChips(vis, F) {
   var map = etiMap(), cnt = {}; vis.forEach(function (r) { var id = map[r.id]; if (id) cnt[id] = (cnt[id] || 0) + 1; });
   etiDefs().forEach(function (d) { if (cnt[d.id]) F.push(['l:' + d.id, d.e + ' ' + d.n + ' ' + cnt[d.id]]); });
 }
+function shelfFromCat(k) { return { cibo: 'cibo', ricetta: 'cibo', viaggio: 'viaggi', compra: 'comprare', esperienza: 'fare' }[k] || ''; }
+// lo scaffale di un Reel: l'etichetta che gli hai dato tu (vince sempre, anche quelle di prima), altrimenti la categoria dell'AI
+function shelfOf(r) { var id = etiMap()[r.id]; if (id) return id; var k = (r.aiX && r.aiX.k) || ''; if (!shelfFromCat(k)) { try { k = r.c ? guessKind(r.c) : ''; } catch (e) { k = ''; } } return shelfFromCat(k); }
+function shelfInfo(id) { var d = etiDef(id); if (d) return d; var b = etiBase(id); return b ? { id: id, e: b.e, n: b.n } : null; }
+function shelvesOf(vis) { var cnt = {}, order = []; vis.forEach(function (r) { var id = shelfOf(r); if (!id) return; if (!cnt[id]) order.push(id); cnt[id] = (cnt[id] || 0) + 1; }); return order.map(function (id) { var i = shelfInfo(id); return i ? { id: id, e: i.e, n: i.n, c: cnt[id] } : null; }).filter(Boolean).sort(function (a, b) { return b.c - a.c; }); }
 function libFilter(vis, fv) {
-  if (fv.indexOf('l:') === 0) { var id = fv.slice(2), map = etiMap(); return vis.filter(function (r) { return map[r.id] === id; }); }
+  if (fv.indexOf('l:') === 0) { var id = fv.slice(2); return vis.filter(function (r) { return shelfOf(r) === id; }); }
   if (fv === 's' && libQ) { var q = libQ.toLowerCase(), map2 = etiMap(); return vis.filter(function (r) { var l = etiDef(map2[r.id]); return (etiText(r) + ' ' + r.n + ' ' + (l ? l.n : '')).toLowerCase().indexOf(q) >= 0; }); }
   return null;
 }
@@ -112,4 +117,22 @@ function libSort(vis) {
     });
   };
   draw(); document.body.appendChild(M); track('libreria-sistema');
+}
+
+// 📚 la vista completa della Libreria: cerca nei tuoi Reel, sistema quelli senza etichetta, tutti gli scaffali e i 🔖 Tenuti
+function libOpen(vis, go) {
+  var M = el('div', 'etim'); M.id = 'libM'; var box = el('div', 'etibx'); M.appendChild(box);
+  var close = function () { M.remove(); }; M.onclick = function (e) { if (e.target === M) close(); };
+  box.appendChild(el('h3', null, '📚 ' + LXT('La tua libreria')));
+  var r = el('div', 'afr'), i = el('input'); i.type = 'search'; i.id = 'libQ'; i.maxLength = 40; i.placeholder = '🔎 ' + LXT('Cerca nei tuoi Reel'); i.value = libQ;
+  var sb = el('button', 'btn sm', LXT('Cerca')); sb.type = 'button'; var doS = function () { libQ = clean(i.value, 40); close(); go(libQ ? 's' : 'all'); track('libreria-cerca'); }; sb.onclick = doS; i.onkeydown = function (e) { if (e.key === 'Enter') doS(); };
+  r.appendChild(i); r.appendChild(sb); box.appendChild(r);
+  var td = libTodo(vis).length; if (td) { var so = el('button', 'btn-o wide', '🧹 ' + LXT('Sistema i tuoi Reel') + ' (' + td + ')'); so.type = 'button'; so.id = 'libSort'; so.onclick = function () { close(); libSort(vis); }; box.appendChild(so); }
+  var L = el('div', 'libl'), add = function (lab, n, v) { var b = el('button', 'libi'); b.type = 'button'; b.appendChild(el('span', null, lab)); b.appendChild(el('b', null, String(n))); b.onclick = function () { close(); go(v); }; L.appendChild(b); };
+  add('🎬 ' + LXT('Tutti i Reel'), vis.length, 'all');
+  var nk = vis.filter(function (x) { return keeps[x.id]; }).length; if (nk) add('🔖 ' + LXT('Tenuti'), nk, 'keep');
+  shelvesOf(vis).forEach(function (x) { add(x.e + ' ' + x.n, x.c, 'l:' + x.id); });
+  box.appendChild(L);
+  box.appendChild(el('p', 'refn', LXT('Le etichette restano solo su questo telefono. Per cambiarne una tocca «🏷️» sotto il Reel.')));
+  document.body.appendChild(M); track('libreria-apri');
 }
