@@ -94,7 +94,7 @@ function scopoAsk(force) {
   [['cerca', '🔍', 'Devo decidere qualcosa', 'Dove andare, cosa regalare: chiedi a Tito.'], ['lib', '📚', 'Salvo Reel e poi non li ritrovo', 'Mandali qui: si mettono in ordine da soli.']].forEach(function (o) {
     var b = el('button', 'scpb'); b.type = 'button'; b.id = 'scopo-' + o[0]; b.appendChild(el('span', 'scpe', o[1])); var t = el('span', 'scpt'); t.appendChild(el('b', null, LXT(o[2]))); t.appendChild(el('span', null, LXT(o[3]))); b.appendChild(t); b.onclick = function () { pick(o[0]); }; box.appendChild(b);
   });
-  box.appendChild(el('p', 'refn', LXT('Puoi usare tutte e due quando vuoi: cambia solo la schermata di apertura.')));
+  box.appendChild(el('p', 'refn', LXT('Non è definitivo: in Reelta ci sono tutte e due, e passi dall’una all’altra con un tocco.')));
   document.body.appendChild(M); track('scopo-chiesto'); return true;
 }
 
@@ -138,6 +138,7 @@ function libOpen(vis, go) {
   var nS = 0, nG = 0; try { nS = savList().length; } catch (e) {} try { nG = rgList().length; } catch (e) {}
   if (nS + nG) { var ds = el('button', 'libi'); ds.type = 'button'; ds.id = 'libDaCerca'; ds.appendChild(el('span', null, '⭐ ' + LXT('Da Cerca (solo tuoi)'))); ds.appendChild(el('b', null, String(nS + nG))); ds.onclick = function () { close(); showPane('xpl'); setTimeout(function () { var t = $(nS ? 'xSav' : 'rgS'); if (!t && nG) { inspLoad('§regali'); t = $('rgS'); } if (t && t.scrollIntoView) try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 250); track('libreria-dacerca'); }; L.appendChild(ds); }
   box.appendChild(L);
+  var bt = el('button', 'lnk xbridge', '🔍 ' + LXT('Devi decidere qualcosa? Chiedi a Tito') + ' →'); bt.type = 'button'; bt.onclick = function () { track('ponte-tito'); close(); showPane('xpl'); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 350); }; box.appendChild(bt);
   box.appendChild(el('p', 'refn', LXT('I Reel sono del cerchio; etichette e «Da Cerca» restano solo su questo telefono. Per cambiare un’etichetta tocca «🏷️» sotto il Reel.')))
   document.body.appendChild(M); track('libreria-apri');
 }

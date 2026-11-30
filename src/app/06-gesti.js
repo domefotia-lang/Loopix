@@ -329,6 +329,7 @@ function emptyFeed() {
   var b1 = el('button', solo ? 'btn-o wide' : 'btn go', '📋 Incolla un Reel');
   if (srvOn()) { var bx = el('button', 'btn-o wide', '✨ Non hai Reel? Guarda le idee per uscire'); bx.type = 'button'; bx.style.marginTop = '8px'; bx.onclick = function () { track('insp-da-vuoto'); inspOpen(); }; setTimeout(function () { if (b1.parentNode) b1.parentNode.insertBefore(bx, b1.nextSibling); }, 0); } b1.type = 'button'; b1.onclick = function () { if (typeof dropOk === 'function' && dropOk() && !get('dropOn', 0)) dropOpen(); else $('paste').click(); }; d.appendChild(b1);
   if (solo) b1.style.marginTop = '8px';
+  var bT = el('button', 'lnk xbridge', '🔍 ' + LXT('Devi decidere qualcosa? Chiedi a Tito') + ' →'); bT.type = 'button'; bT.onclick = function () { track('ponte-tito-vuoto'); showPane('xpl'); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 350); }; d.appendChild(bT);
   var b3 = el('button', 'lnk', '▶ Guarda come funziona · 30 secondi'); b3.type = 'button'; b3.onclick = function () { demoOpen(); }; d.appendChild(b3);
   return d;
 }
