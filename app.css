@@ -843,3 +843,6 @@ body.ctyp .tipb{display:none!important}
 .lrow .lbar{display:flex;width:auto!important;max-width:none;margin:0 108px 0 0!important}
 .lrow .thelp{position:absolute;right:14px;top:50%;transform:translateY(-50%);margin:0;max-width:96px}
 .lrow .thelp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v249: le schede alte (es. «Trasforma in piano» con tutti i tipi aperti) scorrono dentro: su iPhone la parte in alto non resta più irraggiungibile */
+.mod .card{max-height:calc(100vh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mod{padding-top:calc(16px + env(safe-area-inset-top,0px))}
