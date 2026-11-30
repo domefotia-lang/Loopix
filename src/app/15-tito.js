@@ -50,7 +50,7 @@ function titoWelcome(force) {
   if (!force && (navigator.webdriver && !window.LX_TITO)) return false;
   if (!force && !scopoGet() && !window.LX_TITO) return false; // prima la domanda «cosa vuoi fare», poi il benvenuto
   var S = titoSeen(); if (S.indexOf('tour') < 0) { S.push('tour'); try { localStorage.setItem(LSG + 'titoS', JSON.stringify(S)); } catch (e) {} }
-  titoSay(LXT('Ciao, sono Tito! 🎟️ Chiedimi un regalo, dove mangiare o cosa fare: ti mostro video veri e un confronto.'), [{ t: LXT('Ok'), f: function () { titoHide(); track('tito-tour-fine'); } }], 12000);
+  titoSay(LXT('Ciao, sono Tito, il padrone di casa! 🎟️ Ti faccio vedere Reelta in 30 secondi?'), [{ t: LXT('Sì, dai'), f: function () { titoHide(); titoTour(); } }, { t: LXT('Dopo'), f: function () { titoHide(); track('tito-tour-dopo'); titoSay(LXT('Va bene! Se hai un dubbio, in ogni pagina tocca me: «Aiuto».'), null, 5000); } }], 20000);
   track('tito-tour'); return true;
 }
 // Impostazioni: Tito acceso o spento
@@ -124,6 +124,7 @@ function titoHelp(p) {
   var w = el('div', 'titow'); w.appendChild(el('b', 'tht', '🎟️ ' + d.t)); w.appendChild(el('p', null, d.w));
   var ul = el('ul', 'thl'); d.tips.forEach(function (t) { ul.appendChild(el('li', null, t)); }); w.appendChild(ul);
   var r = el('div', 'titor'); d.act.forEach(function (a, i) { var k = el('button', i ? 'btn-o sm' : 'btn sm', a[0]); k.type = 'button'; k.onclick = function () { titoHide(); a[1](); }; r.appendChild(k); }); var ok = el('button', 'btn-o sm', LXT('Ok')); ok.type = 'button'; ok.onclick = titoHide; r.appendChild(ok); w.appendChild(r);
+  var rv = el('button', 'lnk ttre', '▶ ' + LXT('Rifammi vedere Reelta')); rv.type = 'button'; rv.onclick = function () { titoHide(); titoTour(); }; w.appendChild(rv);
   var x = el('button', 'titox', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = titoHide; B.appendChild(x);
   B.appendChild(w); var S = el('div', 'thscr'); S.id = 'titoS'; S.onclick = titoHide; document.body.appendChild(S); document.body.appendChild(B); titoLast = Date.now();
 }
@@ -132,7 +133,50 @@ function titoHelpMount() {
   if (!titoOn()) { document.querySelectorAll('.thelp').forEach(function (b) { b.hidden = true; }); return; }
   [['ideas', '#ideas .head'], ['chat', '#chat .head'], ['xpl', '.xhero']].forEach(function (x) { var h = document.querySelector(x[1]); if (!h) return; var b = h.querySelector('.thelp'); if (!b) { b = titoHelpBtn(x[0]); if (x[0] === 'xpl') h.appendChild(b); else h.insertBefore(b, h.querySelector('h2').nextSibling); } b.hidden = false; });
   document.querySelectorAll('.thelp').forEach(function (b) { var d = titoHelpData(b.dataset.tp); b.classList.toggle('dot', !!(d && d.dot)); });
+  var cp = curPane(); setTimeout(function () { if (curPane() === cp) titoFirstHint(cp); }, 1200);
 }
 
 // Cerca: la sfumatura in alto solo quando la pagina è scorsa (a riposo il titolo resta pieno)
 (function () { var x = $('xpl'); if (!x) return; x.addEventListener('scroll', function () { x.classList.toggle('scr', x.scrollTop > 4); }, { passive: true }); })();
+
+// 🎟️ la presentazione di Tito: 4 passi sulle schermate VERE (non un video), «Salta» sempre in vista, una volta sola; si rivede da «Aiuto»
+function titoTour() {
+  titoHide(); titoTourEnd(); track('tito-tour-via');
+  var hasReel = typeof feed !== 'undefined' && feed.length;
+  var S = [
+    { p: 'xpl', q: '.xbar', t: LXT('Qui mi chiedi cosa comprare, dove mangiare o cosa fare: ti mostro video veri e un confronto onesto.') },
+    { p: '', q: '#paste', t: LXT('Qui mettete i Reel che vi mandate: copiate il link da Instagram, TikTok o YouTube e toccate Incolla.') },
+    hasReel ? { p: 'main', q: '#feed .r-btn.plan', t: LXT('Da un Reel nasce un’uscita: tocca ✨ Piano, poi votate e scegliete il giorno.') } : { p: '', q: '#tabs [data-p="ideas"], nav [data-p="ideas"]', t: LXT('In Piani le idee diventano uscite: votate sì o passo e scegliete il giorno.') },
+    { p: 'ideas', q: '#ideas .head .thelp', t: LXT('E se hai un dubbio, in ogni pagina tocca me: «Aiuto». Buon divertimento!') }
+  ], i = 0;
+  var O = el('div', 'ttour'); O.id = 'tTour'; var ring = el('div', 'ttr'), box = el('div', 'ttb2'); O.appendChild(ring); O.appendChild(box); document.body.appendChild(O);
+  function show() {
+    var s = S[i]; if (s.p && curPane() !== s.p) showPane(s.p);
+    setTimeout(function () {
+      var t = document.querySelector(s.q); if (t && t.scrollIntoView) try { t.scrollIntoView({ block: 'center' }); } catch (e) {}
+      var r = t && t.getBoundingClientRect(), H = window.innerHeight;
+      if (r && r.width) { ring.hidden = false; ring.style.left = (r.left - 6) + 'px'; ring.style.top = (r.top - 6) + 'px'; ring.style.width = (r.width + 12) + 'px'; ring.style.height = (r.height + 12) + 'px'; } else ring.hidden = true;
+      box.textContent = ''; box.appendChild(titoSvg('tbig hop'));
+      var w = el('div', 'titow'); w.appendChild(el('small', 'ttn', (i + 1) + '/' + S.length)); w.appendChild(el('p', null, s.t));
+      var rw = el('div', 'titor'), nx = el('button', 'btn sm', i < S.length - 1 ? LXT('Avanti') + ' →' : LXT('Fatto')); nx.type = 'button'; nx.onclick = function () { i++; if (i >= S.length) { titoTourEnd(); track('tito-tour-fine'); return; } show(); };
+      var sk = el('button', 'btn-o sm', LXT('Salta')); sk.type = 'button'; sk.onclick = function () { titoTourEnd(); track('tito-tour-salta-' + (i + 1)); };
+      rw.appendChild(nx); if (i < S.length - 1) rw.appendChild(sk); w.appendChild(rw); box.appendChild(w);
+      // il fumetto sta dalla parte opposta al punto indicato
+      var below = r && r.width && r.top < H * 0.45; box.style.top = below ? Math.min(H - 220, r.bottom + 18) + 'px' : ''; box.style.bottom = below ? '' : 'calc(' + (r && r.width ? Math.max(16, H - r.top + 18) : 110) + 'px)';
+      try { nx.focus(); } catch (e) {}
+    }, s.p && curPane() !== s.p ? 350 : 60);
+  }
+  show(); return true;
+}
+function titoTourEnd() { var o = $('tTour'); if (o) o.remove(); }
+// la prima volta in ogni pagina Tito saltella e dice dov'è l'aiuto (una volta per pagina, poi mai più)
+function titoFirstHint(p) {
+  if (!titoOn() || $('titoB') || $('tTour') || (navigator.webdriver && !window.LX_TITO)) return;
+  var k = 'thFirst', S = get(k, {}); if (S[p]) return;
+  var b = document.querySelector('.thelp[data-tp="' + p + '"]'); if (!b || b.hidden || !b.offsetWidth) return;
+  S[p] = 1; put(k, S);
+  b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('hey');
+  var r = b.getBoundingClientRect(), t = el('div', 'thint', '👆 ' + LXT('Tocca qui se hai dubbi')); document.body.appendChild(t);
+  var L = Math.max(8, Math.min(window.innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)); t.style.left = L + 'px'; t.style.top = (r.bottom + 8) + 'px';
+  setTimeout(function () { t.remove(); b.classList.remove('hey'); }, 4500);
+}

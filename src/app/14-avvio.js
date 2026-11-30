@@ -506,7 +506,7 @@ function demoShow(i) {
   $('demoN').textContent = i === all.length - 1 ? DT('Ho capito, iniziamo') : DT('Avanti');
   demoT = setTimeout(function () { demoShow(i + 1); }, 6500);
 }
-function demoOpen() { lsSet(LSG + 'demo', '1'); track('demo'); demoBuild(); $('demoM').classList.add('open'); demoShow(0); }
+function demoOpen() { lsSet(LSG + 'demo', '1'); if (typeof titoOn === 'function' && titoOn() && !window.LX_OLDDEMO) { titoTour(); return; } track('demo'); demoBuild(); $('demoM').classList.add('open'); demoShow(0); }
 function demoClose() { clearTimeout(demoT); $('demoM').classList.remove('open'); }
 $('demoN').addEventListener('click', function () { demoShow(demoI + 1); });
 $('demoX').addEventListener('click', demoClose);

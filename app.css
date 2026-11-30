@@ -846,3 +846,20 @@ body.ctyp .tipb{display:none!important}
 /* v249: le schede alte (es. «Trasforma in piano» con tutti i tipi aperti) scorrono dentro: su iPhone la parte in alto non resta più irraggiungibile */
 .mod .card{max-height:calc(100vh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .mod{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+
+/* v251: presentazione di Tito */
+.ttour{position:fixed;inset:0;z-index:400;pointer-events:auto}
+.ttour .ttr{position:fixed;border-radius:22px;box-shadow:0 0 0 9999px rgba(10,10,20,.62);border:3px solid #FFD43B;transition:all .3s ease;pointer-events:none}
+.ttour .ttr[hidden]{display:block;width:0;height:0;left:50%;top:50%}
+.ttour .ttb2{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+.ttour .titow{background:var(--s1,#fff);color:var(--t);border:2px solid #111;border-radius:20px;padding:12px 14px;box-shadow:4px 4px 0 #111;flex:1}
+.ttour .titow p{margin:4px 0 10px;font-size:15.5px;line-height:1.35}.ttour .ttn{opacity:.6;font-weight:700}
+.ttour .tbig{width:64px;height:64px;flex:none}
+.ttre{display:block;margin-top:8px;font-size:13.5px}
+.thelp.hey{animation:they .5s ease-in-out 4}
+@keyframes they{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px) rotate(-6deg)}}
+.lrow .thelp.hey{animation:they2 .5s ease-in-out 4}
+@keyframes they2{0%,100%{transform:translateY(-50%)}40%{transform:translateY(calc(-50% - 6px)) rotate(-6deg)}}
+.thint{position:fixed;z-index:70;background:#FFD43B;color:#111;font-weight:800;font-size:13.5px;padding:7px 11px;border-radius:12px;border:2px solid #111;box-shadow:2px 2px 0 #111;animation:tin .25s ease-out;pointer-events:none}
+.ivpr{display:inline-block;margin:0 8px 4px 0;padding:3px 9px;border-radius:99px;background:#FFD43B;color:#111;font-weight:800;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){.thelp.hey,.lrow .thelp.hey{animation:none}}
