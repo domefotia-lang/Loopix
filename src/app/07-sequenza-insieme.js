@@ -104,7 +104,7 @@ function immBuild(r) {
   box.appendChild(rx);
   var ac = el('div', 'imac');
   var pb = el('button', 'imp'); pb.type = 'button'; pb.appendChild(icoEl('spark')); pb.appendChild(el('span', null, LXT('Piano'))); pb.setAttribute('aria-label', LXT('Trasforma in piano')); pb.onclick = function () { immSet(false); openIdea(r.id); }; ac.appendChild(pb);
-  var mk = function (ico, lab, f) { var b = el('button', 'ima'); b.type = 'button'; b.appendChild(icoEl(ico)); b.appendChild(el('small', null, lab)); b.setAttribute('aria-label', lab); b.onclick = f; ac.appendChild(b); };
+  var mk = function (ico, lab, f) { var b = el('button', 'ima'); b.type = 'button'; b.appendChild(icoEl(ico)); b.setAttribute('aria-label', lab); b.onclick = f; ac.appendChild(b); };
   var nk = (r.k || []).length; mk('chat', nk ? LXT('Commenti') + ' ' + nk : LXT('Commenta'), function () { immCmt(r); });
   // «Elimina» resta nel menu ••• del Reel: nel video a schermo intero è troppo facile toccarlo per sbaglio
   mk('next', LXT('Prossimo'), function () { $('pn').click(); });

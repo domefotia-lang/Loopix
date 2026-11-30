@@ -1016,3 +1016,9 @@ body.ctyp .tipb{display:none!important}
 .light .lnk.xbridge{border-color:rgba(22,21,26,.35)!important}
 .lnk.xbridge:active{background:rgba(255,255,255,.06)!important}
 #xOne{margin-top:12px!important}
+/* Commenta / Prossimo: solo icona (la scritta non entrava in inglese e spagnolo), piastrelle quadrate staccate da «Piano» */
+#immR .imac{gap:8px}
+#immR button.ima,#pl #immR button.ima{width:44px!important;height:42px;padding:0;gap:0}
+#immR button.ima .ico{width:21px;height:21px}
+#immR button.imp{margin-right:2px}
+#immR button.ima{display:flex!important;align-items:center!important;justify-content:center!important}#immR button.ima .ico{margin:0!important}
