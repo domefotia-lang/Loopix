@@ -124,6 +124,7 @@ function titoHelp(p) {
   var w = el('div', 'titow'); w.appendChild(el('b', 'tht', '🎟️ ' + d.t)); w.appendChild(el('p', null, d.w));
   var ul = el('ul', 'thl'); d.tips.forEach(function (t) { ul.appendChild(el('li', null, t)); }); w.appendChild(ul);
   var r = el('div', 'titor'); d.act.forEach(function (a, i) { var k = el('button', i ? 'btn-o sm' : 'btn sm', a[0]); k.type = 'button'; k.onclick = function () { titoHide(); a[1](); }; r.appendChild(k); }); var ok = el('button', 'btn-o sm', LXT('Ok')); ok.type = 'button'; ok.onclick = titoHide; r.appendChild(ok); w.appendChild(r);
+  if (srvOn()) w.appendChild(titoAskRow(p || curPane()));
   var rv = el('button', 'lnk ttre', '▶ ' + LXT('Rifammi vedere Reelta')); rv.type = 'button'; rv.onclick = function () { titoHide(); titoTour(); }; w.appendChild(rv);
   var x = el('button', 'titox', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = titoHide; B.appendChild(x);
   B.appendChild(w); var S = el('div', 'thscr'); S.id = 'titoS'; S.onclick = titoHide; document.body.appendChild(S); document.body.appendChild(B); titoLast = Date.now();
@@ -146,6 +147,7 @@ function titoTour() {
   var S = [
     { p: 'xpl', q: '.xbar', t: LXT('Qui mi chiedi cosa comprare, dove mangiare o cosa fare: ti mostro video veri e un confronto onesto.') },
     { p: '', q: '#paste', t: LXT('Qui mettete i Reel che vi mandate: copiate il link da Instagram, TikTok o YouTube e toccate Incolla.') },
+    hasReel ? { p: 'main', q: '#libOpen', t: LXT('I Reel si mettono da soli sugli scaffali (Cibo, Viaggi, Ridere…): li ritrovi qui in 📚 Libreria, e con 🏷️ sotto il Reel li sposti dove vuoi.') } : { p: '', q: '#tabs [data-p="main"]', t: LXT('In Insieme i Reel si mettono da soli sugli scaffali (Cibo, Viaggi, Ridere…): li ritrovi in 📚 Libreria, e con 🏷️ li sposti dove vuoi.') },
     hasReel ? { p: 'main', q: '#feed .r-btn.plan', t: LXT('Da un Reel nasce un’uscita: tocca ✨ Piano, poi votate e scegliete il giorno.') } : { p: '', q: '#tabs [data-p="ideas"], nav [data-p="ideas"]', t: LXT('In Piani le idee diventano uscite: votate sì o passo e scegliete il giorno.') },
     { p: 'ideas', q: '#ideas .head .thelp', t: LXT('E se hai un dubbio, in ogni pagina tocca me: «Aiuto». Buon divertimento!') }
   ], i = 0;
@@ -179,4 +181,29 @@ function titoFirstHint(p) {
   var r = b.getBoundingClientRect(), t = el('div', 'thint', '👆 ' + LXT('Tocca qui se hai dubbi')); document.body.appendChild(t);
   var L = Math.max(8, Math.min(window.innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)); t.style.left = L + 'px'; t.style.top = (r.bottom + 8) + 'px';
   setTimeout(function () { t.remove(); b.classList.remove('hey'); }, 4500);
+}
+
+// 💬 «Chiedi a Tito»: l'AI risponde su come si usa Reelta (il server le dà la guida dell'app, così non inventa funzioni).
+// Va al server solo la domanda e la pagina: mai messaggi, Reel o nomi. Tetto: 20 domande al giorno su questo telefono.
+function titoAskRow(pg) {
+  var W = el('div', 'task'), f = el('form', 'taskf'), i = document.createElement('input'), b = el('button', 'afi go', '➤'), out = el('div', 'taska');
+  i.type = 'text'; i.maxLength = 200; i.placeholder = LXT('Chiedi a Tito… es. come metto in ordine i Reel?'); i.setAttribute('aria-label', LXT('Chiedi a Tito'));
+  b.type = 'submit'; b.setAttribute('aria-label', LXT('Invia'));
+  f.appendChild(i); f.appendChild(b); W.appendChild(f); W.appendChild(out);
+  W.appendChild(el('small', 'taskp', '🔒 ' + LXT('Tito vede solo questa domanda, mai i vostri messaggi.')));
+  f.onsubmit = function (e) {
+    e.preventDefault(); var q = clean(i.value, 200); if (q.length < 2) { i.focus(); return; }
+    var day = new Date().toISOString().slice(0, 10), C = get('titoQ', {}); if (C.d !== day) C = { d: day, n: 0 };
+    if (C.n >= 20) { out.textContent = LXT('Per oggi ho risposto abbastanza: domani ci sono di nuovo!'); return; }
+    C.n++; put('titoQ', C); track('tito-chiedi');
+    out.textContent = '💭 ' + LXT('Ci penso…'); b.disabled = true;
+    mbCall({ a: 'tito', q: q, lang: window.LX_LANG || 'it', pg: pg === 'main' && $('libM') ? 'lib' : pg }, 20000).then(function (x) {
+      b.disabled = false; out.textContent = '';
+      if (!x || x.error || !x.r) throw new Error(x && x.error);
+      out.appendChild(el('p', null, x.r)); i.value = '';
+      var GO = { xpl: ['🔍 ' + LXT('Vai a Cerca'), function () { showPane('xpl'); }], main: ['🎬 ' + LXT('Vai a Insieme'), function () { showPane('main'); }], lib: ['📚 ' + LXT('Apri la Libreria'), function () { showPane('main'); setTimeout(function () { var l = $('libOpen'); if (l) l.click(); }, 300); }], paste: ['📋 ' + LXT('Incolla un Reel'), function () { var c = $('paste'); if (c) c.click(); }], ideas: ['💡 ' + LXT('Vai a Piani'), function () { showPane('ideas'); }], chat: ['💬 ' + LXT('Vai a Messaggi'), function () { showPane('chat'); }], invite: ['💌 ' + LXT('Invita'), function () { invite(); }], tour: ['▶ ' + LXT('Rifammi vedere Reelta'), function () { titoTour(); }] };
+      var g = GO[x.go]; if (g) { var k = el('button', 'btn sm', g[0]); k.type = 'button'; k.onclick = function () { titoHide(); track('tito-vai-' + x.go); g[1](); }; out.appendChild(k); }
+    }).catch(function (e) { b.disabled = false; out.textContent = navigator.onLine === false ? LXT('Sei offline: ti rispondo appena torna la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho risposto abbastanza: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'); });
+  };
+  return W;
 }

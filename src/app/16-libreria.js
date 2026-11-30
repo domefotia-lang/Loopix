@@ -125,6 +125,7 @@ function libOpen(vis, go) {
   var M = el('div', 'etim'); M.id = 'libM'; var box = el('div', 'etibx'); M.appendChild(box);
   var close = function () { M.remove(); }; M.onclick = function (e) { if (e.target === M) close(); };
   box.appendChild(el('h3', null, '📚 ' + LXT('La tua libreria')));
+  if (!get('libHint', 0) && typeof titoOn === 'function' && titoOn()) { put('libHint', 1); var th = el('div', 'libtito'); th.appendChild(titoSvg('tmini')); th.appendChild(el('p', null, LXT('Qui ci sono i vostri Reel in ordine. Tocca uno scaffale per aprirlo, cerca per parola, o tocca «Sistema» per metterli a posto in un attimo.'))); box.appendChild(th); } // la prima volta Tito spiega in una riga
   var r = el('div', 'afr'), i = el('input'); i.type = 'search'; i.id = 'libQ'; i.maxLength = 40; i.placeholder = '🔎 ' + LXT('Cerca nei tuoi Reel'); i.value = libQ;
   var sb = el('button', 'btn sm', LXT('Cerca')); sb.type = 'button'; var doS = function () { libQ = clean(i.value, 40); close(); go(libQ ? 's' : 'all'); track('libreria-cerca'); }; sb.onclick = doS; i.onkeydown = function (e) { if (e.key === 'Enter') doS(); };
   r.appendChild(i); r.appendChild(sb); box.appendChild(r);
