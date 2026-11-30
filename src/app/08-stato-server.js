@@ -106,7 +106,7 @@ function hostData(c, d) {
    (una per direzione) e la chiave AES che cifra tutto: il server vede solo nomi casuali e testo illeggibile. */
 var SRV = { url: 'https://rvtxhsasngpqtojntpcn.supabase.co', key: 'sb_publishable_gJzeHncdMVaGN2wvUAoTBA_TtnFhpC2', vapid: 'BFnNUqNYQJWQShW4P20aO2uSczOSfZxhg20evZQOYzFzJQDtUCgmjvtxoa6BuCzF0NXGM41zSTMPbTLVGQM-rto' };
 // tipi che passano dal server; true = manda anche la notifica
-var MBT = { tr: true, reel: true, msg: true, idea: true, sumq: true, sum: true, trill: true, react: true, cmt: true, rdel: false, mdel: false, pf: false, ren: false, jhi: true, hello: true, no: false, wait: false, people: false, mpin: false, knock: false };
+var MBT = { tr: false, reel: true, msg: true, idea: true, sumq: true, sum: true, trill: true, react: true, cmt: true, rdel: false, mdel: false, pf: false, ren: false, jhi: true, hello: false, no: false, wait: false, people: false, mpin: false, knock: false };
 function srvOn() { return !!(SRV.url && SRV.key && window.crypto && crypto.subtle && /^https?:/.test(location.protocol)); }
 var te8 = new TextEncoder();
 function mbEnc(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -122,12 +122,19 @@ function mbSeal(sec, obj) { var iv = crypto.getRandomValues(new Uint8Array(12));
 function mbOpen(sec, p) { var q = String(p).split('.'); return mbKey(sec).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: mbDec(q[0]) }, k, mbDec(q[1])); }).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }
 function mbCall(body, ms) { // con rete pessima la richiesta si ferma da sola invece di restare appesa per minuti
   var ac = typeof AbortController === 'function' ? new AbortController() : null, tt = ac ? setTimeout(function () { ac.abort(); }, ms || (body && (body.a === 'ai' || body.a === 'pack' || body.a === 'mix' || body.a === 'oggi') ? 40000 : 15000)) : 0;
-  return fetch(SRV.url + '/functions/v1/' + (body && body.a === 'cerca' ? 'cerca' : body && body.a === 'tito' ? 'tito' : 'relay'), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SRV.key }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
+  return fetch(SRV.url + '/functions/v1/' + (body && body.a === 'cerca' ? 'cerca' : body && body.a === 'tito' ? 'tito' : body && body.a === 'avvisa' ? 'avvisa' : 'relay'), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SRV.key }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
     .then(function (r) { clearTimeout(tt); if (r.status === 429 || r.status === 503) return r.json().catch(function () { return { error: r.status === 429 ? 'limite' : 'srv' }; }); if (!r.ok) throw new Error('srv ' + r.status); return r.json(); }, function (e) { clearTimeout(tt); throw e; });
 }
+// 🔔 che tipo di novità è (solo il tipo, mai il contenuto): il telefono di chi riceve vede «Nuovo Reel», «Nuovo messaggio»…
+function pushK(m) {
+  var t = m && m.t; if (t === 'reel' || t === 'msg' || t === 'cmt' || t === 'sum' || t === 'sumq') return t; if (t === 'react') return 'rx'; if (t === 'trill') return 'nudge'; if (t === 'jhi') return 'join';
+  if (t === 'idea') { var a = m.a; return a === 'add' ? 'plan' : a === 'vote' ? (m.on ? 'vote' : '-') : a === 'when' ? 'when' : a === 'done' || a === 'feel' || a === 'pic' ? 'mem' : a === 'gadd' ? 'gift' : '-'; }
+  return '';
+}
+function mbAvvisa(box, k, fan) { var b = { a: 'avvisa', box: box, k: k }; if (fan) { b.fan = 1; b.ep = myEp(); } return mbCall(b).catch(function () {}); }
 function mbPut(sec, dir, m, quiet) {
   if (!srvOn() || MBT[m.t] === undefined) return Promise.resolve(false);
-  return Promise.all([mbBox(sec, dir), mbSeal(sec, m)]).then(function (v) { return mbCall({ a: 'put', box: v[0], sender: v[0].slice(0, 16), payload: v[1], notify: !quiet && !!MBT[m.t], k: m.t === 'react' ? 'rx' : undefined }); }).then(function () { return true; });
+  return Promise.all([mbBox(sec, dir), mbSeal(sec, m)]).then(function (v) { return mbCall({ a: 'put', box: v[0], sender: v[0].slice(0, 16), payload: v[1], notify: false }).then(function (x) { var k = pushK(m); if (x && !x.error && !quiet && MBT[m.t] && k !== '-') mbAvvisa(v[0], k || 'new'); return x; }); }).then(function () { return true; });
 }
 // creatore: a chi del cerchio non è collegato adesso
 function rxQuiet(m, to) { if (m.t !== 'react') return false; var r = find(m.id); return !(m.e && r && r.n === to && m.n !== to); }
@@ -275,7 +282,7 @@ function cbPut(m) {
   var ck = cbOn(); if (!ck || (m.t !== 'reel' && m.t !== 'msg')) return;
   var x = { t: m.t, cb: me.name };
   if (m.t === 'reel') x.r = Object.assign({}, m.r, { n: me.name }); else x.m = Object.assign({}, m.m, { n: me.name });
-  Promise.all([mbBox(ck, 'c'), mbSeal(ck, x)]).then(function (v) { return mbCall({ a: 'put', box: v[0], sender: v[0].slice(0, 16), payload: v[1], notify: true, fan: 1, ep: myEp() }); }).catch(function () {});
+  Promise.all([mbBox(ck, 'c'), mbSeal(ck, x)]).then(function (v) { return mbCall({ a: 'put', box: v[0], sender: v[0].slice(0, 16), payload: v[1], notify: false }).then(function (x) { if (x && !x.error) mbAvvisa(v[0], m.t, true); }); }).catch(function () {});
 }
 function srvStart() {
   if (!srvOn() || !me) return;
