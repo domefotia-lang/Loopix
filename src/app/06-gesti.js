@@ -210,7 +210,9 @@ function aiCard(r, nd) {
   var tx = el('span', 'aict'); tx.appendChild(el('b', null, x.p)); if (x.o) tx.appendChild(el('span', null, x.o)); info.appendChild(tx);
   info.setAttribute('aria-label', LXT('Fatene un piano') + ': ' + x.p); info.onclick = function () { track('scheda-apri-' + x.k); openIdea(r.id, { auto: true }); };
   c.appendChild(info);
-  if (pick) { var a = document.createElement('a'); a.className = 'aicb'; a.href = pick.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(lab) + ' ↗'; a.onclick = function () { track('scheda-link-' + x.k); }; c.appendChild(a); }
+  // «Prenota» solo se c'è un posto o un evento vero da prenotare (l'AI lo dice con book); i vecchi Reel senza book: niente per le esperienze
+  var bookable = !!pl || x.k === 'compra' || x.k === 'ricetta' || (x.book === undefined ? x.k !== 'esperienza' : x.book === true); // piano salvato da voi: decidete voi
+  if (pick && bookable) { var a = document.createElement('a'); a.className = 'aicb'; a.href = pick.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(lab) + ' ↗'; a.onclick = function () { track('scheda-link-' + x.k); }; c.appendChild(a); }
 }
 function sumLabel(r) {
   var has = !!(r.s || r.g), asks = Object.keys(r.q || {}).length;

@@ -12,9 +12,29 @@ function titoSvg(cls) {
     + '<line x1="72" y1="22" x2="72" y2="78" stroke="#16151A" stroke-width="3" stroke-dasharray="5 5"/>'
     + '<g class="teye"><ellipse cx="34" cy="44" rx="6" ry="8" fill="#16151A"/><ellipse cx="54" cy="44" rx="6" ry="8" fill="#16151A"/><circle cx="36" cy="41" r="2.2" fill="#fff"/><circle cx="56" cy="41" r="2.2" fill="#fff"/></g>'
     + '<circle cx="26" cy="58" r="5" fill="#FF5A3C" opacity=".75"/><circle cx="62" cy="58" r="5" fill="#FF5A3C" opacity=".75"/>'
-    + '<path d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/></g></svg>';
+    + '<path d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>' + (TITO_ACC[titoSeason()] || '') + '</g></svg>';
   return s;
 }
+// 🎅 Tito si veste per le feste, da solo: niente da scegliere, cambia con il calendario (stesso disegno, un livello in più)
+function titoEaster(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), dy = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, dy); }
+function titoSeason(now) {
+  var t = now || new Date(), m = t.getMonth() + 1, d = t.getDate(), y = t.getFullYear();
+  if ((m === 12 && d >= 30) || (m === 1 && d <= 3)) return 'ny';
+  if (m === 12 && d <= 26) return 'xmas';
+  if (m === 2 && d >= 10 && d <= 15) return 'love';
+  if (m === 10 && d >= 25) return 'boo';
+  var ea = titoEaster(y), diff = Math.round((new Date(y, m - 1, d) - ea) / 864e5); if (diff >= -7 && diff <= 1) return 'egg';
+  if (m === 7 || m === 8) return 'sun';
+  return '';
+}
+var TITO_ACC = {
+  xmas: '<g class="tacc"><path d="M14 18 Q30 -10 58 2 L66 12 L58 16 Z" fill="#E23B3B" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="12" width="52" height="10" rx="5" fill="#fff" stroke="#16151A" stroke-width="3"/><circle cx="68" cy="13" r="6" fill="#fff" stroke="#16151A" stroke-width="3"/></g>',
+  ny: '<g class="tacc"><path d="M30 18 L42 -10 L54 18 Z" fill="#5B4BE6" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M34 9 L50 9 M37 1 L47 1" stroke="#FFD23F" stroke-width="3"/><circle cx="42" cy="-11" r="4" fill="#FF5A3C" stroke="#16151A" stroke-width="2"/><g class="tconf"><rect x="12" y="4" width="5" height="5" fill="#FF5A3C" transform="rotate(20 14 6)"/><rect x="70" y="2" width="5" height="5" fill="#2EC4B6" transform="rotate(-15 72 4)"/><circle cx="82" cy="12" r="2.5" fill="#5B4BE6"/><circle cx="20" cy="-2" r="2.5" fill="#2EC4B6"/></g></g>',
+  love: '<g class="tacc"><path d="M34 52 C22 44 24 32 34 37 C44 32 46 44 34 52Z M54 52 C42 44 44 32 54 37 C64 32 66 44 54 52Z" fill="#FF4F7B" stroke="#16151A" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 41 L46 41" stroke="#16151A" stroke-width="2.5"/></g>',
+  egg: '<g class="tacc"><ellipse cx="32" cy="2" rx="7" ry="17" fill="#fff" stroke="#16151A" stroke-width="3" transform="rotate(-12 32 2)"/><ellipse cx="32" cy="3" rx="3" ry="11" fill="#FFB3C7" transform="rotate(-12 32 3)"/><ellipse cx="56" cy="2" rx="7" ry="17" fill="#fff" stroke="#16151A" stroke-width="3" transform="rotate(12 56 2)"/><ellipse cx="56" cy="3" rx="3" ry="11" fill="#FFB3C7" transform="rotate(12 56 3)"/></g>',
+  sun: '<g class="tacc"><rect x="24" y="38" width="20" height="13" rx="5" fill="#16151A"/><rect x="45" y="38" width="20" height="13" rx="5" fill="#16151A"/><path d="M42 42 L47 42" stroke="#16151A" stroke-width="3"/><path d="M28 41 L33 41" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M49 41 L54 41" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>',
+  boo: '<g class="tacc"><path d="M30 14 L46 -14 L50 -4 L58 14 Z" fill="#2A2238" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M31 9 L57 9" stroke="#8E5CF7" stroke-width="4"/><ellipse cx="44" cy="15" rx="30" ry="5" fill="#2A2238" stroke="#16151A" stroke-width="3"/></g>'
+};
 // la barra di ricerca con la faccia di Tito (o la lente, se è spento)
 function titoBar() {
   var q = $('inspQ'); if (!q) return; var bar = q.parentNode, ico = bar && bar.firstChild; if (!ico) return;
