@@ -5,15 +5,24 @@ var PARTNER = { booking: '', gyg: '', amazon: '' }; // codici partner (affiliazi
 var SUPPORT_URL = '';
 // Statistiche anonime (GoatCounter). Esempio: 'https://loopix.goatcounter.com/count'. Vuoto = spente.
 var STATS_URL = 'https://loopix.goatcounter.com/count';
+// 🙈 i telefoni di chi sviluppa non si contano: modalità sviluppatore attiva, oppure aperto una volta con ?notrack=1 (vale per sempre su quel telefono/app)
+function noTrack() {
+  try {
+    if (/[?&#]notrack=1\b/.test(location.search + location.hash)) localStorage.setItem('skipgc', 't');
+    if (/[?&#]notrack=0\b/.test(location.search + location.hash)) localStorage.removeItem('skipgc');
+    if (typeof isDev !== 'undefined' && isDev) localStorage.setItem('skipgc', 't'); // anche count.js di GoatCounter legge «skipgc»
+    return localStorage.getItem('skipgc') === 't';
+  } catch (e) { return false; }
+}
 function track(ev) {
   try {
-    if (!STATS_URL || get('riserv', 0)) return;
+    if (!STATS_URL || get('riserv', 0) || noTrack()) return;
     var send = function () { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'evento/' + ev, title: ev, event: true }); };
     if (window.goatcounter && window.goatcounter.count) send(); else (track.q = track.q || []).push(send);
   } catch (e) {}
 }
 function startStats() {
-  if (get('riserv', 0)) return;
+  if (get('riserv', 0) || noTrack()) return;
   if (!/^https:\/\/[\w-]+\.goatcounter\.com\/count$/.test(STATS_URL)) { STATS_URL = ''; return; }
   var sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js'; sc.setAttribute('data-goatcounter', STATS_URL);
   sc.onload = function () { (track.q || []).forEach(function (f) { try { f(); } catch (e) {} }); track.q = []; };
