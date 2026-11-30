@@ -1022,3 +1022,4 @@ body.ctyp .tipb{display:none!important}
 #immR button.ima .ico{width:21px;height:21px}
 #immR button.imp{margin-right:2px}
 #immR button.ima{display:flex!important;align-items:center!important;justify-content:center!important}#immR button.ima .ico{margin:0!important}
+.thelp{background:var(--s1,#fff);color:var(--t,#16151A)}
