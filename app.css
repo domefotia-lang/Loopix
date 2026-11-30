@@ -806,3 +806,13 @@ body.ctyp .tipb{display:none!important}
 .thelp.nudge{animation:thn 2.4s ease-in-out 3}
 @keyframes thn{0%,100%{box-shadow:0 2px 0 rgba(0,0,0,.08)}50%{box-shadow:0 0 0 6px rgba(255,90,54,.25)}}
 @media (prefers-reduced-motion:reduce){.thelp.nudge{animation:none}}
+
+/* v247: «Aiuto» a destra della barra Libreria, fuori dallo scorrimento */
+.lrow{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4;background:var(--bg,#0E0E11);padding:8px 0;margin:0}
+.light .lrow{background:var(--bg,#f5f4fa)}
+.lrow .lbar{position:static;flex:1 1 auto;min-width:0;padding-top:0;padding-bottom:0;background:transparent}
+.lrow .thelp{flex:0 0 auto;margin-left:auto}
+/* Cerca: il testo che scorre sotto l'intestazione sfuma invece di apparire tagliato a metà */
+#xpl.scr{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 8px,#000 44px);mask-image:linear-gradient(to bottom,transparent 0,transparent 8px,#000 44px)}
+/* dietro al pannello Aiuto la pagina si scurisce: niente righe che spuntano ai bordi */
+.thscr{position:fixed;inset:0;z-index:59;background:rgba(10,10,20,.38);animation:tin .2s ease-out}

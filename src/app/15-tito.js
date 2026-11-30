@@ -24,7 +24,7 @@ function titoBar() {
 }
 // il fumetto: uno alla volta, sopra le schede, si chiude con un tocco
 var titoT = 0, titoLast = 0;
-function titoHide() { var b = $('titoB'); if (b) b.remove(); clearTimeout(titoT); }
+function titoHide() { var b = $('titoB'); if (b) b.remove(); var sc = $('titoS'); if (sc) sc.remove(); clearTimeout(titoT); }
 function titoSay(msg, btns, ms) {
   if (!titoOn()) return null; titoHide();
   var B = el('div', 'titob'); B.id = 'titoB'; B.setAttribute('role', 'status');
@@ -118,14 +118,14 @@ function titoHelpData(p) {
   return null;
 }
 function titoHelp(p) {
-  var d = titoHelpData(p || curPane()); if (!d) return; titoHide();
+  var d = titoHelpData(p || curPane()); if (!d) return; titoHide(); document.querySelectorAll('.tipb').forEach(function (x) { x.remove(); }); /* niente fumetti sotto al pannello */
   var B = el('div', 'titob thp'); B.id = 'titoB'; B.setAttribute('role', 'dialog'); B.setAttribute('aria-label', LXT('Aiuto') + ': ' + d.t);
   B.appendChild(titoSvg('tbig hop'));
   var w = el('div', 'titow'); w.appendChild(el('b', 'tht', '🎟️ ' + d.t)); w.appendChild(el('p', null, d.w));
   var ul = el('ul', 'thl'); d.tips.forEach(function (t) { ul.appendChild(el('li', null, t)); }); w.appendChild(ul);
   var r = el('div', 'titor'); d.act.forEach(function (a, i) { var k = el('button', i ? 'btn-o sm' : 'btn sm', a[0]); k.type = 'button'; k.onclick = function () { titoHide(); a[1](); }; r.appendChild(k); }); var ok = el('button', 'btn-o sm', LXT('Ok')); ok.type = 'button'; ok.onclick = titoHide; r.appendChild(ok); w.appendChild(r);
   var x = el('button', 'titox', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = titoHide; B.appendChild(x);
-  B.appendChild(w); document.body.appendChild(B); titoLast = Date.now();
+  B.appendChild(w); var S = el('div', 'thscr'); S.id = 'titoS'; S.onclick = titoHide; document.body.appendChild(S); document.body.appendChild(B); titoLast = Date.now();
 }
 // mette il pulsante nelle 4 pagine (titolo di Piani e Messaggi, cima di Cerca, barra della Libreria) e accende il pallino se c'è qualcosa da fare
 function titoHelpMount() {
@@ -133,3 +133,6 @@ function titoHelpMount() {
   [['ideas', '#ideas .head'], ['chat', '#chat .head'], ['xpl', '.xhero']].forEach(function (x) { var h = document.querySelector(x[1]); if (!h) return; var b = h.querySelector('.thelp'); if (!b) { b = titoHelpBtn(x[0]); if (x[0] === 'xpl') h.appendChild(b); else h.insertBefore(b, h.querySelector('h2').nextSibling); } b.hidden = false; });
   document.querySelectorAll('.thelp').forEach(function (b) { var d = titoHelpData(b.dataset.tp); b.classList.toggle('dot', !!(d && d.dot)); });
 }
+
+// Cerca: la sfumatura in alto solo quando la pagina è scorsa (a riposo il titolo resta pieno)
+(function () { var x = $('xpl'); if (!x) return; x.addEventListener('scroll', function () { x.classList.toggle('scr', x.scrollTop > 4); }, { passive: true }); })();

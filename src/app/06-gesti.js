@@ -288,14 +288,15 @@ function render() {
   if (fview.indexOf('l:') === 0 && !shv.some(function (x) { return 'l:' + x.id === fview; })) fview = 'all';
   if (feed.length) {
     var fv = el('div', 'fview lbar'); fv.id = 'libBar';
-    try { if (titoOn()) fv.appendChild(titoHelpBtn('main')); } catch (e) {}
     var lb = el('button', 'chip libb', '📚 ' + LXT('Libreria')); lb.type = 'button'; lb.id = 'libOpen'; lb.onclick = function () { libOpen(vis0, function (v) { fview = v; render(); }); }; fv.appendChild(lb);
     var F = [['all', LXT('Tutti')]];
     if (fview === 'keep') F.push(['keep', '🔖 ' + LXT('Tenuti') + ' · ' + nk + ' ✕']);
     if (fview === 's' && libQ) F.push(['s', '🔎 «' + libQ + '» ✕']);
     shv.forEach(function (x) { F.push(['l:' + x.id, x.e + ' ' + x.n + ' ' + x.c]); });
     F.forEach(function (x) { var b = el('button', 'chip', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(fview === x[0])); b.onclick = function () { fview = (fview === x[0] && x[0] !== 'all') || x[0] === 'keep' || x[0] === 's' ? 'all' : x[0]; if (x[0] === 's') libQ = ''; if (fview.indexOf('l:') === 0) track('filtro-scaffale'); render(); }; fv.appendChild(b); });
-    box.appendChild(fv);
+    var lrow = el('div', 'lrow'); lrow.appendChild(fv); /* «Aiuto» fuori dalla striscia che scorre: sempre a destra, mai sopra «Libreria» */
+    try { if (titoOn()) lrow.appendChild(titoHelpBtn('main')); } catch (e) {}
+    box.appendChild(lrow);
   }
   var lv = null; try { lv = libFilter(vis0, fview); } catch (e) {} if (lv) { if (!lv.length) box.appendChild(el('div', 'empty', LXT('Nessun Reel qui.'))); lv.forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = box.scrollHeight; return; }
   if (fview.indexOf('c:') === 0) { var cf = fview.slice(2); vis0.filter(function (r) { return rcat(r) === cf; }).forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = box.scrollHeight; return; }
