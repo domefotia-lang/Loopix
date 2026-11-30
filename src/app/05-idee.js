@@ -633,6 +633,7 @@ function packLoad(keep) {
 /* ---- icone disegnate (stesso tratto della barra in basso) al posto delle emoji nei tasti ---- */
 var ICO = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  next: '<path d="M6 5.5l8.5 6.5L6 18.5z"/><path d="M18 5.5v13"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   mark: '<path d="M6.5 4.5h11v15.5L12 16l-5.5 4z"/>',
   dots: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',

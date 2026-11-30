@@ -878,3 +878,26 @@ body.ctyp .tipb{display:none!important}
 .askh{display:flex;align-items:center;gap:8px}.askh .tmini{width:34px;height:34px;flex:none}
 .xbar .tbar{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tline.think .tmini{animation:none}}
+
+/* v254: barra del visore in stile Reelta — bigliettini e azioni con nome */
+#pl #immR{justify-content:space-between;gap:8px;padding:0 10px env(safe-area-inset-bottom,0px);background:rgba(10,10,14,.82)}
+#immR .imrx{display:flex;gap:6px;align-items:center}
+#immR button.imt{width:46px;height:42px;min-height:0;padding:0;border:2px solid #111!important;border-radius:10px;background:#FFD43B!important;opacity:.9;font-size:21px;line-height:1;box-shadow:2px 3px 0 #000;transform:rotate(var(--rt,0deg));transition:transform .15s ease,opacity .15s;-webkit-backdrop-filter:none;backdrop-filter:none}
+#immR .imrx:has(.mine) button.imt:not(.mine){opacity:.45;filter:saturate(.6)}
+#immR button.imt.mine{opacity:1;background:#FFD43B!important;transform:rotate(0) scale(1.08)}
+#immR button.imt.mine::after{content:'';position:absolute;inset:3px;border-radius:6px;border:1.5px dashed rgba(0,0,0,.45);pointer-events:none}
+#immR button.imt{position:relative}
+#immR button.imt.stamp{animation:imstamp .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes imstamp{0%{transform:scale(.7) rotate(-10deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1.08) rotate(0)}}
+#immR .imac{display:flex;gap:6px;align-items:center}
+#immR button.imp{width:auto;display:flex;align-items:center;gap:5px;height:42px;-webkit-backdrop-filter:none;backdrop-filter:none;min-height:0;padding:0 14px;border-radius:999px;border:2px solid #111!important;background:var(--g,#5B4BE6)!important;color:#fff;font-weight:800;font-size:15px;opacity:1;box-shadow:2px 3px 0 #000}
+#immR button.imp .ico{width:18px;height:18px;stroke:#fff}
+#immR button.ima{border-radius:12px;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:46px;height:44px;min-height:0;padding:0;border:0!important;background:transparent!important;color:#fff;opacity:.85;box-shadow:none}
+#immR button.ima .ico{width:22px;height:22px;stroke:#fff}#immR button.ima small{font-size:10px;font-weight:700;opacity:.85}
+@media (max-width:370px){#immR button.imt{width:40px;height:38px;font-size:18px}#immR button.imp span{display:none}#immR button.imp{padding:0 11px}}
+@media (prefers-reduced-motion:reduce){#immR button.imt.stamp{animation:none}}
+#immR .imrx{gap:4px}#immR .imac{gap:2px}#pl #immR{gap:6px;padding:0 8px env(safe-area-inset-bottom,0px)}
+#immR button.imt{width:38px;height:40px;font-size:19px}
+#immR button.imp{padding:0 12px;font-size:14.5px}
+#immR button.ima{width:42px}
+@media (max-width:370px){#immR button.imt{width:34px;height:36px;font-size:17px}}

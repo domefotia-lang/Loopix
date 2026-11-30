@@ -93,15 +93,21 @@ function pdel(r) {
 }
 /* schermo intero di Reelta: video a tutto schermo, reazioni discrete sul lato */
 function immBuild(r) {
+  // 🎟️ stile Reelta: le reazioni sono bigliettini gialli (toccarne uno lo «timbra»), le azioni hanno nome e icone dell'app
   var box = $('immR'); box.textContent = ''; if (!r) return;
-  EMO.forEach(function (e) {
-    var b = el('button', r.x && r.x[me.name] === e ? 'mine' : null, e); b.setAttribute('aria-label', 'Reagisci ' + e);
-    b.onclick = function () { if (party) partyReact(r.id, e); else react(r.id, e); immFloat(e); }; box.appendChild(b);
+  var rx = el('div', 'imrx'), TILT = [-4, 3, -2, 4];
+  EMO.forEach(function (e, i) {
+    var b = el('button', 'imt' + (r.x && r.x[me.name] === e ? ' mine' : ''), e); b.type = 'button'; b.style.setProperty('--rt', TILT[i % 4] + 'deg'); b.setAttribute('aria-label', LXT('Reagisci') + ' ' + e); b.setAttribute('aria-pressed', String(!!(r.x && r.x[me.name] === e)));
+    b.onclick = function () { if (party) partyReact(r.id, e); else react(r.id, e); immFloat(e); rx.querySelectorAll('.imt').forEach(function (x) { x.classList.remove('mine', 'stamp'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('mine'); b.setAttribute('aria-pressed', 'true'); void b.offsetWidth; b.classList.add('stamp'); };
+    rx.appendChild(b);
   });
-  box.appendChild(el('i', 'sep'));
-  var pb = el('button', null, '✨'); pb.setAttribute('aria-label', 'Trasforma in piano'); pb.onclick = function () { immSet(false); openIdea(r.id); }; box.appendChild(pb);
-  if (canDel(r)) { var db = el('button', null, '🗑'); db.setAttribute('aria-label', 'Elimina Reel'); db.onclick = function () { pdel(r); }; box.appendChild(db); }
-  var nb = el('button', null, '⏭'); nb.setAttribute('aria-label', 'Prossimo'); nb.onclick = function () { $('pn').click(); }; box.appendChild(nb);
+  box.appendChild(rx);
+  var ac = el('div', 'imac');
+  var pb = el('button', 'imp'); pb.type = 'button'; pb.appendChild(icoEl('spark')); pb.appendChild(el('span', null, LXT('Piano'))); pb.setAttribute('aria-label', LXT('Trasforma in piano')); pb.onclick = function () { immSet(false); openIdea(r.id); }; ac.appendChild(pb);
+  var mk = function (ico, lab, f) { var b = el('button', 'ima'); b.type = 'button'; b.appendChild(icoEl(ico)); b.appendChild(el('small', null, lab)); b.setAttribute('aria-label', lab); b.onclick = f; ac.appendChild(b); };
+  if (canDel(r)) mk('trash', LXT('Elimina'), function () { pdel(r); });
+  mk('next', LXT('Prossimo'), function () { $('pn').click(); });
+  box.appendChild(ac);
 }
 function immFloat(e) { var st = $('st'); if (!st) return; var f = el('span', 'fl', e); f.style.left = (18 + Math.random() * 55) + '%'; st.appendChild(f); setTimeout(function () { f.remove(); }, 2100); }
 function immSet(on) { $('pl').classList.toggle('imm', on); $('immR').hidden = !on; $('immX').hidden = !on; setTimeout(igFit, 30); setTimeout(igFit, 350); setTimeout(fbFit, 30); setTimeout(fbFit, 350); }
