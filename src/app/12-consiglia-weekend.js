@@ -276,6 +276,8 @@ function renderIdeas() {
     // un solo passo avanti, ben visibile: quello che serve adesso
     var go = el('div', 'inext'), btn = function (cls, t, f) { var b = el('button', cls, t); b.type = 'button'; b.onclick = f; go.appendChild(b); return b; };
     if (!i.d && stg === 0 && !mine) {
+      // 🙌 un sì già dato spinge a chiudere (Cialdini): diciamolo chiaro, con il nome
+      var yes = voters.filter(function (n) { return n !== me.name; }); if (yes.length && !sk[i.id]) { c.classList.add('yourturn'); go.appendChild(el('div', 'iturn', '🙌 ' + yes.slice(0, 2).join(' e ') + ' ' + LXT(yes.length > 1 ? 'hanno detto sì: tocca a te!' : 'ha detto sì: tocca a te!'))); }
       if (sk[i.id]) { c.classList.add('passed'); go.appendChild(el('span', 'iwait', 'Hai detto “passo”.')); btn('btn-o', '👍 Ci ripenso', function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); }); }
       else { btn('btn go', i.k === 'compra' ? '😍 Mi piace' : '👍 Mi va', function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); }); btn('btn-o', 'Passo', function () { var k = get('iskip', {}); k[i.id] = 1; put('iskip', k); renderIdeas(); }); }
     } else if (!i.d && stg === 0) { var ot = others(i); go.appendChild(el('span', 'iwait', circleSize() < 2 ? '👍 A te va. Invita qualcuno per decidere insieme.' : ot.length ? '👍 A te va. ⏳ Manca la risposta di ' + ot.slice(0, 3).join(', ') : '👍 A te va. ⏳ Aspettiamo gli altri')); }

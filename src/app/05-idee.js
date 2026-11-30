@@ -488,15 +488,20 @@ function gustiForm() {
 }
 function cmpCard(m, k, vu) {
   var c = el('div', 'ogf cmpc'); c.appendChild(el('h3', null, '⚖️ ' + LXT('Confronto rapido')));
-  (m.rows || []).forEach(function (r) {
-    var row = el('div', 'cmpr'), h = el('div', 'cmph'); h.appendChild(el('b', null, r.n)); if (r.p) h.appendChild(el('span', 'cmpp', r.p)); row.appendChild(h);
+  // troppe scelte bloccano (Schwartz): Tito ne consiglia UNA, le altre si aprono con un tocco
+  var more = null;
+  (m.rows || []).slice(0, 3).forEach(function (r, ri) {
+    var row = el('div', 'cmpr' + (ri === 0 && (m.rows || []).length > 1 ? ' pick' : '')), h = el('div', 'cmph');
+    if (ri === 0 && (m.rows || []).length > 1) { var tg = el('div', 'cpick'); if (titoOn()) tg.appendChild(titoSvg('tmini')); tg.appendChild(el('span', null, LXT('Il consiglio di Tito'))); row.appendChild(tg); }
+    h.appendChild(el('b', null, r.n)); if (r.p) h.appendChild(el('span', 'cmpp', r.p)); row.appendChild(h);
     var place = k === 'cibo' || k === 'viaggio' || k === 'esperienza';
     if (place && r.a) row.appendChild(el('div', 'cmpo', '📍 ' + r.a));
     if (r.pro) row.appendChild(el('div', 'cmpo', '👍 ' + r.pro)); if (r.con) row.appendChild(el('div', 'cmpo', '👎 ' + r.con));
     var a = actForK(k || 'compra', place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : r.n); var rb = el('div', 'cmpb'); if (a) { var l = el('a', 'lnk', LXT(a.t) + ' ↗'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; l.onclick = function () { track('cerca-confronto-link'); }; rb.appendChild(l); }
     if (place || k === 'compra') { var sbx = saperBox({ n: r.n + (place && r.a ? ', ' + r.a : ''), k: k, city: m.city || '' }); sbx.classList.add('mini'); row.appendChild(sbx); }
     rb.appendChild(planBtn({ k: k === 'come' ? 'altro' : k, p: r.n, o: [r.a, r.p, r.pro].filter(Boolean).join(' · '), q: place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : '' })); row.appendChild(rb);
-    c.appendChild(row);
+    if (ri === 1) { more = el('div', 'cmore'); more.hidden = true; var mb = el('button', 'btn-o sm cmoreb', LXT('Vedi le altre') + ' (' + (Math.min(3, (m.rows || []).length) - 1) + ')'); mb.type = 'button'; mb.onclick = function () { more.hidden = false; mb.remove(); track('confronto-altre'); }; c.appendChild(mb); c.appendChild(more); }
+    (ri >= 1 ? more : c).appendChild(row);
   });
   if (m.tip) c.appendChild(el('p', 'refn', '💡 ' + m.tip));
   c.appendChild(el('p', 'refn cmpn', LXT(k === 'cibo' || k === 'viaggio' || k === 'esperienza' ? 'Riassunto dell’AI dai video: prezzi e indirizzi sono indicativi, controllali sulla mappa prima di andare.' : 'Riassunto dell’AI dai video: controlla prezzo e dettagli prima di comprare.')));
