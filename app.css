@@ -1027,3 +1027,4 @@ body.ctyp .tipb{display:none!important}
 .tline,.tline p,.tline span{color:#16151A!important;opacity:1!important}
 .sapo a.chip,.sapw a.chip{text-decoration:none!important}
 a.btn-o,a.btn{text-decoration:none!important}
+#ytNote a{color:var(--g);text-decoration:underline}
