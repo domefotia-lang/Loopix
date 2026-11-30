@@ -1,7 +1,7 @@
 /* ---- 📚 La libreria: i tuoi Reel con le tue etichette (🤖 AI, 🏗️ Lavoro, ⚽ Calcio…), per ritrovarli subito.
    Le etichette sono tue e restano su questo telefono (non si mandano a nessuno). Quando arriva un Reel, Reelta ne propone una
    dal testo che ha (commento, riassunto, scheda dell'AI): un tocco per confermarla o cambiarla.
-   E al primo avvio una domanda sola: «Trovare idee e decidere» o «Tenere i miei Reel in ordine» → si apre sulla schermata giusta. ---- */
+   E al primo avvio una domanda sola: «Devo decidere qualcosa» o «Salvo Reel e poi non li ritrovo» → si apre sulla schermata giusta. ---- */
 var ETI_BASE = [
   ['cibo', '🍝', 'Cibo', /ricett|recipe|ristorant|restaurant|food|cucina|pizza|pasta|sushi|brunch|street food|cena|pranzo/i],
   ['viaggi', '✈️', 'Viaggi', /travel|viaggi|hotel|volo|flight|weekend a|trip|vacanz|holiday|spiaggia|beach/i],
@@ -89,9 +89,9 @@ function scopoSet(v) { try { localStorage.setItem(LSG + 'scopo', v); } catch (e)
 function scopoAsk(force) {
   if (!force && (scopoGet() || (navigator.webdriver && !window.LX_TITO))) return false;
   var M = el('div', 'etim scopo'); M.id = 'scopoM'; var box = el('div', 'etibx'); M.appendChild(box);
-  var hd = el('div', 'scph'); hd.appendChild(titoSvg('tbig hop')); hd.appendChild(el('h3', null, LXT('Cosa vuoi fare con Reelta?'))); box.appendChild(hd);
-  var pick = function (v) { scopoSet(v); track(v === 'lib' ? 'scopo-libreria' : 'scopo-cerca'); M.remove(); showPane(v === 'lib' ? 'main' : 'xpl'); if (v !== 'lib') setTimeout(function () { try { titoWelcome(); } catch (e) {} }, 600); if (v === 'lib') setTimeout(function () { try { titoOnce('lib', LXT('Incolla un Reel da Instagram, TikTok o YouTube: ti propongo io lo scaffale (🤖 AI, ⚽ Calcio…). Poi lo ritrovi con un tocco.')); } catch (e) {} }, 500); };
-  [['cerca', '🔍', 'Trovare idee e decidere', 'Cosa regalare, dove mangiare, cosa fare: video veri e un confronto.'], ['lib', '📚', 'Tenere i miei Reel in ordine', 'Salvali con le etichette (ricette, viaggi, calcio…) e ritrovali subito.']].forEach(function (o) {
+  var hd = el('div', 'scph'); hd.appendChild(titoSvg('tbig hop')); hd.appendChild(el('h3', null, LXT('Cosa ti serve di più?'))); box.appendChild(hd);
+  var pick = function (v) { scopoSet(v); track(v === 'lib' ? 'scopo-libreria' : 'scopo-cerca'); M.remove(); showPane(v === 'lib' ? 'main' : 'xpl'); if (v !== 'lib') setTimeout(function () { try { titoWelcome(); } catch (e) {} }, 600); if (v === 'lib') setTimeout(function () { try { titoOnce('lib', LXT('Su Instagram o TikTok tocca Condividi → Copia link, poi qui 📋 Incolla: lo metto io sullo scaffale giusto e lo ritrovi quando ti serve.')); } catch (e) {} }, 500); };
+  [['cerca', '🔍', 'Devo decidere qualcosa', 'Dove andare, cosa regalare: chiedi a Tito.'], ['lib', '📚', 'Salvo Reel e poi non li ritrovo', 'Mandali qui: si mettono in ordine da soli.']].forEach(function (o) {
     var b = el('button', 'scpb'); b.type = 'button'; b.id = 'scopo-' + o[0]; b.appendChild(el('span', 'scpe', o[1])); var t = el('span', 'scpt'); t.appendChild(el('b', null, LXT(o[2]))); t.appendChild(el('span', null, LXT(o[3]))); b.appendChild(t); b.onclick = function () { pick(o[0]); }; box.appendChild(b);
   });
   box.appendChild(el('p', 'refn', LXT('Puoi usare tutte e due quando vuoi: cambia solo la schermata di apertura.')));
@@ -147,5 +147,5 @@ function libOpen(vis, go) {
   var c = $('sScC'), l = $('sScL'), g = $('go'); if (!c || !l || !g) return; var pick = 'cerca';
   var paint = function () { c.setAttribute('aria-pressed', String(pick === 'cerca')); l.setAttribute('aria-pressed', String(pick === 'lib')); };
   c.onclick = function () { pick = 'cerca'; paint(); }; l.onclick = function () { pick = 'lib'; paint(); };
-  g.addEventListener('click', function () { if (!clean($('nm').value, 30)) return; scopoSet(pick); track(pick === 'lib' ? 'scopo-libreria' : 'scopo-cerca'); if (navigator.webdriver && !window.LX_TITO) return; setTimeout(function () { try { if (me && me.name) showPane(pick === 'lib' ? 'main' : 'xpl'); } catch (e) {} }, 400); }, true);
+  g.addEventListener('click', function () { if (!clean($('nm').value, 30)) return; scopoSet(pick); track(pick === 'lib' ? 'scopo-libreria' : 'scopo-cerca'); if (navigator.webdriver && !window.LX_TITO) return; setTimeout(function () { try { if (me && me.name) showPane(pick === 'lib' ? 'main' : 'xpl'); } catch (e) {} if (pick === 'lib') setTimeout(function () { try { titoOnce('lib', LXT('Su Instagram o TikTok tocca Condividi → Copia link, poi qui 📋 Incolla: lo metto io sullo scaffale giusto e lo ritrovi quando ti serve.')); } catch (e) {} }, 1200); }, 400); }, true);
 })();
