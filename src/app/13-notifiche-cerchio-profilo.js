@@ -50,20 +50,20 @@ function goReel(id) {
   if (!nd && fview === 'all') { var L = feed.filter(function (r) { return !isMuted(r.n); }), i = L.map(function (r) { return r.id; }).indexOf(id); if (i >= 0 && L.length - i > feedWin) { feedWin = Math.ceil((L.length - i) / FEED_STEP) * FEED_STEP; render(); nd = nodes[id]; } }
   if (nd) nd.el.scrollIntoView({ behavior: 'smooth' });
 }
-function ideaFocus() { var w = $('iFoc'); if (!w) { w = aiFocusRow(function (t, img) { aiPlan(t, img); }); w.id = 'iFoc'; var R = $('iAiR'); R.parentNode.insertBefore(w, R.nextSibling); } w.hidden = !(ideaRid && srvOn()); }
+function ideaFocus() { var w = $('iFoc'); if (!w) { w = aiFocusRow(function (t, img) { aiPlan(t, img); }, true); w.id = 'iFoc'; var R = $('iAiR'); R.parentNode.insertBefore(w, R.nextSibling); } w.hidden = !(ideaRid && srvOn()); }
 function openIdea(rid, opts) {
   ideaRid = rid || ''; $('ip').value = ''; $('io').value = ''; $('iH').textContent = ''; $('idm').classList.remove('note'); $('inote').onclick = function () { $('idm').classList.add('note'); $('io').focus(); };
   var g = $('ikg'); if (!g.children.length) { Object.keys(KINDS).forEach(function (k) { var b = el('button', null, KINDS[k]); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio'); b.onclick = function () { var re = aiLast && aiLast.k !== k && ideaRid && srvOn() && !$('iAi').classList.contains('busy'); setKind(k); if (re) { $('ip').value = ''; $('io').value = ''; aiPlan(); } }; g.appendChild(b); }); var mo = el('button', 'ikmore', '＋ ' + LXT('Altro')); mo.type = 'button'; mo.onclick = function () { g.classList.add('all'); }; g.appendChild(mo); }
   var r0 = rid && find(rid), prev = rid && !(opts && opts.again) ? ideas.filter(function (i) { return i.r === rid; }).slice(-1)[0] : null, k0 = (prev && prev.k) || guessKind(r0 && r0.c) || 'viaggio'; setKind(k0);
   // tre scelte in vista (posto, mangiare, fare); le altre con «＋ Altro», o già aperte se l'idea è di quel tipo
-  g.classList.toggle('all', ['viaggio', 'cibo', 'esperienza'].indexOf(k0) < 0);
-  if (!(opts && opts.again)) aiLast = null; $('iok2').hidden = !r0;
+  g.classList.add('all'); // tutti e 6 i tipi insieme, niente «＋ Altro»
+  if (!(opts && opts.again)) aiLast = null; $('iok2').hidden = !r0 || $('ik').value === 'compra';
   $('iAi').hidden = !(r0 && srvOn()); $('iAi').disabled = false; $('iAi').classList.remove('busy'); $('iAi').querySelector('b').textContent = aiLast ? '✨ Un’altra idea dal video' : '✨ Riconosci dal video'; $('iAi').querySelector('span').textContent = aiLast ? 'Oppure scegli prima un tipo: es. ✈️ per il viaggio' : 'L’AI compila il piano per te'; $('iAiR').hidden = true; $('iQ').textContent = r0 && srvOn() ? 'Oppure scegli tu:' : 'Cosa vi ha colpito?';
   if (!get('ptip', 0)) put('ptip', 1); document.querySelectorAll('.r-btn.plan.tip').forEach(function (b) { b.classList.remove('tip'); });
   $('idT').textContent = rid ? 'Trasforma in piano' : 'Nuovo piano';
   var auto = !!(r0 && srvOn()) && !(opts && opts.again) && !prev;
   if (prev) $('iH').textContent = '✓ ' + LXT('Da questo Reel hai già il piano') + ' «' + prev.p + '» (' + (window.LX_T ? LX_T(KINDS[prev.k] || '') : KINDS[prev.k] || '') + '). ' + LXT('Puoi farne un altro qui sotto.');
-  $('idm').classList.toggle('auto', auto); $('ikS').hidden = !auto; $('ikS').onclick = function () { $('idm').classList.remove('auto'); $('ikS').hidden = true; };
+  $('idm').classList.toggle('auto', !!r0); $('idm').classList.remove('aid'); $('ikS').hidden = !r0; $('ikS').onclick = function () { $('idm').classList.toggle('auto'); }; $('iSecC').checked = false;
   $('idm').classList.add('open');
   if (auto) { $('iAi').hidden = true; $('iAiR').hidden = false; aiPlan(); if (!r0.aiX) { $('iAiR').textContent = '✨ Guardo il video…'; $('iAiR').hidden = false; } }
   else setTimeout(function () { $('ip').focus(); }, 50);
@@ -72,6 +72,11 @@ function openIdea(rid, opts) {
 function saveIdea(more) {
   var p = clean($('ip').value, 60);
   if (!p) { $('iH').textContent = 'Scrivi cosa o dove, anche solo una parola.'; $('ip').focus(); return; }
+  if ($('ik').value === 'compra') { // 🛍️ → lista regali del cerchio, oppure segreto (resta solo su questo telefono)
+    var sec = $('iSecC').checked, okG = giftPut(p, sec ? 'sorpresa' : 'fam', ideaRid); if (!okG) { $('iH').textContent = LXT('È già nella lista regali.'); return; }
+    track(sec ? 'piano-regalo-segreto' : 'piano-regalo'); $('idm').classList.remove('open');
+    if (tab === 'main') $('mh').textContent = sec ? '🤫 ' + LXT('Tenuto segreto: lo trovi in Cerca → Regali di Natale.') : '🎁 ' + LXT('Aggiunto alla lista regali: lo trovi in Cerca → Regali di Natale.');
+    return; }
   var v = {}; v[me.name] = 1; track('piano-creato'); tcount('p');
   ideaAct({ t: 'idea', a: 'add', i: { id: uid(8), r: ideaRid, k: $('ik').value, p: p, o: clean($('io').value, 200), ts: Date.now(), v: v, q: aiLast && aiLast.p === p && aiLast.k === $('ik').value ? aiLast.q : '' } });
   if (more === true && ideaRid) { var rr = ideaRid; openIdea(rr, { again: true }); $('iH').textContent = '✓ “' + p + '” salvato. Ora il prossimo: scegli un tipo o chiedi all’AI.'; return; }

@@ -816,3 +816,25 @@ body.ctyp .tipb{display:none!important}
 #xpl.scr{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 8px,#000 44px);mask-image:linear-gradient(to bottom,transparent 0,transparent 8px,#000 44px)}
 /* dietro al pannello Aiuto la pagina si scurisce: niente righe che spuntano ai bordi */
 .thscr{position:fixed;inset:0;z-index:59;background:rgba(10,10,20,.38);animation:tin .2s ease-out}
+
+/* v248: «Trasforma in piano» più snello */
+.lrow{width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden}
+.lrow .lbar{flex:1 1 0;min-width:0;width:auto;max-width:100%;overflow-x:auto;box-sizing:border-box;padding-left:0}
+.lrow .thelp{flex-shrink:0}
+#feed{overflow-x:hidden}
+#idm .idh{display:flex;align-items:center;gap:8px;margin-bottom:8px}#idm .idh h2{flex:1;min-width:0;margin:0}
+#idm .ikS{width:auto;flex:none;margin:0;padding:7px 12px;border-radius:999px;font-size:14px;gap:4px;min-height:36px}
+#idm .ikS .ikv{font-style:normal;opacity:.7;font-size:12px}
+#idm .ikS[hidden]{display:none}
+#idm .aibtn{flex-direction:row;width:auto;min-height:34px;margin:4px 0 10px;padding:6px 14px;background:none!important;box-shadow:none!important;border:1.5px solid var(--line);color:var(--t);font-size:14px}
+#idm .aibtn b{font-size:14px}#idm .aibtn span:empty{display:none}#idm .aibtn span{font-size:12px;margin-left:6px}
+#idm.auto #iFoc{display:block}
+#idm .aifocus.mini .afr{position:relative;flex-wrap:nowrap}
+#idm .aifocus.mini input{flex:1 1 100%;width:100%;padding-right:92px;min-height:46px}
+#idm .aifocus.mini .afi{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:transparent;font-size:19px;cursor:pointer;padding:0}
+#idm .aifocus.mini .afi:not(.go){right:46px}#idm .aifocus.mini .afi.go{right:4px;background:var(--s3)}
+#idm .aifocus.mini .refn{font-size:12.5px;margin:6px 2px 0}
+#idm .isec{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-size:14.5px;cursor:pointer}#idm .isec[hidden]{display:none}#idm .isec input{width:20px;height:20px;margin:0;accent-color:var(--g)}
+.lrow{padding:8px 14px}
+.lrow .thelp.nudge{animation:none}
+#idm .idh h2{font-size:22px;line-height:1.15}

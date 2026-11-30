@@ -39,10 +39,12 @@ function guessKind(t) {
 }
 function setKind(k) {
   $('ik').value = k;
-  if (aiLast && aiLast.k !== k && !$('iAi').classList.contains('busy')) { $('iAi').querySelector('b').textContent = '✨ Cerca ' + KAI[k] + ' nel video'; $('iAi').querySelector('span').textContent = 'L’AI riparte con questo tipo'; }
-  else if (aiLast && aiLast.k === k) { $('iAi').querySelector('b').textContent = '✨ Un’altra idea dal video'; $('iAi').querySelector('span').textContent = 'L’AI ne propone una diversa'; }
+  if (aiLast && aiLast.k !== k && !$('iAi').classList.contains('busy')) { $('iAi').querySelector('b').textContent = '↻ ' + LXT('Cerca') + ' ' + LXT(KAI[k]) + ' ' + LXT('nel video'); $('iAi').querySelector('span').textContent = ''; }
+  else if (aiLast && aiLast.k === k) { $('iAi').querySelector('b').textContent = '↻ ' + LXT('Un’altra idea'); $('iAi').querySelector('span').textContent = ''; }
   $('ikg').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.k === k)); });
-  var ks = $('ikS'); ks.textContent = ''; ks.appendChild(document.createTextNode(window.LX_T ? LX_T(KINDS[k]) : KINDS[k])); ks.appendChild(el('small', null, 'Cambia'));
+  var ks = $('ikS'); ks.textContent = ''; ks.appendChild(document.createTextNode(window.LX_T ? LX_T(KINDS[k]) : KINDS[k])); ks.appendChild(el('i', 'ikv', '▾')); ks.setAttribute('aria-label', LXT('Tipo di piano') + ': ' + (window.LX_T ? LX_T(KINDS[k]) : KINDS[k]) + '. ' + LXT('Tocca per cambiarlo'));
+  // 🛍️ da comprare → va nella lista regali (o tra i segreti, solo tuoi); il resto resta un piano
+  var gift = k === 'compra'; $('iSec').hidden = !gift; $('iok').textContent = gift ? '🎁 ' + LXT('Aggiungi alla lista regali') : LXT('Salva il piano'); $('iok2').hidden = gift || !ideaRid;
   $('ip').placeholder = KPH[k][0]; $('io').placeholder = KPH[k][1];
   ideaSug();
 }

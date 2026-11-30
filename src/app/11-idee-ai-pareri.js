@@ -208,7 +208,7 @@ function shrinkShot(file) {
   });
 }
 // «Cosa ti interessa nel video?» + 📸: chi guarda dice all'AI cosa cercare (es. «i pantaloni del ragazzo»)
-function aiFocusRow(onGo) {
+function aiFocusRow(onGo, mini) {
   var w = el('div', 'aifocus'), row = el('div', 'afr'), inp = document.createElement('input'), fi = document.createElement('input'), shot = '';
   inp.type = 'text'; inp.maxLength = 40; inp.placeholder = (window.LX_T || String)('Cosa ti interessa? Es. i pantaloni'); inp.setAttribute('aria-label', (window.LX_T || String)('Cosa ti interessa nel video?'));
   fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
@@ -219,6 +219,11 @@ function aiFocusRow(onGo) {
   fi.onchange = function () { var f = fi.files && fi.files[0]; if (!f) return; note.textContent = '📸 …'; shrinkShot(f).then(function (b) { shot = b; cam.textContent = '📸 ✓ Screenshot'; note.textContent = 'Screenshot pronto: va solo all’AI di Google per questa ricerca, non viene salvato.'; track('ai-screenshot'); }, function () { note.textContent = 'Questo file non è un’immagine.'; }); fi.value = ''; };
   go.onclick = function () { var t = clean(inp.value, 40); if (!t && !shot) { inp.focus(); return; } track('ai-focus'); onGo(t, shot); shot = ''; cam.textContent = '📸 Screenshot'; };
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+  if (mini) { /* una barra sola, larga: le icone 📸 e 🔍 stanno dentro a destra, il campo non si schiaccia mai */
+    w.classList.add('mini'); inp.placeholder = LXT('Cerchi qualcosa di preciso? (es. giacca, cravatta…)'); cam.textContent = '📸'; cam.className = 'afi'; go.textContent = '🔍'; go.className = 'afi go'; go.setAttribute('aria-label', LXT('Cerca'));
+    fi.onchange = function () { var f = fi.files && fi.files[0]; if (!f) return; shrinkShot(f).then(function (b) { shot = b; cam.textContent = '✓'; note.textContent = LXT('Screenshot pronto: tocca 🔍. Va solo all’AI per questa ricerca, non viene salvato.'); note.hidden = false; track('ai-screenshot'); }, function () { note.textContent = LXT('Questo file non è un’immagine.'); note.hidden = false; }); fi.value = ''; };
+    var go0 = go.onclick; go.onclick = function () { var t = clean(inp.value, 40), g = t && guessKind(t); if ((t || shot) && typeof setKind === 'function') setKind(g || 'compra'); go0(); cam.textContent = '📸'; };
+    note.hidden = true; }
   row.appendChild(inp); row.appendChild(cam); row.appendChild(go); w.appendChild(row); w.appendChild(fi); w.appendChild(note);
   return w;
 }
@@ -231,10 +236,10 @@ function aiPlan(focus, img) {
     b.classList.remove('busy'); b.disabled = false;
     var sure = x.k !== 'altro' || (x.p && !/^(sconosciut|unknown|desconocid)/i.test(x.p));
     b.hidden = false;
-    if (sure) { setKind(x.k); if (x.p) $('ip').value = x.p; if (x.o) { $('io').value = x.o; $('idm').classList.add('note'); } aiLast = { k: x.k, p: clean(x.p || '', 60), q: clean(x.shop || '', 60), done: avoid.concat(x.p ? [x.p] : []) }; lb.textContent = '✨ Un’altra idea dal video'; b.querySelector('span').textContent = 'Non è questo? L’AI ne propone una diversa'; }
-    else { lb.textContent = '✨ Riprova'; $('idm').classList.remove('auto'); $('ikS').hidden = true; }
+    if (sure) { setKind(x.k); if (x.p) $('ip').value = x.p; if (x.o) { $('io').value = x.o; $('idm').classList.add('note'); } aiLast = { k: x.k, p: clean(x.p || '', 60), q: clean(x.shop || '', 60), done: avoid.concat(x.p ? [x.p] : []) }; lb.textContent = '↻ ' + LXT('Un’altra idea'); b.querySelector('span').textContent = ''; $('idm').classList.add('aid'); }
+    else { lb.textContent = '✨ Riprova'; $('idm').classList.remove('auto');  }
     out.textContent = (x.sum ? '✨ ' + x.sum : '') + (sure ? '' : ' Scegli tu qui sotto: ci metti un attimo.'); out.hidden = !out.textContent;
     if (sure && x.p && x.k !== 'altro') { var lk = el('div', 'ailinks'); linksFor({ k: x.k, p: clean(x.p, 60), q: aiLast.q }).forEach(function (L) { var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener'; lk.appendChild(a); }); out.appendChild(lk); }
     ideaSug();
-  }, function (e) { b.hidden = false; $('idm').classList.remove('auto'); $('ikS').hidden = true; b.disabled = false; b.classList.remove('busy'); lb.textContent = '✨ Riconosci dal video'; out.textContent = navigator.onLine === false ? LXT('Sei offline: l’AI torna con la rete. Intanto scegli tu qui sotto.') : e && e.message === 'limite' ? 'Per oggi l’AI ha finito i suggerimenti: domani si ricarica. Intanto scegli tu qui sotto.' : 'Non sono riuscito a capirlo dal video: scegli tu qui sotto.'; out.hidden = false; });
+  }, function (e) { b.hidden = false; $('idm').classList.remove('auto');  b.disabled = false; b.classList.remove('busy'); lb.textContent = '✨ Riconosci dal video'; out.textContent = navigator.onLine === false ? LXT('Sei offline: l’AI torna con la rete. Intanto scegli tu qui sotto.') : e && e.message === 'limite' ? 'Per oggi l’AI ha finito i suggerimenti: domani si ricarica. Intanto scegli tu qui sotto.' : 'Non sono riuscito a capirlo dal video: scegli tu qui sotto.'; out.hidden = false; });
 }
