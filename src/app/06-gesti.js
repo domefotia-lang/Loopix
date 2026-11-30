@@ -203,8 +203,8 @@ function aiCard(r, nd) {
   var x = pl ? { k: pl.k, p: pl.p, o: pl.o, shop: pl.q || '' } : r.aiX, c = nd.ac; if (!c) return;
   if (!x || !x.p || x.k === 'altro' || x.ask) { c.hidden = true; return; }
   if (c.dataset.k === x.k + x.p + (x.o || '')) { c.hidden = false; return; } c.dataset.k = x.k + x.p + (x.o || ''); c.textContent = ''; c.hidden = false;
-  var L = linksFor0({ k: x.k, p: x.p, q: x.shop || '' }), pick = L[0];
-  if (x.k === 'compra') pick = L[2] || L[0]; if (x.k === 'viaggio') pick = L.filter(function (l) { return /Hotel/.test(l.t); })[0] || L[0]; if (x.k === 'esperienza') pick = L.filter(function (l) { return /Attivit/.test(l.t); })[0] || L[0]; if (isCruise({ p: x.p, o: x.o })) pick = L[0];
+  var L = linksFor0({ k: x.k, p: x.p, q: x.shop || '', g: x.go || (r.aiX && r.aiX.p === x.p ? r.aiX.go : null) }), pick = L[0];
+  if (x.k === 'compra') pick = L[2] || L[0]; if (x.k === 'viaggio') pick = L.filter(function (l) { return /Hotel/.test(l.t); })[0] || L[0]; if (x.k === 'esperienza') pick = L.filter(function (l) { return /Attivit/.test(l.t); })[0] || L[0]; if (isCruise({ p: x.p, o: x.o }) || (L[0] && L[0].ai)) pick = L[0];
   var lab = { cibo: 'Prenota', esperienza: 'Prenota', viaggio: 'Hotel', compra: 'Dove comprarlo', ricetta: 'Ricetta' }[x.k] || 'Mappa';
   var info = el('button', 'aici'); info.type = 'button'; info.appendChild(icoEl(AIC_IC[x.k] || 'pin'));
   var tx = el('span', 'aict'); tx.appendChild(el('b', null, x.p)); if (x.o) tx.appendChild(el('span', null, x.o)); info.appendChild(tx);
@@ -212,7 +212,8 @@ function aiCard(r, nd) {
   c.appendChild(info);
   // «Prenota» solo se c'è un posto o un evento vero da prenotare (l'AI lo dice con book); i vecchi Reel senza book: niente per le esperienze
   var bookable = !!pl || x.k === 'compra' || x.k === 'ricetta' || (x.book === undefined ? x.k !== 'esperienza' : x.book === true); // piano salvato da voi: decidete voi
-  if (pick && bookable) { var a = document.createElement('a'); a.className = 'aicb'; a.href = pick.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(lab) + ' ↗'; a.onclick = function () { track('scheda-link-' + x.k); }; c.appendChild(a); }
+  if (pick && pick.ai) bookable = true;
+  if (pick && bookable) { var a = document.createElement('a'); a.className = 'aicb'; a.href = pick.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (pick.ai ? pick.t : LXT(lab)) + ' ↗'; a.onclick = function () { track('scheda-link-' + x.k); }; c.appendChild(a); }
 }
 function sumLabel(r) {
   var has = !!(r.s || r.g), asks = Object.keys(r.q || {}).length;

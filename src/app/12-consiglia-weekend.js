@@ -128,7 +128,13 @@ function enc(t) { return encodeURIComponent(t); }
 function amzDom() { var g = ((navigator.language || '').split('-')[1] || '').toUpperCase(), l = window.LX_LANG || 'it'; return { GB: 'co.uk', IT: 'it', ES: 'es', DE: 'de', FR: 'fr', US: 'com' }[g] || { it: 'it', es: 'es', en: 'co.uk' }[l] || 'co.uk'; }
 function linksFor(i) { var L0 = linksFor0(i); if (i.u) L0.unshift({ t: '📅 ' + LXT('Prenota'), u: i.u }); return L0; }
 function isCruise(i) { return /crocier|cruise|crucero|of the seas|msc (world|grandiosa|seaside|virtuosa|bellissima|meraviglia)|costa (smeralda|toscana|firenze)|carnival|norwegian (prima|encore)|celebrity (edge|beyond)|nave da crociera/i.test((i.p || '') + ' ' + (i.o || '') + ' ' + (i.q || '')); }
+// ✨ il tasto giusto lo propone l'AI che ha visto il video (es. «🎫 Biglietti del concerto»): sempre una ricerca Google, mai un indirizzo inventato
+function aiGo(g) { if (!g || typeof g !== 'object') return null; var t = clean(String(g.t || ''), 32), q = clean(String(g.q || ''), 80); return t && q ? { t: t, u: 'https://www.google.com/search?q=' + enc(q), ai: true } : null; }
 function linksFor0(i) {
+  var A = aiGo(i.g); if (A) { var R = linksFor1(i).filter(function (l) { return !/Sito ufficiale|crociera/.test(l.t); }); R.unshift(A); return R; }
+  return linksFor1(i);
+}
+function linksFor1(i) {
   var G = 'https://www.google.com/search?q=', MAP = 'https://www.google.com/maps/search/?api=1&query=';
   var LW = { it: ['sito ufficiale', 'prezzo'], en: ['official site', 'price'], es: ['sitio oficial', 'precio'] }[window.LX_LANG || 'it'] || ['sito ufficiale', 'prezzo'];
   if (i.k === 'compra') return [{ t: '🌐 Sito ufficiale', u: G + enc(i.p + ' ' + LW[0]) }, { t: '💶 Prezzo', u: G + enc(i.p + ' ' + LW[1]) }, { t: '🛒 Dove comprarlo', u: 'https://www.google.com/search?tbm=shop&q=' + enc(i.p) }, { t: '📦 Amazon', u: 'https://www.amazon.' + amzDom() + '/s?k=' + enc(i.p) + (PARTNER.amazon ? '&tag=' + enc(PARTNER.amazon) : ''), p: !!PARTNER.amazon }, { t: '📍 Vicino a te', u: MAP + enc(i.q || i.p) }];
@@ -300,7 +306,7 @@ function renderIdeas() {
     else if (!i.d) btn('btn go', '🗓️ Metti in calendario', function () { toCal(i); });
     if (go.children.length) c.appendChild(go);
     // sotto: al massimo due link utili (mappa, prezzo…) e ⋯ per tutto il resto
-    var acts = el('div', 'acts'), L = linksFor(i); L = L.filter(function (l) { return l.p; }).concat(L.filter(function (l) { return !l.p; }));
+    var rr = i.r && find(i.r), acts = el('div', 'acts'), L = linksFor(rr && rr.aiX && rr.aiX.go && rr.aiX.p === i.p ? Object.assign({ g: rr.aiX.go }, i) : i); L = L.filter(function (l) { return l.p; }).concat(L.filter(function (l) { return !l.p; }));
     var nv = L.some(function (l) { return l.p; }) ? 3 : 2;
     L.slice(0, nv).forEach(function (l) { var a = el('a', 'r-btn', l.t + (l.p ? ' (partner)' : '')); a.href = l.u; a.target = '_blank'; a.rel = 'noopener noreferrer' + (l.p ? ' sponsored' : ''); acts.appendChild(a); });
     var mb = el('button', 'r-btn', '⋯'); mb.type = 'button'; mb.setAttribute('aria-label', 'Altre azioni per questo piano'); mb.onclick = function () { ideaMenu(i, L.slice(nv)); }; acts.appendChild(mb);
