@@ -265,7 +265,7 @@ function plusOpen(from) {
   var x = el('button', 'btn-o wide', LXT('Chiudi')); x.type = 'button'; x.onclick = function () { M.remove(); }; box.appendChild(x);
   document.body.appendChild(M);
 }
-function plusTeaser(from, txt) { var d = el('button', 'plust'); d.type = 'button'; d.appendChild(el('span', null, '🔒 ' + txt)); d.appendChild(el('b', null, LXT('Tito Plus') + ' ›')); d.onclick = function () { plusOpen(from); }; return d; }
+function plusTeaser(from, txt) { put('plusT', 1); var d = el('button', 'plust'); d.type = 'button'; d.appendChild(el('span', null, '🔒 ' + txt)); d.appendChild(el('b', null, LXT('Tito Plus') + ' ›')); d.onclick = function () { plusOpen(from); }; return d; }
 
 // 🛒 dalla ricetta alla lista della spesa (idea presa da Muse di Meta, ma gratis e per la coppia: si manda nei Messaggi)
 function sendText(t) { var m = addMsg({ id: uid(8), n: me.name, t: clean(t, 1000), ts: Date.now() }); if (m) sendEv({ t: 'msg', m: m }); return !!m; }

@@ -122,6 +122,7 @@ function libSort(vis) {
 
 // 📚 la vista completa della Libreria: cerca nei tuoi Reel, sistema quelli senza etichetta, tutti gli scaffali e i 🔖 Tenuti
 function libOpen(vis, go) {
+  put('libSeen', 1);
   var M = el('div', 'etim'); M.id = 'libM'; var box = el('div', 'etibx'); M.appendChild(box);
   var close = function () { M.remove(); }; M.onclick = function (e) { if (e.target === M) close(); };
   var lh = el('h3', null, '📚 ' + LXT('La tua libreria') + ' '); try { lh.appendChild(soloVoi()); } catch (e) {} box.appendChild(lh);

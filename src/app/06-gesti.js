@@ -38,7 +38,7 @@ function dwOpen() {
   if (typeof dropOk === 'function' && dropOk()) { var db2 = el('button', 'it'); db2.type = 'button'; db2.appendChild(el('span', null, '📲')); db2.appendChild(document.createTextNode('Condividi da Instagram → Reelta')); db2.onclick = function () { dwClose(); dropOpen(); }; var sd = el('div', 'sec'); sd.appendChild(db2); P.appendChild(sd); }
   if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) { var ib2 = el('button', 'it'); ib2.type = 'button'; ib2.appendChild(el('span', null, '📲')); ib2.appendChild(document.createTextNode('Installa Reelta sulla Home')); ib2.onclick = function () { dwClose(); instGo(); }; var sx = el('div', 'sec'); sx.appendChild(ib2); P.appendChild(sx); }
   if (typeof wrapOn === 'function' && wrapOn() && feed.length >= 3) { var wb = el('button', 'dwplus dwwrap'); wb.type = 'button'; wb.appendChild(el('span', 'wre0', '🎁')); var wx = el('div'); wx.appendChild(el('b', null, LXT('Il vostro anno con Reelta'))); wx.appendChild(el('small', null, LXT('Tito ha fatto i conti: guardate!'))); wb.appendChild(wx); wb.onclick = function () { dwClose(); wrapOpen(); }; P.appendChild(wb); }
-  if (srvOn()) { var tp = el('button', 'dwplus'); tp.type = 'button'; if (titoOn()) tp.appendChild(titoSvg('tmini')); var tpx = el('div'); tpx.appendChild(el('b', null, '✨ Tito Plus')); tpx.appendChild(el('small', null, LXT('In arrivo · scopri cosa farà'))); tp.appendChild(tpx); tp.onclick = function () { dwClose(); plusOpen('menu'); }; P.appendChild(tp); }
+  if (srvOn() && smartPlus()) { var tp = el('button', 'dwplus'); tp.type = 'button'; if (titoOn()) tp.appendChild(titoSvg('tmini')); var tpx = el('div'); tpx.appendChild(el('b', null, '✨ Tito Plus')); tpx.appendChild(el('small', null, LXT('In arrivo · scopri cosa farà'))); tp.appendChild(tpx); tp.onclick = function () { dwClose(); plusOpen('menu'); }; P.appendChild(tp); }
   sec('I tuoi contenuti', [
     ['🔖', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep, 0, n.keep ? 1 : 0],
     ['📌', 'Messaggi fissati', function () { dwGo('chat', null, pinOpen); }, n.pin, 0, n.pin ? 1 : 0],
@@ -103,11 +103,12 @@ function reelMenu(r) {
   var opts = [
     { t: keeps[r.id] ? '🔖 Non tenere più' : '🔖 Tieni questo Reel', f: function () { keepToggle(r.id); } },
     { t: '✨ Trasforma in piano', f: function () { openIdea(r.id); } },
-    { t: '🎁 ' + LXT('Nella lista regali'), f: function () { giftAdd({ t: r.c || '', r: r.id }); } },
+    smartGift(r) ? { t: '🎁 ' + LXT('Nella lista regali'), f: function () { giftAdd({ t: r.c || '', r: r.id }); } } : null,
     { t: '📝 Di cosa parla?', f: function () { sumOpen(r); } },
-    (r.aiX && r.aiX.k === 'ricetta') ? { t: '🛒 ' + LXT('Lista della spesa'), f: function () { spesaOpen({ n: r.aiX.p || clean(r.c || '', 80), v: ytIdOf(r.u) }); } } : { t: '⚠️ ' + LXT('Da sapere prima di andare'), f: function () { saperOpen(saperFromReel(r)); } },
+    (r.aiX && r.aiX.k === 'ricetta') ? { t: '🛒 ' + LXT('Lista della spesa'), f: function () { spesaOpen({ n: r.aiX.p || clean(r.c || '', 80), v: ytIdOf(r.u) }); } } : smartSapere(r) ? { t: '⚠️ ' + LXT('Da sapere prima di andare'), f: function () { saperOpen(saperFromReel(r)); } } : null,
     { t: '💬 ' + LXT('Leggi i commenti') + ' (' + (/tiktok/.test(r.u) ? 'TikTok' : /youtu/.test(r.u) ? 'YouTube' : /instagram/.test(r.u) ? 'Instagram' : LXT('originale')) + ')', f: function () { track('leggi-commenti'); window.open(r.u, '_blank', 'noopener'); } }
   ];
+  opts = opts.filter(Boolean);
   if (r.n !== me.name) opts.push({ t: '⋯ Altre azioni', f: function () { moreFor('reel', r); } });
   if (r.n === me.name || me.role === 'host') opts.push({ t: '🗑 Elimina per tutti', red: true, f: function () { delReel(r.id); } });
   if (r.n !== me.name) opts.push({ t: '🙈 Togli solo dal mio telefono', f: function () { hideReel(r.id); } });
