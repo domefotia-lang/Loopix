@@ -359,7 +359,9 @@ function inspLoad(q, loc, qx) {
   if (q === '§gusti') { var Lg = $('inspL'); Lg.textContent = ''; Lg.appendChild(gustiForm()); return; }
   if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
   if (q.charAt(0) === '§') xplAuto = false;
-  var L = $('inspL'); L.textContent = ''; for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
+  var L = $('inspL'); L.textContent = ''; var tTip = $('titoTip'); if (tTip) tTip.hidden = true; /* un Tito solo alla volta: mentre ci sono le risposte parla lui lì */
+  if (q.charAt(0) !== '§') L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true));
+  for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
   var qq = loc ? inspCity(qx || q) : (qx || q);
   // un oggetto da comprare: cerco recensioni e confronti, non video qualsiasi dove compare per caso
   var buy = !loc && (inspAct(qx || q, qq) || {}).k === 'compra' && !/recension|review|reseña|migliori|best|mejores/i.test(qq);
@@ -380,6 +382,7 @@ function inspLoad(q, loc, qx) {
     var items = x.via === 'cerca' ? x.items : keep.length >= 4 ? keep : x.items;
     if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
     var act = x.via === 'cerca' && x.k ? actForK(x.k, x.shop, q) : inspAct(qx || q, qq);
+    L.appendChild(titoLine(x.via === 'cerca' && x.cmp ? LXT('Ecco cosa ho trovato: prima il mio confronto onesto, poi i video veri.') : LXT('Ecco i video veri che ho trovato: tocca per guardarli.')));
     if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); if (!xplStory) xplAuto = false; track('cerca-confronto'); }
     if (x.via === 'cerca' && items && items.length) try { act1(); } catch (e) {}
     if (x.via === 'cerca' && items && items.length && !xplStory) L.appendChild(refineCard(q, loc, qx, x.k));
@@ -435,7 +438,7 @@ function xRecDraw(go) {
   a.forEach(function (t) { var w = el('span', 'chip xrc'), b = el('button', null, '🕘 ' + t); b.type = 'button'; b.onclick = function () { go(t); }; var x = el('button', 'xrx', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Togli dalle ricerche recenti')); x.onclick = function () { lsSet(LSG + 'recenti', JSON.stringify(xRecList().filter(function (y) { return y !== t; }))); xRecDraw(go); }; w.appendChild(b); w.appendChild(x); R.appendChild(w); });
 }
 function askCard(a, cb) {
-  var c = el('div', 'ogf askc'); c.appendChild(el('h3', null, '💬 ' + a.q));
+  var c = el('div', 'ogf askc'), h = el('h3', 'askh'); if (titoOn()) h.appendChild(titoSvg('tmini hop')); else h.appendChild(document.createTextNode('💬 ')); h.appendChild(el('span', null, a.q)); c.appendChild(h); // è Tito che chiede
   var w = el('div', 'xex'); (a.o || []).forEach(function (o) { var b = el('button', 'chip', o); b.type = 'button'; b.onclick = function () { cb(o); }; w.appendChild(b); });
   var sk = el('button', 'lnk', LXT('Salta, mostrami i video')); sk.type = 'button'; sk.onclick = function () { cb('-'); }; c.appendChild(w); c.appendChild(sk); return c;
 }

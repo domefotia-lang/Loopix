@@ -19,7 +19,7 @@ function titoSvg(cls) {
 function titoBar() {
   var q = $('inspQ'); if (!q) return; var bar = q.parentNode, ico = bar && bar.firstChild; if (!ico) return;
   var on = titoOn(), isT = ico.classList && ico.classList.contains('tito');
-  if (on && !isT) bar.replaceChild(titoSvg('tbar'), ico); else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
+  if (on && !isT) { var tf = titoSvg('tbar'); tf.removeAttribute('aria-hidden'); tf.setAttribute('role', 'button'); tf.setAttribute('aria-label', LXT('Tito: a cosa serve questa pagina')); tf.onclick = function () { track('tito-faccia-barra'); titoHelp('xpl'); }; bar.replaceChild(tf, ico); } else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
   q.placeholder = on ? LXT('Chiedi a Tito: posti, regali, piani…') : LXT('Cosa cerchi?');
 }
 // il fumetto: uno alla volta, sopra le schede, si chiude con un tocco
@@ -206,4 +206,11 @@ function titoAskRow(pg) {
     }).catch(function (e) { b.disabled = false; out.textContent = navigator.onLine === false ? LXT('Sei offline: ti rispondo appena torna la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho risposto abbastanza: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'); });
   };
   return W;
+}
+
+// 🎟️ Tito dove arrivano le risposte: chi tocca «Cerca» vede chi sta lavorando e cosa è successo
+function titoLine(txt, think) {
+  var d = el('div', 'tline' + (think ? ' think' : '')); d.setAttribute('role', 'status');
+  if (titoOn()) d.appendChild(titoSvg('tmini' + (think ? '' : ' hop'))); else d.appendChild(el('span', 'tle', think ? '⏳' : '✨'));
+  d.appendChild(el('p', null, txt)); return d;
 }
