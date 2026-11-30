@@ -108,6 +108,8 @@ function immBuild(r) {
   if (canDel(r)) mk('trash', LXT('Elimina'), function () { pdel(r); });
   mk('next', LXT('Prossimo'), function () { $('pn').click(); });
   box.appendChild(ac);
+  var X = $('immX'), tc = X && X.querySelector('.imsap'); if (tc) tc.remove();
+  if (X) { tc = el('button', 'imsap'); tc.type = 'button'; if (titoOn()) tc.appendChild(titoSvg('tmini')); tc.appendChild(el('span', null, '⚠️ ' + LXT('Da sapere'))); tc.setAttribute('aria-label', LXT('Da sapere prima di andare')); tc.onclick = function () { saperOpen(saperFromReel(r)); }; X.appendChild(tc); }
 }
 function immFloat(e) { var st = $('st'); if (!st) return; var f = el('span', 'fl', e); f.style.left = (18 + Math.random() * 55) + '%'; st.appendChild(f); setTimeout(function () { f.remove(); }, 2100); }
 function immSet(on) { $('pl').classList.toggle('imm', on); $('immR').hidden = !on; $('immX').hidden = !on; setTimeout(igFit, 30); setTimeout(igFit, 350); setTimeout(fbFit, 30); setTimeout(fbFit, 350); }

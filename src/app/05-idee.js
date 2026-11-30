@@ -492,6 +492,7 @@ function cmpCard(m, k, vu) {
     if (place && r.a) row.appendChild(el('div', 'cmpo', '📍 ' + r.a));
     if (r.pro) row.appendChild(el('div', 'cmpo', '👍 ' + r.pro)); if (r.con) row.appendChild(el('div', 'cmpo', '👎 ' + r.con));
     var a = actForK(k || 'compra', place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : r.n); var rb = el('div', 'cmpb'); if (a) { var l = el('a', 'lnk', LXT(a.t) + ' ↗'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; l.onclick = function () { track('cerca-confronto-link'); }; rb.appendChild(l); }
+    if (place || k === 'compra') { var sbx = saperBox({ n: r.n + (place && r.a ? ', ' + r.a : ''), k: k, city: m.city || '' }); sbx.classList.add('mini'); row.appendChild(sbx); }
     rb.appendChild(planBtn({ k: k === 'come' ? 'altro' : k, p: r.n, o: [r.a, r.p, r.pro].filter(Boolean).join(' · '), q: place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : '' })); row.appendChild(rb);
     c.appendChild(row);
   });
@@ -698,6 +699,8 @@ function ideaViewAt(i) {
   $('ivT').textContent = LXT(it.t); $('ivD').textContent = typeof it.d === 'string' ? LXT(it.d) : LXT(it.d.f) + ' ' + it.d.c;
   // 💷 il prezzo in vista, non nascosto dietro la mappa (feedback: «non si capisce che il prezzo è nella mappa»)
   if (it.pr) { var pz = el('span', 'ivpr', '💷 ' + it.pr); $('ivD').insertBefore(pz, $('ivD').firstChild); }
+  var oldS = $('ivSap'); if (oldS) oldS.remove();
+  if (/^yt-/.test(o.k) && it.b === 'Mappa') { var sp = saperBox({ n: LXT(it.t), v: o.k.slice(3), city: cityGet(), k: 'cibo' }); sp.id = 'ivSap'; sp.classList.add('mini'); $('ivD').parentNode.insertBefore(sp, $('ivD').nextSibling); }
   var bk = $('ivBk'); bk.href = it.l; withIco(bk, it.b === 'Biglietti' || it.b === 'Prenota' ? 'ticket' : it.b === 'Trova dove dormire' ? 'bed' : it.b === 'Dove comprarlo' || it.b === 'Compra su Amazon' ? 'bag' : 'pin', (it.b === 'Mappa' ? LXT('Mappa, orari e recensioni') : LXT(it.b)) + ' ↗'); bk.onclick = function () { track('idea-link-' + o.k); track('cerca-azione-' + (it.b === 'Compra su Amazon' ? 'compra' : it.b === 'Mappa' ? 'mappa' : 'prenota')); };
   var sv = $('ivSv'); if (sv) { sv.textContent = ''; sv.appendChild(icoEl('mark')); sv.setAttribute('aria-pressed', String(savHas(o.k))); sv.setAttribute('aria-label', LXT('Salva per dopo')); }
   var srch = /^(yt|ft)-/.test(o.k) && it.l && !/youtube\.com/.test(it.l); bk.className = srch ? 'btn' : 'btn-o'; $('ivGo').classList.toggle('btn-o', srch); $('ivGo').classList.toggle('btn', !srch); bk.hidden = !it.l;

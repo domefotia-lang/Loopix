@@ -919,3 +919,12 @@ body.ctyp .tipb{display:none!important}
   #pl #immR{height:calc(52px + env(safe-area-inset-bottom,0px));justify-content:center;gap:24px}
   #immR button.imt{height:36px}#immR button.imp{height:36px}
 }
+
+/* ⚠️ Da sapere prima di andare */
+.sapw{margin:8px 0 4px}.sapb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 6px;border-radius:999px;border:2px solid #111;background:#FFD43B;color:#111;font-weight:800;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 #111}
+.sapb .tmini{width:28px;height:28px}.sapw.mini .sapb{min-height:34px;font-size:13px;padding:2px 10px 2px 4px}.sapw.mini .sapb .tmini{width:24px;height:24px}
+.sapo .tline{margin-top:6px}.sapl{list-style:none;margin:6px 0;padding:0}.sapl li{display:grid;grid-template-columns:26px 1fr;gap:2px 6px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.35}
+.sapl li small{grid-column:2;opacity:.6;font-size:12px}.sape{font-size:18px}.sapg{margin:6px 0;font-size:14px}
+.saps{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0;font-size:12.5px}.saps a{color:var(--g);text-decoration:underline}.sapn{display:block;opacity:.6;font-size:12px;margin-top:4px}
+#immX .imsap{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:auto;height:38px;display:flex;align-items:center;gap:4px;padding:0 12px 0 5px;border-radius:999px;border:2px solid #111!important;background:#FFD43B!important;color:#111;font-weight:800;font-size:13px;opacity:1;box-shadow:2px 2px 0 #000;-webkit-backdrop-filter:none;backdrop-filter:none}
+#immX .imsap .tmini{width:26px;height:26px}

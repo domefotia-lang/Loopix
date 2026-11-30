@@ -214,3 +214,36 @@ function titoLine(txt, think) {
   if (titoOn()) d.appendChild(titoSvg('tmini' + (think ? '' : ' hop'))); else d.appendChild(el('span', 'tle', think ? '⏳' : '✨'));
   d.appendChild(el('p', null, txt)); return d;
 }
+
+// ⚠️ «Da sapere prima di andare»: Tito legge recensioni recenti e commenti e tiene solo il 10% utile (menù bimbi, lavori in corso, costi nascosti…)
+function ytIdOf(u) { var m = /(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; }
+function saperBox(o, auto) {
+  var W = el('div', 'sapw'), b = el('button', 'sapb'); b.type = 'button';
+  if (titoOn()) b.appendChild(titoSvg('tmini')); b.appendChild(el('span', null, '⚠️ ' + LXT('Da sapere prima di andare')));
+  var out = el('div', 'sapo'); W.appendChild(b); W.appendChild(out);
+  var go = function () {
+    if (b.disabled) return; track('sapere-' + (o.k || 'x'));
+    var day = new Date().toISOString().slice(0, 10), C = get('sapQ', {}); if (C.d !== day) C = { d: day, n: 0 };
+    if (C.n >= 15) { out.textContent = ''; out.appendChild(titoLine(LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!'))); return; }
+    C.n++; put('sapQ', C); b.disabled = true; b.hidden = true; out.textContent = ''; out.appendChild(titoLine(LXT('Leggo recensioni e commenti recenti…'), true));
+    mbCall({ a: 'sapere', n: clean(o.n || '', 80), city: clean(o.city || '', 40), k: o.k || 'altro', v: o.v || '', lang: window.LX_LANG || 'it' }, 40000).then(function (x) {
+      out.textContent = ''; if (!x || x.error) throw new Error(x && x.error);
+      if (x.noweb) { out.appendChild(titoLine(LXT('Per questo non ho trovato recensioni da leggere. Guarda i commenti nell’app originale: spesso lì c’è quello che serve.'))); if (o.u) { var a0 = el('a', 'btn-o sm', '💬 ' + LXT('Leggi i commenti') + ' ↗'); a0.href = o.u; a0.target = '_blank'; a0.rel = 'noopener'; out.appendChild(a0); } return; }
+      out.appendChild(titoLine(x.none ? LXT('Nessun problema segnalato di recente 👍') : LXT('Ecco cosa conviene sapere, dalle persone che ci sono state:')));
+      if (x.pts && x.pts.length) { var ul = el('ul', 'sapl'); x.pts.forEach(function (p) { var li = el('li'); li.appendChild(el('span', 'sape', p.e || '⚠️')); var tx = el('span', null, p.t); li.appendChild(tx); if (p.w || p.s) li.appendChild(el('small', null, [p.w, p.s === 'video' ? LXT('commenti del video') : LXT('recensioni')].filter(Boolean).join(' · '))); ul.appendChild(li); }); out.appendChild(ul); }
+      if (x.good) out.appendChild(el('p', 'sapg', '👍 ' + x.good));
+      if (x.src && x.src.length) { var sr = el('div', 'saps'); sr.appendChild(el('small', null, LXT('Fonti:') + ' ')); x.src.forEach(function (z) { var a = el('a', null, z.t || LXT('recensione')); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; sr.appendChild(a); }); out.appendChild(sr); }
+      out.appendChild(el('small', 'sapn', LXT('Riassunto di Tito da recensioni e commenti: può sbagliare, controlla sempre prima di prenotare.')));
+    }).catch(function (e) { out.textContent = ''; b.disabled = false; b.hidden = false; out.appendChild(titoLine(navigator.onLine === false ? LXT('Sei offline: riprova con la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'))); });
+  };
+  b.onclick = go; if (auto) setTimeout(go, 50); return W;
+}
+// la stessa cosa in un foglio (dal menu del Reel e dal video a schermo intero)
+function saperOpen(o) {
+  var M = el('div', 'etim'); M.id = 'sapM'; var box = el('div', 'etibx'); M.appendChild(box); M.onclick = function (e) { if (e.target === M) M.remove(); };
+  box.appendChild(el('h3', null, '⚠️ ' + (o.n || LXT('Da sapere prima di andare'))));
+  box.appendChild(saperBox(o, true));
+  var x = el('button', 'btn-o wide', LXT('Chiudi')); x.type = 'button'; x.onclick = function () { M.remove(); }; box.appendChild(x);
+  document.body.appendChild(M);
+}
+function saperFromReel(r) { var ax = r.aiX || {}; return { n: ax.p || clean(r.c || '', 80), k: ax.k || 'altro', v: ytIdOf(r.u), u: r.u, city: cityGet() }; }
