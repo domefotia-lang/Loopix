@@ -37,6 +37,7 @@
     RX.forEach(function (r) { out = out.replace(r[0], r[1 + j]); }); return out;
   };
   if (ix < 0) return;
+  if (/\/(privacy|termini)\.html$/.test(location.pathname)) return; // pagine legali: meglio tutte in italiano che a metà (la versione inglese completa arriva a parte)
   var SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION_NO)$/;
   function own(p) { return p && p.closest && (p.matches('.msg, .cm, .cmt, .cmt b, [data-nt]') || p.closest('[data-nt]')); }
   var done = new WeakMap();
