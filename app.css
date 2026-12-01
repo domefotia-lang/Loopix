@@ -1028,3 +1028,5 @@ body.ctyp .tipb{display:none!important}
 .sapo a.chip,.sapw a.chip{text-decoration:none!important}
 a.btn-o,a.btn{text-decoration:none!important}
 #ytNote a{color:var(--g);text-decoration:underline}
+/* le schede (commenti, Da sapere…) devono stare sopra il lettore a schermo intero (z-index 350), non dietro */
+.etim{z-index:400}
