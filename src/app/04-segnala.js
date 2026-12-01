@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v280', errLog = [];
+var APP_VER = 'v281', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -350,7 +350,7 @@ function coverFor(r) {
   if (hd && /^(video|videos|photo|p|reel|reels|t|v|share|explore|tv|stories|music|tag)$/i.test(hd)) hd = '';
   var b = el('span', 'covb', pk[0] + (hd ? ' · @' + hd : '')); c.appendChild(b);
   var kk = typeof rcat === 'function' ? rcat(r) : ''; if (kk && RCATS[kk]) c.appendChild(el('span', 'covk', RCATS[kk]));
-  var cap = (r.c || (r.aiX && r.aiX.sum) || '').trim();
+  var cap = (r.c || (r.aiX && r.aiX.k !== 'altro' && r.aiX.p && r.aiX.sum) || '').trim(); // se l'AI non ha capito il video, la sua frase non va in copertina
   if (!y && cap) c.appendChild(el('div', 'covq', '«' + (cap.length > 90 ? cap.slice(0, 88) + '…' : cap) + '»'));
   if (!y && !cap) { // senza commento: niente scritta enorme nel vuoto, ma una copertina ordinata (cosa è e da chi)
     c.classList.add('nocap'); var w = el('div', 'covn');

@@ -6,7 +6,7 @@ function actLog(k, n, t, id, e) {
   var L = get('acts', []), now = Date.now(), last = L[L.length - 1];
   if (last && last.k === k && last.n === n && (k === 'msg' || last.id === id) && now - last.ts < 30 * 6e4) { last.ts = now; last.t = clean(t, 80); last.c = (last.c || 1) + 1; if (e) last.e = e; }
   else L.push({ k: k, n: n || '', t: clean(t, 80), id: id || '', e: e || '', ts: now });
-  put('acts', L.slice(-80)); bellUI();
+  put('acts', L.slice(-60)); bellUI();
 }
 function actUnread() { var s0 = +get('actSeen', 0) || 0; return get('acts', []).filter(function (a) { return a.ts > s0; }).length; }
 function bellUI() { var b = $('bellN'); if (!b) return; var n = actUnread(); b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); $('bell').setAttribute('aria-label', n ? LXT('Notifiche') + ': ' + n : LXT('Notifiche')); }
@@ -19,14 +19,18 @@ function actGo(a) {
   showPane('main');
 }
 function bellOpen() {
-  var L = get('acts', []).slice().reverse(), s0 = +get('actSeen', 0) || 0, box = $('ntfL'); box.textContent = '';
+  var L0 = get('acts', []).slice().reverse(), s0 = +get('actSeen', 0) || 0, box = $('ntfL'); box.textContent = '';
+  // 🔔 niente lista infinita: le notifiche uguali e vicine nel tempo diventano una sola («Marianna ha mandato 5 Reel»)
+  var L = []; L0.forEach(function (a) { var g = L[L.length - 1]; if (g && g.k === a.k && g.n === a.n && a.k !== 'match' && g.t0 - a.ts < 3 * 36e5) { g.c = (g.c || 1) + (a.c || 1); g.t0 = a.ts; if (g.id !== a.id) g.many = 1; if (a.ts > s0) g.nw = 1; } else L.push(Object.assign({}, a, { t0: a.ts, nw: a.ts > s0 ? 1 : 0 })); });
+  L = L.slice(0, 30);
   if (!L.length) box.appendChild(el('p', 'hint', LXT('Qui vedrai i nuovi Reel, i cuori, i commenti, i piani e chi entra nel cerchio.')));
   L.forEach(function (a) {
-    var row = el('button', 'ntf' + (a.ts > s0 ? ' new' : '')); row.type = 'button';
+    var row = el('button', 'ntf' + (a.nw ? ' new' : '')); row.type = 'button';
     var av = a.k === 'match' ? el('span', 'ntfE', '🎉') : avatar(a.n); row.appendChild(av);
     var tx = el('span', 'ntfX'), l1 = el('span', 'ntfL1');
     if (a.n && a.k !== 'match') l1.appendChild(el('b', '', a.n + ' '));
-    l1.appendChild(document.createTextNode(LXT(a.k === 'rx' && a.e ? 'ha messo' : ACT_TXT[a.k] || '') + (a.k === 'rx' && a.e ? ' ' + a.e + ' ' + LXT('al tuo Reel') : '') + (a.c > 1 ? ' (' + a.c + ')' : '')));
+    l1.appendChild(document.createTextNode(a.k === 'reel' && a.c > 1 ? LXT('ha mandato') + ' ' + a.c + ' Reel' : LXT(a.k === 'rx' && a.e ? 'ha messo' : ACT_TXT[a.k] || '') + (a.k === 'rx' && a.e ? ' ' + a.e + ' ' + LXT('al tuo Reel') : '') + (a.c > 1 ? ' (' + a.c + ')' : '')));
+    if (a.many) a = Object.assign({}, a, { id: '' }); // più Reel insieme: si apre «Insieme», non uno a caso
     tx.appendChild(l1); if (a.t) tx.appendChild(el('span', 'ntfL2', a.t)); tx.appendChild(el('span', 'ntfT', ago(a.ts)));
     row.appendChild(tx); row.onclick = function () { actGo(a); }; box.appendChild(row);
   });

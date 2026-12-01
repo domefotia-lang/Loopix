@@ -12,7 +12,7 @@ function titoSvg(cls) {
     + '<line x1="72" y1="22" x2="72" y2="78" stroke="#16151A" stroke-width="3" stroke-dasharray="5 5"/>'
     + '<g class="teye"><ellipse cx="34" cy="44" rx="6" ry="8" fill="#16151A"/><ellipse cx="54" cy="44" rx="6" ry="8" fill="#16151A"/><circle cx="36" cy="41" r="2.2" fill="#fff"/><circle cx="56" cy="41" r="2.2" fill="#fff"/></g>'
     + '<circle cx="26" cy="58" r="5" fill="#FF5A3C" opacity=".75"/><circle cx="62" cy="58" r="5" fill="#FF5A3C" opacity=".75"/>'
-    + '<path d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>' + (TITO_ACC[titoSeason()] || '') + '</g></svg>';
+    + '<path d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>' + (typeof TITO_ACC !== 'undefined' && TITO_ACC[titoSeason()] || '') /* all'avvio gli accessori possono non essere ancora pronti: Tito esce lo stesso */ + '</g></svg>';
   return s;
 }
 // 🎅 Tito si veste per le feste, da solo: niente da scegliere, cambia con il calendario (stesso disegno, un livello in più)
