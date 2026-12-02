@@ -1217,3 +1217,23 @@ a.btn-o,a.btn{text-decoration:none!important}
 .cmt .cmtt{display:block;font-size:11.5px;color:var(--m);font-weight:600;margin-top:1px}
 .cmt.new{background:#FFF4D6;border-radius:10px;padding:4px 6px;margin:2px -6px}
 .r-btn.hasnew{position:relative}.r-btn.hasnew:after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#FF5A3C;border:1.5px solid #fff}
+/* 🎟️ «Chiedi. Guarda. Scegli.» in tre biglietti */
+.xh1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.xtk3{display:flex;gap:10px;margin:2px 0 10px}
+.xtk{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border:2.5px solid #16151A;border-radius:14px;box-shadow:3px 4px 0 #16151A;font:inherit;font-size:17px;color:#16151A;cursor:pointer;position:relative}
+.xtk b{font-weight:900;letter-spacing:-.01em}.xtk .xtke{font-size:18px}
+.xtk-chiedi{background:#FFD23F;transform:rotate(-2deg)}.xtk-guarda{background:#4F7BFF;color:#fff;transform:rotate(1.2deg)}.xtk-scegli{background:#FF9BC4;transform:rotate(-1deg)}
+.xtk:before,.xtk:after{content:'';position:absolute;top:50%;margin-top:-6px;width:11px;height:11px;border-radius:50%;background:var(--bg);left:-7px;border-right:2.5px solid #16151A}
+.xtk:after{left:auto;right:-7px;border-right:0;border-left:2.5px solid #16151A}
+.xtk:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #16151A}
+/* finché non ci sono risultati la griglia non occupa spazio (prima lasciava un buco tra le scorciatoie e Tito) */
+#inspL:empty{min-height:0;flex:0 0 auto}
+/* 🧒 il piccolo di Tito, per le ricerche con i bambini */
+.tline.mood .tmood.m-kid{margin-right:18px}
+.m-kid .tprop .tkid{position:absolute;right:-20px;bottom:-2px;width:28px;height:28px;display:block;animation:tkhop .55s ease-in-out infinite alternate}
+.m-kid .tprop .tkid svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes tkhop{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-7px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.m-kid .tprop .tkid{animation:none}}
+.xtk3{gap:8px;padding:0 4px 0 2px}.xtk{font-size:15.5px;padding:8px 4px}.xtk .xtke{font-size:16px}
+.tline.mood .tmood.m-kid{margin-right:30px}
+.m-kid .tprop .tkid{right:-32px;width:36px;height:36px}

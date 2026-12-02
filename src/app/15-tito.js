@@ -308,6 +308,7 @@ function titoAskRow(pg) {
 // 🤪 Tito pazzarello: mentre cerca, «vive» la ricerca (mangia, beve, fa shopping, scarta regali, parte, apre l'ombrello)
 function titoMood(q) {
   q = String(q || '').toLowerCase();
+  if (/bimb|bambin|figli|ragazzin|kids?\b|children|child|famil|niñ|hij/.test(q)) return 'kid';
   if (/piov|pioggia|al chiuso|al coperto|rain|indoor|lluvi|cubierto/.test(q)) return 'rain';
   if (/regal|gift|present|natale|christmas|navidad/.test(q)) return 'gift';
   if (/cocktail|aperitiv|\bbar\b|pub|drink|bere|vino|wine|birr|beer|festa|party|club|discotec|copas|fiesta/.test(q)) return 'drink';
@@ -317,6 +318,7 @@ function titoMood(q) {
   return '';
 }
 var TITO_MOOD = {
+  kid: { a: '', p: '<i class="tkid"><svg viewBox=\"0 0 100 100\"><g transform=\"rotate(8 50 50)\"><path d=\"M22 26h56a8 8 0 0 1 8 8v12a7 7 0 0 0 0 14v12a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V60a7 7 0 0 0 0-14V34a8 8 0 0 1 8-8z\" transform=\"translate(4 4)\" fill=\"#16151A\"/><path d=\"M22 26h56a8 8 0 0 1 8 8v12a7 7 0 0 0 0 14v12a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V60a7 7 0 0 0 0-14V34a8 8 0 0 1 8-8z\" fill=\"#7FD8FF\" stroke=\"#16151A\" stroke-width=\"5\"/><ellipse cx=\"38\" cy=\"52\" rx=\"7\" ry=\"9\" fill=\"#16151A\"/><ellipse cx=\"60\" cy=\"52\" rx=\"7\" ry=\"9\" fill=\"#16151A\"/><circle cx=\"40\" cy=\"48\" r=\"3\" fill=\"#fff\"/><circle cx=\"62\" cy=\"48\" r=\"3\" fill=\"#fff\"/><path d=\"M42 66q7 7 14 0\" fill=\"none\" stroke=\"#16151A\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M30 28 Q50 6 70 28Z\" fill=\"#FF5A3C\" stroke=\"#16151A\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"10\" r=\"6\" fill=\"#FFD23F\" stroke=\"#16151A\" stroke-width=\"3.5\"/></g></svg></i>', t: 'Arrivo con il mio piccolo: lui sa dove ci si diverte! 🧒' },
   eat: { a: '', p: '<i class="tp1">🍕</i>', t: 'Mmm… assaggio io per primo! 🍴' },
   drink: { a: 'ny', p: '<i class="tp1">🍸</i>', t: 'Cin cin! Provo i cocktail per voi 🥂' },
   shop: { a: '', p: '<i class="tp1">🛍️</i><i class="tp2">🛍️</i>', t: 'Giro tutti i negozi per te! 🛍️' },

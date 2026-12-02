@@ -307,7 +307,11 @@ function storieBar() {
 function xplBuild() {
   var C = $('inspM'); if (!C || C.children.length) return;
   // 🔍 «Chiedi. Guarda. Scegli.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
-  var hero = el('div', 'xhero'); hero.appendChild(el('h2', 'xh1', LXT('Chiedi. Guarda. Scegli.'))); hero.appendChild(el('p', 'refn xsub', LXT('Video veri per uscite, gite e regali.'))); C.appendChild(hero);
+  var hero = el('div', 'xhero'); var h1 = el('h2', 'xh1 sr', LXT('Chiedi. Guarda. Scegli.')); hero.appendChild(h1);
+  // 🎟️ lo slogan diventa tre biglietti: ognuno porta dove si fa quella cosa
+  var tk3 = el('div', 'xtk3'); [['chiedi', '🔍', 'Chiedi', function () { var q = $('inspQ'); if (q) { q.focus(); try { q.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } }], ['guarda', '▶️', 'Guarda', function () { showPane('main'); }], ['scegli', '💘', 'Scegli', function () { showPane('ideas'); }]].forEach(function (o) {
+    var b = el('button', 'xtk xtk-' + o[0]); b.type = 'button'; b.appendChild(el('span', 'xtke', o[1])); b.appendChild(el('b', null, LXT(o[2]))); b.onclick = function () { track('slogan-' + o[0]); o[3](); }; tk3.appendChild(b); });
+  hero.appendChild(tk3); C.appendChild(hero);
   try { if (titoOn()) hero.appendChild(titoHelpBtn('xpl')); } catch (e) {}
   var tp = el('div', 'fview'); tp.id = 'inspT';
   var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 60; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
@@ -333,8 +337,8 @@ function xplBuild() {
   C.appendChild(ex);
   var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
   tp.hidden = true; C.appendChild(tp);
+  try { C.appendChild(titoTips()); } catch (e) {} // Tito subito sotto le scorciatoie: niente vuoto in mezzo
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
-  try { C.appendChild(titoTips()); } catch (e) {}
   var rf = el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'); rf.id = 'ytNote';
   // link sempre visibili: la nostra privacy, i Termini di YouTube e la privacy di Google (li chiede YouTube a chi usa le sue API)
   [['privacy.html', 'Privacy'], ['termini.html', 'Termini'], ['https://www.youtube.com/t/terms', 'Termini di YouTube'], ['https://policies.google.com/privacy', 'Privacy di Google']].forEach(function (x, i) { rf.appendChild(document.createTextNode(i ? ' · ' : ' ')); var a = document.createElement('a'); a.href = x[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(x[1]); rf.appendChild(a); });
