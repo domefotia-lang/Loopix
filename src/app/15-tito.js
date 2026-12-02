@@ -111,14 +111,14 @@ function titoWelcome(force) {
 }
 // ☔ Tito e il meteo: chiede al nostro server (che chiede a MET Norway) solo il nome della città; si ricorda la risposta per 30 minuti
 var TITO_WXA = {
-  rain: '<g class="twx"><path d="M80 -24 L98 46 Q100 54 92 54" stroke="#16151A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M44 -20 Q78 -66 114 -28 Q107 -34 99 -27 Q92 -35 84 -26 Q76 -34 68 -25 Q60 -33 52 -24 Q48 -26 44 -20Z" fill="#5B4BE6" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/><path d="M78 -48 L78 -54" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/><path d="M18 -6 l-3 7 M30 -16 l-3 7 M6 8 l-3 7" stroke="#5FB4FF" stroke-width="3.5" stroke-linecap="round"/></g>',
+  rain: '<g class="twx"><path d="M86 -34 L104 40" stroke="#16151A" stroke-width="7" stroke-linecap="round"/><path d="M86 -34 L104 40" stroke="#B07A45" stroke-width="3.5" stroke-linecap="round"/><path d="M104 40 Q108 54 98 55 Q92 55 92 49" stroke="#16151A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 -30 Q86 -78 122 -38 Q115 -44 107 -37 Q100 -45 92 -36 Q84 -44 76 -35 Q68 -43 60 -34 Q55 -36 50 -30Z" fill="#5B4BE6" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/><path d="M85 -58 L85 -65" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/><path d="M72 -40 Q80 -62 86 -60" stroke="#fff" stroke-width="2.5" fill="none" opacity=".45" stroke-linecap="round"/><circle cx="99" cy="22" r="7" fill="#FFD23F" stroke="#16151A" stroke-width="3.5"/><path d="M18 -6 l-3 7 M30 -18 l-3 7 M6 8 l-3 7" stroke="#5FB4FF" stroke-width="3.5" stroke-linecap="round"/></g>',
   cold: '<g class="twx"><path d="M10 68 Q50 78 92 66 L92 78 Q50 90 10 80Z" fill="#E23B3B" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 72 L26 84 M42 74 L42 86 M58 74 L58 86 M74 71 L74 83" stroke="#fff" stroke-width="3" opacity=".8"/><path d="M20 78 L14 100 L28 100 L30 80Z" fill="#E23B3B" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/></g>'
 };
 TITO_WXA.snow = TITO_WXA.cold;
 function titoWxAcc(f) { // aggiunge (o toglie) l'ombrello, la sciarpa o gli occhiali al Tito che c'è già
   var g = f && f.querySelector && f.querySelector('svg > g'); if (!g) return;
   var o = g.querySelector('.twx'); if (o) o.remove();
-  var w = TITO_WX; if (!w) return; var k = w.k === 'sun' && !w.night ? 'sun' : w.k;
+  var w = TITO_WX; if (!w) return; var k = w.k === 'sun' && !w.night ? 'sun' : w.k; if (k === 'rain' && f.classList.contains('tbar')) return; // nella barra di ricerca l'ombrello è troppo alto
   var h = k === 'sun' ? (g.querySelector('.tacc') && /rect x="24" y="38"/.test(g.innerHTML) ? '' : '<g class="twx">' + TITO_ACC.sun.replace('<g class="tacc">', '').replace(/<\/g>$/, '') + '</g>') : (TITO_WXA[k] || '');
   if (h) g.insertAdjacentHTML('beforeend', h);
 }
