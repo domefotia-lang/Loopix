@@ -1281,3 +1281,47 @@ header #bd:not(:empty):active{transform:translate(1px,2px);box-shadow:1px 1px 0 
 #ilist .card.idea.ex .tag{color:#fff}
 header #bd:not(:empty){max-width:44vw;overflow:hidden;text-overflow:ellipsis;flex:none}
 html,body{overflow-x:hidden}
+/* 🎟️ giro 2: lettore, Impostazioni e finestre secondarie nello stile biglietto */
+/* finestre: bottoni con bordo e ombra, scelte come pillole */
+.mod .box .btn,.mod .card .btn{border:2px solid #16151A!important;box-shadow:3px 4px 0 #16151A!important}
+.mod .box .btn-o,.mod .card .btn-o{border:2px solid #16151A!important;box-shadow:2px 3px 0 #16151A!important;background:#fff!important;color:#16151A!important}
+.mod .box .btn:active,.mod .box .btn-o:active,.mod .card .btn:active,.mod .card .btn-o:active{transform:translate(2px,3px);box-shadow:0 1px 0 #16151A!important}
+.mod .box input:not([type=checkbox]):not([type=radio]),.mod .box textarea,.mod .box select{border:2px solid #16151A!important;border-radius:14px}
+.mod .box h3{letter-spacing:-.01em}
+/* lettore a schermo intero */
+#pl .strip{gap:8px}
+#pl .strip select{border:2px solid #16151A;border-radius:999px;box-shadow:2px 3px 0 #16151A;background:#fff;color:#16151A;font-weight:700}
+#pl .strip .btn-o,#pl .nav .btn-o,#lsend{border:2px solid #16151A!important;box-shadow:2px 3px 0 #16151A!important;background:#fff!important;color:#16151A!important;border-radius:999px}
+#pl .nav .btn.go,#pn{border:2px solid #16151A!important;box-shadow:3px 4px 0 #16151A!important;background:#4F7BFF!important;color:#fff!important}
+#pl .stage{border-top:2.5px solid #16151A;border-bottom:2.5px solid #16151A}
+/* Impostazioni: card a biglietto, righe come pillole */
+#style .list>.card{border:2.5px solid #16151A!important;box-shadow:4px 5px 0 #16151A!important;border-radius:20px!important}
+#style .list>.card:nth-child(4n+1){background:#FFF4D6}
+#style .card .btn-o{border:2px solid #16151A!important;box-shadow:2px 3px 0 #16151A!important;background:#fff!important;color:#16151A!important}
+#style .card .btn{border:2px solid #16151A!important;box-shadow:3px 4px 0 #16151A!important}
+#style .prow2{background:#FFD23F!important}
+/* menu laterale */
+#dwP{border-right:2.5px solid #16151A}
+#dwP .me{background:#FFF4D6;border:2px solid #16151A;border-radius:16px;box-shadow:3px 4px 0 #16151A;margin:12px}
+/* modalità scura: le ombre nere non si vedono, il bordo resta */
+:root:not(.light) .mod .box .btn-o,:root:not(.light) #style .card .btn-o,:root:not(.light) #pl .strip .btn-o,:root:not(.light) #pl .nav .btn-o{background:#24222C!important;color:#fff!important;border-color:#000!important}
+:root:not(.light) #style .list>.card:nth-child(4n+1){background:#2A2733}
+:root:not(.light) #style .prow2{color:#16151A}
+:root:not(.light) #dwP .me{background:#2A2733}
+/* 📱 telefoni stretti (iPhone SE 1ª gen., Android piccoli) */
+@media (max-width:374px){
+  .xtk3{gap:5px}.xtk{font-size:13px;padding:7px 2px;gap:3px;box-shadow:2px 3px 0 #16151A}.xtk .xtke{font-size:13px}
+  .xhero .thelp{width:36px;height:36px;min-height:36px!important}.xhero .thelp .tito{width:24px;height:24px}
+  #chat .head{flex-wrap:wrap}#chat .head h2{flex:1 0 100%}
+  #ilist .row2 .btn,#ilist .row2 .btn-o{font-size:14px}
+  .tkg{gap:7px}.tkt{min-height:74px;font-size:11.5px}.tkt span{font-size:22px}
+}
+/* striscia «Mettila sulla Home» nello stile */
+#ios,.inst{border:2px solid #16151A!important;box-shadow:3px 4px 0 #16151A!important;border-radius:18px!important}
+/* sheet secondari (.etim): stessi bottoni a biglietto */
+.etibx .btn-o{border:2px solid #16151A!important;box-shadow:2px 3px 0 #16151A!important;background:#fff!important;color:#16151A!important}
+.etibx .btn{border:2px solid #16151A!important;box-shadow:3px 4px 0 #16151A!important}
+:root:not(.light) .etibx .btn-o{background:#24222C!important;color:#fff!important;border-color:#000!important}
+#dayM .backc .btn-o,#dayM .backc button{border:2px solid #16151A!important;box-shadow:2px 3px 0 #16151A!important;background:#fff!important;color:#16151A!important;border-radius:14px!important}
+:root:not(.light) #dayM .backc button{background:#24222C!important;color:#fff!important;border-color:#000!important}
+.mod .card input:not([type=checkbox]):not([type=radio]):not([type=range]),.mod .card textarea{border:2px solid #16151A!important;border-radius:14px}
