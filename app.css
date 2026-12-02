@@ -1047,3 +1047,20 @@ a.btn-o,a.btn{text-decoration:none!important}
 #immR button.ima .ico{stroke:#16151A;color:#16151A}
 #immR button.ima:active{transform:translate(2px,3px) rotate(0);box-shadow:0 0 0 #000}
 .titob .titow p{color:#16151A!important;opacity:1}
+/* 😂 Tito ride davvero: occhi a mezzaluna e bocca aperta durante il solletico */
+.tito .tlg{opacity:0}
+.tito.tlol .teye,.tito.tlol .tmo{opacity:0}
+.tito.tlol .tlg{opacity:1}
+.tito.tlol svg{animation:tlol 1.2s ease-in-out}
+/* 🎅 il cappello vola via, cade e poi torna */
+.tito.thatoff .tacc{animation:thatoff 2.6s ease-in forwards;transform-box:view-box;transform-origin:50% 20%}
+@keyframes thatoff{0%{transform:none;opacity:1}18%{transform:translate(-10px,-34px) rotate(-35deg);opacity:1}55%{transform:translate(18px,140px) rotate(160deg);opacity:0}80%{transform:translate(0,-40px);opacity:0}100%{transform:none;opacity:1}}
+/* 🌀 giravolta */
+.tito.tspin svg{animation:tspin .9s cubic-bezier(.4,1.4,.5,1)}
+@keyframes tspin{0%{transform:rotate(0) scale(1)}60%{transform:rotate(380deg) scale(1.15)}100%{transform:rotate(360deg) scale(1)}}
+/* coriandoli */
+.tconfb{position:fixed;width:8px;height:12px;border-radius:2px;z-index:500;pointer-events:none;animation:tconfb 1.2s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes tconfb{to{transform:translate(var(--dx),calc(var(--dy) + 260px)) rotate(var(--rr));opacity:0}}
+/* fumetto senza il secondo Tito (Tito è già lì accanto) */
+.titob.noface{padding-left:14px}
+@media (prefers-reduced-motion:reduce){.tito.thatoff .tacc,.tito.tspin svg,.tconfb{animation:none}.tconfb{display:none}}

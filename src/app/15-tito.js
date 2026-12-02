@@ -12,7 +12,8 @@ function titoSvg(cls) {
     + '<line x1="72" y1="22" x2="72" y2="78" stroke="#16151A" stroke-width="3" stroke-dasharray="5 5"/>'
     + '<g class="teye"><ellipse cx="34" cy="44" rx="6" ry="8" fill="#16151A"/><ellipse cx="54" cy="44" rx="6" ry="8" fill="#16151A"/><circle cx="36" cy="41" r="2.2" fill="#fff"/><circle cx="56" cy="41" r="2.2" fill="#fff"/></g>'
     + '<circle cx="26" cy="58" r="5" fill="#FF5A3C" opacity=".75"/><circle cx="62" cy="58" r="5" fill="#FF5A3C" opacity=".75"/>'
-    + '<path d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>' + (typeof TITO_ACC !== 'undefined' && TITO_ACC[titoSeason()] || '') /* all'avvio gli accessori possono non essere ancora pronti: Tito esce lo stesso */ + '</g></svg>';
+    + '<path class="tmo" d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>'
+    + '<g class="tlg"><path d="M28 45q6-7 12 0M48 45q6-7 12 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/><path d="M32 56q12 18 24 0z" fill="#16151A" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M38 63q6 5 12 0" fill="#FF5A3C"/></g>' + (typeof TITO_ACC !== 'undefined' && TITO_ACC[titoSeason()] || '') /* all'avvio gli accessori possono non essere ancora pronti: Tito esce lo stesso */ + '</g></svg>';
   return s;
 }
 // 🎅 Tito si veste per le feste, da solo: niente da scegliere, cambia con il calendario (stesso disegno, un livello in più)
@@ -45,35 +46,42 @@ function titoBar() {
 // 🎟️ Tito è un personaggio, non un tasto: un tocco = saltello e una frase corta; tanti tocchi = solletico; tieni premuto = l'aiuto completo
 var TITO_HI = ['Ehi! Che si fa stasera?', 'Sono qui! Hai fame o voglia di uscire?', 'Dimmi tutto: posti, regali, piani…', 'Ciao! Cerchiamo qualcosa insieme?', 'Oggi come va? Ti trovo un’idea?'];
 var TITO_LOL = ['Ahah! Soffro il solletico! 😂', 'Basta, basta! 🤣', 'Hihi… ok, ok, mi arrendo! 😆'];
-function titoAnim(f, c) { if (!f) return; f.classList.remove('tpoke', 'tlol'); void f.offsetWidth; f.classList.add(c); setTimeout(function () { f.classList.remove(c); }, 900); try { if (navigator.vibrate) navigator.vibrate(c === 'tlol' ? [12, 40, 12] : 10); } catch (e) {} }
+function titoAnim(f, c) { if (!f) return; var C = c.split(' '); f.classList.remove('tpoke', 'tlol', 'tspin', 'thatoff'); void f.offsetWidth; C.forEach(function (k) { f.classList.add(k); }); setTimeout(function () { C.forEach(function (k) { f.classList.remove(k); }); }, c.indexOf('thatoff') >= 0 ? 2700 : c.indexOf('tlol') >= 0 ? 1300 : 900); try { if (navigator.vibrate) navigator.vibrate(c.indexOf('tlol') >= 0 ? [12, 40, 12] : 10); } catch (e) {} }
+function titoBurst(f) { // 🎉 coriandoli dal biglietto di Tito
+  var r = f.getBoundingClientRect(), C = ['#FF5A3C', '#FFD23F', '#5FD3C6', '#A99BFF', '#FF9BC4'];
+  for (var i = 0; i < 18; i++) { var c = el('i', 'tconfb'); c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top + r.height / 2) + 'px'; c.style.background = C[i % 5]; c.style.setProperty('--dx', (Math.random() * 220 - 110) + 'px'); c.style.setProperty('--dy', (-60 - Math.random() * 160) + 'px'); c.style.setProperty('--rr', (Math.random() * 720 - 360) + 'deg'); document.body.appendChild(c); (function (c) { setTimeout(function () { c.remove(); }, 1300); })(c); }
+}
+var TITO_EGG = { 6: ['tlol thatoff', 'Ehi! Il mio cappello! 🎅'], 9: ['tspin', 'Wheee! 🌀 Mi gira la testa…'], 12: ['tlol', 'Ok, mi hai trovato: sei ufficialmente il mio preferito 🎉', 1], 16: ['tlol', 'Ti dico un segreto: anch’io guardo i mercatini di Natale su Reelta 🤫', 1] };
 function titoPokeOn(f, p) {
-  var n = 0, t0 = 0, hold = 0, held = false;
+  var n = 0, t0 = 0, pk = 0, hold = 0, held = false, noF = f.classList.contains('tflo') || f.classList.contains('tbar');
   f.addEventListener('pointerdown', function () { held = false; clearTimeout(hold); hold = setTimeout(function () { held = true; titoAnim(f, 'tpoke'); track('tito-tieni'); titoHelp(p); }, 550); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { f.addEventListener(ev, function () { clearTimeout(hold); }); });
   f.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   f.onclick = function () {
     if (held) { held = false; return; }
-    var now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; t0 = now;
-    if (n >= 3) { titoAnim(f, 'tlol'); n = 0; track('tito-solletico'); titoSay(LXT(TITO_LOL[Math.floor(Math.random() * TITO_LOL.length)]), null, 2200); var b = $('titoB'); if (b) titoAnim(b.querySelector('.tito'), 'tlol'); return; }
+    var now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; pk = now - t0 < 4000 ? pk + 1 : 1; t0 = now;
+    var egg = TITO_EGG[pk];
+    if (egg) { titoAnim(f, egg[0]); if (egg[2]) titoBurst(f); track('tito-easter-' + pk); titoSay(LXT(egg[1]), null, 3200, noF); if (pk >= 16) pk = 0; return; }
+    if (n >= 3) { titoAnim(f, 'tlol'); track('tito-solletico'); titoSay(LXT(TITO_LOL[Math.floor(Math.random() * TITO_LOL.length)]), null, 2200, noF); return; }
     titoAnim(f, 'tpoke'); track('tito-tocco');
     if (n > 1) return; // il secondo tocco veloce aspetta il terzo (solletico)
     setTimeout(function () {
-      if (n !== 1) return;
+      if (n !== 1 || Date.now() - t0 < 350) return;
       titoSay(LXT(TITO_HI[Math.floor(Math.random() * TITO_HI.length)]), [
         { t: '🗓️ ' + LXT('Cosa c’è oggi'), f: function () { titoHide(); showPane('xpl'); inspLoad('§oggi'); } },
         { t: '✍️ ' + LXT('Chiedimi qualcosa'), f: function () { titoHide(); showPane('xpl'); var q = $('inspQ'); if (q) q.focus(); } },
         { t: '❔ ' + LXT('Aiuto'), f: function () { titoHide(); titoHelp(p); } }
-      ], 7000);
-    }, 380);
+      ], 7000, noF);
+    }, 420);
   };
 }
 // il fumetto: uno alla volta, sopra le schede, si chiude con un tocco
 var titoT = 0, titoLast = 0;
 function titoHide() { var b = $('titoB'); if (b) b.remove(); var sc = $('titoS'); if (sc) sc.remove(); clearTimeout(titoT); }
-function titoSay(msg, btns, ms) {
+function titoSay(msg, btns, ms, noFace) {
   if (!titoOn()) return null; titoHide();
   var B = el('div', 'titob'); B.id = 'titoB'; B.setAttribute('role', 'status');
-  var f = titoSvg('tbig hop'); f.onclick = function () { titoAnim(f, 'tlol'); }; B.appendChild(f);
+  if (!noFace) { var f = titoSvg('tbig hop'); f.onclick = function () { titoAnim(f, 'tlol'); }; B.appendChild(f); } else B.classList.add('noface');
   var w = el('div', 'titow'); w.appendChild(el('p', null, msg));
   var x = el('button', 'titox', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = titoHide; B.appendChild(x);
   if (btns && btns.length) { var r = el('div', 'titor'); btns.forEach(function (b, i) { var k = el('button', i ? 'btn-o sm' : 'btn sm', b.t); k.type = 'button'; k.onclick = function () { b.f(); }; r.appendChild(k); }); w.appendChild(r); }
