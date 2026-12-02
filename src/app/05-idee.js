@@ -368,7 +368,7 @@ function inspLoad(q, loc, qx) {
   if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
   if (q.charAt(0) === '§') xplAuto = false;
   var L = $('inspL'); L.textContent = ''; var tTip = $('titoTip'); if (tTip) tTip.hidden = true; /* un Tito solo alla volta: mentre ci sono le risposte parla lui lì */
-  if (q.charAt(0) !== '§') { L.appendChild(qBubble(qx || q, xplAns)); L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true)); }
+  if (q.charAt(0) !== '§') { L.appendChild(qBubble(qx || q, xplAns)); L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true, titoMood(qx || q))); }
   for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
   var qq = loc ? inspCity(qx || q) : (qx || q);
   // un oggetto da comprare: cerco recensioni e confronti, non video qualsiasi dove compare per caso

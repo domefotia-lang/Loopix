@@ -1065,3 +1065,47 @@ a.btn-o,a.btn{text-decoration:none!important}
 .titob.noface{padding-left:14px}
 @media (prefers-reduced-motion:reduce){.tito.thatoff .tacc,.tito.tspin svg,.tconfb{animation:none}.tconfb{display:none}}
 #ideaV{touch-action:none;overscroll-behavior:contain} /* i gesti li gestisce Reelta: il browser non deve scorrere la pagina sotto (Samsung) */
+/* 🤪 Tito pazzarello mentre cerca: mangia, beve, fa shopping, scarta regali, parte, apre l'ombrello */
+.tline.mood .tmood{position:relative;width:48px;height:48px;flex:none;display:inline-block}
+.tline.mood .tmood .tmini{width:48px;height:48px}
+.tmood .tprop{position:absolute;inset:0;pointer-events:none}
+.tmood .tprop i{position:absolute;font-style:normal;font-size:20px;line-height:1}
+/* mangia: la pizza va alla bocca a morsi, Tito mastica */
+.m-eat .tp1{right:-10px;bottom:2px;animation:teat 1.5s ease-in-out infinite}
+@keyframes teat{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-16px,-12px) scale(.9) rotate(-20deg)}50%{transform:translate(-17px,-12px) scale(.75) rotate(-20deg)}70%{transform:translate(0,0) scale(.85)}}
+.m-eat .tmini svg{animation:tchew 1.5s ease-in-out infinite}
+@keyframes tchew{45%,55%{transform:scale(1.04,.95)}50%{transform:scale(.97,1.05)}}
+/* beve: il cocktail sale, Tito si inclina all'indietro con il cappellino da party */
+.m-drink .tp1{right:-8px;bottom:0;animation:tdrink 1.8s ease-in-out infinite}
+@keyframes tdrink{0%,100%{transform:none}40%,60%{transform:translate(-14px,-16px) rotate(-40deg)}}
+.m-drink .tmini svg{animation:ttilt 1.8s ease-in-out infinite}
+@keyframes ttilt{40%,60%{transform:rotate(-12deg) translateY(-2px)}}
+/* shopping: le buste dondolano, Tito cammina */
+.m-shop .tp1{left:-8px;bottom:-2px;font-size:16px;animation:tbag 0.9s ease-in-out infinite alternate}
+.m-shop .tp2{right:-8px;bottom:-2px;font-size:16px;animation:tbag 0.9s ease-in-out infinite alternate-reverse}
+@keyframes tbag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.m-shop .tmini svg{animation:twalk .45s ease-in-out infinite alternate}
+@keyframes twalk{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
+/* regali: il pacco trema, poi la scintilla */
+.m-gift .tp1{right:-10px;bottom:0;animation:tgift 1.6s ease-in-out infinite}
+@keyframes tgift{0%,50%,100%{transform:none}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
+.m-gift .tp2{right:-12px;top:-6px;font-size:15px;opacity:0;animation:tspark 1.6s ease-out infinite}
+@keyframes tspark{0%,50%{opacity:0;transform:scale(.4)}65%{opacity:1;transform:scale(1.2) translateY(-4px)}100%{opacity:0;transform:scale(.8) translateY(-10px)}}
+/* viaggio: occhiali da sole e valigia che scivola */
+.m-trip .tp1{right:-12px;bottom:-2px;animation:tsuit 1.4s ease-in-out infinite}
+@keyframes tsuit{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px) rotate(-6deg)}}
+.m-trip .tmini svg{animation:tbob 1.4s ease-in-out infinite}
+@keyframes tbob{50%{transform:translateY(-3px) rotate(3deg)}}
+/* pioggia: ombrello sopra la testa e gocce */
+.m-rain .tp1{left:10px;top:-16px;font-size:24px;animation:tumb 2s ease-in-out infinite}
+@keyframes tumb{50%{transform:rotate(-8deg)}}
+.m-rain .tp2,.m-rain .tp3{top:-6px;font-size:10px;animation:tdrop 1.1s linear infinite}
+.m-rain .tp2{left:-6px}.m-rain .tp3{right:-6px;animation-delay:.5s}
+@keyframes tdrop{from{transform:translateY(0);opacity:1}to{transform:translateY(40px);opacity:0}}
+.m-rain .tmini svg{animation:tshiver .25s linear infinite alternate}
+@keyframes tshiver{from{transform:translateX(-.6px)}to{transform:translateX(.6px)}}
+@media (prefers-reduced-motion:reduce){.tmood .tprop i,.tmood .tmini svg{animation:none!important}.m-gift .tp2{opacity:1}}
+.m-rain .tprop i.tp1{font-size:26px;left:8px;top:-20px}
+.m-rain .tprop i.tp2,.m-rain .tprop i.tp3{font-size:9px}
+.m-shop .tprop i.tp1,.m-shop .tprop i.tp2{font-size:16px}
+.m-gift .tprop i.tp2{font-size:14px}

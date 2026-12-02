@@ -4,7 +4,7 @@
 function titoOn() { try { return localStorage.getItem(LSG + 'tito') !== 'off'; } catch (e) { return true; } }
 function titoSet(on) { try { localStorage.setItem(LSG + 'tito', on ? 'on' : 'off'); } catch (e) {} titoBar(); if (!on) titoHide(); var tt = $('titoTip'); if (tt) tt.hidden = !on; try { titoHelpMount(); } catch (e) {} }
 // il disegno: niente immagini da scaricare, solo poche righe di SVG (occhi che sbattono, un saltello quando parla)
-function titoSvg(cls) {
+function titoSvg(cls, acc) {
   var s = el('span', 'tito' + (cls ? ' ' + cls : '')); s.setAttribute('aria-hidden', 'true');
   s.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><g transform="rotate(-7 50 50)">'
     + '<path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" transform="translate(5 5)" fill="#16151A"/>'
@@ -13,7 +13,7 @@ function titoSvg(cls) {
     + '<g class="teye"><ellipse cx="34" cy="44" rx="6" ry="8" fill="#16151A"/><ellipse cx="54" cy="44" rx="6" ry="8" fill="#16151A"/><circle cx="36" cy="41" r="2.2" fill="#fff"/><circle cx="56" cy="41" r="2.2" fill="#fff"/></g>'
     + '<circle cx="26" cy="58" r="5" fill="#FF5A3C" opacity=".75"/><circle cx="62" cy="58" r="5" fill="#FF5A3C" opacity=".75"/>'
     + '<path class="tmo" d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>'
-    + '<g class="tlg"><path d="M28 45q6-7 12 0M48 45q6-7 12 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/><path d="M32 56q12 18 24 0z" fill="#16151A" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M38 63q6 5 12 0" fill="#FF5A3C"/></g>' + (typeof TITO_ACC !== 'undefined' && TITO_ACC[titoSeason()] || '') /* all'avvio gli accessori possono non essere ancora pronti: Tito esce lo stesso */ + '</g></svg>';
+    + '<g class="tlg"><path d="M28 45q6-7 12 0M48 45q6-7 12 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/><path d="M32 56q12 18 24 0z" fill="#16151A" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M38 63q6 5 12 0" fill="#FF5A3C"/></g>' + (typeof TITO_ACC !== 'undefined' && TITO_ACC[acc !== undefined ? acc : titoSeason()] || '') /* all'avvio gli accessori possono non essere ancora pronti: Tito esce lo stesso */ + '</g></svg>';
   return s;
 }
 // 🎅 Tito si veste per le feste, da solo: niente da scegliere, cambia con il calendario (stesso disegno, un livello in più)
@@ -262,8 +262,29 @@ function titoAskRow(pg) {
 }
 
 // 🎟️ Tito dove arrivano le risposte: chi tocca «Cerca» vede chi sta lavorando e cosa è successo
-function titoLine(txt, think) {
+// 🤪 Tito pazzarello: mentre cerca, «vive» la ricerca (mangia, beve, fa shopping, scarta regali, parte, apre l'ombrello)
+function titoMood(q) {
+  q = String(q || '').toLowerCase();
+  if (/piov|pioggia|al chiuso|al coperto|rain|indoor|lluvi|cubierto/.test(q)) return 'rain';
+  if (/regal|gift|present|natale|christmas|navidad/.test(q)) return 'gift';
+  if (/cocktail|aperitiv|\bbar\b|pub|drink|bere|vino|wine|birr|beer|festa|party|club|discotec|copas|fiesta/.test(q)) return 'drink';
+  if (/ristorant|trattori|pizz|sushi|cena|pranzo|brunch|colazion|mangi|street food|food|restaurant|dinner|lunch|breakfast|\beat|comer|cenar|almuerzo|tapas|burger/.test(q)) return 'eat';
+  if (/compr|shopping|negoz|buy|shop|tienda|outlet|mercat|market/.test(q)) return 'shop';
+  if (/viagg|gita|weekend fuori|hotel|mare|montagn|spiaggia|trip|travel|beach|holiday|vacanz|viaje|playa|escapada/.test(q)) return 'trip';
+  return '';
+}
+var TITO_MOOD = {
+  eat: { a: '', p: '<i class="tp1">🍕</i>', t: 'Mmm… assaggio io per primo! 🍴' },
+  drink: { a: 'ny', p: '<i class="tp1">🍸</i>', t: 'Cin cin! Provo i cocktail per voi 🥂' },
+  shop: { a: '', p: '<i class="tp1">🛍️</i><i class="tp2">🛍️</i>', t: 'Giro tutti i negozi per te! 🛍️' },
+  gift: { a: '', p: '<i class="tp1">🎁</i><i class="tp2">✨</i>', t: 'Scarto qualche idea regalo… 🎁' },
+  trip: { a: 'sun', p: '<i class="tp1">🧳</i>', t: 'Valigia pronta: cerco il posto giusto! 🧳' },
+  rain: { a: '', p: '<i class="tp1">☂️</i><i class="tp2">💧</i><i class="tp3">💧</i>', t: 'Ombrello aperto: cerco idee al coperto ☔' }
+};
+function titoLine(txt, think, mood) {
   var d = el('div', 'tline' + (think ? ' think' : '')); d.setAttribute('role', 'status');
+  var M = think && mood && titoOn() ? TITO_MOOD[mood] : null;
+  if (M) { var w = el('span', 'tmood m-' + mood); w.appendChild(titoSvg('tmini', M.a || (mood === 'drink' || mood === 'trip' ? M.a : undefined))); var pr = el('span', 'tprop'); pr.innerHTML = M.p; w.appendChild(pr); d.appendChild(w); d.classList.add('mood'); d.appendChild(el('p', null, LXT(M.t))); return d; }
   if (titoOn()) d.appendChild(titoSvg('tmini' + (think ? '' : ' hop'))); else d.appendChild(el('span', 'tle', think ? '⏳' : '✨'));
   d.appendChild(el('p', null, txt)); return d;
 }
