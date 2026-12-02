@@ -1367,3 +1367,7 @@ html,body{overflow-x:hidden}
 .smend{font-weight:800;font-size:15px;line-height:1.35;margin:6px 0 12px}
 /* il bottone dei moduli (idee regalo, gusti) resta al suo posto: «appiccicato» in basso copriva le righe sopra */
 .ogf>.btn{position:static!important;box-shadow:3px 4px 0 #16151A!important;border:2px solid #16151A!important;margin-top:16px}
+/* campo dei messaggi leggibile in tutti e due i temi (al buio era testo chiaro su sfondo bianco) */
+#cin{color:#16151A!important;caret-color:#16151A}
+:root:not(.light) #cin{background:#24222C!important;color:#fff!important;caret-color:#fff;border-color:#000!important}
+#cin::placeholder{color:#8A879A;opacity:1}
