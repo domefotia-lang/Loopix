@@ -1,3 +1,4 @@
+var TITO_WX = null;
 /* ---- 🎟️ Tito, la guida di Reelta: un biglietto con gli occhi.
    Dà il benvenuto (3 tocchi), dà un consiglio nei momenti giusti (mai due volte lo stesso, mai troppo spesso) e presta la faccia
    alla barra di ricerca: «Chiedi a Tito…». Chi preferisce l'app «analogica» lo spegne nelle Impostazioni e resta tutto com'è. ---- */
@@ -14,6 +15,7 @@ function titoSvg(cls, acc) {
     + '<circle cx="26" cy="58" r="5" fill="#FF5A3C" opacity=".75"/><circle cx="62" cy="58" r="5" fill="#FF5A3C" opacity=".75"/>'
     + '<path class="tmo" d="M34 59q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>'
     + '<g class="tlg"><path d="M28 45q6-7 12 0M48 45q6-7 12 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/><path d="M32 56q12 18 24 0z" fill="#16151A" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M38 63q6 5 12 0" fill="#FF5A3C"/></g>' + (typeof TITO_ACC !== 'undefined' && TITO_ACC[acc !== undefined ? acc : titoSeason()] || '') /* all'avvio gli accessori possono non essere ancora pronti: Tito esce lo stesso */ + '</g></svg>';
+  if (TITO_WX && cls && /\b(tflo|tbar)\b/.test(cls)) titoWxAcc(s);
   return s;
 }
 // 🎅 Tito si veste per le feste, da solo: niente da scegliere, cambia con il calendario (stesso disegno, un livello in più)
@@ -107,6 +109,33 @@ function titoWelcome(force) {
   titoSay(LXT('Ciao, sono Tito, il padrone di casa! 🎟️ Ti faccio vedere Reelta in 30 secondi?'), [{ t: LXT('Sì, dai'), f: function () { titoHide(); titoTour(); } }, { t: LXT('Dopo'), f: function () { titoHide(); track('tito-tour-dopo'); titoSay(LXT('Va bene! Se hai un dubbio, in ogni pagina tocca me: «Aiuto».'), null, 5000); } }], 20000);
   track('tito-tour'); return true;
 }
+// ☔ Tito e il meteo: chiede al nostro server (che chiede a MET Norway) solo il nome della città; si ricorda la risposta per 30 minuti
+var TITO_WXA = {
+  rain: '<g class="twx"><path d="M80 -24 L98 46 Q100 54 92 54" stroke="#16151A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M44 -20 Q78 -66 114 -28 Q107 -34 99 -27 Q92 -35 84 -26 Q76 -34 68 -25 Q60 -33 52 -24 Q48 -26 44 -20Z" fill="#5B4BE6" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/><path d="M78 -48 L78 -54" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/><path d="M18 -6 l-3 7 M30 -16 l-3 7 M6 8 l-3 7" stroke="#5FB4FF" stroke-width="3.5" stroke-linecap="round"/></g>',
+  cold: '<g class="twx"><path d="M10 68 Q50 78 92 66 L92 78 Q50 90 10 80Z" fill="#E23B3B" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 72 L26 84 M42 74 L42 86 M58 74 L58 86 M74 71 L74 83" stroke="#fff" stroke-width="3" opacity=".8"/><path d="M20 78 L14 100 L28 100 L30 80Z" fill="#E23B3B" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/></g>'
+};
+TITO_WXA.snow = TITO_WXA.cold;
+function titoWxAcc(f) { // aggiunge (o toglie) l'ombrello, la sciarpa o gli occhiali al Tito che c'è già
+  var g = f && f.querySelector && f.querySelector('svg > g'); if (!g) return;
+  var o = g.querySelector('.twx'); if (o) o.remove();
+  var w = TITO_WX; if (!w) return; var k = w.k === 'sun' && !w.night ? 'sun' : w.k;
+  var h = k === 'sun' ? (g.querySelector('.tacc') && /rect x="24" y="38"/.test(g.innerHTML) ? '' : '<g class="twx">' + TITO_ACC.sun.replace('<g class="tacc">', '').replace(/<\/g>$/, '') + '</g>') : (TITO_WXA[k] || '');
+  if (h) g.insertAdjacentHTML('beforeend', h);
+}
+function titoWx(cb) {
+  if (!titoOn()) return; var c = cityGet(); if (!c) return;
+  var key = LSG + 'wx', o = null; try { o = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  var done = function (w) { TITO_WX = w; document.querySelectorAll('.tito.tflo,.tito.tbar').forEach(titoWxAcc); if (cb) cb(w); };
+  if (o && o.c === c && Date.now() - o.at < 1800000 && o.w) { done(o.w); return; }
+  if (navigator.webdriver && !window.LX_WX) return;
+  mbCall({ a: 'meteo', city: c }, 12000).then(function (w) { if (!w || w.error || typeof w.t !== 'number') return; try { localStorage.setItem(key, JSON.stringify({ c: c, at: Date.now(), w: w })); } catch (e) {} done(w); }).catch(function () {});
+}
+function titoWxTip(w) { // la frase di Tito per stasera, con due idee pronte
+  if (!w) return null; var ek = w.ek || w.k, et = typeof w.et === 'number' ? w.et : w.t, deg = et + '° · ';
+  if (ek === 'rain' || ek === 'snow') return [(ek === 'snow' ? '❄️ ' : '☔ ') + deg + LXT(ek === 'snow' ? 'Stasera nevica: ho idee al calduccio.' : 'Stasera piove: ho idee al chiuso.'), [['☔ ' + LXT('Al chiuso'), LXT('cose da fare al chiuso quando piove'), 1], ['🍝 ' + LXT('Cena al caldo'), LXT('ristoranti accoglienti per cena'), 1]]];
+  if (et <= 4) return ['🧣 ' + deg + LXT('Stasera fa freddo: porta la sciarpa!'), [['🔥 ' + LXT('Locali col camino'), LXT('pub e locali accoglienti con camino'), 1], ['☕ ' + LXT('Cioccolata calda'), LXT('dove bere una cioccolata calda'), 1]]];
+  return ['🌙 ' + deg + LXT('Stasera niente pioggia: si esce!'), [['🍝 ' + LXT('Cena stasera'), LXT('ristorante per cena stasera'), 1], ['🍸 ' + LXT('Un drink'), LXT('cocktail bar consigliati'), 1]]];
+}
 // Impostazioni: Tito acceso o spento
 (function () { var t = $('titoT'); if (!t) return; t.checked = titoOn(); t.addEventListener('change', function () { titoSet(t.checked); track(t.checked ? 'tito-on' : 'tito-off'); }); })();
 
@@ -141,6 +170,12 @@ function titoTips() {
     bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
   };
   show(); W._next = function () { i++; show(); };
+  // ☔ il meteo vero di stasera: la prima frase diventa quella giusta (e niente «Piove?» se non piove)
+  W._wx = function (w) {
+    var e = titoWxTip(w); if (!e) return;
+    T = T.filter(function (x) { return x !== P.pioggia; }); T.unshift(e); T = T.slice(0, 3); i = 0; if (!W._busy) show();
+  };
+  setTimeout(function () { titoWx(function (w) { if (W.isConnected) W._wx(w); }); }, 0);
   // 🎟️ quando tocchi Tito qui, risponde nel SUO fumetto (accanto a lui), non in un riquadro sopra che lo copre
   var hold = 0; W._say = function (m, btns, ms) {
     clearTimeout(hold); W._busy = true; msg.textContent = m; pr.textContent = '';
