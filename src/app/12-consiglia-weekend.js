@@ -285,16 +285,18 @@ function renderIdeas() {
   // a che punto è un piano: 0 da decidere · 1 da organizzare (lo volete, manca la data) · 2 in programma (c'è la data)
   var stage = function (i) { return i.w ? 2 : isMatch(i) ? 1 : 0; };
   var others = function (i) { var ns = me.role === 'host' ? Object.keys(allowed).map(function (k) { return allowed[k]; }) : (names || []).filter(function (n) { return n !== me.name; }); return ns.filter(function (n) { return !i.v[n]; }); };
+  var tyDone = 0;
   var card = function (i) {
     var c = el('div', 'card idea' + (i.d ? ' done' : '')), stg = stage(i), mine = !!i.v[me.name], voters = Object.keys(i.v);
     if (!i.d && stg >= 1 && isMatch(i)) c.appendChild(el('div', 'match', '💞 Lo volete ' + all));
     c.appendChild(el('div', 'k', (window.LX_T ? LX_T(KINDS[i.k]) : KINDS[i.k]) + ', proposto da ' + i.n));
     c.appendChild(el('h3', null, i.p));
     if (i.o) c.appendChild(el('p', null, i.o));
-    if (i.w) c.appendChild(el('div', 'when', '📅 ' + fmtDay(i.w)));
+    if (i.w) { var wl = el('div', 'when'); if (titoOn()) { wl.classList.add('tyw'); wl.appendChild(titySvg('tymini')); wl.appendChild(document.createTextNode('✅ ' + LXT('Segnato:') + ' ' + fmtDay(i.w))); } else wl.textContent = '📅 ' + fmtDay(i.w); c.appendChild(wl); }
     var fk = Object.keys(i.f || {}).filter(function (n) { return i.f[n] !== 'no'; }); if (fk.length) c.appendChild(el('div', 'when', '💭 ' + fk.map(function (n) { return n + ' ' + i.f[n]; }).join(' · ')));
     // un solo passo avanti, ben visibile: quello che serve adesso
     var go = el('div', 'inext'), btn = function (cls, t, f) { var b = el('button', cls, t); b.type = 'button'; b.onclick = f; go.appendChild(b); return b; };
+    if (!i.d && stg === 0 && !mine && !voters.length && !sk[i.id] && !tyDone && titoOn()) { tyDone = 1; c.appendChild(tityLine(LXT('Allora? Sì o passo? Io segno tutto 📋'))); }
     if (!i.d && stg === 0 && !mine) {
       // 🙌 un sì già dato spinge a chiudere (Cialdini): diciamolo chiaro, con il nome
       var yes = voters.filter(function (n) { return n !== me.name; }); if (yes.length && !sk[i.id]) { c.classList.add('yourturn'); go.appendChild(el('div', 'iturn', '🙌 ' + yes.slice(0, 2).join(' e ') + ' ' + LXT(yes.length > 1 ? 'hanno detto sì: tocca a te!' : 'ha detto sì: tocca a te!'))); }
@@ -490,7 +492,9 @@ function matchIn(i) {
   var seen = get('imatch', {}); if (seen[i.id]) return; seen[i.id] = 1; put('imatch', seen); confetti();
   try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
   var c = $('decC'), m = $('decM'); m.classList.add('open'); $('decB').hidden = true; decCur = null; c.className = ''; c.textContent = '';
-  c.appendChild(el('div', 'big', '💞')); c.appendChild(el('h3', null, (circleSize() > 2 ? 'Siete tutti d’accordo!' : 'Siete d’accordo!')));
+  if (titoOn()) { var duo = el('div', 'big tyduo'); var t1 = el('div', 'tyd'); t1.appendChild(titoSvg('tbig hop')); t1.appendChild(el('b', null, LXT('Evvai! 🎉'))); var t2 = el('div', 'tyd'); t2.appendChild(titySvg('tywrite')); t2.appendChild(el('b', null, LXT('Ora la data: la segno io ✏️'))); duo.appendChild(t1); duo.appendChild(t2); c.appendChild(duo); }
+  else c.appendChild(el('div', 'big', '💞'));
+  c.appendChild(el('h3', null, (circleSize() > 2 ? 'Siete tutti d’accordo!' : 'Siete d’accordo!')));
   c.appendChild(el('p', null, (circleSize() > 2 ? 'Lo volete tutti: ' : 'Lo volete entrambi: ') + i.p));
   if (i.u) { var bk = document.createElement('a'); bk.className = 'btn'; bk.href = i.u; bk.target = '_blank'; bk.rel = 'noopener'; bk.textContent = '🎟 ' + LXT('Prenota adesso') + ' ↗'; bk.style.cssText = 'display:block;text-align:center;text-decoration:none;margin-top:14px'; bk.onclick = function () { track('idea-match-prenota-' + (i.id.split('-').pop() || '')); }; c.appendChild(bk); track('idea-match-' + (i.id.split('-').pop() || '')); }
   var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 Scegliamo quando'); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };

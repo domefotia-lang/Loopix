@@ -1237,3 +1237,18 @@ a.btn-o,a.btn{text-decoration:none!important}
 .xtk3{gap:8px;padding:0 4px 0 2px}.xtk{font-size:15.5px;padding:8px 4px}.xtk .xtke{font-size:16px}
 .tline.mood .tmood.m-kid{margin-right:30px}
 .m-kid .tprop .tkid{right:-32px;width:36px;height:36px}
+/* 📋 Tity, la compagna di Tito */
+.tity{display:inline-block;width:44px;height:44px;flex:none}.tity svg{width:100%;height:100%;display:block;overflow:visible}
+.tyline{display:flex;align-items:center;gap:10px;margin:8px 0 2px;background:#E6FAF2;border:2px solid #16151A;border-radius:14px;padding:8px 10px;box-shadow:2px 3px 0 #16151A}
+.tyline p{margin:0;font-weight:800;font-size:14.5px;color:#16151A;line-height:1.25}
+.tyline .tity{animation:tyNod 2.4s ease-in-out infinite}
+@keyframes tyNod{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg)}90%{transform:rotate(4deg)}}
+.when.tyw{display:flex;align-items:center;gap:6px;font-weight:800}
+.tity.tymini{width:26px;height:26px}
+.tyduo{display:flex;justify-content:center;gap:22px;margin:4px 0 8px}
+.tyd{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:130px;text-align:center}
+.tyd .tito,.tyd .tity{width:72px;height:72px}.tyd b{font-size:13.5px;line-height:1.2}
+.tity.tywrite .typen{animation:tyWrite .5s ease-in-out infinite alternate;transform-origin:92px 26px}
+@keyframes tyWrite{from{transform:rotate(-35deg)}to{transform:rotate(-20deg)}}
+@media (prefers-reduced-motion:reduce){.tyline .tity,.tity.tywrite .typen{animation:none}}
+#decC .big.tyduo,.big.tyduo{font-size:inherit;line-height:normal}
