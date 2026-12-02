@@ -1252,3 +1252,32 @@ a.btn-o,a.btn{text-decoration:none!important}
 @keyframes tyWrite{from{transform:rotate(-35deg)}to{transform:rotate(-20deg)}}
 @media (prefers-reduced-motion:reduce){.tyline .tity,.tity.tywrite .typen{animation:none}}
 #decC .big.tyduo,.big.tyduo{font-size:inherit;line-height:normal}
+/* ✂️ Cerca sfoltita: meno strati, Tito visibile senza scorrere */
+.xhero{display:flex;align-items:center;gap:8px;padding:2px 0 8px}
+.xhero .xtk3{flex:1;margin:0}
+.xhero .thelp{margin:0!important;flex:none;padding:0 8px!important;min-height:38px!important;border-radius:999px}
+.xhero .thelp>span:not(.tito){display:none}.xhero .thelp .tito{width:30px;height:30px}
+.xbridge{font-size:13px!important;padding:4px 0!important;border:0!important;background:none!important;text-decoration:underline;text-underline-offset:3px;min-height:0!important}
+.xst{padding-top:4px!important;padding-bottom:6px!important}
+.xsc{width:80px!important;height:84px!important}
+.xsc .xse,.xsc .e{font-size:28px!important}
+.xmas{display:flex!important;align-items:center;gap:10px;padding:10px 40px 10px 14px!important;margin:8px 0 4px!important}
+.xmas b{display:inline!important;font-size:17px!important;white-space:nowrap;margin:0!important}
+.xmas span{font-size:13.5px;line-height:1.25}
+.xone{margin-top:4px}
+.xhero .thelp{width:42px;height:42px;padding:0!important;justify-content:center;display:inline-flex;align-items:center}
+.xsc{width:84px!important;height:94px!important}
+/* 🎨 regola dei colori: il giallo è di Tito e di «Chiedi»; i biglietti delle idee sono crema (giallo solo il bollino «nuovo»), Natale è rosso */
+.xsc.new .xsb{background:#FFF4D6}
+.xsc.new:after{content:'';position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#FF5A3C;border:1.5px solid #16151A}
+#xXmas.xmas{background:#E5484D!important;color:#fff!important}
+#xXmas.xmas .xchev{color:#fff}
+:root[data-theme="dark"] .xsc.new .xsb,.dark .xsc.new .xsb{background:#2A2733;color:#fff}
+/* intestazione: «+ Invita» / «👋 Nudge» diventano una pillola come il resto */
+header #bd:not(:empty){border:2px solid #16151A;border-radius:999px;box-shadow:2px 3px 0 #16151A;background:#fff;color:#16151A;font-weight:800;font-size:13.5px;padding:6px 11px;white-space:nowrap;min-height:0;line-height:1.1}
+header #bd:not(:empty):active{transform:translate(1px,2px);box-shadow:1px 1px 0 #16151A}
+#ilist .isteps li,#ilist .isteps li *{color:#16151A!important}
+#ilist .card.idea.ex,#ilist .card.idea.ex *{color:#16151A}
+#ilist .card.idea.ex .tag{color:#fff}
+header #bd:not(:empty){max-width:44vw;overflow:hidden;text-overflow:ellipsis;flex:none}
+html,body{overflow-x:hidden}
