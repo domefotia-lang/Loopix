@@ -72,7 +72,7 @@ function normIdea(i, who) {
   return { id: clean(i.id, 40), r: typeof i.r === 'string' ? clean(i.r, 40) : '', k: KINDS[i.k] ? i.k : 'altro', p: p, o: clean(i.o, 200), n: who || clean(i.n, 30) || 'Ospite', ts: +i.ts || Date.now(), v: cleanV(i.v), f: cleanF(i.f), d: !!i.d, w: /^\d{4}-\d{2}-\d{2}$/.test(i.w || '') ? i.w : '', q: clean(i.q || '', 60), u: /^https:\/\/[^\s<>"]{8,300}$/.test(i.u || '') ? String(i.u) : '', wa: Math.max(0, +i.wa || 0) || undefined, da: Math.max(0, +i.da || 0) || undefined };
 }
 function findIdea(id) { return ideas.filter(function (x) { return x.id === id; })[0]; }
-function ideasChanged(rid) {
+function ideasChanged(rid) { try { var tkd = $('tkDay'); if (tkd && tkd._x && tkd.isConnected) tkd._draw(tkd._x); } catch (e) {}
   put('ideas', ideas); try { remSync(); } catch (e) {}
   if (tab === 'ideas' && $('ideas').classList.contains('show')) renderIdeas();
   var r = rid && find(rid); if (r) refresh(r);

@@ -112,6 +112,15 @@ function sheetTk(title, tiles, links) {
   document.body.appendChild(M); try { G.firstChild.focus({ preventScroll: true }); } catch (e) {}
   return M;
 }
+// 📺 «Guardiamolo insieme»: se l'altra persona è collegata partite subito (stesso Reel, 3·2·1, pausa per tutti);
+// se non c'è, le lascio un invito sul Reel (con l'ora), così lo vede e quando ci siete tutti e due si parte
+function watchTogether(r) {
+  if (!r) return;
+  if (typeof others === 'function' && others()) { goParty(r.id); return; }
+  comment(r.id, '📺 ' + LXT('Guardiamolo insieme quando ci sei?'));
+  $('mh').textContent = LXT('Ho lasciato un invito sul Reel: quando siete collegati tutti e due, tocca di nuovo «Guardiamolo insieme».');
+  track('guardiamo-invito');
+}
 function reelMenu(r) {
   var src = /tiktok/.test(r.u) ? 'TikTok' : /youtu/.test(r.u) ? 'YouTube' : /instagram/.test(r.u) ? 'Instagram' : '';
   var tiles = [
@@ -120,9 +129,9 @@ function reelMenu(r) {
     smartGift(r) ? { e: '🎁', t: LXT('Lista regali'), f: function () { giftAdd({ t: r.c || '', r: r.id }); } } : null,
     { e: '📝', t: LXT('Di cosa parla?'), f: function () { sumOpen(r); } },
     (r.aiX && r.aiX.k === 'ricetta') ? { e: '🛒', t: LXT('Lista della spesa'), f: function () { spesaOpen({ n: r.aiX.p || clean(r.c || '', 80), v: ytIdOf(r.u) }); } } : smartSapere(r) ? { e: '⚠️', t: LXT('Da sapere'), f: function () { saperOpen(saperFromReel(r)); } } : null,
-    { e: '💬', t: LXT('Commenti') + (src ? ' ' + src : ''), f: function () { track('leggi-commenti'); window.open(r.u, '_blank', 'noopener'); } }
+    { e: '📺', t: LXT('Guardiamolo insieme'), f: function () { watchTogether(r); } }
   ].filter(Boolean);
-  var links = [];
+  var links = [{ t: '💬 ' + LXT('Commenti') + (src ? ' ' + src : ''), f: function () { track('leggi-commenti'); window.open(r.u, '_blank', 'noopener'); } }];
   if (r.n !== me.name) links.push({ t: '⋯ ' + LXT('Altre azioni'), f: function () { moreFor('reel', r); } });
   if (r.n !== me.name) links.push({ t: '🙈 ' + LXT('Togli dal mio telefono'), f: function () { hideReel(r.id); } });
   if (r.n === me.name || me.role === 'host') links.push({ t: '🗑 ' + LXT('Elimina per tutti'), red: true, f: function () { delReel(r.id); } });

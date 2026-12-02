@@ -1325,3 +1325,29 @@ html,body{overflow-x:hidden}
 #dayM .backc .btn-o,#dayM .backc button{border:2px solid #16151A!important;box-shadow:2px 3px 0 #16151A!important;background:#fff!important;color:#16151A!important;border-radius:14px!important}
 :root:not(.light) #dayM .backc button{background:#24222C!important;color:#fff!important;border-color:#000!important}
 .mod .card input:not([type=checkbox]):not([type=radio]):not([type=range]),.mod .card textarea{border:2px solid #16151A!important;border-radius:14px}
+/* 📺 Guardiamolo insieme: biglietto in vetrina */
+#sp:not([hidden]){border:2.5px solid #16151A!important;box-shadow:3px 4px 0 #16151A!important;background:#FF9BC4!important;color:#16151A!important;font-weight:900}
+#ib{border:2.5px solid #16151A;box-shadow:3px 4px 0 #16151A;border-radius:18px;background:#FFF4D6;color:#16151A}
+#ib #ij{background:#4F7BFF!important;color:#fff!important;border:2px solid #16151A!important}
+/* 🎟️ il biglietto di oggi per voi due */
+.tkday{margin:12px 0 6px;background:#FF9BC4;border:2.5px solid #16151A;border-radius:22px;box-shadow:4px 5px 0 #16151A;padding:12px 12px 14px;color:#16151A;position:relative}
+.tkday:before,.tkday:after{content:'';position:absolute;top:44px;width:18px;height:18px;border-radius:50%;background:var(--bg);left:-11px;border-right:2.5px solid #16151A}
+.tkday:after{left:auto;right:-11px;border-right:0;border-left:2.5px solid #16151A}
+.tkdh{display:flex;flex-direction:column;gap:2px;padding:0 6px 10px;border-bottom:2.5px dashed rgba(0,0,0,.3);margin-bottom:10px}
+.tkdh b{font-size:17px;font-weight:900}.tkdh small{font-size:13px;font-weight:600;opacity:.85}
+.tkdr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tkdc{background:#fff;border:2px solid #16151A;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tkth{position:relative;display:block;width:100%;aspect-ratio:9/12;padding:0;border:0;border-bottom:2px solid #16151A;background:#222;cursor:pointer;overflow:hidden}
+.tkth img{width:100%;height:100%;object-fit:cover;display:block}
+.tkth .inpl{position:absolute;inset:auto auto 6px 6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tkdt{font-size:12px;font-weight:800;line-height:1.2;padding:6px 6px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
+.tkdo{font-size:11px;font-weight:800;color:#C2185B;padding:0 6px}
+.tkdb{display:flex;gap:4px;padding:6px;margin-top:auto}
+.tkdb button{flex:1;border:2px solid #16151A;border-radius:10px;font:inherit;font-size:12px;font-weight:900;padding:6px 2px;cursor:pointer;box-shadow:1px 2px 0 #16151A}
+.tkdb .tksi{background:#4F7BFF;color:#fff}.tkdb .tkno{background:#fff;color:#16151A}.tkdb .tkok{background:#FFD23F;color:#16151A}
+.tkday .refn{color:#16151A;margin:0;padding:4px 6px}
+:root:not(.light) .tkdc{background:#24222C;color:#fff}:root:not(.light) .tkdo{color:#FF9BC4}
+.gst textarea{width:100%;font:inherit;font-size:15px;line-height:1.35;padding:10px 12px;border:2px solid #16151A;border-radius:14px;background:#fff;color:#16151A;resize:vertical;box-sizing:border-box}
+:root:not(.light) .gst textarea{background:#24222C;color:#fff;border-color:#000}
+.gst .gso{background:#E3FCEF;border:2px solid #16151A;border-radius:14px;padding:8px 10px;margin:10px 0;color:#16151A}.gst .gso p{margin:4px 0 0;font-size:14px}
+.gst .gsh{margin:10px 0}

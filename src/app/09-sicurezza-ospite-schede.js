@@ -177,6 +177,7 @@ function guestData(d) {
       else if (d.t === 'mpin' && typeof d.id === 'string') pinMsg(d.id, !!d.on, false, clean(d.n, 30) || '?');
       else if (d.t === 'wait') $('mh').textContent = clean(d.why, 180);
       else if (d.t === 'react' || d.t === 'cmt' || d.t === 'sumq' || d.t === 'sum' || d.t === 'rseen') applyEv(d, null);
+      else if (d.t === 'gusti') gustiIn(d, null);
       else if (d.t === 'ses') onSes(d, clean(d.n, 30) || 'Qualcuno');
       else if (d.t === 'live' && EMO.indexOf(d.e) >= 0) floatE(d.e);
       else if (d.t === 'idea') applyIdea(d, null);

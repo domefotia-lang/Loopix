@@ -62,6 +62,8 @@ function hostData(c, d) {
       } else if ((d.t === 'react' || d.t === 'cmt' || d.t === 'sumq' || d.t === 'sum' || d.t === 'rseen') && c.ok) {
         var m = applyEv(d, c.name);
         if (m) relay(c, m);
+      } else if (d.t === 'gusti' && c.ok) {
+        var gm = gustiIn(d, c.name); if (gm) relay(c, gm);
       } else if (d.t === 'ses' && c.ok) {
         var sm = onSes(d, c.name);
         if (sm) relay(c, sm);
@@ -106,7 +108,7 @@ function hostData(c, d) {
    (una per direzione) e la chiave AES che cifra tutto: il server vede solo nomi casuali e testo illeggibile. */
 var SRV = { url: 'https://rvtxhsasngpqtojntpcn.supabase.co', key: 'sb_publishable_gJzeHncdMVaGN2wvUAoTBA_TtnFhpC2', vapid: 'BFnNUqNYQJWQShW4P20aO2uSczOSfZxhg20evZQOYzFzJQDtUCgmjvtxoa6BuCzF0NXGM41zSTMPbTLVGQM-rto' };
 // tipi che passano dal server; true = manda anche la notifica
-var MBT = { tr: false, reel: true, msg: true, idea: true, sumq: true, sum: true, trill: true, react: true, cmt: true, rseen: false, rdel: false, mdel: false, pf: false, ren: false, jhi: true, hello: false, no: false, wait: false, people: false, mpin: false, knock: false };
+var MBT = { tr: false, reel: true, msg: true, idea: true, sumq: true, sum: true, trill: true, react: true, cmt: true, rseen: false, gusti: false, rdel: false, mdel: false, pf: false, ren: false, jhi: true, hello: false, no: false, wait: false, people: false, mpin: false, knock: false };
 function srvOn() { return !!(SRV.url && SRV.key && window.crypto && crypto.subtle && /^https?:/.test(location.protocol)); }
 var te8 = new TextEncoder();
 function mbEnc(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
