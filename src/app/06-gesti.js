@@ -185,6 +185,24 @@ function reelMenu(r) {
   }, { passive: true });
 })();
 var seenIds = null; setTimeout(function () { seenIds = {}; try { feed.forEach(function (r) { seenIds[r.id] = 1; }); } catch (e) {} }, 0);
+// 🕓 quando: «oggi 21:40», «ieri 22:14», «lun 09:05», «28 nov»
+function whenTxt(ts) {
+  ts = +ts || 0; if (!ts) return ''; var d = new Date(ts), n = new Date(), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  var day = function (x) { return Math.floor((x.getTime() - x.getTimezoneOffset() * 6e4) / 864e5); }, dd = day(n) - day(d);
+  var L = window.LX_LANG || 'it', loc = L === 'en' ? 'en-GB' : L === 'es' ? 'es-ES' : 'it-IT';
+  if (dd <= 0) return LXT('oggi') + ' ' + hm; if (dd === 1) return LXT('ieri') + ' ' + hm;
+  try { if (dd < 7) return d.toLocaleDateString(loc, { weekday: 'short' }) + ' ' + hm; return d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }); } catch (e) { return hm; }
+}
+function cleanV(v) { var o = {}; if (v && typeof v === 'object') Object.keys(v).slice(0, 12).forEach(function (k) { var n = clean(k, 30), t = +v[k] || 0; if (n && t > 0) o[n] = Math.min(t, Date.now() + 6e4); }); return o; }
+// 👀 «Visto»: quando apri un Reel (o i suoi commenti) lo sa chi te l'ha mandato. Segue l'interruttore «Conferme di lettura» (✓✓), come in Messaggi
+function reelSeen(r) {
+  if (!r) return; var lastK = 0; (r.k || []).forEach(function (c) { if (c.n !== me.name && +c.ts > lastK) lastK = +c.ts; });
+  var need = Math.max(r.n !== me.name ? +r.ts || 0 : 0, lastK); if (r.n !== me.name && !seen[r.id]) { seen[r.id] = 1; put('seen', seen); }
+  r.v = r.v || {}; if (!need || (r.v[me.name] || 0) >= need) return;
+  var now = Date.now(); r.v[me.name] = now; put('feed', feed); refresh(r);
+  if (rcptOn()) sendEv({ t: 'rseen', id: r.id, ts: now, n: me.name });
+}
+function seenBy(r, ts) { if (!rcptOn()) return []; var v = r.v || {}; return Object.keys(v).filter(function (n) { return n !== me.name && v[n] >= ts; }); }
 function build(r) {
   var d = el('div', 'item'), nd = { el: d, open: false }; d.dataset.id = r.id;
   if (seenIds && !seenIds[r.id] && Date.now() - (+r.ts || 0) < 120000) d.classList.add('fresh'); if (seenIds) seenIds[r.id] = 1; // appena arrivato: entra con un'animazione
@@ -195,6 +213,7 @@ function build(r) {
   nd.sl = el('button', 'suml'); nd.sl.type = 'button'; nd.sl.onclick = function () { track('riassunto-riga'); sumOpen(r); }; d.appendChild(nd.sl);
   nd.ac = el('div', 'aic'); nd.ac.hidden = true; d.appendChild(nd.ac);
   nd.bar = el('div', 'bar'); d.appendChild(nd.bar);
+  nd.rs = el('div', 'rsl'); d.appendChild(nd.rs);
   nd.cp = el('div', 'cpanel'); nd.cp.hidden = true; nd.list = el('div', 'cl'); nd.cp.appendChild(nd.list);
   var row = el('div', 'r'), inp = el('input'), go = el('button', 'btn-o', 'Invia');
   inp.placeholder = 'Rispondi…'; inp.maxLength = 300; inp.setAttribute('aria-label', 'Commento');
@@ -251,8 +270,8 @@ function refresh(r) {
   if (tot) hb.appendChild(el('span', 'cnt', String(tot)));
   hb.setAttribute('aria-label', (mineE ? LXT('Hai reagito') + ' ' + mineE : LXT('Metti ❤️')) + '. ' + LXT('Tieni premuto per altre reazioni'));
   rxPress(hb, r); nd.bar.appendChild(hb);
-  var nk0 = (r.k || []).length, cb = el('button', 'r-btn ic'); cb.appendChild(icoEl('chat')); if (nk0) cb.appendChild(el('span', 'cnt', String(nk0))); cb.setAttribute('aria-label', LXT('Risposte') + (nk0 ? ': ' + nk0 : ''));
-  cb.onclick = function () { nd.open = !nd.open; nd.cp.hidden = !nd.open; if (nd.open) { nd.list.scrollTop = nd.list.scrollHeight; nd.cp.scrollIntoView({ block: 'nearest' }); } }; nd.bar.appendChild(cb);
+  var nk0 = (r.k || []).length, nkN = (r.k || []).filter(function (c) { return c.n !== me.name && +c.ts > ((r.v || {})[me.name] || 0); }).length, cb = el('button', 'r-btn ic' + (nkN ? ' hasnew' : '')); cb.appendChild(icoEl('chat')); if (nk0) cb.appendChild(el('span', 'cnt', String(nk0))); cb.setAttribute('aria-label', LXT('Risposte') + (nk0 ? ': ' + nk0 : ''));
+  cb.onclick = function () { nd.open = !nd.open; nd.cp.hidden = !nd.open; if (nd.open) { setTimeout(function () { reelSeen(r); }, 1200); nd.list.scrollTop = nd.list.scrollHeight; nd.cp.scrollIntoView({ block: 'nearest' }); } }; nd.bar.appendChild(cb);
   var kp0 = !!keeps[r.id], sb0 = el('button', 'r-btn ic' + (kp0 ? ' mine' : '')); var mi = icoEl('mark'); if (kp0) mi.classList.add('fill'); sb0.appendChild(mi); sb0.setAttribute('aria-label', kp0 ? 'Tenuto: tocca per non tenerlo più' : 'Tieni questo Reel'); sb0.setAttribute('aria-pressed', String(kp0)); sb0.onclick = function () { keepToggle(r.id); }; // 🔖 il segnalibro ora vive nel menu «…» e nella Libreria: qui c'è l'etichetta
   var mb = el('button', 'r-btn ic'); mb.appendChild(icoEl('dots')); mb.setAttribute('aria-label', 'Altro: di cosa parla, tieni, elimina…'); mb.onclick = function () { reelMenu(r); }; nd.bar.appendChild(mb);
   var tb = el('button', 'r-btn ic trash'); tb.appendChild(icoEl('trash')); tb.setAttribute('aria-label', 'Cestino: togli questo Reel'); tb.onclick = function () { reelTrash(r); }; nd.bar.appendChild(tb);
@@ -260,7 +279,17 @@ function refresh(r) {
   var tip = !has && !get('ptip', 0) && !document.querySelector('.r-btn.plan.tip');
   var ib = el('button', 'r-btn plan' + (tip ? ' tip' : '')); ib.appendChild(icoEl(has ? 'check' : 'spark')); ib.appendChild(document.createTextNode(LXT('Piano'))); if (tip) setTimeout(function () { put('ptip', 1); }, 6000); ib.setAttribute('aria-label', has ? 'Piano salvato' : 'Trasforma in piano'); ib.onclick = function () { openIdea(r.id); }; try { var eb = etiBtn(r); eb.classList.add('ebar'); nd.bar.appendChild(eb); } catch (e) {} nd.bar.appendChild(ib);
   nd.list.textContent = '';
-  (r.k || []).forEach(function (c) { var l = el('div', 'cmt'); l.appendChild(el('b', null, c.n)); l.appendChild(document.createTextNode(' ' + c.t)); nd.list.appendChild(l); });
+  var myV = (r.v || {})[me.name] || 0;
+  (r.k || []).forEach(function (c) {
+    var nw = c.n !== me.name && +c.ts > myV, l = el('div', 'cmt' + (nw ? ' new' : '')); l.appendChild(el('b', null, c.n)); l.appendChild(document.createTextNode(' ' + c.t));
+    var tt = el('small', 'cmtt', whenTxt(c.ts)); if (c.n === me.name) { var sb = seenBy(r, +c.ts); tt.appendChild(document.createTextNode(sb.length ? ' · 👀' : ' · ✓')); if (sb.length) tt.title = LXT('Visto da') + ' ' + sb.join(', '); } if (nw) tt.appendChild(el('i', 'cnew', LXT('Nuovo'))); l.appendChild(tt); nd.list.appendChild(l);
+  });
+  // 🕓 chi l'ha mandato e quando, e se l'altra persona l'ha visto (il «record» che serve quando uno dice «te l'avevo mandato ieri sera!»)
+  if (nd.rs) {
+    nd.rs.textContent = '';
+    if (r.n === me.name) { var sv = seenBy(r, +r.ts), vt = 0; sv.forEach(function (n) { vt = Math.max(vt, r.v[n]); }); nd.rs.appendChild(el('span', null, '✓ ' + LXT('Mandato') + ' ' + whenTxt(r.ts))); if (sv.length) nd.rs.appendChild(el('span', 'rsv', '👀 ' + LXT('Visto da') + ' ' + sv.join(', ') + ' · ' + whenTxt(vt))); }
+    else { nd.rs.appendChild(el('span', null, '📩 ' + LXT('Da') + ' ' + r.n + ' · ' + whenTxt(r.ts))); if (!seen[r.id]) nd.rs.appendChild(el('span', 'rnew', LXT('Nuovo'))); }
+  }
   if (nd.open) nd.list.scrollTop = nd.list.scrollHeight; // l'ultimo messaggio resta in vista
   if (seq && seq.cur === r.id) pbuild(r);
   if (party && party.id === r.id) { pbuild(r); lines(r); }
@@ -367,7 +396,7 @@ function addReel(r, mine) {
     if (!old.s && !old.g && (r.s || r.g)) { old.s = clean(r.s, 200); old.g = SUMTAG.indexOf(r.g) >= 0 ? r.g : ''; }
     put('feed', feed); refresh(old); return false;
   }
-  var n = { id: r.id, u: u, c: clean(r.c, 300), n: clean(r.n, 30) || 'Ospite', ts: +r.ts || Date.now(), x: cleanX(r.x), k: cleanK(r.k), q: cleanQ(r.q), s: clean(r.s, 200), g: SUMTAG.indexOf(r.g) >= 0 ? r.g : '' };
+  var n = { id: r.id, u: u, c: clean(r.c, 300), n: clean(r.n, 30) || 'Ospite', ts: +r.ts || Date.now(), x: cleanX(r.x), k: cleanK(r.k), q: cleanQ(r.q), s: clean(r.s, 200), g: SUMTAG.indexOf(r.g) >= 0 ? r.g : '', v: cleanV(r.v) };
   feed.push(n);
   if (seq && !mine) seq.q.push(n.id);
   if (typeof aiPre === 'function') aiPre(n);
@@ -430,6 +459,10 @@ function applyEv(d, who) {
     r.s = sx; r.g = sg; put('feed', feed); refresh(r); sumRefresh(r);
     if (r.q && r.q[me.name]) showNote({ kind: 'sum', who: r.n, text: (sg ? sg + ' · ' : '') + sx, n: 1 }, Object.assign({}, ntCfg(), { pill: true }), true);
     return { t: 'sum', id: r.id, s: sx, g: sg, n: as };
+  }
+  if (d.t === 'rseen') {
+    var sn = who || clean(d.n, 30), st = Math.min(+d.ts || 0, Date.now() + 6e4); if (!sn || sn === me.name || !st) return null;
+    r.v = r.v || {}; if ((r.v[sn] || 0) >= st) return null; r.v[sn] = st; put('feed', feed); refresh(r); return { t: 'rseen', id: r.id, ts: st, n: sn };
   }
   if (d.t === 'cmt' && d.c && typeof d.c.id === 'string') {
     var c = cleanK([{ id: d.c.id, n: who || d.c.n, t: d.c.t, ts: d.c.ts }])[0]; if (!c) return null;

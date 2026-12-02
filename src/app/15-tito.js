@@ -175,7 +175,7 @@ function titoTips() {
     var e = titoWxTip(w); if (!e) return;
     T = T.filter(function (x) { return x !== P.pioggia; }); T.unshift(e); T = T.slice(0, 3); i = 0; if (!W._busy) show();
   };
-  setTimeout(function () { titoWx(function (w) { if (W.isConnected) W._wx(w); }); }, 0);
+  setTimeout(function () { titoWx(function (w) { var n = 0, go = function () { if (W.isConnected) W._wx(w); else if (++n < 20) setTimeout(go, 500); }; go(); }); }, 0);
   // 🎟️ quando tocchi Tito qui, risponde nel SUO fumetto (accanto a lui), non in un riquadro sopra che lo copre
   var hold = 0; W._say = function (m, btns, ms) {
     clearTimeout(hold); W._busy = true; msg.textContent = m; pr.textContent = '';

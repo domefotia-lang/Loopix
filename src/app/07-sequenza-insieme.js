@@ -159,7 +159,7 @@ function showAt(i) {
   if (i >= seq.q.length) { seq.cur = null; seq.i = seq.q.length; $('pc').textContent = 'Fine'; st.appendChild(el('div', 'empty', 'Hai visto tutto per ora ✓')); return; }
   var r = find(seq.q[i]); seq.i = i;
   if (!r) { showAt(i + 1); return; }
-  seq.cur = r.id; seen[r.id] = 1; put('seen', seen);
+  seq.cur = r.id; seen[r.id] = 1; put('seen', seen); reelSeen(r);
   $('pc').textContent = (i + 1) + '/' + seq.q.length + ' · ' + r.n; $('pc').setAttribute('aria-label', (i + 1) + ' di ' + seq.q.length + ', da ' + r.n);
   var m = media(r, true); if (seq.dir) m.classList.add(seq.dir > 0 ? 'sup' : 'sdn'); seq.dir = 0; st.appendChild(m); swLayer(m); pbuild(r); arm(); setTimeout(fbFit, 30); setTimeout(fbFit, 350);
   if (m.tagName === 'IFRAME' && /youtube\.com\/embed/.test(m.src)) m.addEventListener('load', function () { try { m.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} });
@@ -235,7 +235,7 @@ function showParty(id) {
   clearTimeout(timer); seq = null; party = { id: id };
   showPane('pl');
   var st = $('st'); st.textContent = ''; st.appendChild(media(r, true));
-  seen[id] = 1; put('seen', seen);
+  seen[id] = 1; put('seen', seen); reelSeen(r);
   $('pc').textContent = 'Insieme, Reel di ' + r.n; $('ps').hidden = true; $('lv').hidden = false; $('p3').hidden = false;
   pzHide(); $('pzB').hidden = false;
   var m0 = st.querySelector('iframe'); if (m0 && /youtube\.com\/embed/.test(m0.src)) m0.addEventListener('load', function () { try { m0.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} });
