@@ -39,8 +39,33 @@ var TITO_ACC = {
 function titoBar() {
   var q = $('inspQ'); if (!q) return; var bar = q.parentNode, ico = bar && bar.firstChild; if (!ico) return;
   var on = titoOn(), isT = ico.classList && ico.classList.contains('tito');
-  if (on && !isT) { var tf = titoSvg('tbar'); tf.removeAttribute('aria-hidden'); tf.setAttribute('role', 'button'); tf.setAttribute('aria-label', LXT('Tito: a cosa serve questa pagina')); tf.onclick = function () { track('tito-faccia-barra'); titoHelp('xpl'); }; bar.replaceChild(tf, ico); } else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
+  if (on && !isT) { var tf = titoSvg('tbar'); tf.removeAttribute('aria-hidden'); tf.setAttribute('role', 'button'); tf.setAttribute('aria-label', LXT('Tito: a cosa serve questa pagina')); titoPokeOn(tf, 'xpl'); bar.replaceChild(tf, ico); } else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
   q.placeholder = on ? LXT('Chiedi a Tito: posti, regali, piani…') : LXT('Cosa cerchi?');
+}
+// 🎟️ Tito è un personaggio, non un tasto: un tocco = saltello e una frase corta; tanti tocchi = solletico; tieni premuto = l'aiuto completo
+var TITO_HI = ['Ehi! Che si fa stasera?', 'Sono qui! Hai fame o voglia di uscire?', 'Dimmi tutto: posti, regali, piani…', 'Ciao! Cerchiamo qualcosa insieme?', 'Oggi come va? Ti trovo un’idea?'];
+var TITO_LOL = ['Ahah! Soffro il solletico! 😂', 'Basta, basta! 🤣', 'Hihi… ok, ok, mi arrendo! 😆'];
+function titoAnim(f, c) { if (!f) return; f.classList.remove('tpoke', 'tlol'); void f.offsetWidth; f.classList.add(c); setTimeout(function () { f.classList.remove(c); }, 900); try { if (navigator.vibrate) navigator.vibrate(c === 'tlol' ? [12, 40, 12] : 10); } catch (e) {} }
+function titoPokeOn(f, p) {
+  var n = 0, t0 = 0, hold = 0, held = false;
+  f.addEventListener('pointerdown', function () { held = false; clearTimeout(hold); hold = setTimeout(function () { held = true; titoAnim(f, 'tpoke'); track('tito-tieni'); titoHelp(p); }, 550); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { f.addEventListener(ev, function () { clearTimeout(hold); }); });
+  f.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  f.onclick = function () {
+    if (held) { held = false; return; }
+    var now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; t0 = now;
+    if (n >= 3) { titoAnim(f, 'tlol'); n = 0; track('tito-solletico'); titoSay(LXT(TITO_LOL[Math.floor(Math.random() * TITO_LOL.length)]), null, 2200); var b = $('titoB'); if (b) titoAnim(b.querySelector('.tito'), 'tlol'); return; }
+    titoAnim(f, 'tpoke'); track('tito-tocco');
+    if (n > 1) return; // il secondo tocco veloce aspetta il terzo (solletico)
+    setTimeout(function () {
+      if (n !== 1) return;
+      titoSay(LXT(TITO_HI[Math.floor(Math.random() * TITO_HI.length)]), [
+        { t: '🗓️ ' + LXT('Cosa c’è oggi'), f: function () { titoHide(); showPane('xpl'); inspLoad('§oggi'); } },
+        { t: '✍️ ' + LXT('Chiedimi qualcosa'), f: function () { titoHide(); showPane('xpl'); var q = $('inspQ'); if (q) q.focus(); } },
+        { t: '❔ ' + LXT('Aiuto'), f: function () { titoHide(); titoHelp(p); } }
+      ], 7000);
+    }, 380);
+  };
 }
 // il fumetto: uno alla volta, sopra le schede, si chiude con un tocco
 var titoT = 0, titoLast = 0;
@@ -48,7 +73,7 @@ function titoHide() { var b = $('titoB'); if (b) b.remove(); var sc = $('titoS')
 function titoSay(msg, btns, ms) {
   if (!titoOn()) return null; titoHide();
   var B = el('div', 'titob'); B.id = 'titoB'; B.setAttribute('role', 'status');
-  var f = titoSvg('tbig hop'); B.appendChild(f);
+  var f = titoSvg('tbig hop'); f.onclick = function () { titoAnim(f, 'tlol'); }; B.appendChild(f);
   var w = el('div', 'titow'); w.appendChild(el('p', null, msg));
   var x = el('button', 'titox', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = titoHide; B.appendChild(x);
   if (btns && btns.length) { var r = el('div', 'titor'); btns.forEach(function (b, i) { var k = el('button', i ? 'btn-o sm' : 'btn sm', b.t); k.type = 'button'; k.onclick = function () { b.f(); }; r.appendChild(k); }); w.appendChild(r); }
@@ -99,7 +124,7 @@ function titoTips() {
   T.push(P.pioggia); if (T.length < 3) T.push(P.casa);
   T = T.slice(0, 3);
   var W = el('div', 'ttip'); W.id = 'titoTip'; if (!titoOn()) W.hidden = true;
-  W.appendChild(titoSvg('tflo'));
+  var tfl = titoSvg('tflo'); tfl.setAttribute('role', 'button'); tfl.setAttribute('aria-label', LXT('Tito')); titoPokeOn(tfl, 'xpl'); W.appendChild(tfl);
   var bub = el('div', 'ttb'), msg = el('p', 'ttm'), pr = el('div', 'ttp'); bub.appendChild(msg); bub.appendChild(pr); W.appendChild(bub);
   var i = 0, shown = 0, show = function () {
     var t = T[i % T.length]; msg.textContent = t[0]; pr.textContent = ''; W.dataset.i = String(i % T.length);

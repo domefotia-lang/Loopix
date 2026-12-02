@@ -1030,3 +1030,20 @@ a.btn-o,a.btn{text-decoration:none!important}
 #ytNote a{color:var(--g);text-decoration:underline}
 /* le schede (commenti, Da sapere…) devono stare sopra il lettore a schermo intero (z-index 350), non dietro */
 .etim{z-index:400}
+/* 🎟️ Tito vivo: un tocco = saltello, il solletico = si dimena e ride */
+.tito[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tito.tpoke svg{animation:tpoke .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tpoke{0%{transform:scale(1)}30%{transform:translateY(-8px) scale(1.12,.92)}60%{transform:translateY(0) scale(.94,1.08)}100%{transform:none}}
+.tito.tlol svg{animation:tlol .85s ease-in-out}
+@keyframes tlol{0%,100%{transform:rotate(0)}15%{transform:rotate(-14deg) translateY(-3px)}30%{transform:rotate(12deg)}45%{transform:rotate(-10deg) translateY(-2px)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.tito.tlol .tacc{animation:taccw .85s ease-in-out;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes taccw{30%{transform:rotate(-18deg) translateX(-4px)}60%{transform:rotate(10deg)}}
+.titob .tbig{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.tito.tpoke svg,.tito.tlol svg,.tito.tlol .tacc{animation:none}}
+/* 🎫 Commenta / Prossimo: biglietti della stessa famiglia delle reazioni (bordo nero, ombra piena), ma color crema con l'icona scura */
+#immR button.ima,#pl #immR button.ima{background:#FFF4D6!important;border:2px solid #111!important;border-radius:10px;box-shadow:2px 3px 0 #000;color:#16151A!important;width:46px!important;height:42px}
+#immR button.ima:nth-of-type(1){transform:rotate(1.5deg)}
+#immR button.ima:nth-of-type(2){transform:rotate(-1.5deg)}
+#immR button.ima .ico{stroke:#16151A;color:#16151A}
+#immR button.ima:active{transform:translate(2px,3px) rotate(0);box-shadow:0 0 0 #000}
+.titob .titow p{color:#16151A!important;opacity:1}
