@@ -261,6 +261,8 @@ function ttlMs() { return +get('ttl', 0) || 0; }
 function pruneMsgs() { var t = ttlMs(); if (!t) return; var lim = Date.now() - t, n = msgs.length; msgs = msgs.filter(function (m) { return m.pin || m.ts >= lim; }); if (msgs.length !== n) put('msgs', msgs); }
 // tiene al massimo 300 messaggi, ma i fissati non si buttano mai
 function trimMsgs() { while (msgs.length > 300) { var i = -1; for (var j = 0; j < msgs.length; j++) if (!msgs[j].pin) { i = j; break; } if (i < 0) break; msgs.splice(i, 1); } }
+// 📅 da un messaggio a un piano: «andiamo a vedere le luci a Regent Street?» → «Fanne un piano», e si vota
+function msgPlanOpt(m) { return { t: '📅 ' + LXT('Fanne un piano'), f: function () { var t = clean(String(m.t || '').replace(/https?:\/\/\S+/g, ''), 60); if (t.length < 2) t = LXT('Un’idea dalla chat'); var k = (typeof titoMood === 'function' && { eat: 'cibo', drink: 'cibo', trip: 'viaggio', shop: 'compra', gift: 'compra' }[titoMood(t)]) || 'esperienza'; xPlan({ k: k, p: t, o: '', q: '', vote: true }); track('chat-piano'); $('mh').textContent = '📅 ' + LXT('Nei Piani: ora tocca agli altri dire sì o passo.'); if (typeof titoOn === 'function' && titoOn()) try { titoSay(LXT('Segnato! L’ho messo nei Piani: vediamo se dicono sì 📋'), [{ t: '💘 ' + LXT('Apri Piani'), f: function () { titoHide(); showPane('ideas'); } }], 5000); } catch (e) {} } }; }
 function pinOpt(m) { return { t: m.pin ? '📌 Togli dai fissati' : '📌 Fissa (resta sempre)', f: function () { pinMsg(m.id, !m.pin, true); } }; }
 function pinMsg(id, on, spread, who) {
   var m = msgs.filter(function (x) { return x.id === id; })[0]; if (!m) return false;
@@ -316,7 +318,7 @@ function applySeen(who, ts) {
 }
 function msgNode(m) {
   var d = el('div', 'msg' + (m.n === me.name ? ' me' : ''));
-  if (m.n === me.name) { d.style.cursor = 'pointer'; d.onclick = function () { var rs = readers(m); sheet('Il tuo messaggio', msgPending(m) ? '🕓 In attesa: partirà appena vi collegate.' : !rcptOn() ? 'Conferme di lettura spente.' : rs.length ? '✓✓ Letto da: ' + rs.join(', ') : '✓ Inviato, non ancora letto.', [{ t: '↩️ Rispondi', f: function () { startReply(m.id); } }, { t: '📋 Copia il testo', f: function () { copyMsg(m); } }, pinOpt(m), { t: '🗑 Elimina per tutti', red: true, f: function () { undoDo(m.id, LXT('Messaggio eliminato'), function () { delMsg(m.id, true); }, function () { renderChat(true); }); } }]); }; }
+  if (m.n === me.name) { d.style.cursor = 'pointer'; d.onclick = function () { var rs = readers(m); sheet('Il tuo messaggio', msgPending(m) ? '🕓 In attesa: partirà appena vi collegate.' : !rcptOn() ? 'Conferme di lettura spente.' : rs.length ? '✓✓ Letto da: ' + rs.join(', ') : '✓ Inviato, non ancora letto.', [{ t: '↩️ Rispondi', f: function () { startReply(m.id); } }].concat(m.t ? [msgPlanOpt(m)] : []).concat([{ t: '📋 Copia il testo', f: function () { copyMsg(m); } }, pinOpt(m), { t: '🗑 Elimina per tutti', red: true, f: function () { undoDo(m.id, LXT('Messaggio eliminato'), function () { delMsg(m.id, true); }, function () { renderChat(true); }); } }])); }; }
   if (m.n !== me.name) { d.appendChild(el('span', 'mn', m.n)); d.style.cursor = 'pointer'; d.title = 'Tocca per segnalare o silenziare'; d.onclick = function () { moreFor('msg', m); }; }
   d.dataset.id = m.id; if (m.pin) d.insertBefore(el('span', 'pinf', '📌 fissato da ' + m.pin), d.firstChild);
   if (m.re) { var q = el('span', 'rq'); q.appendChild(el('b', null, m.re.n)); q.appendChild(el('span', null, m.re.t)); q.onclick = function (e) { e.stopPropagation(); goMsg(m.re.id); }; d.appendChild(q); }

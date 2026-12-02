@@ -146,6 +146,7 @@ function rgSaved(L) {
 function giftPut(t, per, rid) {
   t = clean(t, 80); if (!t) return false;
   if (per === 'sorpresa') { var S = rgList().filter(function (z) { return z.n !== t; }); S.unshift({ n: t, k: 'thing', p: '', s: t }); put('regaliS', S.slice(0, 30)); track('regali-sorpresa'); return true; }
+  var tk = t.toLowerCase(); if (gifts.some(function (y) { return !y.got && y.per === per && String(y.t || '').toLowerCase() === tk; })) { $('mh').textContent = '🎁 ' + LXT('È già nella lista regali.'); return true; } // niente doppioni dello stesso regalo per la stessa persona
   var out = applyGift({ a: 'gadd', g: { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: t, per: per, r: rid || '', ts: Date.now() } }, me.name);
   if (out) { sendEv(out); track('regali-lista'); } return !!out;
 }
@@ -328,7 +329,7 @@ function xplBuild() {
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
   // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
   var ex = el('div', 'xex xone'); ex.id = 'xOne';
-  var P = [['🗓️', 'Oggi', '§oggi'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['🧠', 'Diteci cosa vi piace', '§gusti']];
+  var P = [['🗓️', 'Oggi', '§oggi'], ['🍕', 'Stasera cosa mangiamo?', '§stasera'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['🧠', 'Diteci cosa vi piace', '§gusti']];
   if (!giftXmas()) P.splice(1, 0, ['🎁', 'Un regalo', '']);
   P.forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; if (t[2] === '§accordo') b.id = 'xAcc'; if (t[2] === '§gusti') b.id = 'xGst'; if (t[2]) b.dataset.q = t[2];
     b.onclick = function () { track('cerca-esempio'); if (!t[2]) { go(LXT(t[1])); return; } ex.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
@@ -369,6 +370,7 @@ function inspLoad(q, loc, qx) {
   if (q === '§pack') { packLoad(); return; }
   if (q === '§regali') { var L1 = $('inspL'); L1.textContent = ''; L1.appendChild(rgForm()); rgSaved(L1); rgShared(L1); track('regali-apri'); return; }
   if (q === '§accordo') { var La = $('inspL'); La.textContent = ''; La.appendChild(accordoForm()); track('accordo-apri'); return; }
+  if (q === '§stasera') { seraOpen(); return; }
   if (q === '§gusti') { var Lg = $('inspL'); Lg.textContent = ''; Lg.appendChild(gustiForm()); return; }
   if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
   if (q.charAt(0) === '§') xplAuto = false;
@@ -533,6 +535,59 @@ function dayTicket() {
   };
   W._draw = draw; setTimeout(function () { tkLoad(draw); }, 0);
   return W;
+}
+// 🍕 «Stasera cosa mangiamo?»: 5 posti veri con il loro video; ognuno scorre sul suo telefono (❤️ / ❌).
+// Ogni ❤️ è un voto nei Piani: il primo posto che piace a tutti e due vince («Siete d'accordo!», con Tito e Tity).
+// Una sola ricerca a sera per coppia: stessa richiesta sui due telefoni → il server risponde dalla cache.
+function seraLoad(cb, fail) {
+  var key = LSG + 'sera', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (c && c.d === today && c.items && c.items.length) { cb(c); return; }
+  if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
+  var city = cityGet() || '', g = gustiGet(), q = LXT('ristoranti per cena stasera') + (city ? ' ' + city : '');
+  mbCall({ a: 'cerca', q: q, ans: LXT('Cena') + ' ' + (g.b || '££'), pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
+    var it = x && x.items ? x.items.filter(function (v) { return v.pl && v.pl.n; }).slice(0, 5) : [];
+    if (!it.length) { fail && fail(); return; }
+    var v = { d: today, city: x.city || city, items: it }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
+  }).catch(function () { fail && fail(); });
+}
+function seraOpen() {
+  var old = $('smM'); if (old) old.remove(); track('stasera-apri');
+  var M = el('div', 'mod open smm'); M.id = 'smM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true'); M.setAttribute('aria-label', LXT('Stasera cosa mangiamo?'));
+  var B = el('div', 'card box'); M.appendChild(B); M.onclick = function (e) { if (e.target === M) M.remove(); };
+  var H = el('div', 'smh'); H.appendChild(titoSvg('tmini')); var ht = el('div'); ht.appendChild(el('b', null, '🍕 ' + LXT('Stasera cosa mangiamo?'))); ht.appendChild(el('small', null, LXT('❤️ se ti va, ❌ se passi: il primo che piace a tutti e due vince!'))); H.appendChild(ht);
+  var x = el('button', 'tkx', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = function () { M.remove(); }; H.appendChild(x); B.appendChild(H);
+  var S = el('div', 'smst'); B.appendChild(S); S.appendChild(el('p', 'refn', '⏳ ' + LXT('Tito sta cercando i posti di stasera…')));
+  document.body.appendChild(M);
+  seraLoad(function (c) {
+    var i = 0, LV = c.items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: v.pl.n, d: '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · '), pr: v.pl.p || '', l: gmaps([v.pl.n, v.pl.a, c.city].filter(Boolean).join(' ')), b: 'Mappa' }, st: { u: u } }; });
+    var idOf = function (v) { return 'sm' + v.id.replace(/[^\w]/g, '').slice(0, 11); };
+    var show = function () {
+      S.textContent = '';
+      if (i >= c.items.length) {
+        var liked = c.items.filter(function (v) { var e = findIdea(idOf(v)); return e && e.v && e.v[me.name]; });
+        S.appendChild(el('div', 'smend', liked.length ? '✓ ' + LXT('Fatto! Ora tocca agli altri: appena dite sì allo stesso posto, è fatta.') : LXT('Nessuno ti convince? Domani Tito ne porta altri.')));
+        var go = el('button', 'btn wide', '💘 ' + LXT('Apri Piani')); go.type = 'button'; go.onclick = function () { M.remove(); showPane('ideas'); }; S.appendChild(go); return;
+      }
+      var v = c.items[i], ex = findIdea(idOf(v)), oth = ex ? Object.keys(ex.v || {}).filter(function (n) { return n !== me.name; }) : [];
+      var card = el('div', 'smc'), th = el('button', 'smth'); th.type = 'button'; th.setAttribute('aria-label', LXT('Guarda') + ': ' + v.pl.n);
+      var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
+      th.onclick = function () { IV.list = LV; ideaView(i); }; card.appendChild(th);
+      if (oth.length) card.appendChild(el('div', 'smo', '💞 ' + oth.join(', ') + ' ' + LXT('l’ha già scelto!')));
+      card.appendChild(el('div', 'smn', v.pl.n)); card.appendChild(el('div', 'smd', ['📍 ' + (v.pl.a || c.city), v.pl.t, v.pl.p].filter(Boolean).join(' · ')));
+      card.appendChild(el('div', 'smk', (i + 1) + ' / ' + c.items.length)); S.appendChild(card);
+      var R = el('div', 'smb'), no = el('button', 'smno', '❌'), si = el('button', 'smsi', '❤️'); no.type = si.type = 'button'; no.setAttribute('aria-label', LXT('Passo')); si.setAttribute('aria-label', LXT('Mi va'));
+      var pick = function (yes) {
+        card.classList.add(yes ? 'gor' : 'gol'); try { if (navigator.vibrate) navigator.vibrate(yes ? 15 : 8); } catch (e) {}
+        if (yes) { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: idOf(v), r: '', k: 'cibo', p: clean(v.pl.n, 60), o: gmaps([v.pl.n, v.pl.a, c.city].filter(Boolean).join(' ')), ts: Date.now(), v: vv, q: '' } }); track('stasera-si'); var e2 = findIdea(idOf(v)); if (e2 && isMatch(e2)) { M.remove(); return; } }
+        setTimeout(function () { i++; show(); }, navigator.webdriver ? 0 : 260);
+      };
+      no.onclick = function () { pick(false); }; si.onclick = function () { pick(true); }; R.appendChild(no); R.appendChild(si); S.appendChild(R);
+      var x0 = null; card.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      card.addEventListener('touchmove', function (e) { if (x0 === null) return; var dx = e.touches[0].clientX - x0; card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)'; }, { passive: true });
+      card.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = (e.changedTouches[0] || {}).clientX - x0; x0 = null; if (dx > 80) pick(true); else if (dx < -80) pick(false); else card.style.transform = ''; });
+    };
+    show();
+  }, function () { S.textContent = ''; S.appendChild(el('p', 'refn', LXT('Non riesco a trovare posti adesso: riprova tra un attimo, o scegli la tua città in Impostazioni.'))); });
 }
 function gustiOthers() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gustiO') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 function gustiLine(g) { var L = []; if (g.w) L.push(g.w); if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); if (g.n) L.push(LXT('da evitare') + ': ' + g.n); return L.join('; '); }

@@ -1351,3 +1351,19 @@ html,body{overflow-x:hidden}
 :root:not(.light) .gst textarea{background:#24222C;color:#fff;border-color:#000}
 .gst .gso{background:#E3FCEF;border:2px solid #16151A;border-radius:14px;padding:8px 10px;margin:10px 0;color:#16151A}.gst .gso p{margin:4px 0 0;font-size:14px}
 .gst .gsh{margin:10px 0}
+/* 🍕 Stasera cosa mangiamo? */
+.smm .box{max-width:380px;width:100%;padding:14px 14px 16px}
+.smh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.smh .tito{width:40px;height:40px;flex:none}.smh>div{flex:1;display:flex;flex-direction:column}.smh b{font-size:18px;font-weight:900}.smh small{font-size:12.5px;color:var(--m);font-weight:600;line-height:1.25}
+.smc{position:relative;background:#FFF4D6;border:2.5px solid #16151A;border-radius:20px;box-shadow:4px 5px 0 #16151A;overflow:hidden;transition:transform .26s ease,opacity .26s ease;color:#16151A}
+.smc.gor{transform:translateX(120%) rotate(14deg);opacity:0}.smc.gol{transform:translateX(-120%) rotate(-14deg);opacity:0}
+.smth{display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;border-bottom:2.5px solid #16151A;background:#222;position:relative;cursor:pointer}
+.smth img{width:100%;height:100%;object-fit:cover;display:block}.smth .inpl{position:absolute;left:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center}
+.smn{font-size:20px;font-weight:900;padding:10px 12px 2px;line-height:1.15}.smd{font-size:13.5px;font-weight:600;padding:0 12px 12px;opacity:.85}
+.smk{position:absolute;top:10px;right:10px;background:#16151A;color:#fff;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px}
+.smo{position:absolute;top:10px;left:10px;background:#FF9BC4;border:2px solid #16151A;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px}
+.smb{display:flex;justify-content:center;gap:28px;margin-top:14px}
+.smb button{width:64px;height:64px;border-radius:50%;border:2.5px solid #16151A;box-shadow:3px 4px 0 #16151A;font-size:28px;cursor:pointer;background:#fff}
+.smb .smsi{background:#FF9BC4}.smb button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #16151A}
+.smend{font-weight:800;font-size:15px;line-height:1.35;margin:6px 0 12px}
+/* il bottone dei moduli (idee regalo, gusti) resta al suo posto: «appiccicato» in basso copriva le righe sopra */
+.ogf>.btn{position:static!important;box-shadow:3px 4px 0 #16151A!important;border:2px solid #16151A!important;margin-top:16px}
