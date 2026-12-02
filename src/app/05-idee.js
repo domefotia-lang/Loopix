@@ -689,8 +689,10 @@ function ideaView(i) {
     document.body.appendChild(V);
     $('ivX').onclick = ideaViewClose; $('ivPr').onclick = function () { ideaViewAt(IV.i - 1); }; $('ivNx').onclick = function () { ideaViewAt(IV.i + 1); };
     // 👆 gesti: su/giù o destra/sinistra su tutto il lettore (i bordi neri accanto al video, il titolo, la parte sotto) → video dopo/prima
-    var g0 = null; V.addEventListener('touchstart', function (e) { var t = e.target; g0 = t && t.closest && t.closest('a,button,input,iframe,video') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
-    V.addEventListener('touchend', function (e) { if (!g0) return; var dx = e.changedTouches[0].clientX - g0.x, dy = e.changedTouches[0].clientY - g0.y; g0 = null; var ax = Math.abs(dx), ay = Math.abs(dy); if (Math.max(ax, ay) < 50) return; ideaViewAt(IV.i + ((ay > ax ? dy : dx) < 0 ? 1 : -1)); track('idee-video-gesto'); }, { passive: true });
+    var g0 = null, g1 = null, gEnd = function () { if (!g0 || !g1) { g0 = null; return; } var dx = g1.x - g0.x, dy = g1.y - g0.y; g0 = null; var ax = Math.abs(dx), ay = Math.abs(dy); if (Math.max(ax, ay) < 50) return; ideaViewAt(IV.i + ((ay > ax ? dy : dx) < 0 ? 1 : -1)); track('idee-video-gesto'); };
+    V.addEventListener('touchstart', function (e) { var t = e.target; g0 = t && t.closest && t.closest('a,button,input,iframe,video') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; g1 = g0; }, { passive: true });
+    V.addEventListener('touchmove', function (e) { if (g0) g1 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+    V.addEventListener('touchend', gEnd, { passive: true }); V.addEventListener('touchcancel', gEnd, { passive: true }); // Android/Samsung: se il browser inizia a scorrere manda «cancel» invece di «end»
     document.addEventListener('keydown', function (e) { if (!V.classList.contains('open')) return; if (e.key === 'Escape') ideaViewClose(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') ideaViewAt(IV.i + 1); if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ideaViewAt(IV.i - 1); });
   }
   $('ivSv').onclick = function () { var o = IV.list[IV.i]; if (!o || !o.it) return; var on = savToggle(o); $('ivSv').setAttribute('aria-pressed', String(on)); $('ivSv').textContent = ''; $('ivSv').appendChild(icoEl('mark')); $('mh').textContent = on ? LXT('🔖 Salvato · lo trovi in Cerca') : ''; track(on ? 'cerca-salva' : 'cerca-salva-togli'); };

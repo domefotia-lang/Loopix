@@ -1064,3 +1064,4 @@ a.btn-o,a.btn{text-decoration:none!important}
 /* fumetto senza il secondo Tito (Tito è già lì accanto) */
 .titob.noface{padding-left:14px}
 @media (prefers-reduced-motion:reduce){.tito.thatoff .tacc,.tito.tspin svg,.tconfb{animation:none}.tconfb{display:none}}
+#ideaV{touch-action:none;overscroll-behavior:contain} /* i gesti li gestisce Reelta: il browser non deve scorrere la pagina sotto (Samsung) */
