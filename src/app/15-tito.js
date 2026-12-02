@@ -57,21 +57,22 @@ function titoPokeOn(f, p) {
   f.addEventListener('pointerdown', function () { held = false; clearTimeout(hold); hold = setTimeout(function () { held = true; titoAnim(f, 'tpoke'); track('tito-tieni'); titoHelp(p); }, 550); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { f.addEventListener(ev, function () { clearTimeout(hold); }); });
   f.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  var say = function (m, b, ms) { var W = f.parentNode; if (W && W._say && f.classList.contains('tflo')) { titoHide(); W._say(m, b, ms); } else titoSay(m, b, ms, noF); };
   f.onclick = function () {
     if (held) { held = false; return; }
     var now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; pk = now - t0 < 4000 ? pk + 1 : 1; t0 = now;
     var egg = TITO_EGG[pk];
-    if (egg) { titoAnim(f, egg[0]); if (egg[2]) titoBurst(f); track('tito-easter-' + pk); titoSay(LXT(egg[1]), null, 3200, noF); if (pk >= 16) pk = 0; return; }
-    if (n >= 3) { titoAnim(f, 'tlol'); track('tito-solletico'); titoSay(LXT(TITO_LOL[Math.floor(Math.random() * TITO_LOL.length)]), null, 2200, noF); return; }
+    if (egg) { titoAnim(f, egg[0]); if (egg[2]) titoBurst(f); track('tito-easter-' + pk); say(LXT(egg[1]), null, 3200); if (pk >= 16) pk = 0; return; }
+    if (n >= 3) { titoAnim(f, 'tlol'); track('tito-solletico'); say(LXT(TITO_LOL[Math.floor(Math.random() * TITO_LOL.length)]), null, 2200); return; }
     titoAnim(f, 'tpoke'); track('tito-tocco');
     if (n > 1) return; // il secondo tocco veloce aspetta il terzo (solletico)
     setTimeout(function () {
       if (n !== 1 || Date.now() - t0 < 350) return;
-      titoSay(LXT(TITO_HI[Math.floor(Math.random() * TITO_HI.length)]), [
+      say(LXT(TITO_HI[Math.floor(Math.random() * TITO_HI.length)]), [
         { t: '🗓️ ' + LXT('Cosa c’è oggi'), f: function () { titoHide(); showPane('xpl'); inspLoad('§oggi'); } },
         { t: '✍️ ' + LXT('Chiedimi qualcosa'), f: function () { titoHide(); showPane('xpl'); var q = $('inspQ'); if (q) q.focus(); } },
         { t: '❔ ' + LXT('Aiuto'), f: function () { titoHide(); titoHelp(p); } }
-      ], 7000, noF);
+      ], 7000);
     }, 420);
   };
 }
@@ -140,8 +141,15 @@ function titoTips() {
     bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
   };
   show(); W._next = function () { i++; show(); };
+  // 🎟️ quando tocchi Tito qui, risponde nel SUO fumetto (accanto a lui), non in un riquadro sopra che lo copre
+  var hold = 0; W._say = function (m, btns, ms) {
+    clearTimeout(hold); W._busy = true; msg.textContent = m; pr.textContent = '';
+    (btns || []).forEach(function (o) { var b = el('button', 'chip', o.t); b.type = 'button'; b.onclick = function () { clearTimeout(hold); W._busy = false; o.f(); }; pr.appendChild(b); });
+    bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
+    hold = setTimeout(function () { W._busy = false; show(); }, ms || 6000);
+  };
   var still = false; try { still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  if (!still) { var tm = setInterval(function () { if (!W.isConnected) { clearInterval(tm); return; } if (document.hidden || curPane() !== 'xpl') return; shown++; if (shown >= T.length * 2) { clearInterval(tm); i = 0; show(); return; } i++; show(); }, 6000); W._tm = tm; }
+  if (!still) { var tm = setInterval(function () { if (!W.isConnected) { clearInterval(tm); return; } if (document.hidden || curPane() !== 'xpl' || W._busy) return; shown++; if (shown >= T.length * 2) { clearInterval(tm); i = 0; show(); return; } i++; show(); }, 6000); W._tm = tm; }
   return W;
 }
 
