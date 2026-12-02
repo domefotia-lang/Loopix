@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="app.css">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="preload" href="app.js?v289" as="script">
+<link rel="preload" href="app.js?v290" as="script">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".5" stop-color="#F6E2B4"/><stop offset="1" stop-color="#3BE8D8"/></linearGradient><linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".35" stop-color="#9A6BFF"/><stop offset=".65" stop-color="#3BE8D8"/><stop offset="1" stop-color="#F6E2B4"/></linearGradient></defs></svg>
@@ -126,7 +126,7 @@
 
 </div></section>
 
-<section class="pane" id="chat" aria-label="Messaggi"><div class="head"><h2>Messaggi</h2><button class="btn-o" id="fixB" aria-label="Messaggi fissati e ricerca">📌 Fissati · 🔍</button></div><p class="hint chint">Tocca un messaggio per copiarlo, fissarlo 📌 o eliminarlo.</p><div id="ttlNote" hidden></div>
+<section class="pane" id="chat" aria-label="Messaggi"><div class="head"><h2>Messaggi</h2><button class="btn-o" id="fixB" aria-label="Messaggi fissati e ricerca">📌 Pinned · 🔍</button></div><p class="hint chint">Tocca un messaggio per copiarlo, fissarlo 📌 o eliminarlo.</p><div id="ttlNote" hidden></div>
   <div class="list" id="clog" aria-live="polite"></div>
   <div class="cbar"><div class="rbar" id="rBar" hidden><div><b id="rN"></b><span id="rT"></span></div><button type="button" id="rX" aria-label="Annulla la risposta">✕</button></div><input type="file" id="mFile" accept="image/*,video/*" hidden><input type="file" id="mCamP" accept="image/*" capture="environment" hidden><input type="file" id="mCamV" accept="video/*" capture="environment" hidden><div class="lbar"><button type="button" id="mAdd" class="madd" aria-label="Manda foto o video">📷</button><input id="cin" placeholder="Scrivi un messaggio…" aria-label="Messaggio" maxlength="1000" autocomplete="off"><button class="btn" id="csend">Invia</button></div></div>
 </section>
@@ -306,7 +306,7 @@
   <button class="btn-o wide" id="decX" style="margin-top:12px">Chiudi</button>
 </div></div>
 <div class="mod" id="pinM" role="dialog" aria-modal="true" aria-labelledby="pinT"><div class="card" style="max-width:380px;width:100%;max-height:calc(var(--apph,100dvh) - 32px);display:flex;flex-direction:column">
-  <h2 id="pinT">📌 Fissati</h2>
+  <h2 id="pinT">📌 Pinned</h2>
   <div style="position:relative;margin:0 0 10px"><span aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.7">🔍</span><input id="pinQ" placeholder="Cerca una parola…" aria-label="Cerca nei messaggi" autocomplete="off" style="width:100%;padding:11px 12px 11px 36px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--t);font:inherit"></div>
   <div id="pinL" style="overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px"></div>
   <button class="btn-o wide" id="pinX" style="margin-top:10px">Chiudi</button>

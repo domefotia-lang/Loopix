@@ -99,20 +99,34 @@ function trashHide(r) {
   b.onclick = function () { u.remove(); rhid = rhid.filter(function (x) { return x !== r.id; }); put('rhid', rhid); if (!find(r.id)) { feed.splice(Math.max(0, Math.min(i, feed.length)), 0, r); put('feed', feed); } if (k) { keeps[r.id] = keeps[r.id] || 1; put('keep', keeps); } render(); track('cestino-annulla'); $('mh').textContent = LXT('Rimesso.'); };
   u.appendChild(b); document.body.appendChild(u); setTimeout(function () { u.remove(); }, 6000);
 }
+// 🎟️ il menu del Reel: una griglia di adesivi (le cose che si fanno spesso) e in fondo link piccoli per quelle rare. Niente tendina enorme.
+function sheetTk(title, tiles, links) {
+  var old = $('tkM'); if (old) old.remove();
+  var M = el('div', 'mod tkm open'); M.id = 'tkM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
+  var B = el('div', 'card box'); B.style.maxWidth = '360px'; B.style.width = '100%'; M.appendChild(B);
+  var close = function () { M.remove(); }; M.onclick = function (e) { if (e.target === M) close(); };
+  var H = el('div', 'tkh'); H.appendChild(titoSvg('tmini')); var h3 = el('h3', null, title); h3.id = 'tkT'; M.setAttribute('aria-labelledby', 'tkT'); H.appendChild(h3);
+  var x = el('button', 'tkx', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = close; H.appendChild(x); B.appendChild(H);
+  var G = el('div', 'tkg'); tiles.forEach(function (o) { var b = el('button', 'tkt'); b.type = 'button'; b.appendChild(el('span', null, o.e)); b.appendChild(document.createTextNode(o.t)); b.onclick = function () { close(); o.f(); }; G.appendChild(b); }); B.appendChild(G);
+  if (links.length) { var L = el('div', 'tkl'); links.forEach(function (o) { var b = el('button', o.red ? 'red' : '', o.t); b.type = 'button'; b.onclick = function () { close(); o.f(); }; L.appendChild(b); }); B.appendChild(L); }
+  document.body.appendChild(M); try { G.firstChild.focus({ preventScroll: true }); } catch (e) {}
+  return M;
+}
 function reelMenu(r) {
-  var opts = [
-    { t: keeps[r.id] ? '🔖 Non tenere più' : '🔖 Tieni questo Reel', f: function () { keepToggle(r.id); } },
-    { t: '✨ Trasforma in piano', f: function () { openIdea(r.id); } },
-    smartGift(r) ? { t: '🎁 ' + LXT('Nella lista regali'), f: function () { giftAdd({ t: r.c || '', r: r.id }); } } : null,
-    { t: '📝 Di cosa parla?', f: function () { sumOpen(r); } },
-    (r.aiX && r.aiX.k === 'ricetta') ? { t: '🛒 ' + LXT('Lista della spesa'), f: function () { spesaOpen({ n: r.aiX.p || clean(r.c || '', 80), v: ytIdOf(r.u) }); } } : smartSapere(r) ? { t: '⚠️ ' + LXT('Da sapere prima di andare'), f: function () { saperOpen(saperFromReel(r)); } } : null,
-    { t: '💬 ' + LXT('Leggi i commenti') + ' (' + (/tiktok/.test(r.u) ? 'TikTok' : /youtu/.test(r.u) ? 'YouTube' : /instagram/.test(r.u) ? 'Instagram' : LXT('originale')) + ')', f: function () { track('leggi-commenti'); window.open(r.u, '_blank', 'noopener'); } }
-  ];
-  opts = opts.filter(Boolean);
-  if (r.n !== me.name) opts.push({ t: '⋯ Altre azioni', f: function () { moreFor('reel', r); } });
-  if (r.n === me.name || me.role === 'host') opts.push({ t: '🗑 Elimina per tutti', red: true, f: function () { delReel(r.id); } });
-  if (r.n !== me.name) opts.push({ t: '🙈 Togli solo dal mio telefono', f: function () { hideReel(r.id); } });
-  sheet(r.c ? '“' + r.c.slice(0, 40) + '”' : 'Reel di ' + r.n, '', opts);
+  var src = /tiktok/.test(r.u) ? 'TikTok' : /youtu/.test(r.u) ? 'YouTube' : /instagram/.test(r.u) ? 'Instagram' : '';
+  var tiles = [
+    { e: '🔖', t: keeps[r.id] ? LXT('Non tenere più') : LXT('Tieni'), f: function () { keepToggle(r.id); } },
+    { e: '✨', t: LXT('Fanne un piano'), f: function () { openIdea(r.id); } },
+    smartGift(r) ? { e: '🎁', t: LXT('Lista regali'), f: function () { giftAdd({ t: r.c || '', r: r.id }); } } : null,
+    { e: '📝', t: LXT('Di cosa parla?'), f: function () { sumOpen(r); } },
+    (r.aiX && r.aiX.k === 'ricetta') ? { e: '🛒', t: LXT('Lista della spesa'), f: function () { spesaOpen({ n: r.aiX.p || clean(r.c || '', 80), v: ytIdOf(r.u) }); } } : smartSapere(r) ? { e: '⚠️', t: LXT('Da sapere'), f: function () { saperOpen(saperFromReel(r)); } } : null,
+    { e: '💬', t: LXT('Commenti') + (src ? ' ' + src : ''), f: function () { track('leggi-commenti'); window.open(r.u, '_blank', 'noopener'); } }
+  ].filter(Boolean);
+  var links = [];
+  if (r.n !== me.name) links.push({ t: '⋯ ' + LXT('Altre azioni'), f: function () { moreFor('reel', r); } });
+  if (r.n !== me.name) links.push({ t: '🙈 ' + LXT('Togli dal mio telefono'), f: function () { hideReel(r.id); } });
+  if (r.n === me.name || me.role === 'host') links.push({ t: '🗑 ' + LXT('Elimina per tutti'), red: true, f: function () { delReel(r.id); } });
+  sheetTk(r.c ? '“' + r.c.slice(0, 40) + '”' : LXT('Reel di') + ' ' + r.n, tiles, links);
 }
 (function () {
   var x0 = 0, y0 = 0, t0 = 0, tg = null, lp = null, moved = false, lastTap = { t: 0, x: 0, y: 0 }, pull = 0;

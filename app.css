@@ -1157,3 +1157,56 @@ a.btn-o,a.btn{text-decoration:none!important}
 #scopoBox .stk b{font-size:15px;margin-bottom:0}
 #scopoBox .stk .sta{width:66%}
 #scopoBox.stw{padding-bottom:8px}
+/* 🎟️ stile biglietto su Messaggi, Piani, Insieme e menu del Reel: bordo nero, ombra piena, colori decisi (con misura) */
+:root{--tkb:#16151A}
+/* intestazioni: pillole-biglietto */
+#fixB{white-space:nowrap;border-radius:999px!important;border:2px solid var(--tkb)!important;box-shadow:2px 3px 0 var(--tkb)!important;background:#fff!important;color:#16151A!important;padding:8px 12px!important;font-size:14px!important;font-weight:800;min-height:0;height:auto;width:auto;line-height:1.1}
+#chat .head{flex-wrap:nowrap;gap:8px;align-items:center}
+#chat .head h2{flex:1}
+#inew{border:2px solid var(--tkb)!important;box-shadow:2px 3px 0 var(--tkb)!important;border-radius:999px!important;background:#FFD23F!important;color:#16151A!important;font-weight:800}
+/* messaggi */
+#clog .msg{border:2px solid var(--tkb);box-shadow:2px 3px 0 var(--tkb)}
+#clog .msg.me{background:#4F7BFF;color:#fff}
+#clog .msg:not(.me){background:#FFF4D6;color:#16151A}
+.cbar{border-top:0}
+#cin{border:2px solid var(--tkb)!important;box-shadow:2px 3px 0 var(--tkb)!important;border-radius:999px!important;background:#fff!important}
+#csend,.cbar .btn{border:2px solid var(--tkb)!important;box-shadow:2px 3px 0 var(--tkb)!important;background:#4F7BFF!important;color:#fff!important}
+/* Piani: i passi diventano piccoli biglietti numerati, l'esempio un biglietto vero */
+#ilist .iempty h3{font-size:22px}
+#ilist .isteps{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#ilist .isteps li{background:#fff;border:2px solid var(--tkb);border-radius:14px;box-shadow:2px 3px 0 var(--tkb);padding:10px 12px 10px 46px!important;margin:0 0 10px!important;position:relative;list-style:none}
+#ilist .isteps li:nth-child(odd){transform:rotate(-.6deg)}#ilist .isteps li:nth-child(even){transform:rotate(.6deg)}
+#ilist .isteps li:before{left:10px!important;top:50%!important;transform:translateY(-50%);background:#FFD23F!important;color:#16151A!important;border:2px solid var(--tkb);box-shadow:none}
+#ilist .isteps:before,#ilist .isteps li:after{display:none!important}
+#ilist .card.idea.ex{background:#FFD23F;border:2.5px solid var(--tkb)!important;box-shadow:5px 6px 0 var(--tkb)!important;border-radius:20px;transform:rotate(-1deg);color:#16151A;position:relative;overflow:visible}
+#ilist .card.idea.ex .k{color:#16151A;opacity:.8}
+#ilist .card.idea.ex .tag{background:#16151A;color:#fff;border:0}
+#ilist .card.idea.ex .acts{border-top:2.5px dashed rgba(0,0,0,.3);padding-top:12px;margin-top:12px}
+#ilist .card.idea.ex .r-btn{background:#fff;border:2px solid var(--tkb);color:#16151A}
+#ilist .row2 .btn{border:2px solid var(--tkb)!important;box-shadow:3px 4px 0 var(--tkb)!important;background:#4F7BFF!important;color:#fff!important}
+#ilist .row2 .btn-o{border:2px solid var(--tkb)!important;box-shadow:3px 4px 0 var(--tkb)!important;background:#fff!important;color:#16151A!important}
+/* Insieme: Libreria/Tutti a pillola, Tito che non esce dal bordo, Piano biglietto blu */
+#libBar.lbar{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px}
+#libBar .chip{border:2px solid var(--tkb)!important;box-shadow:2px 3px 0 var(--tkb)!important;background:#fff!important;color:#16151A!important;font-weight:800}
+#libBar .chip.on,#libBar .chip[aria-pressed="true"]{background:#4F7BFF!important;color:#fff!important}
+#libBar .chip.libb{background:#FFF4D6!important}
+.lrow{overflow:visible}.lrow .thelp{margin-right:2px;flex:none}
+.item .mph{border:2.5px solid var(--tkb);box-shadow:4px 5px 0 var(--tkb);border-radius:20px;overflow:hidden}
+.r-btn.plan{border:2px solid var(--tkb)!important;box-shadow:2px 3px 0 var(--tkb)!important;background:#4F7BFF!important;color:#fff!important}
+.etib{border:2px solid var(--tkb)!important;background:#FFF4D6!important;color:#16151A!important}
+.etib.sug{border-style:dashed!important}
+/* 🎟️ menu del Reel: una griglia di adesivi, compatta; le azioni rare sono link piccoli in fondo */
+.mod.tkm .box{padding:16px 14px 14px;border-radius:24px}
+.tkg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.tkt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 4px;border:2px solid var(--tkb);border-radius:16px;box-shadow:3px 4px 0 var(--tkb);font:inherit;font-size:12.5px;font-weight:800;line-height:1.15;color:#16151A;cursor:pointer;text-align:center}
+.tkt span{font-size:26px;line-height:1}
+.tkt:nth-child(6n+1){background:#FFD23F;transform:rotate(-1.5deg)}.tkt:nth-child(6n+2){background:#A6C1FF;transform:rotate(1deg)}.tkt:nth-child(6n+3){background:#FFB3C7;transform:rotate(-.5deg)}
+.tkt:nth-child(6n+4){background:#B8F0D8;transform:rotate(1.2deg)}.tkt:nth-child(6n+5){background:#FFF4D6;transform:rotate(-1deg)}.tkt:nth-child(6n){background:#D9CCFF;transform:rotate(.8deg)}
+.tkt:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--tkb)}
+.tkl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:12px;font-size:13.5px}
+.tkl button{background:none;border:0;padding:6px 2px;font:inherit;font-weight:700;color:var(--m,#5E5C78);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tkl button.red{color:#D93025}
+.tkh{display:flex;align-items:center;gap:10px}.tkh .tito{width:38px;height:38px}.tkh h3{margin:0;font-size:18px;flex:1;line-height:1.2}
+.tkh .tkx{background:#fff;border:2px solid var(--tkb);border-radius:50%;width:34px;height:34px;font-size:15px;font-weight:900;box-shadow:2px 2px 0 var(--tkb);cursor:pointer;color:#16151A}
+#cin{padding-left:16px!important}
+.cbar>div:not(.rbar),.cbar .cin-w{border:0!important;box-shadow:none!important}

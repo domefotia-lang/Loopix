@@ -265,7 +265,7 @@ function pinMsg(id, on, spread, who) {
   var m = msgs.filter(function (x) { return x.id === id; })[0]; if (!m) return false;
   var nv = on ? clean(who || me.name, 30) : ''; if ((m.pin || '') === nv) return false;
   m.pin = nv; put('msgs', msgs); if (m.a) { if (nv) mediaKeep(m.a, m.n === me.name); else idbDel(m.a.id); } renderChat(true); if ($('pinM').classList.contains('open')) pinRender();
-  if (spread) { var ev = { t: 'mpin', id: id, on: !!on, n: me.name }; if (me.role === 'host') cast(ev); else sendEv(ev); if (on) $('mh').textContent = '📌 Fissato: lo trovi in Messaggi → Fissati.'; }
+  if (spread) { var ev = { t: 'mpin', id: id, on: !!on, n: me.name }; if (me.role === 'host') cast(ev); else sendEv(ev); if (on) $('mh').textContent = '📌 Fissato: lo trovi in Messaggi → Pinned.'; }
   return true;
 }
 function pinRender() {

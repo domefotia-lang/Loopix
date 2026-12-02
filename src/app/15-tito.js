@@ -210,7 +210,7 @@ function titoHelpData(p) {
       tips: [nv ? '🗳️ ' + nv + ' ' + LXT(nv === 1 ? 'piano aspetta il tuo voto.' : 'piani aspettano il tuo voto.') : LXT('Quando votate tutti e due sì, il piano «si fa».'), LXT('Scegli la data e aggiungilo al calendario: ve lo ricordo io il giorno prima.'), LXT('Il giorno dopo vi chiedo «Com\'è andata?»: nasce la card del ricordo.')],
       act: [['+ ' + LXT('Crea un piano'), function () { var b = $('inew'); if (b) { b.hidden = false; b.click(); } }]], dot: nv > 0 }; }
   if (p === 'chat') return { t: LXT('Messaggi'), w: LXT('Qui vi scrivete, solo voi e cifrato: nemmeno Reelta può leggerlo.'),
-    tips: [LXT('Tocca un messaggio per copiarlo, fissarlo 📌 o eliminarlo.'), LXT('Con 📷 mandi una foto.'), LXT('In alto, 📌 Fissati raccoglie le cose importanti (indirizzi, orari).')], act: [] };
+    tips: [LXT('Tocca un messaggio per copiarlo, fissarlo 📌 o eliminarlo.'), LXT('Con 📷 mandi una foto.'), LXT('In alto, 📌 Pinned raccoglie le cose importanti (indirizzi, orari).')], act: [] };
   return null;
 }
 function titoHelp(p) {
