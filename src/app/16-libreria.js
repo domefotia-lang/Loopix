@@ -39,7 +39,7 @@ function etiSet(rid, lab) {
 // il pulsante sull'intestazione del Reel: la sua etichetta, o la proposta con «?»
 function etiBtn(r) {
   var b = el('button', 'etib'); b.type = 'button';
-  var draw = function () { var l = etiOf(r), g = l ? null : etiGuess(r); b.className = 'etib' + (l ? ' on' : g ? ' sug' : ''); b.textContent = l ? l.e + ' ' + l.n : g ? g.e + ' ' + g.n + '?' : '🏷️ ' + LXT('Etichetta'); b.setAttribute('aria-label', l ? LXT('Etichetta') + ': ' + l.n : LXT('Aggiungi un’etichetta')); };
+  var draw = function () { var l = etiOf(r), g = l ? null : etiGuess(r); b.className = 'etib' + (l ? ' on' : g ? ' sug' : ''); b.textContent = ''; b.appendChild(el('span', 'ete', l ? l.e : g ? g.e : '🏷️')); b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', 'etn', l ? l.n : g ? g.n + '?' : LXT('Etichetta'))); /* emoji e nome separati: sui telefoni stretti resta solo l'emoji */ b.setAttribute('aria-label', l ? LXT('Etichetta') + ': ' + l.n : LXT('Aggiungi un’etichetta')); };
   b.onclick = function () { etiPick(r, draw); }; draw(); return b;
 }
 // scegliere (o creare) l'etichetta: la proposta in cima, poi le tue, poi «Nuova»

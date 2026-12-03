@@ -1513,3 +1513,41 @@ html,body{overflow-x:hidden}
 .ttip.tczon .ttb{background:#FFD43B!important;border:2.5px solid #16151A;box-shadow:3px 4px 0 #16151A;transform:rotate(-.8deg)}
 .ttip.tczon .ttb .ttm{color:#16151A!important;opacity:1;font-weight:800}
 .ttip.tczon .ttb .chip{background:#fff!important;color:#16151A!important;border:2px solid #16151A!important}
+/* 💎 passata «gioiello» (v309) */
+/* collegato: torna il pallino verde (lo stile a pillola lo aveva trasformato in una pillola bianca vuota) */
+header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!important;height:12px!important;min-width:0!important;max-width:12px!important;padding:0!important;border:2px solid #16151A!important;border-radius:50%!important;background:#22c55e!important;box-shadow:0 0 0 3px rgba(34,197,94,.25)!important;color:transparent!important}
+/* «Mettila sulla Home»: un adesivo crema, uguale in chiaro e scuro */
+#ios{background:#FFF4C2!important;color:#16151A!important}
+#ios b{color:#16151A!important}#ios small{color:#16151A!important;opacity:.7}
+#ios .x,#ios button:last-child{color:#16151A!important;background:rgba(22,21,26,.08)!important}
+/* i suggerimenti a comparsa sono bigliettini, non avvisi grigi */
+.tipb{background:#FFF8E6!important;color:#16151A!important;border:2.5px solid #16151A!important;box-shadow:4px 5px 0 #16151A!important;font-weight:600}
+.tipb::before{content:'';position:absolute;left:-2.5px;top:50%;width:12px;height:22px;margin-top:-11px;border-radius:0 12px 12px 0;background:var(--bg,#0E0E11);border:2.5px solid #16151A;border-left:0}
+.tipb button{color:#16151A!important}
+/* scheda profilo gialla in Impostazioni: il sottotitolo si legge */
+#goProf small{color:#16151A!important;opacity:.72}
+/* consiglio di Tito in Libreria: testo nero pieno */
+.libtito,.libtito p{color:#16151A!important;opacity:1!important}
+/* moduli di Cerca (regali, oggi, gusti, accordo): biglietti con titolo ad adesivo */
+.ogf{border:2.5px solid #16151A!important;box-shadow:4px 5px 0 #16151A;border-radius:18px!important}
+:root:not(.light) .ogf{border-color:#000!important;box-shadow:4px 5px 0 #000}
+.ogf>h3:first-child{display:inline-block;margin:0 0 8px!important;padding:4px 12px;border:2px solid #16151A;border-radius:10px;background:#FFD43B;color:#16151A!important;box-shadow:2px 2px 0 #16151A;transform:rotate(-1.2deg);font-size:17px!important}
+#inspL>.ogf:nth-of-type(2n)>h3:first-child{background:#7CF2B4;transform:rotate(1deg)}
+.ogf .ogl{opacity:.8}
+/* telefoni stretti: la riga sotto il Reel ci sta tutta (prima «Etichetta» e «Piano» si schiacciavano) */
+@media (max-width:374px){
+  #feed .bar{gap:3px}
+  #feed .bar .r-btn.ic{width:34px!important;min-width:34px!important;padding:0!important}
+  #feed .bar .plan{flex:none;white-space:nowrap;padding:0 12px!important;min-width:0}
+}
+@media (max-width:374px){
+  #feed .bar .r-btn.ic{width:32px!important;min-width:32px!important}
+  .item .bar .r-btn.plan{font-size:14.5px!important;padding:0 11px!important;gap:5px}
+  .item .bar .r-btn.plan::before{content:none!important}
+}
+@media (max-width:370px){.bar .etib.ebar{font-size:18px;width:42px;max-width:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}.bar .etib.ebar .etn{display:none}}
+/* primo avvio: la scheda «Come ti chiami?» è un biglietto, il nome si scrive in una pillola */
+#setup>.card{border:2.5px solid #16151A!important;box-shadow:5px 6px 0 #16151A!important;border-radius:22px!important}
+:root:not(.light) #setup>.card{border-color:#000!important;box-shadow:5px 6px 0 #000!important}
+#setup #sT{display:inline-block;padding:4px 12px;border:2px solid #16151A;border-radius:10px;background:#FFD43B;color:#16151A;box-shadow:2px 2px 0 #16151A;transform:rotate(-1.2deg)}
+#setup #nm{border:2.5px solid #16151A!important;border-radius:999px!important;padding-left:18px!important;font-weight:600}
