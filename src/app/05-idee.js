@@ -590,32 +590,44 @@ function seraOpen() {
   }, function () { S.textContent = ''; S.appendChild(el('p', 'refn', LXT('Non riesco a trovare posti adesso: riprova tra un attimo, o scegli la tua città in Impostazioni.'))); });
 }
 function gustiOthers() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gustiO') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-function gustiLine(g) { var L = []; if (g.w) L.push(g.w); if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); if (g.n) L.push(LXT('da evitare') + ': ' + g.n); return L.join('; '); }
+var GUSTI_T = [['pizza', '🍕', 'Pizza'], ['indiano', '🍛', 'Indiano'], ['sushi', '🍣', 'Sushi'], ['pub', '🍺', 'Pub'], ['cocktail', '🍸', 'Cocktail'], ['brunch', '🥞', 'Brunch'], ['parchi', '🌳', 'Parchi'], ['musei', '🎨', 'Musei'], ['teatro', '🎭', 'Teatro'], ['live', '🎶', 'Musica dal vivo'], ['mercatini', '🛍️', 'Mercatini'], ['sport', '⚽', 'Sport']];
+function gustiLine(g) { var L = [], tl = function (k) { var t = GUSTI_T.find(function (x) { return x[0] === k; }); return t ? t[2] : ''; }; if (g.L && g.L.length) L.push(LXT('ci piace') + ': ' + g.L.map(tl).filter(Boolean).join(', ')); if (g.N && g.N.length) L.push(LXT('no') + ': ' + g.N.map(tl).filter(Boolean).join(', ')); if (g.w) L.push(g.w); if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); if (g.n) L.push(LXT('da evitare') + ': ' + g.n); return L.join('; '); }
 // 🧠 i gusti di tutti e due: i miei + quelli che il partner ha condiviso (Tity li «segna»)
 function gustiPref() { var L = [], m = gustiLine(gustiGet()); if (m) L.push(m); var o = gustiOthers(); Object.keys(o).forEach(function (n) { if (n !== (me && me.name)) { var t = gustiLine(o[n] || {}); if (t) L.push(n + ': ' + t); } }); return clean(L.join(' | '), 220); }
-function gustiShare(g) { if (!me || !me.name || !circleSize || circleSize() < 2) return; var x = { w: clean(g.w || '', 140), b: g.b || '', d: g.d || '', k: g.k || '', z: g.z || '', n: g.n || '' }; try { sendEv({ t: 'gusti', g: x, n: me.name }); } catch (e) {} }
+function gustiShare(g) { if (!me || !me.name || !circleSize || circleSize() < 2) return; var x = { w: clean(g.w || '', 140), b: g.b || '', d: g.d || '', k: g.k || '', z: g.z || '', n: g.n || '', L: (g.L || []).slice(0, 12), N: (g.N || []).slice(0, 12) }; try { sendEv({ t: 'gusti', g: x, n: me.name }); } catch (e) {} }
 function gustiIn(d, who) {
   var n = who || clean(d.n, 30); if (!n || !d.g || typeof d.g !== 'object' || (me && n === me.name)) return null;
-  var g = { w: clean(d.g.w, 140), b: ['£', '££', '£££'].indexOf(d.g.b) >= 0 ? d.g.b : '', d: clean(d.g.d, 30), k: clean(d.g.k, 30), z: clean(d.g.z, 30), n: clean(d.g.n, 30), ts: Date.now() };
+  var ok = function (a) { return Array.isArray(a) ? a.filter(function (k) { return GUSTI_T.some(function (x) { return x[0] === k; }); }).slice(0, 12) : []; };
+  var g = { L: ok(d.g.L), N: ok(d.g.N), w: clean(d.g.w, 140), b: ['£', '££', '£££'].indexOf(d.g.b) >= 0 ? d.g.b : '', d: clean(d.g.d, 30), k: clean(d.g.k, 30), z: clean(d.g.z, 30), n: clean(d.g.n, 30), ts: Date.now() };
   var o = gustiOthers(); o[n] = g; try { localStorage.setItem(LSG + 'gustiO', JSON.stringify(o)); } catch (e) {}
   return { t: 'gusti', g: g, n: n };
 }
 function gustiForm() {
-  var g = gustiGet(), F = el('div', 'ogf gst'); F.appendChild(el('h3', null, '🧠 ' + LXT('Diteci cosa vi piace')));
-  if (typeof tityLine === 'function' && titoOn()) F.appendChild(tityLine(LXT('Scrivetelo come lo direste a un amico: lo segno io e Tito lo usa in ogni ricerca 📋')));
-  else F.appendChild(el('p', 'refn', LXT('Tito se lo ricorda e lo usa da solo: nelle ricerche, nel consiglio e in «Da sapere prima di andare».')));
-  F.appendChild(el('label', 'gsl', LXT('A parole, cosa vi piace e cosa no')));
-  var w = el('textarea'); w.id = 'gs_w'; w.maxLength = 140; w.rows = 3; w.placeholder = LXT('es. adoriamo i pub col camino e la cucina indiana, niente sushi, odiamo le code'); w.value = g.w || ''; F.appendChild(w);
-  var bw = el('div', 'xex'); ['£', '££', '£££'].forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(g.b === t)); b.onclick = function () { g.b = g.b === t ? '' : t; bw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === g.b)); }); }; bw.appendChild(b); });
-  F.appendChild(el('label', 'gsl', LXT('Budget di solito'))); F.appendChild(bw);
-  var mk = function (key, lab, ph) { F.appendChild(el('label', 'gsl', LXT(lab))); var i = el('input'); i.type = 'text'; i.maxLength = 30; i.id = 'gs_' + key; i.placeholder = LXT(ph); i.value = g[key] || ''; F.appendChild(i); return i; };
-  var d = mk('d', 'Cosa non mangiate o preferite', 'es. vegetariani, niente pesce'), k = mk('k', 'Bimbi (età)', 'es. 9 e 10 anni'), z = mk('z', 'Zona preferita', 'es. Soho, Clapham'), nv = mk('n', 'Da evitare', 'es. scale (passeggino), posti rumorosi');
+  var g = gustiGet(); g.L = g.L || []; g.N = g.N || [];
+  var F = el('div', 'ogf gst2'); F.appendChild(el('h3', null, '🧠 ' + LXT('Diteci cosa vi piace')));
+  if (typeof tityLine === 'function' && titoOn()) F.appendChild(tityLine(LXT('Toccate gli adesivi: una volta ❤️ vi piace, due volte 🚫 no. Io segno tutto 📋')));
+  else F.appendChild(el('p', 'refn', LXT('Toccate gli adesivi: una volta ❤️ vi piace, due volte 🚫 no.')));
+  // ❤️ / 🚫 adesivi
+  var T = el('div', 'gstk'); GUSTI_T.forEach(function (t) {
+    var b = el('button', 'gsk'); b.type = 'button'; b.dataset.k = t[0];
+    var paint = function () { var on = g.L.indexOf(t[0]) >= 0, no = g.N.indexOf(t[0]) >= 0; b.className = 'gsk' + (on ? ' on' : no ? ' no' : ''); b.setAttribute('aria-label', LXT(t[2]) + (on ? ' ❤️' : no ? ' 🚫' : '')); b.textContent = ''; b.appendChild(el('span', 'gse', t[1])); b.appendChild(el('b', null, LXT(t[2]))); if (on || no) b.appendChild(el('i', 'gsm', on ? '❤️' : '🚫')); };
+    b.onclick = function () { var on = g.L.indexOf(t[0]), no = g.N.indexOf(t[0]); if (on >= 0) { g.L.splice(on, 1); g.N.push(t[0]); } else if (no >= 0) g.N.splice(no, 1); else g.L.push(t[0]); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} paint(); };
+    paint(); T.appendChild(b); });
+  F.appendChild(T);
+  // 💷 budget, 🧒 bimbi: biglietti
+  var row = function (lab, opts, key, multi) { F.appendChild(el('div', 'gsl2', LXT(lab))); var w = el('div', 'gsr'); var cur = function () { return (g[key] || '').split(', ').filter(Boolean); };
+    opts.forEach(function (o) { var b = el('button', 'gsp', o); b.type = 'button'; var pt = function () { b.setAttribute('aria-pressed', String(multi ? cur().indexOf(o) >= 0 : g[key] === o)); }; b.onclick = function () { if (multi) { var c = cur(), x = c.indexOf(o); if (x >= 0) c.splice(x, 1); else c.push(o); g[key] = c.join(', '); } else g[key] = g[key] === o ? '' : o; w.querySelectorAll('.gsp').forEach(function (y) { y._pt(); }); }; b._pt = pt; pt(); w.appendChild(b); }); F.appendChild(w); };
+  row('Budget di solito', ['£', '££', '£££'], 'b', false);
+  row('Bimbi (età)', ['0–3', '4–6', '7–9', '10–12', '13+'], 'k', true);
+  // ✍️ il resto, a parole (facoltativo)
+  F.appendChild(el('div', 'gsl2', LXT('Altro da dire a Tito? (facoltativo)')));
+  var w = el('textarea'); w.id = 'gs_w'; w.maxLength = 140; w.rows = 2; w.placeholder = LXT('es. odiamo le code, zona Soho, niente scale per il passeggino'); w.value = [g.w, g.d, g.z, g.n].filter(Boolean).join('; '); F.appendChild(w);
   var multi = circleSize && circleSize() > 1, sh = null;
-  if (multi) { var lb = el('label', 'tog gsh'); sh = el('input'); sh.type = 'checkbox'; sh.id = 'gs_sh'; sh.checked = g.sh !== false; lb.appendChild(sh); lb.appendChild(el('span', null, LXT('Condividi con chi è nel cerchio (così Tito sceglie per tutti e due)'))); F.appendChild(lb); }
-  var o = gustiOthers(), on = Object.keys(o).filter(function (n) { return n !== (me && me.name) && gustiLine(o[n] || {}); });
-  if (on.length) { var ob = el('div', 'gso'); ob.appendChild(el('b', null, '📋 ' + LXT('Segnato da Tity:'))); on.forEach(function (n) { ob.appendChild(el('p', null, n + ': ' + gustiLine(o[n]))); }); F.appendChild(ob); }
+  if (multi) { sh = el('button', 'gssh'); sh.type = 'button'; sh.id = 'gs_sh'; var on = g.sh !== false; var pt = function () { sh.setAttribute('aria-pressed', String(on)); sh.textContent = (on ? '💞 ' : '🙈 ') + LXT(on ? 'Condiviso con il cerchio: Tito sceglie per tutti e due' : 'Solo per me'); }; sh.onclick = function () { on = !on; pt(); }; sh._on = function () { return on; }; pt(); F.appendChild(sh); }
+  var o = gustiOthers(), on2 = Object.keys(o).filter(function (n) { return n !== (me && me.name) && gustiLine(o[n] || {}); });
+  if (on2.length) { var ob = el('div', 'gso'); ob.appendChild(el('b', null, '📋 ' + LXT('Segnato da Tity:'))); on2.forEach(function (n) { ob.appendChild(el('p', null, n + ': ' + gustiLine(o[n]))); }); F.appendChild(ob); }
   var sv = el('button', 'btn wide', '✓ ' + LXT('Salva')); sv.type = 'button'; sv.id = 'gsSave';
-  sv.onclick = function () { g.w = clean(w.value, 140); g.d = clean(d.value, 30); g.k = clean(k.value, 30); g.z = clean(z.value, 30); g.n = clean(nv.value, 30); if (sh) g.sh = sh.checked; try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} if (!sh || sh.checked) gustiShare(g); track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Segnato! Tito lo userà nelle ricerche'); };
+  sv.onclick = function () { g.w = clean(w.value, 140); g.d = ''; g.z = ''; g.n = ''; if (sh) g.sh = sh._on(); try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} if (!sh || sh._on()) gustiShare(g); track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Segnato! Tito lo userà nelle ricerche'); };
   F.appendChild(sv); return F;
 }
 function cmpCard(m, k, vu) {
