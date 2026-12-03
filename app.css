@@ -1561,3 +1561,14 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .insc.novid .novh{margin:10px 0 4px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.65}
 .insc.novid .novl a,.insc.novid .novl .chip{font-size:12.5px!important;padding:5px 10px!important;min-height:0!important;box-shadow:1px 2px 0 #16151A!important;border-width:2px!important}
 .insc.novid .novh{text-transform:none;letter-spacing:0;font-size:12px}
+/* 👆 gesti sul video di Cerca (v311) */
+#ideaV .ivst>.ivgz{position:absolute!important;inset:64px 0 76px 0!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;z-index:3;background:transparent;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#ideaV .ivst button,#ideaV .ivst a{z-index:5}
+#ideaV .ivst>.ivfl{position:absolute!important;left:50%;top:50%;width:84px!important;height:84px!important;margin:-42px 0 0 -42px!important;max-width:none!important;z-index:6;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:ivfl .7s ease-out forwards}
+@keyframes ivfl{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:0}}
+/* sotto il video: tasti a biglietto, non pillole pallide */
+#ideaV .ivb .btn,#ideaV .ivb .btn-o{border:2px solid #000!important;box-shadow:3px 4px 0 #000!important}
+#ideaV .ivb .btn-o{background:#FFF4C2!important;color:#16151A!important}
+#ideaV .ivnav .btn-o{background:#FFF4C2!important;color:#16151A!important;border:2px solid #000!important;box-shadow:2px 3px 0 #000!important;font-weight:900}
+#ideaV .ivnav #ivC{font-weight:800;opacity:.8}
+#ideaV .ivst>.ivtip{white-space:normal!important;text-align:center;max-width:82%!important;line-height:1.3;border-radius:14px;z-index:6}

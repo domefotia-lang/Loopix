@@ -835,7 +835,7 @@ function ideaView(i) {
   $('ivSv').onclick = function () { var o = IV.list[IV.i]; if (!o || !o.it) return; var on = savToggle(o); $('ivSv').setAttribute('aria-pressed', String(on)); $('ivSv').textContent = ''; $('ivSv').appendChild(icoEl('mark')); $('mh').textContent = on ? LXT('🔖 Salvato · lo trovi in Cerca') : ''; track(on ? 'cerca-salva' : 'cerca-salva-togli'); };
   withIco($('ivGo'), 'heart', LXT('Fatelo insieme')); $('ivGo').onclick = function () { ideaWhat(IV.list[IV.i]); };
   V.classList.add('open'); track('idee-video-apri'); ideaViewAt(i || 0);
-  if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('div', 'ivtip', '👆 ' + LXT('Scorri per il video dopo')); $('ivS').appendChild(tp); setTimeout(function () { tp.classList.add('off'); }, 3500); } // una volta sola
+  if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('div', 'ivtip', '👆 ' + LXT('Scorri per il video dopo') + ' · ' + LXT('doppio tocco = salva')); $('ivS').appendChild(tp); setTimeout(function () { tp.classList.add('off'); }, 3500); } // una volta sola
 }
 function ideaViewAt(i) {
   var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); S.textContent = '';
@@ -849,7 +849,7 @@ function ideaViewAt(i) {
     igf.src = 'https://www.instagram.com/p/' + igid + '/embed/'; igf.title = LXT(it.t); igf.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; igf.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups'); igf.referrerPolicy = 'strict-origin-when-cross-origin';
     igw.appendChild(igf); S.appendChild(igw); track('idea-guarda-' + o.k);
     var tip = el('div', 'ivtip', '▶ ' + LXT('Tocca il video per farlo partire')); S.appendChild(tip); setTimeout(function () { tip.classList.add('off'); }, 3500);
-  } else if (u) { var m = mediaRaw({ u: u, n: LXT(it.t), id: 'iv' + IV.i }, true); S.appendChild(m); track('idea-guarda-' + o.k); }
+  } else if (u) { var m = mediaRaw({ u: u, n: LXT(it.t), id: 'iv' + IV.i }, true); S.appendChild(m); track('idea-guarda-' + o.k); ivGestures(S, m, o); }
   else { var ph = el('div', 'ivph'); ph.appendChild(el('span', null, it.e)); S.appendChild(ph); }
   $('ivN').textContent = '📍 ' + (cityGet() || '');
   $('ivT').textContent = LXT(it.t); $('ivD').textContent = typeof it.d === 'string' ? LXT(it.d) : LXT(it.d.f) + ' ' + it.d.c;
@@ -861,6 +861,20 @@ function ideaViewAt(i) {
   var sv = $('ivSv'); if (sv) { sv.textContent = ''; sv.appendChild(icoEl('mark')); sv.setAttribute('aria-pressed', String(savHas(o.k))); sv.setAttribute('aria-label', LXT('Salva per dopo')); }
   var srch = /^(yt|ft)-/.test(o.k) && it.l && !/youtube\.com/.test(it.l); bk.className = srch ? 'btn' : 'btn-o'; $('ivGo').classList.toggle('btn-o', srch); $('ivGo').classList.toggle('btn', !srch); bk.hidden = !it.l;
   $('ivC').textContent = (IV.i + 1) + ' / ' + n;
+}
+// 👆 gesti sul video (come nelle storie): scorri = video dopo/prima, un tocco = pausa/play, doppio tocco = 🔖 salva.
+// Il riquadro di YouTube «mangia» i tocchi, quindi ci mettiamo sopra uno strato trasparente e comandiamo il video noi.
+function ivGestures(S, m, o) {
+  var fr = m.querySelector ? m.querySelector('iframe') : null; if (!fr || !/youtube/.test(fr.src || '')) return;
+  var gz = el('div', 'ivgz'), tm = null, last = 0;
+  var flash = function (t) { var f = el('div', 'ivfl', t); S.appendChild(f); setTimeout(function () { f.remove(); }, 700); };
+  var cmd = function (fn) { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); } catch (e) {} };
+  gz.addEventListener('click', function () {
+    var now = Date.now();
+    if (now - last < 300) { clearTimeout(tm); last = 0; var sv = $('ivSv'); if (sv && sv.getAttribute('aria-pressed') !== 'true') sv.click(); flash('🔖'); track('idee-video-doppio'); return; }
+    last = now; clearTimeout(tm); tm = setTimeout(function () { fr.__pz = !fr.__pz; cmd(fr.__pz ? 'pauseVideo' : 'playVideo'); flash(fr.__pz ? '⏸' : '▶'); }, 300);
+  });
+  S.appendChild(gz);
 }
 function ideaViewClose() { var V = $('ideaV'); if (!V) return; V.classList.remove('open'); $('ivS').textContent = ''; try { storiesRender(); } catch (e) {} }
 // «Fatelo insieme»: proporlo alla propria persona (diventa un piano da decidere), scegliere già il giorno, o mandare il video nel cerchio
