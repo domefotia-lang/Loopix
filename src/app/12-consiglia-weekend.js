@@ -290,6 +290,7 @@ function renderIdeas() {
     var c = el('div', 'card idea' + (i.d ? ' done' : '')), stg = stage(i), mine = !!i.v[me.name], voters = Object.keys(i.v);
     if (!i.d && stg >= 1 && isMatch(i)) c.appendChild(el('div', 'match', '💞 Lo volete ' + all));
     c.appendChild(el('div', 'k', (window.LX_T ? LX_T(KINDS[i.k]) : KINDS[i.k]) + ', proposto da ' + i.n));
+    if (!i.d && stg < 1) { var sg = ideaSig(ideaWild(i.p, i.wd)); if (sg) c.appendChild(sg); }
     c.appendChild(el('h3', null, i.p));
     if (i.o) c.appendChild(el('p', null, i.o));
     if (i.w) { var wl = el('div', 'when'); if (titoOn()) { wl.classList.add('tyw'); wl.appendChild(titySvg('tymini')); wl.appendChild(document.createTextNode('✅ ' + LXT('Segnato:') + ' ' + fmtDay(i.w))); } else wl.textContent = '📅 ' + fmtDay(i.w); c.appendChild(wl); }

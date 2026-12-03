@@ -313,7 +313,6 @@ function xplBuild() {
   var tk3 = el('div', 'xtk3'); [['chiedi', '🔍', 'Chiedi', function () { var q = $('inspQ'); if (q) { q.focus(); try { q.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } }], ['guarda', '▶️', 'Guarda', function () { showPane('main'); }], ['scegli', '💘', 'Scegli', function () { showPane('ideas'); }]].forEach(function (o) {
     var b = el('button', 'xtk xtk-' + o[0]); b.type = 'button'; b.appendChild(el('span', 'xtke', o[1])); b.appendChild(el('b', null, LXT(o[2]))); b.onclick = function () { track('slogan-' + o[0]); o[3](); }; tk3.appendChild(b); });
   hero.appendChild(tk3); C.appendChild(hero);
-  try { if (titoOn()) hero.appendChild(titoHelpBtn('xpl')); } catch (e) {}
   var tp = el('div', 'fview'); tp.id = 'inspT';
   var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 60; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
   var qb = el('button', 'btn', ''); qb.type = 'button'; qb.setAttribute('aria-label', LXT('Cerca')); qb.appendChild(icoEl('search'));
@@ -500,7 +499,7 @@ function tkLoad(cb) {
   if (navigator.webdriver && !window.LX_TK) return;
   var city = cityGet() || '', q = LXT(TK_Q[new Date().getDay() % TK_Q.length]) + (city ? ' ' + city : '');
   mbCall({ a: 'cerca', q: q, ans: '-', pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
-    if (!x || !x.items || !x.items.length) return; var it = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })).slice(0, 3);
+    if (!x || !x.items || !x.items.length) return; var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); all.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
     var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
   }).catch(function () {});
 }
@@ -518,7 +517,7 @@ function dayTicket() {
       var c = el('div', 'tkdc'), th = el('button', 'tkth'); th.type = 'button'; th.setAttribute('aria-label', LXT('Guarda') + ': ' + v.t);
       var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
       th.onclick = function () { IV.list = LV; ideaView(vi); track('biglietto-guarda'); }; c.appendChild(th);
-      var name = v.pl && v.pl.n ? v.pl.n : v.t; c.appendChild(el('div', 'tkdt', name));
+      var name = v.pl && v.pl.n ? v.pl.n : v.t; c.appendChild(el('div', 'tkdt', name)); var sg = ideaSig(ideaWild(v.t, v.wd)); if (sg) c.appendChild(sg);
       if (oth.length && !mine) c.appendChild(el('div', 'tkdo', '💞 ' + oth.join(', ') + ' ' + LXT('ha detto sì!')));
       var B = el('div', 'tkdb');
       if (mine) { var ok = el('button', 'tkok', isMatch(ex) ? '💞 ' + LXT('Fatta! Apri') : '✓ ' + LXT('Nei Piani')); ok.type = 'button'; ok.onclick = function () { showPane('ideas'); }; B.appendChild(ok); }

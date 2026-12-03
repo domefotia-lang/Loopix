@@ -42,11 +42,13 @@ var TITO_ACC = {
 function titoBar() {
   var q = $('inspQ'); if (!q) return; var bar = q.parentNode, ico = bar && bar.firstChild; if (!ico) return;
   var on = titoOn(), isT = ico.classList && ico.classList.contains('tito');
-  if (on && !isT) { var tf = titoSvg('tbar'); tf.removeAttribute('aria-hidden'); tf.setAttribute('role', 'button'); tf.setAttribute('aria-label', LXT('Tito: a cosa serve questa pagina')); titoPokeOn(tf, 'xpl'); bar.replaceChild(tf, ico); } else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
+  if (on && !isT) { var tf = titoSvg('tbar'); tf.removeAttribute('aria-hidden'); tf.setAttribute('role', 'button'); tf.setAttribute('aria-label', LXT('Tito: a cosa serve questa pagina')); tf.title = LXT('Aiuto'); if (!get('tbUsed', 0)) tf.classList.add('tbnudge'); tf.onclick = function (e) { e.stopPropagation(); titoAnim(tf, 'tpoke'); track('tito-barra-aiuto'); if (!get('tbUsed', 0)) { put('tbUsed', 1); tf.classList.remove('tbnudge'); } titoHelp('xpl'); }; bar.replaceChild(tf, ico); } else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
   q.placeholder = on ? LXT('Chiedi a Tito: posti, regali, piani…') : LXT('Cosa cerchi?');
 }
 // 🎟️ Tito è un personaggio, non un tasto: un tocco = saltello e una frase corta; tanti tocchi = solletico; tieni premuto = l'aiuto completo
 var TITO_HI = ['Ehi! Che si fa stasera?', 'Sono qui! Hai fame o voglia di uscire?', 'Dimmi tutto: posti, regali, piani…', 'Ciao! Cerchiamo qualcosa insieme?', 'Oggi come va? Ti trovo un’idea?'];
+var TITY_HI = ['Ho già guardato il meteo: a voi la scelta 📋', 'Stasera? Ho una lista pronta.', 'Io segno tutto: ditemi solo sì o no ✏️', 'Tito propone, io organizzo 😌'];
+var TITY_LOL = ['Ehm… sto scrivendo! ✏️', 'Mi fai sbagliare la riga! 😅', 'Va bene, una pausa 😄'];
 var TITO_LOL = ['Ahah! Soffro il solletico! 😂', 'Basta, basta! 🤣', 'Hihi… ok, ok, mi arrendo! 😆'];
 function titoAnim(f, c) { if (!f) return; var C = c.split(' '); f.classList.remove('tpoke', 'tlol', 'tspin', 'thatoff'); void f.offsetWidth; C.forEach(function (k) { f.classList.add(k); }); setTimeout(function () { C.forEach(function (k) { f.classList.remove(k); }); }, c.indexOf('thatoff') >= 0 ? 2700 : c.indexOf('tlol') >= 0 ? 1300 : 900); try { if (navigator.vibrate) navigator.vibrate(c.indexOf('tlol') >= 0 ? [12, 40, 12] : 10); } catch (e) {} }
 function titoBurst(f) { // 🎉 coriandoli dal biglietto di Tito
@@ -63,14 +65,14 @@ function titoPokeOn(f, p) {
   f.onclick = function () {
     if (held) { held = false; return; }
     var now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; pk = now - t0 < 4000 ? pk + 1 : 1; t0 = now;
-    var egg = TITO_EGG[pk];
+    var ty = f.classList.contains('tity'), egg = ty ? null : TITO_EGG[pk];
     if (egg) { titoAnim(f, egg[0]); if (egg[2]) titoBurst(f); track('tito-easter-' + pk); say(LXT(egg[1]), null, 3200); if (pk >= 16) pk = 0; return; }
-    if (n >= 3) { titoAnim(f, 'tlol'); track('tito-solletico'); say(LXT(TITO_LOL[Math.floor(Math.random() * TITO_LOL.length)]), null, 2200); return; }
+    if (n >= 3) { titoAnim(f, 'tlol'); track('tito-solletico'); var LL = ty ? TITY_LOL : TITO_LOL; say(LXT(LL[Math.floor(Math.random() * LL.length)]), null, 2200); return; }
     titoAnim(f, 'tpoke'); track('tito-tocco');
     if (n > 1) return; // il secondo tocco veloce aspetta il terzo (solletico)
     setTimeout(function () {
       if (n !== 1 || Date.now() - t0 < 350) return;
-      say(LXT(TITO_HI[Math.floor(Math.random() * TITO_HI.length)]), [
+      var HH = ty ? TITY_HI : TITO_HI; say(LXT(HH[Math.floor(Math.random() * HH.length)]), [
         { t: '🗓️ ' + LXT('Cosa c’è oggi'), f: function () { titoHide(); showPane('xpl'); inspLoad('§oggi'); } },
         { t: '✍️ ' + LXT('Chiedimi qualcosa'), f: function () { titoHide(); showPane('xpl'); var q = $('inspQ'); if (q) q.focus(); } },
         { t: '❔ ' + LXT('Aiuto'), f: function () { titoHide(); titoHelp(p); } }
@@ -162,7 +164,7 @@ function titoTips() {
   T.push(P.pioggia); if (T.length < 3) T.push(P.casa);
   T = T.slice(0, 3);
   var W = el('div', 'ttip'); W.id = 'titoTip'; if (!titoOn()) W.hidden = true;
-  var tfl = titoSvg('tflo'); tfl.setAttribute('role', 'button'); tfl.setAttribute('aria-label', LXT('Tito')); titoPokeOn(tfl, 'xpl'); W.appendChild(tfl);
+  var tfl = titySvg('tito tflo'); tfl.setAttribute('role', 'button'); tfl.setAttribute('aria-label', 'Tity'); if (TITO_WX) titoWxAcc(tfl); titoPokeOn(tfl, 'xpl'); W.appendChild(tfl);
   var bub = el('div', 'ttb'), msg = el('p', 'ttm'), pr = el('div', 'ttp'); bub.appendChild(msg); bub.appendChild(pr); W.appendChild(bub);
   var i = 0, shown = 0, show = function () {
     var t = T[i % T.length]; msg.textContent = t[0]; pr.textContent = ''; W.dataset.i = String(i % T.length);
@@ -199,7 +201,7 @@ function titoHelpData(p) {
   var mine = function () { return (typeof ideas !== 'undefined' ? ideas : []).filter(function (i) { return !i.done && !(i.v || {})[me.name] && Object.keys(i.v || {}).length; }).length; };
   if (p === 'xpl') return { t: LXT('Cerca'), w: LXT('Qui chiedi cosa comprare, dove mangiare o cosa fare: ti mostro video veri e un confronto onesto.'),
     tips: [LXT('Scrivi come lo diresti a un amico: «regalo per un bimbo di 10 anni», «cena romantica a Soho».'), LXT('I biglietti in alto cambiano ogni giorno: toccane uno per partire.'), LXT('Dopo i risultati puoi affinare («più economico») o fare «📅 Facciamolo».')],
-    act: [['💞 ' + LXT('Mettetevi d’accordo'), function () { inspLoad('§accordo'); }], ['🧠 ' + LXT('Cosa conta per voi'), function () { inspLoad('§gusti'); }]] };
+    act: [['💞 ' + LXT('Mettetevi d’accordo'), function () { inspLoad('§accordo'); }], ['❤️ ' + LXT('Cosa conta per voi'), function () { inspLoad('§gusti'); }]] };
   if (p === 'main') { var n0 = (typeof feed !== 'undefined' ? feed : []).length, td = 0; try { td = libTodo(feed).length; } catch (e) {}
     return { t: LXT('Insieme'), w: LXT('Qui arrivano i Reel che vi mandate. Da ognuno puoi fare un piano, e li tieni in ordine negli scaffali.'),
       tips: [LXT('Copia il link di un Reel da Instagram, TikTok o YouTube e tocca 📋 Incolla.'), LXT('Tocca 🏷️ sotto un Reel per metterlo su uno scaffale; li ritrovi in 📚 Libreria.'), LXT('Tocca ✨ Piano per trasformare il Reel in un\'uscita.')],
@@ -228,7 +230,7 @@ function titoHelp(p) {
 // mette il pulsante nelle 4 pagine (titolo di Piani e Messaggi, cima di Cerca, barra della Libreria) e accende il pallino se c'è qualcosa da fare
 function titoHelpMount() {
   if (!titoOn()) { document.querySelectorAll('.thelp').forEach(function (b) { b.hidden = true; }); return; }
-  [['ideas', '#ideas .head'], ['chat', '#chat .head'], ['xpl', '.xhero']].forEach(function (x) { var h = document.querySelector(x[1]); if (!h) return; var b = h.querySelector('.thelp'); if (!b) { b = titoHelpBtn(x[0]); if (x[0] === 'xpl') h.appendChild(b); else h.insertBefore(b, h.querySelector('h2').nextSibling); } b.hidden = false; });
+  [['ideas', '#ideas .head'], ['chat', '#chat .head']].forEach(function (x) { var h = document.querySelector(x[1]); if (!h) return; var b = h.querySelector('.thelp'); if (!b) { b = titoHelpBtn(x[0]); if (x[0] === 'xpl') h.appendChild(b); else h.insertBefore(b, h.querySelector('h2').nextSibling); } b.hidden = false; });
   document.querySelectorAll('.thelp').forEach(function (b) { var d = titoHelpData(b.dataset.tp); b.classList.toggle('dot', !!(d && d.dot)); });
   var cp = curPane(); setTimeout(function () { if (curPane() === cp) titoFirstHint(cp); }, 1200);
 }
@@ -353,7 +355,7 @@ function saperBox(o, auto) {
       if (x.good) out.appendChild(el('p', 'sapg', '👍 ' + x.good));
       if (x.src && x.src.length) { var sr = el('div', 'saps'); sr.appendChild(el('small', null, LXT('Fonti:') + ' ')); x.src.forEach(function (z) { var a = el('a', null, z.t || LXT('recensione')); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; sr.appendChild(a); }); out.appendChild(sr); }
       out.appendChild(el('small', 'sapn', LXT('Riassunto di Tito da recensioni e commenti: può sbagliare, controlla sempre prima di prenotare.')));
-      if (typeof gustiPref === 'function' && !gustiPref()) { var gl = el('button', 'lnk xbridge', '🧠 ' + LXT('Di’ a Tito cosa conta per voi (bimbi, dieta, scale…)') + ' →'); gl.type = 'button'; gl.onclick = function () { var M0 = $('sapM'); if (M0) M0.remove(); showPane('xpl'); inspLoad('§gusti'); }; out.appendChild(gl); }
+      if (typeof gustiPref === 'function' && !gustiPref()) { var gl = el('button', 'lnk xbridge', '❤️ ' + LXT('Di’ a Tito cosa conta per voi (bimbi, dieta, scale…)') + ' →'); gl.type = 'button'; gl.onclick = function () { var M0 = $('sapM'); if (M0) M0.remove(); showPane('xpl'); inspLoad('§gusti'); }; out.appendChild(gl); }
       if (!x.web) out.appendChild(plusTeaser('sapere-yt', LXT('Anche le recensioni dal web, con')));
     }).catch(function (e) { out.textContent = ''; b.disabled = false; b.hidden = false; out.appendChild(titoLine(navigator.onLine === false ? LXT('Sei offline: riprova con la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho letto abbastanza recensioni: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'))); });
   };
@@ -412,3 +414,13 @@ function spesaOpen(o) {
 var TITY_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(6 50 50)"><circle cx="50" cy="8" r="9" fill="#5A3A2E" stroke="#16151A" stroke-width="3.5"/><path d="M42 6 Q50 0 58 6" stroke="#FFD23F" stroke-width="3" fill="none"/><path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" transform="translate(5 5)" fill="#16151A"/><path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" fill="#7CF2B4" stroke="#16151A" stroke-width="4"/><line x1="28" y1="22" x2="28" y2="78" stroke="#16151A" stroke-width="3" stroke-dasharray="5 5"/><path d="M36 17 Q48 30 60 17 Q70 26 82 18" fill="#5A3A2E" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><g class="tyeye"><ellipse cx="50" cy="45" rx="4.5" ry="6" fill="#16151A"/><ellipse cx="70" cy="45" rx="4.5" ry="6" fill="#16151A"/><circle cx="51.5" cy="43" r="1.7" fill="#fff"/><circle cx="71.5" cy="43" r="1.7" fill="#fff"/></g><path d="M44 38 l-3 -3 M64 38 l-3 -3" stroke="#16151A" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="46" r="9" fill="none" stroke="#16151A" stroke-width="3"/><circle cx="70" cy="46" r="9" fill="none" stroke="#16151A" stroke-width="3"/><path d="M59 46 L61 46" stroke="#16151A" stroke-width="3"/><circle cx="42" cy="60" r="4.5" fill="#FF7A8A" opacity=".8"/><circle cx="78" cy="60" r="4.5" fill="#FF7A8A" opacity=".8"/><path d="M54 62 q6 5 12 0" fill="none" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/><g class="typen" transform="rotate(-35 92 26)"><rect x="80" y="22" width="26" height="7" rx="1.5" fill="#FFD23F" stroke="#16151A" stroke-width="2.5"/><path d="M106 22 L114 25.5 L106 29Z" fill="#F4D3B0" stroke="#16151A" stroke-width="2.5" stroke-linejoin="round"/><rect x="76" y="22" width="5" height="7" fill="#FF9BC4" stroke="#16151A" stroke-width="2.5"/></g></g></svg>';
 function titySvg(cls) { var s = el('span', 'tity' + (cls ? ' ' + cls : '')); s.innerHTML = TITY_SVG; return s; }
 function tityLine(txt, cls) { var d = el('div', 'tyline' + (cls ? ' ' + cls : '')); d.appendChild(titySvg()); var b = el('p', null, txt); d.appendChild(b); return d; }
+
+// 🎟️ chi firma un'idea: Tito quelle stravaganti, Tity quelle serie e sicure
+var WILD_RE = /escape|karaok|bungee|zip ?line|zipwire|axe|asce|paracad|parachut|skydiv|immers|al buio|in the dark|dark dining|segret|secret|hidden|nascost|insolit|unusual|weird|strano|crazy|pazz|bizzar|quirky|silent disco|drag (show|brunch)|circus|circo|go ?kart|laser|paintball|trampolin|realtà virtuale|virtual reality|\bvr\b|ghost|fantasm|mystery|sorpresa|surprise|speakeasy|cat caf|gatti|jungle|giungla|igloo|ice bar|mongolfier|hot air|treetop|kayak|surf|rage room|stanza della rabbia|murder|delitto|haunted|infestat|sorprend|raro|rare|stravagan|extravagan/i;
+function ideaWild(t, flag) { return !!flag || WILD_RE.test(String(t || '')); }
+function ideaSig(wild) {
+  if (!titoOn()) return null; var d = el('div', 'isig ' + (wild ? 'isw' : 'iss'));
+  d.appendChild(wild ? titoSvg('tmini') : titySvg('tymini'));
+  d.appendChild(el('span', null, wild ? LXT('Tito: «Questa è pazza… quindi è perfetta» 🤪') : LXT('Tity: «Va sul sicuro, ho controllato» 📋')));
+  return d;
+}
