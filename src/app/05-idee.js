@@ -773,7 +773,7 @@ function packLoad(keep) {
     if (!L.isConnected || !ft.isConnected) return;
     cards.forEach(function (o) {
       if (o.vid || o.it.v || o.nov) return; o.nov = true; o.card.classList.add('novid'); o.th.remove();
-      var w = elsewhere(o.it.q || (o.it.t + ' ' + (o.sec ? 'London' : c))); w.classList.add('novl'); var yt = w.querySelector('a'); if (yt && /YouTube/.test(yt.textContent)) yt.remove();
+      var w = elsewhere(o.it.q || (o.it.t + ' ' + (o.sec ? 'London' : c))); w.classList.add('novl'); var yt = w.querySelector('a'); if (yt && /YouTube/.test(yt.textContent)) yt.remove(); w.querySelectorAll('a').forEach(function (a) { a.textContent = a.textContent.replace(LXT('Guarda su') + ' ', ''); }); /* il titolo dice già «Video su questo posto» */
       o.card.appendChild(el('div', 'novh', LXT('Video su questo posto:'))); o.card.appendChild(w);
     });
     [0, 1].forEach(function (sx) { var at = sx ? ft : hL; if (!at) return; cards.filter(function (o) { return o.sec === sx && o.nov; }).forEach(function (o) { L.insertBefore(o.card, at); }); });
