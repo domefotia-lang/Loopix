@@ -93,11 +93,16 @@ window.__qback=/[?&]q=back\b/.test(location.search);window.__qrit=/[?&]q=rit\b/.
   if (!hasData) { location.replace(NEW_HOME + location.search + location.hash); return; }
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), home = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   function ask() {
-    if (sessionStorage.getItem('reelta-mig-later')) return;
+    // «Più tardi» vale 3 giorni (su Android ogni riapertura è una sessione nuova: prima tornava sempre)
+    var lt = +localStorage.getItem('reelta-mig-later') || 0; if (sessionStorage.getItem('reelta-mig-later') || Date.now() - lt < 3 * 864e5) return;
+    // già traslocato: un promemoria gentile al giorno, non la finestra del trasloco
+    if (localStorage.getItem('reelta-mig-link')) { if (Date.now() - lt < 864e5) return; localStorage.setItem('reelta-mig-later', String(Date.now() - 2 * 864e5));
+      card('<h2 style="margin:0 0 8px">✅ ' + T('Hai già traslocato') + '</h2><p style="margin:0 0 4px">' + T('Ora Reelta vive nella nuova icona. Quando lì vedi i tuoi cerchi, questa la puoi eliminare.') + '</p><button id="migOpen" style="' + BTN + '">🏡 ' + T('Apri la nuova Reelta') + '</button><button id="migOk" style="' + BTN2 + '">' + T('Ok') + '</button>');
+      document.getElementById('migOk').onclick = function () { var m = document.getElementById('migC'); if (m) m.remove(); }; document.getElementById('migOpen').onclick = function () { location.href = NEW_HOME; }; return; }
     card('<h2 style="margin:0 0 8px">🏡 ' + T('Reelta ha una nuova casa') + '</h2><p style="margin:0 0 4px">' + T('Nuovo indirizzo, più semplice e senza nomi personali. Porto tutto io: cerchi, Reel, piani e messaggi. Ci vogliono 10 secondi.') + '</p><p style="margin:0;opacity:.75;font-size:13px">' + T('Le foto e i video fissati 📌 restano qui: salvali nel telefono se ti servono.') + '</p>' + '<p style="margin:8px 0 0;font-size:13.5px;font-weight:700;color:#f0b48a">⚠️ ' + T('Non cancellare questa icona finché non vedi i tuoi cerchi nella nuova.') + '</p>' +
       '<button id="migGo" style="' + BTN + '">📦 ' + T('Trasloca adesso') + '</button><button id="migL" style="' + BTN2 + '">' + T('Più tardi') + '</button><p id="migH" style="margin:10px 0 0;font-size:13px;opacity:.85"></p>');
     var c = document.getElementById('migC'); if (!c) return setTimeout(ask, 300);
-    document.getElementById('migL').onclick = function () { sessionStorage.setItem('reelta-mig-later', '1'); c.remove(); };
+    document.getElementById('migL').onclick = function () { sessionStorage.setItem('reelta-mig-later', '1'); try { localStorage.setItem('reelta-mig-later', String(Date.now())); } catch (e) {} c.remove(); };
     document.getElementById('migGo').onclick = function () {
       var b = this; b.disabled = true; b.textContent = '📦 ' + T('Impacchetto…');
       var pr = pack(); copyP(pr);
