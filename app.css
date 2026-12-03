@@ -1390,3 +1390,19 @@ html,body{overflow-x:hidden}
 :root:not(.light) .gst2 textarea{background:#24222C;color:#fff;border-color:#000}
 :root:not(.light) .gsp:not([aria-pressed="true"]){background:#24222C;color:#fff;border-color:#000}
 :root:not(.light) .gsk.no{background:#3A3746;color:#B7B4C6}
+/* ☰ menu a adesivi */
+.dwg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px 6px}
+.dwt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:78px;padding:11px 11px 10px;border:2px solid #16151A;border-radius:16px;box-shadow:3px 4px 0 #16151A;font:inherit;color:#16151A;text-align:left;cursor:pointer;background:#FFF4D6}
+.dwt:nth-child(4n+2){background:#A6C1FF}.dwt:nth-child(4n+3){background:#FF9BC4}.dwt:nth-child(4n){background:#B8F0D8}
+.dwt .dwe{font-size:24px;line-height:1}.dwt b{font-size:14px;font-weight:900;line-height:1.15}
+.dwt em{position:absolute;top:-8px;right:-6px;font-style:normal;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#fff;border:2px solid #16151A;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.dwt em.hot{background:#FF5A3C;color:#fff}
+.dwt:active{transform:translate(2px,3px);box-shadow:1px 1px 0 #16151A}
+.dwref,.dwplus{border:2px solid #16151A!important;box-shadow:3px 4px 0 #16151A!important;border-radius:16px!important;margin:10px 14px!important;width:calc(100% - 28px)!important;color:#16151A!important}
+.dwref{background:#FF9BC4!important}.dwref b,.dwref small{color:#16151A!important}
+.dwps h4{margin:16px 16px 8px}
+.dwpw{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px}
+.dwpl{border:2px solid #16151A;border-radius:999px;box-shadow:2px 3px 0 #16151A;background:#fff;color:#16151A;font:inherit;font-weight:800;font-size:13.5px;padding:7px 12px;cursor:pointer}
+:root:not(.light) .dwpl{background:#24222C;color:#fff;border-color:#000}
+:root:not(.light) .dwt{border-color:#000}
+#dwP .me{width:calc(100% - 28px)!important;margin:12px 14px!important;box-sizing:border-box}

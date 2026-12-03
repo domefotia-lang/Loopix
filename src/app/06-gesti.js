@@ -27,34 +27,24 @@ function dwOpen() {
   mb.onclick = function () { dwGo('prof'); }; P.appendChild(mb);
   var rf = el('button', 'dwref'); rf.type = 'button'; rf.appendChild(el('b', null, '💌 Consiglia Reelta')); rf.appendChild(el('small', null, 'Mandala a chi vuoi: arriva con il link giusto'));
   rf.onclick = function () { dwClose(); $('refGo').click(); }; if (feed.length >= 3) P.appendChild(rf); // consigliarla ha senso dopo averla usata un po'
-  var pp = el('button', 'it'); pp.type = 'button'; pp.appendChild(el('span', null, '👥')); pp.appendChild(document.createTextNode('Persone e inviti')); pp.onclick = function () { dwGo('circle'); }; var sp = el('div', 'sec'); sp.appendChild(pp); P.appendChild(sp);
-  function sec(t, rows) {
-    rows = rows.filter(function (r) { return r[5] !== 0; }); if (!rows.length) return; // le voci vuote non si mostrano
-    var s = el('div', 'sec'); s.appendChild(el('h4', null, t));
-    rows.forEach(function (r) { var b = el('button', 'it'); b.type = 'button'; b.appendChild(el('span', null, r[0])); b.appendChild(document.createTextNode(r[1])); if (r[3]) { var e = el('em', r[4] ? 'hot' : null, String(r[3])); b.appendChild(e); } b.onclick = r[2]; s.appendChild(b); });
-    P.appendChild(s);
-  }
-  if (srvOn()) { var isp = el('button', 'it'); isp.type = 'button'; isp.appendChild(el('span', null, '✨')); isp.appendChild(document.createTextNode('Idee per uscire e video più visti')); isp.onclick = function () { dwClose(); inspOpen(); }; var si = el('div', 'sec'); si.appendChild(isp); P.appendChild(si); }
-  if (typeof dropOk === 'function' && dropOk()) { var db2 = el('button', 'it'); db2.type = 'button'; db2.appendChild(el('span', null, '📲')); db2.appendChild(document.createTextNode('Condividi da Instagram → Reelta')); db2.onclick = function () { dwClose(); dropOpen(); }; var sd = el('div', 'sec'); sd.appendChild(db2); P.appendChild(sd); }
-  if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) { var ib2 = el('button', 'it'); ib2.type = 'button'; ib2.appendChild(el('span', null, '📲')); ib2.appendChild(document.createTextNode('Installa Reelta sulla Home')); ib2.onclick = function () { dwClose(); instGo(); }; var sx = el('div', 'sec'); sx.appendChild(ib2); P.appendChild(sx); }
+  // 🎟️ adesivi: le cose che si usano davvero, con il contatore quando c'è qualcosa
+  var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(el('span', 'dwe', e)); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
+  tile('👥', 'Persone e inviti', function () { dwGo('circle'); });
+  tile('🧠', 'Diteci cosa vi piace', function () { dwGo('xpl', null, function () { inspLoad('§gusti'); }); });
+  if (n.dec) tile('💘', 'Piani da decidere', function () { dwGo('ideas', null, decOpen); }, n.dec, 1);
+  if (n.keep) tile('🔖', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep);
+  if (n.pin) tile('📌', 'Pinned', function () { dwGo('chat', null, pinOpen); }, n.pin);
+  if (srvOn()) tile('✨', 'Idee per uscire', function () { dwClose(); inspOpen(); });
+  if (typeof dropOk === 'function' && dropOk()) tile('📲', 'Condividi da Instagram', function () { dwClose(); dropOpen(); });
+  if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) tile('🏠', 'Mettila sulla Home', function () { dwClose(); instGo(); });
+  P.appendChild(G);
   if (typeof wrapOn === 'function' && wrapOn() && feed.length >= 3) { var wb = el('button', 'dwplus dwwrap'); wb.type = 'button'; wb.appendChild(el('span', 'wre0', '🎁')); var wx = el('div'); wx.appendChild(el('b', null, LXT('Il vostro anno con Reelta'))); wx.appendChild(el('small', null, LXT('Tito ha fatto i conti: guardate!'))); wb.appendChild(wx); wb.onclick = function () { dwClose(); wrapOpen(); }; P.appendChild(wb); }
-  if (srvOn() && smartPlus()) { var tp = el('button', 'dwplus'); tp.type = 'button'; if (titoOn()) tp.appendChild(titoSvg('tmini')); var tpx = el('div'); tpx.appendChild(el('b', null, '✨ Tito Plus')); tpx.appendChild(el('small', null, LXT('In arrivo · scopri cosa farà'))); tp.appendChild(tpx); tp.onclick = function () { dwClose(); plusOpen('menu'); }; P.appendChild(tp); }
-  sec('I tuoi contenuti', [
-    ['🔖', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep, 0, n.keep ? 1 : 0],
-    ['📌', 'Messaggi fissati', function () { dwGo('chat', null, pinOpen); }, n.pin, 0, n.pin ? 1 : 0],
-    ['💘', 'Piani da decidere', function () { dwGo('ideas', null, n.dec ? decOpen : null); }, n.dec, 1, n.dec ? 1 : 0]
-  ]);
-  sec('Impostazioni', [
-    ['🔔', 'Notifiche', function () { dwGo('style', 'ntC'); }],
-    ['💾', 'Copia di sicurezza', function () { dwGo('style', 'bkC'); }],
-    ['🔒', 'Privacy e PIN', function () { dwGo('style', 'rsC'); }],
-    ['⚙️', 'Tutte le impostazioni', function () { dwGo('style'); }]
-  ]);
-  sec('Reelta', [
-    ['⭐', 'Reelta Plus · in arrivo', function () { dwClose(); plusAsk(); }],
-    ['❓', 'Come si usa', function () { dwClose(); $('help').click(); }],
-    ['🛠️', 'Segnala un problema', function () { dwClose(); $('bug').click(); }]
-  ]);
+  var plusShown = srvOn() && smartPlus();
+  if (plusShown) { var tp = el('button', 'dwplus'); tp.type = 'button'; if (titoOn()) tp.appendChild(titoSvg('tmini')); var tpx = el('div'); tpx.appendChild(el('b', null, '✨ Tito Plus')); tpx.appendChild(el('small', null, LXT('In arrivo · scopri cosa farà'))); tp.appendChild(tpx); tp.onclick = function () { dwClose(); plusOpen('menu'); }; P.appendChild(tp); }
+  // ⚙️ impostazioni e aiuto: pillole, niente lista lunga
+  var pills = function (t, rows) { var s = el('div', 'sec dwps'); s.appendChild(el('h4', null, LXT(t))); var w = el('div', 'dwpw'); rows.forEach(function (r) { var b = el('button', 'dwpl'); b.type = 'button'; b.textContent = r[0] + ' ' + LXT(r[1]); b.onclick = r[2]; w.appendChild(b); }); s.appendChild(w); P.appendChild(s); };
+  pills('Impostazioni', [['🔔', 'Notifiche', function () { dwGo('style', 'ntC'); }], ['💾', 'Copia di sicurezza', function () { dwGo('style', 'bkC'); }], ['🔒', 'Privacy e PIN', function () { dwGo('style', 'rsC'); }], ['⚙️', 'Tutte le impostazioni', function () { dwGo('style'); }]]);
+  pills('Reelta', [['❓', 'Come si usa', function () { dwClose(); $('help').click(); }], ['🛠️', 'Segnala un problema', function () { dwClose(); $('bug').click(); }]].concat(plusShown ? [] : [['⭐', 'Reelta Plus · in arrivo', function () { dwClose(); plusAsk(); }]]));
   P.appendChild(el('div', 'ft', 'Reelta ' + APP_VER + ' · privata e cifrata'));
   P.appendChild(el('div', 'ft', '© 2026 Reelta. Tutti i diritti riservati.'));
   var D = $('dw'); D.classList.add('open'); D.setAttribute('aria-hidden', 'false'); $('hdSet').setAttribute('aria-expanded', 'true');
