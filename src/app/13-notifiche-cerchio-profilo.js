@@ -23,7 +23,7 @@ function bellOpen() {
   // 🔔 niente lista infinita: le notifiche uguali e vicine nel tempo diventano una sola («Marianna ha mandato 5 Reel»)
   var L = []; L0.forEach(function (a) { var g = L[L.length - 1]; if (g && g.k === a.k && g.n === a.n && a.k !== 'match' && g.t0 - a.ts < 3 * 36e5) { g.c = (g.c || 1) + (a.c || 1); g.t0 = a.ts; if (g.id !== a.id) g.many = 1; if (a.ts > s0) g.nw = 1; } else L.push(Object.assign({}, a, { t0: a.ts, nw: a.ts > s0 ? 1 : 0 })); });
   L = L.slice(0, 30);
-  if (!L.length) box.appendChild(el('p', 'hint', LXT('Qui vedrai i nuovi Reel, i cuori, i commenti, i piani e chi entra nel cerchio.')));
+  if (!L.length) { var em = el('div', 'ntfE'); if (typeof titoOn === 'function' && titoOn()) em.appendChild(titoSvg('tmini')); em.appendChild(el('p', 'hint', LXT('Qui vedrai i nuovi Reel, i cuori, i commenti, i piani e chi entra nel cerchio.'))); box.appendChild(em); }
   L.forEach(function (a) {
     var row = el('button', 'ntf' + (a.nw ? ' new' : '')); row.type = 'button';
     var av = a.k === 'match' ? el('span', 'ntfE', '🎉') : avatar(a.n); row.appendChild(av);

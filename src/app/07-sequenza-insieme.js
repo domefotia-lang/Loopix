@@ -103,14 +103,15 @@ function immBuild(r) {
   });
   box.appendChild(rx);
   var ac = el('div', 'imac');
-  var pb = el('button', 'imp'); pb.type = 'button'; pb.appendChild(icoEl('spark')); pb.appendChild(el('span', null, LXT('Piano'))); pb.setAttribute('aria-label', LXT('Trasforma in piano')); pb.onclick = function () { immSet(false); openIdea(r.id); }; ac.appendChild(pb);
+  var pb = el('button', 'imp'); pb.type = 'button'; pb.appendChild(icoEl('spark')); pb.appendChild(el('span', null, LXT('Piano'))); pb.setAttribute('aria-label', LXT('Trasforma in piano')); pb.onclick = function () { immSet(false); openIdea(r.id); }; var pw = el('span', 'impw'); pw.appendChild(pb); ac.appendChild(pw);
   var mk = function (ico, lab, f) { var b = el('button', 'ima'); b.type = 'button'; b.appendChild(icoEl(ico)); b.setAttribute('aria-label', lab); b.onclick = f; ac.appendChild(b); };
   var nk = (r.k || []).length; mk('chat', nk ? LXT('Commenti') + ' ' + nk : LXT('Commenta'), function () { immCmt(r); });
   // «Elimina» resta nel menu ••• del Reel: nel video a schermo intero è troppo facile toccarlo per sbaglio
   mk('next', LXT('Prossimo'), function () { $('pn').click(); });
   box.appendChild(ac);
   var X = $('immX'), tc = X && X.querySelector('.imsap'); if (tc) tc.remove();
-  if (X && smartSapere(r)) { tc = el('button', 'imsap'); tc.type = 'button'; if (titoOn()) tc.appendChild(titoSvg('tmini')); tc.appendChild(el('span', null, LXT('Da sapere'))); tc.setAttribute('aria-label', LXT('Da sapere prima di andare')); tc.onclick = function () { saperOpen(saperFromReel(r)); }; X.appendChild(tc); }
+  // 🎟️ Tito «Da sapere» è un adesivo attaccato all'angolo del tasto Piano: niente scritta, un saltello per farsi notare
+  if (smartSapere(r)) { tc = el('button', 'imsap'); tc.type = 'button'; tc.appendChild(titoOn() ? titoSvg('tmini') : el('span', null, '⚠️')); tc.appendChild(el('i', 'imdot')); tc.setAttribute('aria-label', LXT('Da sapere prima di andare')); tc.title = LXT('Da sapere prima di andare'); tc.onclick = function (e) { e.stopPropagation(); saperOpen(saperFromReel(r)); }; pw.appendChild(tc); }
 }
 function immFloat(e) { var st = $('st'); if (!st) return; var f = el('span', 'fl', e); f.style.left = (18 + Math.random() * 55) + '%'; st.appendChild(f); setTimeout(function () { f.remove(); }, 2100); }
 function immSet(on) { $('pl').classList.toggle('imm', on); $('immR').hidden = !on; $('immX').hidden = !on; setTimeout(igFit, 30); setTimeout(igFit, 350); setTimeout(fbFit, 30); setTimeout(fbFit, 350); }

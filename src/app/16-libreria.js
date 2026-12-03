@@ -119,6 +119,7 @@ function libSort(vis) {
     if (withS.length) { var all = el('button', 'btn wide', '✓ ' + LXT('Accetta tutte le proposte') + ' (' + withS.length + ')'); all.type = 'button'; all.id = 'sortAll'; all.onclick = function () { withS.forEach(function (x) { etiSet(x[0].id, x[1]); }); track('libreria-tutte'); draw(); }; box.appendChild(all); }
     sug.slice(0, 40).forEach(function (x) {
       var r = x[0], g = x[1], row = el('div', 'srow'), t = (r.aiX && r.aiX.p) || r.c || r.s || ''; if (!t) { try { t = new URL(r.u).hostname.replace(/^www\./, ''); } catch (e) { t = 'Reel'; } }
+      var yv = typeof ytIdOf === 'function' ? ytIdOf(r.u) : ''; if (yv) { var im = el('img', 'srth'); im.alt = ''; im.loading = 'lazy'; im.src = 'https://i.ytimg.com/vi/' + yv + '/mqdefault.jpg'; im.onerror = function () { var f = el('span', 'srth srte', '🎞️'); if (im.parentNode) im.parentNode.replaceChild(f, im); }; row.appendChild(im); } else row.appendChild(el('span', 'srth srte', '🎞️'));
       row.appendChild(el('span', 'srt', clean(t, 60)));
       if (g) { var c = el('button', 'chip etisug', g.e + ' ' + g.n); c.type = 'button'; c.onclick = function () { etiSet(r.id, g); draw(); }; row.appendChild(c); }
       var o = el('button', 'chip', g ? LXT('Altro…') : '🏷️ ' + LXT('Scegli')); o.type = 'button'; o.onclick = function () { M.style.display = 'none'; etiPick(r, function () { M.style.display = ''; draw(); }); }; row.appendChild(o);
@@ -135,20 +136,22 @@ function libOpen(vis, go) {
   var close = function () { M.remove(); }; M.onclick = function (e) { if (e.target === M) close(); };
   var lh = el('h3', null, '📚 ' + LXT('La tua libreria') + ' '); try { lh.appendChild(soloVoi()); } catch (e) {} box.appendChild(lh);
   if (!get('libHint', 0) && typeof titoOn === 'function' && titoOn()) { put('libHint', 1); var th = el('div', 'libtito'); th.appendChild(titoSvg('tmini')); th.appendChild(el('p', null, LXT('Qui ci sono i vostri Reel in ordine. Tocca uno scaffale per aprirlo, cerca per parola, o tocca «Sistema» per metterli a posto in un attimo.'))); box.appendChild(th); } // la prima volta Tito spiega in una riga
-  var r = el('div', 'afr'), i = el('input'); i.type = 'search'; i.id = 'libQ'; i.maxLength = 40; i.placeholder = '🔎 ' + LXT('Cerca nei tuoi Reel'); i.value = libQ;
-  var sb = el('button', 'btn sm', LXT('Cerca')); sb.type = 'button'; var doS = function () { libQ = clean(i.value, 40); close(); go(libQ ? 's' : 'all'); track('libreria-cerca'); }; sb.onclick = doS; i.onkeydown = function (e) { if (e.key === 'Enter') doS(); };
+  // 🎟️ stile Reelta: ricerca a pillola, «Sistema» è un biglietto giallo con Tito, gli scaffali sono adesivi colorati in griglia
+  var r = el('div', 'libs2'), i = el('input'); i.type = 'search'; i.id = 'libQ'; i.maxLength = 40; i.placeholder = '🔎 ' + LXT('Cerca nei tuoi Reel'); i.value = libQ; i.setAttribute('aria-label', LXT('Cerca nei tuoi Reel'));
+  var sb = el('button', 'libsb', '→'); sb.type = 'button'; sb.setAttribute('aria-label', LXT('Cerca')); var doS = function () { libQ = clean(i.value, 40); close(); go(libQ ? 's' : 'all'); track('libreria-cerca'); }; sb.onclick = doS; i.onkeydown = function (e) { if (e.key === 'Enter') doS(); };
   r.appendChild(i); r.appendChild(sb); box.appendChild(r);
-  var td = libTodo(vis).length; if (td) { var so = el('button', 'btn-o wide', '🧹 ' + LXT('Sistema i tuoi Reel') + ' (' + td + ')'); so.type = 'button'; so.id = 'libSort'; so.onclick = function () { close(); libSort(vis); }; box.appendChild(so); }
-  var L = el('div', 'libl'), add = function (lab, n, v) { var b = el('button', 'libi'); b.type = 'button'; b.appendChild(el('span', null, lab)); b.appendChild(el('b', null, String(n))); b.onclick = function () { close(); go(v); }; L.appendChild(b); };
-  add('🎬 ' + LXT('Tutti i Reel'), vis.length, 'all');
-  var nk = vis.filter(function (x) { return keeps[x.id]; }).length; if (nk) add('🔖 ' + LXT('Tenuti'), nk, 'keep');
-  shelvesOf(vis).forEach(function (x) { add(x.e + ' ' + x.n, x.c, 'l:' + x.id); });
+  var td = libTodo(vis).length; if (td) { var so = el('button', 'libtk'); so.type = 'button'; so.id = 'libSort'; if (typeof titoOn === 'function' && titoOn()) so.appendChild(titoSvg('tmini')); else so.appendChild(el('span', 'libte', '🧹')); var st = el('span', 'libtt'); st.appendChild(el('b', null, LXT('Sistema i tuoi Reel'))); st.appendChild(el('small', null, td + ' ' + LXT('senza etichetta · ci penso io'))); so.appendChild(st); so.appendChild(el('span', 'libtn', '🧹')); so.onclick = function () { close(); libSort(vis); }; box.appendChild(so); }
+  var COL = ['#FFD43B', '#7CF2B4', '#8FB8FF', '#FF9AA8', '#C9A7FF', '#FFB36B'], k = 0;
+  var L = el('div', 'libg'), add = function (e, lab, n, v, id) { var b = el('button', 'libi libt'); b.type = 'button'; if (id) b.id = id; b.style.setProperty('--lc', COL[k % COL.length]); b.style.setProperty('--lr', ((k % 3) - 1) * 1.4 + 'deg'); k++; b.appendChild(el('span', 'libe', e)); b.appendChild(el('span', 'libn', lab)); b.appendChild(el('b', null, String(n))); b.onclick = typeof v === 'function' ? v : function () { close(); go(v); }; L.appendChild(b); return b; };
+  add('🎬', LXT('Tutti i Reel'), vis.length, 'all');
+  var nk = vis.filter(function (x) { return keeps[x.id]; }).length; if (nk) add('🔖', LXT('Tenuti'), nk, 'keep');
+  shelvesOf(vis).forEach(function (x) { add(x.e, x.n, x.c, 'l:' + x.id); });
   // ⭐ quello che hai salvato da Cerca (video e regali segreti): privato, resta su questo telefono e non va al cerchio
   var nS = 0, nG = 0; try { nS = savList().length; } catch (e) {} try { nG = rgList().length; } catch (e) {}
-  if (nS + nG) { var ds = el('button', 'libi'); ds.type = 'button'; ds.id = 'libDaCerca'; ds.appendChild(el('span', null, '⭐ ' + LXT('Da Cerca (solo tuoi)'))); ds.appendChild(el('b', null, String(nS + nG))); ds.onclick = function () { close(); showPane('xpl'); setTimeout(function () { var t = $(nS ? 'xSav' : 'rgS'); if (!t && nG) { inspLoad('§regali'); t = $('rgS'); } if (t && t.scrollIntoView) try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 250); track('libreria-dacerca'); }; L.appendChild(ds); }
+  if (nS + nG) add('⭐', LXT('Da Cerca (solo tuoi)'), nS + nG, function () { close(); showPane('xpl'); setTimeout(function () { var t = $(nS ? 'xSav' : 'rgS'); if (!t && nG) { inspLoad('§regali'); t = $('rgS'); } if (t && t.scrollIntoView) try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 250); track('libreria-dacerca'); }, 'libDaCerca');
   box.appendChild(L);
-  var bt = el('button', 'lnk xbridge', '🔍 ' + LXT('Devi decidere qualcosa? Chiedi a Tito') + ' →'); bt.type = 'button'; bt.onclick = function () { track('ponte-tito'); close(); showPane('xpl'); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 350); }; box.appendChild(bt);
-  box.appendChild(el('p', 'refn', LXT('I Reel sono del cerchio; etichette e «Da Cerca» restano solo su questo telefono. Per cambiare un’etichetta tocca «🏷️» sotto il Reel.')))
+  var bt = el('button', 'xbridge libask'); bt.type = 'button'; bt.appendChild(el('span', null, '🔍')); bt.appendChild(el('span', null, LXT('Devi decidere qualcosa? Chiedi a Tito') + ' →')); bt.onclick = function () { track('ponte-tito'); close(); showPane('xpl'); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 350); }; box.appendChild(bt);
+  box.appendChild(el('p', 'refn libnote', '🔒 ' + LXT('Etichette e «Da Cerca» restano solo su questo telefono. Per cambiare etichetta: 🏷️ sotto il Reel.')));
   document.body.appendChild(M); track('libreria-apri');
 }
 
