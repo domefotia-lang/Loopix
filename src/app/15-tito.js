@@ -72,6 +72,7 @@ function titoPokeOn(f, p) {
     if (n > 1) return; // il secondo tocco veloce aspetta il terzo (solletico)
     setTimeout(function () {
       if (n !== 1 || Date.now() - t0 < 350) return;
+      if (ty) { f._tn = (f._tn || 0) + 1; var Wp = f.parentNode; if (f._tn % 2 === 0 && Wp && Wp._crazy) { track('tity-tito-entra'); Wp._crazy(); return; } } // 🤪 tocchi Tity di nuovo? Tito le ruba la scena
       var HH = ty ? TITY_HI : TITO_HI; say(LXT(HH[Math.floor(Math.random() * HH.length)]), [
         { t: '🗓️ ' + LXT('Cosa c’è oggi'), f: function () { titoHide(); showPane('xpl'); inspLoad('§oggi'); } },
         { t: '✍️ ' + LXT('Chiedimi qualcosa'), f: function () { titoHide(); showPane('xpl'); var q = $('inspQ'); if (q) q.focus(); } },
@@ -172,6 +173,12 @@ function titoTips() {
     bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
   };
   show(); W._next = function () { i++; show(); };
+  // 🤪 Tito irrompe al posto di Tity con una proposta pazza, poi lei torna e lo rimette in riga
+  W._crazy = function () {
+    if (W._czOn) return; W._czOn = true; W.classList.add('tczon'); var tz = titoSvg('tflo tczin'); tfl.style.display = 'none'; W.insertBefore(tz, tfl);
+    var L = TITO_CZ_LINES; W._say(LXT(L[Math.floor(Math.random() * L.length)]), titoCrazyPick(2).map(function (o) { return { t: o[0], f: function () { titoCrazyGo(o); } }; }), 7000);
+    clearTimeout(W._czT); W._czT = setTimeout(function () { tz.remove(); tfl.style.display = ''; W._czOn = false; W.classList.remove('tczon'); titoAnim(tfl, 'tpoke'); if (W.isConnected) W._say(LXT('Tito! 🙄 Ok, torniamo seri.'), null, 2600); }, 7000);
+  };
   // ☔ il meteo vero di stasera: la prima frase diventa quella giusta (e niente «Piove?» se non piove)
   W._wx = function (w) {
     var e = titoWxTip(w); if (!e) return;
@@ -423,4 +430,17 @@ function ideaSig(wild) {
   d.appendChild(wild ? titoSvg('tmini') : titySvg('tymini'));
   d.appendChild(el('span', null, wild ? LXT('Tito: «Questa è pazza… quindi è perfetta» 🤪') : LXT('Tity: «Va sul sicuro, ho controllato» 📋')));
   return d;
+}
+
+// 🤪 le proposte stravaganti di Tito (quando ruba la scena a Tity, o ogni 2 ricerche)
+var TITO_CZ = [['🔐 Escape room', 'escape room'], ['🌑 Cena al buio', 'cena al buio'], ['🎤 Karaoke privato', 'karaoke privato'], ['🍸 Bar segreto', 'bar segreto speakeasy'], ['🪓 Lancio dell’ascia', 'lancio dell ascia bar'], ['🎭 Cena con delitto', 'cena con delitto'], ['🛶 Kayak in città', 'kayak in città'], ['🕹️ Bar con giochi arcade', 'bar con giochi arcade'], ['🎨 Pittura e vino', 'serata pittura e vino'], ['🪩 Silent disco', 'silent disco']];
+var TITO_CZ_LINES = ['Psst! Basta cose serie: e se stasera…? 🤪', 'Tity non guarda: provate questa! 🤫', 'Io dico: una follia! 🎉', 'Sorpresa! Un’idea che non vi aspettate 😜'];
+function titoCrazyPick(n) { var a = TITO_CZ.slice(), o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return o.map(function (x) { return [x[0].replace(/^(\S+) (.*)$/, function (_, e, t) { return e + ' ' + LXT(t); }), x[1]]; }); }
+function titoCrazyGo(o) { track('tito-pazza'); titoHide(); xplAuto = true; xplAns = '-'; showPane('xpl'); inspLoad(inspCity(o[1]), true); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+// ogni 2 ricerche, in fondo ai risultati, sbuca Tito con un'idea fuori dal comune
+function titoCrazySearch(L, q) {
+  if (!titoOn() || !L || !q || q.charAt(0) === '§' || ideaWild(q)) return; window.__tcN = (window.__tcN || 0) + 1; if (window.__tcN % 2) return;
+  var c = el('div', 'tcz'); c.appendChild(titoSvg('tmini tczin')); var b = el('div', 'tczb'); var Ls = TITO_CZ_LINES;
+  b.appendChild(el('p', null, LXT(Ls[Math.floor(Math.random() * Ls.length)]))); var r = el('div', 'tczr');
+  titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { titoCrazyGo(o); }; r.appendChild(k); }); b.appendChild(r); c.appendChild(b); L.appendChild(c);
 }
