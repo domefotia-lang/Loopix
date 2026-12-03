@@ -20,6 +20,10 @@ function dwGo(pane, card, f) {
   if (card) setTimeout(function () { var c = $(card); if (!c) return; accOpen(c, true); c.scrollIntoView({ block: 'start', behavior: 'smooth' }); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }, 80);
   if (f) setTimeout(f, 120);
 }
+// 🎟️ i personaggi negli adesivi del menu: Tito e Tity con il cuore (i vostri gusti), Tito con la mappa (idee per uscire)
+function dwDuo() { var s = el('span', 'dwe dwart dwduo'); if (typeof titoOn === 'function' && !titoOn()) { s.textContent = '❤️'; return s; } s.appendChild(titoSvg('dwa')); s.appendChild(titySvg('dwb')); s.appendChild(el('span', 'dwh', '❤️')); return s; }
+var DW_MAP = '<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M3 8 L20 3 L40 9 L57 4 V36 L40 41 L20 35 L3 40Z" fill="#FFF4D6" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M20 3 V35 M40 9 V41" stroke="#16151A" stroke-width="2"/><path d="M8 32 Q16 18 26 24 T48 14" fill="none" stroke="#FF5A3C" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M48 18 C45 14 44 12 44 10 A4 4 0 0 1 52 10 C52 12 51 14 48 18Z" fill="#FF5A3C" stroke="#16151A" stroke-width="2"/></svg>';
+function dwMap() { var s = el('span', 'dwe dwart dwmap'); if (typeof titoOn === 'function' && !titoOn()) { s.textContent = '🗺️'; return s; } s.appendChild(titoSvg('dwa')); var m = el('span', 'dwm'); m.innerHTML = DW_MAP; s.appendChild(m); return s; }
 function dwOpen() {
   if (!me || !me.name) return; // prima di entrare in un cerchio il menu non ha ancora niente da mostrare
   var P = $('dwP'); P.textContent = ''; var n = dwNews();
@@ -28,13 +32,13 @@ function dwOpen() {
   var rf = el('button', 'dwref'); rf.type = 'button'; rf.appendChild(el('b', null, '💌 Consiglia Reelta')); rf.appendChild(el('small', null, 'Mandala a chi vuoi: arriva con il link giusto'));
   rf.onclick = function () { dwClose(); $('refGo').click(); }; if (feed.length >= 3) P.appendChild(rf); // consigliarla ha senso dopo averla usata un po'
   // 🎟️ adesivi: le cose che si usano davvero, con il contatore quando c'è qualcosa
-  var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(el('span', 'dwe', e)); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
+  var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(typeof e === 'string' ? el('span', 'dwe', e) : e); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
   tile('👥', 'Persone e inviti', function () { dwGo('circle'); });
-  tile('🧠', 'Diteci cosa vi piace', function () { dwGo('xpl', null, function () { inspLoad('§gusti'); }); });
+  tile(dwDuo(), 'I vostri gusti', function () { dwGo('xpl', null, function () { inspLoad('§gusti'); }); });
   if (n.dec) tile('💘', 'Piani da decidere', function () { dwGo('ideas', null, decOpen); }, n.dec, 1);
   if (n.keep) tile('🔖', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep);
   if (n.pin) tile('📌', 'Pinned', function () { dwGo('chat', null, pinOpen); }, n.pin);
-  if (srvOn()) tile('✨', 'Idee per uscire', function () { dwClose(); inspOpen(); });
+  if (srvOn()) tile(dwMap(), 'Idee per uscire', function () { dwClose(); inspOpen(); });
   if (typeof dropOk === 'function' && dropOk()) tile('📲', 'Condividi da Instagram', function () { dwClose(); dropOpen(); });
   if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) tile('🏠', 'Mettila sulla Home', function () { dwClose(); instGo(); });
   P.appendChild(G);

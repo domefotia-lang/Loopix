@@ -1454,3 +1454,13 @@ html,body{overflow-x:hidden}
 #prof .emos button:nth-child(3n+2){background:#7CF2B4!important;transform:rotate(3deg)}#prof .emos button:nth-child(3n){background:#8FB8FF!important;transform:rotate(-3deg)}#prof .emos button:nth-child(4n+1){transform:rotate(-2deg)}
 #prof #prI{border:2px solid #111;border-radius:999px;padding-left:16px}
 #prof .prof #prA{transform:rotate(-4deg);display:inline-flex}
+/* 🎟️ personaggi negli adesivi del menu (v303) */
+#dw .dwart{position:relative;display:inline-flex;align-items:flex-end;width:58px;height:40px;font-size:0}
+#dw .dwart .tito,#dw .dwart .tity{width:34px;height:34px;display:block}
+#dw .dwduo .dwb{position:absolute;left:24px;bottom:0;transform:rotate(6deg)}
+#dw .dwduo .dwa{transform:rotate(-6deg)}
+#dw .dwduo .dwh{position:absolute;left:21px;top:-4px;font-size:14px;line-height:1;animation:dwhb 1.6s ease-in-out infinite}
+@keyframes dwhb{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+#dw .dwmap .dwm{position:absolute;left:24px;bottom:-2px;width:34px;height:26px;transform:rotate(8deg)}
+#dw .dwmap .dwm svg{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){#dw .dwduo .dwh{animation:none}}

@@ -329,7 +329,7 @@ function xplBuild() {
   var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
   // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
   var ex = el('div', 'xex xone'); ex.id = 'xOne';
-  var P = [['🗓️', 'Oggi', '§oggi'], ['🍕', 'Stasera cosa mangiamo?', '§stasera'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['🧠', 'Diteci cosa vi piace', '§gusti']];
+  var P = [['🗓️', 'Oggi', '§oggi'], ['🍕', 'Stasera cosa mangiamo?', '§stasera'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['❤️', 'I vostri gusti', '§gusti']];
   if (!giftXmas()) P.splice(1, 0, ['🎁', 'Un regalo', '']);
   P.forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; if (t[2] === '§accordo') b.id = 'xAcc'; if (t[2] === '§gusti') b.id = 'xGst'; if (t[2]) b.dataset.q = t[2];
     b.onclick = function () { track('cerca-esempio'); if (!t[2]) { go(LXT(t[1])); return; } ex.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
@@ -604,7 +604,7 @@ function gustiIn(d, who) {
 }
 function gustiForm() {
   var g = gustiGet(); g.L = g.L || []; g.N = g.N || [];
-  var F = el('div', 'ogf gst2'); F.appendChild(el('h3', null, '🧠 ' + LXT('Diteci cosa vi piace')));
+  var F = el('div', 'ogf gst2'); F.appendChild(el('h3', null, '❤️ ' + LXT('I vostri gusti')));
   if (typeof tityLine === 'function' && titoOn()) F.appendChild(tityLine(LXT('Toccate gli adesivi: una volta ❤️ vi piace, due volte 🚫 no. Io segno tutto 📋')));
   else F.appendChild(el('p', 'refn', LXT('Toccate gli adesivi: una volta ❤️ vi piace, due volte 🚫 no.')));
   // ❤️ / 🚫 adesivi
