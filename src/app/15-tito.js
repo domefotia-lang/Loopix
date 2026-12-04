@@ -135,9 +135,9 @@ function titoWx(cb) {
 }
 function titoWxTip(w) { // la frase di Tito per stasera, con due idee pronte
   if (!w) return null; var ek = w.ek || w.k, et = typeof w.et === 'number' ? w.et : w.t, deg = et + '° · ';
-  if (ek === 'rain' || ek === 'snow') return [(ek === 'snow' ? '❄️ ' : '☔ ') + deg + LXT(ek === 'snow' ? 'Stasera nevica: ho idee al calduccio.' : 'Stasera piove: ho idee al chiuso.'), [['☔ ' + LXT('Al chiuso'), LXT('cose da fare al chiuso quando piove'), 1], ['🍝 ' + LXT('Cena al caldo'), LXT('ristoranti accoglienti per cena'), 1]]];
-  if (et <= 4) return ['🧣 ' + deg + LXT('Stasera fa freddo: porta la sciarpa!'), [['🔥 ' + LXT('Locali col camino'), LXT('pub e locali accoglienti con camino'), 1], ['☕ ' + LXT('Cioccolata calda'), LXT('dove bere una cioccolata calda'), 1]]];
-  return ['🌙 ' + deg + LXT('Stasera niente pioggia: si esce!'), [['🍝 ' + LXT('Cena stasera'), LXT('ristorante per cena stasera'), 1], ['🍸 ' + LXT('Un drink'), LXT('cocktail bar consigliati'), 1]]];
+  if (ek === 'rain' || ek === 'snow') return [deg + LXT(ek === 'snow' ? 'Stasera nevica: ho idee al calduccio.' : 'Stasera piove: ho idee al chiuso.'), [['☔ ' + LXT('Al chiuso'), LXT('cose da fare al chiuso quando piove'), 1], ['🍝 ' + LXT('Cena al caldo'), LXT('ristoranti accoglienti per cena'), 1]]];
+  if (et <= 4) return [deg + LXT('Stasera fa freddo: porta la sciarpa!'), [['🔥 ' + LXT('Locali col camino'), LXT('pub e locali accoglienti con camino'), 1], ['☕ ' + LXT('Cioccolata calda'), LXT('dove bere una cioccolata calda'), 1]]];
+  return [deg + LXT('Stasera niente pioggia: si esce!'), [['🍝 ' + LXT('Cena stasera'), LXT('ristorante per cena stasera'), 1], ['🍸 ' + LXT('Un drink'), LXT('cocktail bar consigliati'), 1]]];
 }
 // Impostazioni: Tito acceso o spento
 (function () { var t = $('titoT'); if (!t) return; t.checked = titoOn(); t.addEventListener('change', function () { titoSet(t.checked); track(t.checked ? 'tito-on' : 'tito-off'); }); })();
@@ -447,9 +447,23 @@ function titoCrazySearch(L, q) {
   titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { titoCrazyGo(o); }; r.appendChild(k); }); b.appendChild(r); c.appendChild(b); L.appendChild(c);
 }
 
+function titoCrazySvg(cls) {
+  var s = el('span', 'tito ' + (cls || '')); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<svg viewBox="0 -14 100 114" width="100%" height="100%"><g transform="rotate(-7 50 50)">'
+    + '<path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" transform="translate(5 5)" fill="#16151A"/>'
+    + '<path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" fill="#FFD23F" stroke="#16151A" stroke-width="4"/>'
+    + '<line x1="72" y1="22" x2="72" y2="78" stroke="#16151A" stroke-width="3" stroke-dasharray="5 5"/>'
+    + '<path d="M27 33l12-3" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="34" cy="44" rx="6" ry="8" fill="#16151A"/><circle cx="36" cy="41" r="2.2" fill="#fff"/>'
+    + '<path d="M48 45q6-7 12 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/>'
+    + '<circle cx="26" cy="58" r="5" fill="#FF8FA3"/><circle cx="62" cy="58" r="5" fill="#FF8FA3"/>'
+    + '<path d="M34 58q10 10 20 0" fill="none" stroke="#16151A" stroke-width="4" stroke-linecap="round"/><path d="M40 63h9v6a4.5 4.5 0 0 1-9 0z" fill="#FF5A7A" stroke="#16151A" stroke-width="2.5"/>'
+    + '<g transform="rotate(-14 40 14)"><path d="M18 20Q18 -2 40 -2Q62 -2 62 20Z" fill="#FF5A3C" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/><path d="M58 17Q72 14 78 21Q68 26 56 23Z" fill="#FF5A3C" stroke="#16151A" stroke-width="3.5" stroke-linejoin="round"/><path d="M35 4L46 10L35 16Z" fill="#fff" stroke="#16151A" stroke-width="2" stroke-linejoin="round"/><path d="M18 20H62" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/></g>'
+    + '</g></svg>';
+  return s;
+}
 function titoCrazyRow() {
-  var r = el('div', 'tczrow'); r.id = 'titoCz'; r.appendChild(titoSvg('tmini tczin'));
-  var b = el('div', 'tczrb'); b.appendChild(el('b', null, LXT('Oppure… 🤪')));
+  var r = el('div', 'tczrow'); r.id = 'titoCz'; r.appendChild(titoCrazySvg('tmini tczin tczf'));
+  var b = el('div', 'tczrb'); b.appendChild(el('b', null, LXT('Oppure…')));
   titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('tito-pazza-riga'); titoCrazyGo(o); }; b.appendChild(k); });
   r.appendChild(b); return r;
 }
