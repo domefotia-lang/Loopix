@@ -144,7 +144,7 @@ function titoWxTip(w) { // la frase di Tito per stasera, con due idee pronte
 
 // 💬 Tito in fondo a Cerca: una frase e due scorciatoie che cambiano INSIEME alla frase (ogni 6 s, al massimo 2 giri, ferma se «riduci animazioni»)
 function titoTips() {
-  var cur = (typeof RG2 !== 'undefined' && RG2 && RG2 !== 'GB') ? '€' : '£';
+  var rg = rgReg(), cur = rg === 'GB' ? '£' : rg === 'US' ? '$' : '€'; // la valuta segue la città scelta (o il paese del telefono)
   // le frasi seguono il giorno e l'ora (niente «pranzo della domenica» di lunedì)
   var d0 = new Date(window.LX_NOW || Date.now()), wd = (Math.floor((d0.getTime() - d0.getTimezoneOffset() * 6e4) / 864e5) + 4) % 7, hr = d0.getHours(), mo = d0.getMonth(), dd = d0.getDate();
   var P = {
