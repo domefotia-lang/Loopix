@@ -185,6 +185,8 @@ function titoTips() {
     T = T.filter(function (x) { return x !== P.pioggia; }); T.unshift(e); T = T.slice(0, 3); i = 0; if (!W._busy) show();
   };
   setTimeout(function () { titoWx(function (w) { var n = 0, go = function () { if (W.isConnected) W._wx(w); else if (++n < 20) setTimeout(go, 500); }; go(); }); }, 0);
+  // 🤪 accanto alla proposta sicura di Tity (menta), Tito propone la sua idea pazza (giallo): si vede chi suggerisce cosa
+  if (titoOn()) { var nz = 0, goz = function () { if (W.isConnected && W.parentNode) { if (!$('titoCz')) W.parentNode.insertBefore(titoCrazyRow(), W.nextSibling); } else if (++nz < 20) setTimeout(goz, 500); }; setTimeout(goz, 0); }
   // 🎟️ quando tocchi Tito qui, risponde nel SUO fumetto (accanto a lui), non in un riquadro sopra che lo copre
   var hold = 0; W._say = function (m, btns, ms) {
     clearTimeout(hold); W._busy = true; msg.textContent = m; pr.textContent = '';
@@ -443,4 +445,11 @@ function titoCrazySearch(L, q) {
   var c = el('div', 'tcz'); c.appendChild(titoSvg('tmini tczin')); var b = el('div', 'tczb'); var Ls = TITO_CZ_LINES;
   b.appendChild(el('p', null, LXT(Ls[Math.floor(Math.random() * Ls.length)]))); var r = el('div', 'tczr');
   titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { titoCrazyGo(o); }; r.appendChild(k); }); b.appendChild(r); c.appendChild(b); L.appendChild(c);
+}
+
+function titoCrazyRow() {
+  var r = el('div', 'tczrow'); r.id = 'titoCz'; r.appendChild(titoSvg('tmini tczin'));
+  var b = el('div', 'tczrb'); b.appendChild(el('b', null, LXT('Oppure… 🤪')));
+  titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('tito-pazza-riga'); titoCrazyGo(o); }; b.appendChild(k); });
+  r.appendChild(b); return r;
 }

@@ -1584,3 +1584,15 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .wke::before,.wke::after{width:.16em!important;height:.16em!important;margin-top:-.08em!important}.wke::before{left:-.1em!important}.wke::after{right:-.1em!important}
 .wmk{letter-spacing:0}
 .wke::before,.wke::after{display:none!important}
+/* 🎟️ Tity (menta) propone il sicuro, Tito (giallo) il pazzo (v315) */
+#titoTip .ttb{background:#E8FBF1!important;color:#16151A!important;transform:rotate(-.6deg)}
+#titoTip .ttb .ttm{color:#16151A!important}
+:root:not(.light) #titoTip .ttb{border-color:#000!important}
+.tczrow{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;flex-direction:row-reverse}
+.tczrow .tmini{width:46px;height:46px;flex:none;transform:rotate(8deg)}
+.tczrb{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#FFE680;color:#16151A;border:2.5px solid #16151A;border-radius:16px 16px 4px 16px;box-shadow:3px 4px 0 #16151A;padding:7px 10px;transform:rotate(.8deg)}
+.tczrb b{font-size:14px;font-weight:900;margin-right:2px}
+.tczrb .chip{background:#fff!important;color:#16151A!important;border:2px solid #16151A!important;font-weight:800;font-size:13px!important;padding:4px 10px!important;min-height:0!important}
+:root:not(.light) .tczrb{border-color:#000;box-shadow:3px 4px 0 #000}
+#titoTip[hidden]+.tczrow,#titoTip:empty+.tczrow{display:none}.tczrow .tczrb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tczrow .tczrb::-webkit-scrollbar{display:none}.tczrow .tczrb .chip{white-space:nowrap;flex:none}
+.tczrb b{white-space:nowrap;flex:none}.tczrow{margin-top:6px!important}
