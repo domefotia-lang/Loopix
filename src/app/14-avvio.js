@@ -241,6 +241,7 @@ $('goProf').addEventListener('click', function () { showPane('prof'); });
 $('devN').addEventListener('click', function () {
   ask('📊 Il numero che conta', 'Guarda in quest\'ordine (ultimi 7 giorni):\n\n1. cerca → quante ricerche\n2. cerca-video / insp-video → hanno guardato i video\n3. cerca-azione-compra / -prenota / -mappa → hanno toccato il pulsante (qui nascono i soldi)\n4. cerca-salva, cerca-confronto-manda, cerca-facciamolo, cerca-votate → tornano o decidono in due\n• scopo-cerca contro scopo-libreria → cosa cercano le persone al primo avvio; libreria-etichetta → usano davvero la libreria\n5. attivo-settimana → tornano ogni settimana\n\nSe si perdono tra 1 e 2 i video non convincono; tra 2 e 3 manca la fiducia o il pulsante giusto.', 'Apri i numeri').then(function (y) { if (y) window.open('https://loopix.goatcounter.com/', '_blank', 'noopener'); });
 });
+$('devS').addEventListener('click', devHealth);
 $('devX').addEventListener('click', function () { ask('Disattivare la modalità sviluppatore?', 'Per riattivarla dovrai incollare di nuovo la tua chiave.', 'Disattiva', true).then(function (y) { if (y) { lsDel(LSG + 'dev'); isDev = false; applyDev(); } }); });
 $('newC').addEventListener('click', function () { if (!canCreateAny()) return; ask('Creare un altro cerchio?', 'Sarà separato dagli altri: Reel, piani e persone non si mescolano.', 'Continua').then(function (y) { if (y) newCircle(); }); });
 $('pinB').addEventListener('click', function () { openPin('set'); });

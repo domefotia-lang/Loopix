@@ -194,8 +194,29 @@ function devAlerts() {
   mbCall({ a: 'get', box: DEVBOX }).then(function (res) {
     var it = (res && res.items) || []; if (!it.length) return;
     mbCall({ a: 'ack', box: DEVBOX, upto: it[it.length - 1].id }).catch(function () {});
-    ask('🛠️ ' + (it.length === 1 ? '1 nuova segnalazione' : it.length + ' nuove segnalazioni'), 'Qualcuno ha segnalato un problema dall’app. Chiedi a Claude: «leggi le segnalazioni di Reelta».', 'Ok');
+    // 🩺 gli avvisi del controllo automatico del server (ogni ora) arrivano nella stessa casella
+    var sal = [], seg = it.filter(function (m) { if (m.sender !== 'salute') return true; try { sal = sal.concat(JSON.parse(m.payload)); } catch (e) {} return false; });
+    if (sal.length) ask('🩺 Il server chiede attenzione', sal.slice(-5).map(function (x) { return '• ' + x; }).join('\n') + '\n\nApri 🩺 Salute per i dettagli, o chiedi a Claude.', 'Apri Salute').then(function (y) { if (y) devHealth(); });
+    else if (seg.length) ask('🛠️ ' + (seg.length === 1 ? '1 nuova segnalazione' : seg.length + ' nuove segnalazioni'), 'Qualcuno ha segnalato un problema dall’app. Chiedi a Claude: «leggi le segnalazioni di Reelta».', 'Ok');
   }).catch(function () {});
+}
+// 🩺 Salute del server (solo telefono sviluppatore): quote di oggi, velocità, errori, fonti. Solo numeri, nessun dato delle persone
+function devHealth() {
+  if (!isDev || !srvOn()) return;
+  fetch(SRV.url + '/functions/v1/salute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SRV.key }, body: JSON.stringify({ a: 'leggi', dev: get('dev', '') }) })
+    .then(function (r) { if (!r.ok) throw new Error('srv ' + r.status); return r.json(); })
+    .then(function (s) { ask('🩺 Salute del server', healthText(s), 'Ok'); })
+    .catch(function (e) { ask('🩺 Salute del server', 'Non riesco a leggerla adesso (' + String(e && e.message || e).slice(0, 40) + ').', 'Ok'); });
+}
+function healthText(s) {
+  var q = s.quote || {}, lim = s.limiti || {}, L = [], P = s.problemi || [];
+  L.push(P.length ? '⚠️ ' + P.map(function (p) { return p.t; }).join('\n⚠️ ') : '✅ Tutto a posto adesso.');
+  L.push('', 'Oggi: YouTube ' + (q['yt:all'] || 0) + '/' + (lim['yt:all'] || 90) + ' · AI ' + (q['ai:all'] || 0) + '/' + (lim['ai:all'] || 1500));
+  (s.servizi || []).forEach(function (v) { L.push(v.k + ': ' + v.n + (v.cache ? ' (' + v.cache + ' dalla memoria)' : '') + (v.ko ? ' · ' + v.ko + ' falliti' : '') + (v.p50 ? ' · di solito ' + (v.p50 / 1000).toFixed(1) + ' s, lenti ' + (v.p95 / 1000).toFixed(1) + ' s' : '')); });
+  var f = s.fonti || {}; if (Object.keys(f).length) L.push('Fonti: ' + Object.keys(f).map(function (k) { return k + ' ' + f[k]; }).join(', '));
+  L.push('Errori dall’app (24 h): ' + (s.errori24h || 0) + ' · Telefoni attivi (7 g): ' + (s.telefoni7g || 0));
+  var v = s.versioni || {}; if (Object.keys(v).length) L.push('Versioni: ' + Object.keys(v).sort().reverse().slice(0, 4).map(function (k) { return k + '×' + v[k]; }).join(', '));
+  return L.join('\n');
 }
 function pushSync() {
   if (!pushOK() || Notification.permission !== 'granted' || !me) return Promise.resolve(false);
