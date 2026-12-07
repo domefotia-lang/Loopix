@@ -1642,3 +1642,15 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .xsug{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}.xsug .tmini{width:26px;height:26px;flex:none}
 .xsug .chip{background:#FFF4D6;border:1.5px solid #16151A;color:#16151A;font-size:13.5px}
 :root[data-theme="dark"] .xsug .chip{background:#2A2733;color:#fff}
+/* risultati di Cerca: prezzo e zona sulla copertina, pulsanti chiari in fila */
+.inth{position:relative}
+.inbadge{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:4px 9px;border-radius:999px;background:rgba(22,21,26,.82);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.inacts{display:flex;gap:8px;margin:8px 0 6px}.inacts>*{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;margin:0!important;padding:8px 6px!important;font-size:14.5px!important;white-space:normal}
+.inacts .xpv{background:#4F46E5;color:#fff;border:2px solid #16151A;box-shadow:2px 3px 0 #16151A}
+.inmand{display:block;margin:0 auto 4px!important;font-size:13px!important;opacity:.85}
+.inviews{position:absolute;right:8px;top:8px;padding:3px 8px;border-radius:999px;background:rgba(22,21,26,.78);color:#fff;font-size:12px;font-weight:700;pointer-events:none}
+/* il «ponte» tra i passi 1 → 2 → 3: una linea che li unisce e si colora man mano */
+#xpl .xtk3{position:relative}
+#xpl .xtk+.xtk:before{display:block!important;content:'';position:absolute;left:-14%;top:50%;width:22%;height:2px;margin:0;border:0;border-radius:2px;background:#D9D5E0}
+#xpl .xtk.on:before,#xpl .xtk.done:before{background:#16151A}
+#xpl .xtk:after{display:none!important}
