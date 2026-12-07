@@ -1654,3 +1654,19 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 #xpl .xtk+.xtk:before{display:block!important;content:'';position:absolute;left:-14%;top:50%;width:22%;height:2px;margin:0;border:0;border-radius:2px;background:#D9D5E0}
 #xpl .xtk.on:before,#xpl .xtk.done:before{background:#16151A}
 #xpl .xtk:after{display:none!important}
+/* 💬 v322 Parla con Tito & Tity: domanda una alla volta, «Ho capito» correggibile */
+.xtalk{margin:8px 0 4px}
+.talkq.bytity{background:#EFFFF6;border-color:#16151A}.talkq .tymini{width:34px;height:34px;flex:none}
+.talkq .afr{margin-top:8px}
+.talks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.talkh{font-size:13px;font-weight:700;opacity:.75;margin-right:2px}
+.talks .chip.on{background:#AFF5D2;color:#16151A;border-color:#16151A}
+.talke{background:none;border:0;color:var(--g);font:inherit;font-weight:600;font-size:13.5px;padding:6px 2px;cursor:pointer}
+.talkok{padding:2px 0}.talkn,.plsrc{font-size:12px;opacity:.7;margin:2px 0 0;line-height:1.35}
+:root[data-theme="dark"] .talkq.bytity{background:#163326;color:#fff;border-color:#AFF5D2}:root[data-theme="dark"] .talkq.bytity h3{color:#fff}
+/* 💬 v322b: quale motore e quali filtri sono stati applicati, e perché si è usata la ricerca generale */
+.talkeng{display:flex;flex-direction:column;gap:3px;margin:6px 0 2px;font-size:13px;line-height:1.4}
+.talkeng b{font-size:13.5px}
+.talkwhy{margin:4px 0 0;padding:7px 10px;border-radius:12px;background:#FFF4D6;color:#16151A;font-size:12.5px;line-height:1.4;border:1.5px solid #16151A}
+.talkd{margin:8px 0 0;max-width:220px}
+:root[data-theme="dark"] .talkwhy{background:#3A3115;color:#fff;border-color:#FFD23F}

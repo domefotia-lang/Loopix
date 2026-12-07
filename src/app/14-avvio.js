@@ -565,6 +565,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   // l'app si apre subito dalla memoria del telefono; quando c'è una versione nuova si aggiorna da sola
   var swHad = !!navigator.serviceWorker.controller, swT0 = Date.now(), swDone = false;
   navigator.serviceWorker.register('sw.js').then(function (reg) {
+    if (!reg) return; // v322e: se il browser non dà la registrazione (service worker bloccati), niente errore
     document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
   }).catch(function () {});
   navigator.serviceWorker.addEventListener('controllerchange', function () {

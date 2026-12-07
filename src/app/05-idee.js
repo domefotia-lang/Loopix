@@ -24,7 +24,8 @@ function ogForm() {
   var row = function (lab, key, opts) {
     var r = el('div', 'ogr'); r.dataset.k = key; r.appendChild(el('span', 'ogl', LXT(lab))); var w = el('div', 'ogc');
     opts.forEach(function (o) { var b = el('button', 'chip', LXT(o[1])); b.type = 'button'; b.setAttribute('aria-pressed', String(p[key] === o[0])); b.onclick = function () { if (o[0] === 'near') { b.textContent = '📍 …'; ogNear(function (a) { if (!a) { b.textContent = '📍 ' + LXT('Vicino a me'); $('mh').textContent = LXT('Non riesco a sapere la zona: scegline una qui sotto.'); return; } p.where = a; p.wl = a; b.textContent = '📍 ' + a; mark(); }); return; } p[key] = o[0]; if (key === 'where') p.wl = ''; mark(); }; b._k = o[0]; w.appendChild(b); });
-    function mark() { w.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(key === 'where' ? (b._k === 'near' ? !!p.wl : p.where === b._k && !p.wl) : p[key] === b._k)); }); lsSet(LSG + 'oggi', JSON.stringify(p)); }
+    if (key === 'where') mark(true); // lo stato iniziale segue le stesse regole dei tocchi (anche «vicino a me» e la zona detta a Tito)
+    function mark(init) { w.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(key === 'where' ? (b._k === 'near' ? !!p.wl : p.where === b._k && !p.wl) : p[key] === b._k)); }); if (init) return; lsSet(LSG + 'oggi', JSON.stringify(p)); ogChanged(p); }
     r.appendChild(w); F.appendChild(r);
   };
   row('Con chi', 'who', [['coppia', '💑 In coppia'], ['bimbi', '🧸 Con i bambini'], ['amici', '🍻 Con amici']]);
@@ -34,17 +35,20 @@ function ogForm() {
     var qr = F.lastChild, dc = [].filter.call(qr.querySelectorAll('.chip'), function (b) { return b._k === 'data'; })[0], t0 = new Date();
     var dIn = document.createElement('input'); dIn.type = 'date'; dIn.className = 'ogd'; dIn.min = ogIso(t0); dIn.max = ogIso(new Date(t0.getTime() + 60 * 864e5));
     dIn.value = p.date || ogIso(new Date(t0.getTime() + 2 * 864e5)); dIn.hidden = p.when !== 'data'; dIn.setAttribute('aria-label', LXT('Scegli il giorno'));
-    var save = function () { lsSet(LSG + 'oggi', JSON.stringify(p)); if (p.when === 'data' && p.date) dc.textContent = '📅 ' + fmtDay(p.date); else dc.textContent = '📅 ' + LXT('Un altro giorno'); };
+    var save = function (init) { lsSet(LSG + 'oggi', JSON.stringify(p)); if (init !== true) ogChanged(p); if (p.when === 'data' && p.date) dc.textContent = '📅 ' + fmtDay(p.date); else dc.textContent = '📅 ' + LXT('Un altro giorno'); };
     var oc = dc.onclick; dc.onclick = function () { oc(); p.date = p.date || dIn.value; dIn.hidden = false; save(); try { if (dIn.showPicker) dIn.showPicker(); else dIn.focus(); } catch (e) { dIn.focus(); } };
     [].forEach.call(qr.querySelectorAll('.chip'), function (b) { if (b !== dc) b.addEventListener('click', function () { dIn.hidden = true; save(); }); });
     dIn.addEventListener('change', function () { if (!dIn.value) return; p.date = dIn.value; p.when = 'data'; [].forEach.call(qr.querySelectorAll('.chip'), function (b) { b.setAttribute('aria-pressed', String(b === dc)); }); save(); });
-    qr.appendChild(dIn); save();
+    qr.appendChild(dIn); save(true);
   })();
   row('Budget', 'bud', [['any', 'Qualsiasi'], ['free', 'Gratis'], ['low', '£'], ['mid', '££'], ['high', '£££']]);
-  row('Dove', 'where', [['near', p.wl ? p.wl : '📍 Vicino a me']].concat(lon ? [['Central London', 'Centro'], ['North London', 'Nord'], ['South London', 'Sud'], ['East London', 'Est'], ['West London', 'Ovest']] : [['centre', 'Centro'], ['around', 'Dintorni']]));
+  var WH = lon ? [['Central London', 'Centro'], ['North London', 'Nord'], ['South London', 'Sud'], ['East London', 'Est'], ['West London', 'Ovest']] : [['centre', 'Centro'], ['around', 'Dintorni']];
+  // 📍 una zona precisa (es. «Soho», detta a Tito) è un valore vero di «where»: ha la sua chip, selezionata, così modulo e ricerca dicono la stessa cosa
+  var own = p.where && !p.wl && !WH.some(function (o) { return o[0] === p.where; }) ? [[p.where, '📍 ' + p.where]] : [];
+  row('Dove', 'where', [['near', p.wl ? p.wl : '📍 Vicino a me']].concat(own, WH));
   if (p.wl) { var nb = F.querySelector('.ogr:last-child .chip'); if (nb) nb.textContent = '📍 ' + p.wl; }
   var go = withIco(el('button', 'btn wide', ''), 'spark', LXT('Trova idee')); go.type = 'button';
-  go.onclick = function () { var q = ogPref(); if (!q.where) { q.where = lon ? 'Central London' : 'centre'; lsSet(LSG + 'oggi', JSON.stringify(q)); } ogRun(q, F); };
+  go.onclick = function () { if (typeof TALK !== 'undefined' && TALK.via === '§oggi') { talkRun(); return; } /* arrivato da Tito: una sola fonte per modulo, riepilogo e ricerca */ var q = ogPref(); if (!q.where) { q.where = lon ? 'Central London' : 'centre'; lsSet(LSG + 'oggi', JSON.stringify(q)); } ogRun(q, F); };
   F.appendChild(go);
   return F;
 }
@@ -339,9 +343,9 @@ function xplBuild() {
     var b = el('button', 'xtk xtk-' + o[0] + (o[0] === 'chiedi' ? ' on' : '')); b.type = 'button'; b.appendChild(el('span', 'xtke', o[1])); b.appendChild(el('i', null, String(['chiedi', 'guarda', 'scegli'].indexOf(o[0]) + 1))); b.appendChild(el('b', null, LXT(o[2]))); b.onclick = function () { track('slogan-' + o[0]); o[3](); }; tk3.appendChild(b); });
   hero.appendChild(tk3); C.appendChild(hero);
   var tp = el('div', 'fview'); tp.id = 'inspT';
-  var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 60; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
+  var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 100; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
   var qb = el('button', 'btn', ''); qb.type = 'button'; qb.setAttribute('aria-label', LXT('Cerca')); qb.appendChild(icoEl('search'));
-  var go = function (v) { v = clean(v, 60); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; xRecAdd(v, go); track('cerca'); inspLoad(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
+  var go = function (v) { v = clean(v, 100); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; xRecAdd(v, go); track('cerca'); talkGo(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
   qb.onclick = function () { go(qi.value); }; qi.onkeydown = function (e) { if (e.key === 'Enter') go(qi.value); };
   var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
   var sg = el('div', 'xex xsug'); sg.id = 'xSug'; sg.hidden = true; C.appendChild(sg); qi.addEventListener('input', function () { xSugDraw(qi, go); });
@@ -365,6 +369,7 @@ function xplBuild() {
   tp.hidden = true; C.appendChild(tp);
   try { C.appendChild(titoTips()); } catch (e) {} // Tito subito sotto le scorciatoie: niente vuoto in mezzo
   try { C.appendChild(dayTicket()); } catch (e) {}
+  var XT = el('div', 'xtalk'); XT.id = 'xTalk'; XT.hidden = true; C.appendChild(XT); /* 💬 Tito e Tity chiedono qui, sopra i risultati */
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
   var rf = el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'); rf.id = 'ytNote';
   // link sempre visibili: la nostra privacy, i Termini di YouTube e la privacy di Google (li chiede YouTube a chi usa le sue API)
@@ -391,6 +396,7 @@ function inspOpen(q) { xplQ = q || ''; track('insp-apri'); showPane('xpl'); }
 // loc: ricerche di posti (ristoranti, cose da fare, ricerca libera) → si aggiunge la città, così YouTube trova video del posto e non a caso
 function inspCity(q) { var c = cityGet(); if (!c) return q; var cn = isLon(c) ? 'London' : c, l = q.toLowerCase(); return l.indexOf(cn.toLowerCase()) >= 0 || l.indexOf(c.toLowerCase()) >= 0 ? q : q + ' ' + cn; }
 function inspLoad(q, loc, qx) {
+  if (typeof TALK !== 'undefined' && TALK.via !== q && TALK.q !== q) { TALK.q = ''; TALK.via = ''; talkHide(); } // un'altra ricerca (scorciatoie, storie): il riepilogo di Tito e Tity sparisce
   document.querySelectorAll('#inspT .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q === q)); });
   if (q === '§pack') { packLoad(); return; }
   if (q === '§regali') { var L1 = $('inspL'); L1.textContent = ''; L1.appendChild(rgForm()); rgSaved(L1); rgShared(L1); track('regali-apri'); return; }
@@ -409,7 +415,7 @@ function inspLoad(q, loc, qx) {
   var featP = featFor(qe);
   var RG2 = ((navigator.language || '').split('-')[1] || '').slice(0, 2), ins = function () { return mbCall({ a: 'insp', q: qq, lang: window.LX_LANG || 'it', reg: RG2 }); };
   // 🔍 dalla barra: l'AI capisce la richiesta (una domanda se serve), sceglie i video giusti e confronta; se non risponde, la ricerca di prima
-  var call = xplAuto ? mbCall({ a: 'cerca', q: q, ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
+  var call = xplAuto ? mbCall({ a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
   call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {
     L.textContent = '';
     if (q.charAt(0) !== '§') L.appendChild(qBubble(qx || q, xplAns && xplAns !== '-' ? xplAns : ''));
@@ -441,7 +447,7 @@ function inspLoad(q, loc, qx) {
       var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
       th.onclick = function () { IV.list = LV; ideaView(vi); track('insp-guarda'); }; // a schermo intero, come le storie: si scorre al video dopo
       c.appendChild(th);
-      var pp = plOf(v); if (pp && (v.pl.p || v.pl.a)) th.appendChild(el('span', 'inbadge', [v.pl.p, v.pl.a].filter(Boolean).join(' · '))); if (fmtViews(v.vw)) th.appendChild(el('span', 'inviews', '👁 ' + fmtViews(v.vw))); if (pp) { var pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + v.pl.n)); var meta = [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '); if (meta) pc.appendChild(el('div', 'plm', meta)); c.appendChild(pc); }
+      var pp = plOf(v); if (pp && (v.pl.p || v.pl.a)) th.appendChild(el('span', 'inbadge', [v.pl.p, v.pl.a].filter(Boolean).join(' · '))); if (fmtViews(v.vw)) th.appendChild(el('span', 'inviews', '👁 ' + fmtViews(v.vw))); if (pp) { var pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + v.pl.n)); var meta = [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '); if (meta) pc.appendChild(el('div', 'plm', meta)); pc.appendChild(el('div', 'plsrc', '✨ ' + LXT('Dal video: verifica su Mappa e prezzi'))); c.appendChild(pc); }
       c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', v.ch));
       var go = el('button', 'btn-o sm inmand', sent ? '✓ Nel cerchio' : '➕ Mandalo'); go.type = 'button'; go.disabled = sent;
       go.onclick = function () { postAll(u, ''); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.disabled = true; track('insp-manda'); };
