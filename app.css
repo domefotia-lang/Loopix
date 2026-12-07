@@ -1601,3 +1601,35 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .tczrow .tczf svg{animation:tczhop 2.4s ease-in-out .6s 3}
 @keyframes tczhop{0%,70%,100%{transform:none}78%{transform:translateY(-6px) rotate(-6deg)}88%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.tczrow .tczf svg{animation:none}}
+/* v319 · pagina «Cosa facciamo» calma, stile Tity (Marianna: «troppi bottoni, troppi colori, non so cosa fare per primo») */
+/* Chiedi · Guarda · Scegli: non più tre bottoni colorati ma i tre passi del percorso; si accende quello a cui sei */
+#xpl .xtk3{gap:4px;margin:2px 0 8px;padding:0}
+#xpl .xtk{transform:none!important;background:transparent!important;color:var(--mut,#77727f)!important;border:0;box-shadow:none;padding:6px 2px;font-size:14px;gap:5px;border-radius:999px}
+#xpl .xtk:before,#xpl .xtk:after{display:none}
+#xpl .xtk .xtke{display:none}
+#xpl .xtk b{font-weight:700}
+#xpl .xtk i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;font-weight:800}
+#xpl .xtk.on{color:#16151A!important;background:#FFF4D6!important}
+#xpl .xtk.on i{background:#FFD23F;border-color:#16151A;color:#16151A}
+#xpl .xtk.done i{background:#AFF5D2;border-color:#16151A;color:#16151A}
+#xpl .xtk+.xtk{position:relative}
+/* storie: niente pallini rossi, colori pieni solo dove servono */
+#xpl .xsc.new:after{display:none}
+#xpl .xsc.new .xsb{background:#FFFDF6}
+/* Regali di Natale: riquadro chiaro con l'accento rosso, non un blocco rosso pieno */
+#xXmas.xmas{background:#FFF6F5!important;color:#16151A!important;border-color:#E5484D!important;box-shadow:3px 3px 0 #E5484D!important}
+#xXmas.xmas .xchev{color:#E5484D}
+/* scorciatoie: tutte uguali, neutre; il colore solo su quella scelta */
+#xpl .xone .chip:not(.on){background:#fff!important;color:#16151A!important;border:1.5px solid #E4E1EA!important;box-shadow:none!important}
+:root[data-theme="dark"] #xpl .xone .chip:not(.on){background:#24222b!important;color:#fff!important;border-color:#3a3744!important}
+:root[data-theme="dark"] #xpl .xtk.on,.dark #xpl .xtk.on{background:#2A2733!important;color:#fff!important}
+:root[data-theme="dark"] #xXmas.xmas{background:#2a1e20!important;color:#fff!important}
+#xpl .xtk.on b,#xXmas.xmas b,#xXmas.xmas span,#xpl .xone .chip:not(.on){color:#16151A!important}
+:root[data-theme="dark"] #xpl .xtk.on b,:root[data-theme="dark"] #xXmas.xmas b,:root[data-theme="dark"] #xXmas.xmas span,:root[data-theme="dark"] #xpl .xone .chip:not(.on){color:#fff!important}
+/* Tito in basso: si tocca, salta e cambia idee pazze; Tity quando la tocchi «pensa» (penna al mento) */
+#titoCz .tczf{cursor:pointer}
+@keyframes tczjump{0%{transform:none}25%{transform:translateY(-12px) rotate(-12deg) scale(1.08)}50%{transform:translateY(0) rotate(8deg) scale(.95,1.05)}75%{transform:rotate(-4deg)}100%{transform:none}}
+#titoCz .tczf.tczjump{animation:tczjump .7s ease}
+@keyframes tthink{0%{transform:none}30%{transform:rotate(-8deg) translateY(-3px)}60%{transform:rotate(-8deg) translateY(-3px)}100%{transform:none}}
+#titoTip .tflo.tpoke{animation:tthink .9s ease!important}
+@media (prefers-reduced-motion:reduce){#titoCz .tczf.tczjump,#titoTip .tflo.tpoke{animation:none!important}}

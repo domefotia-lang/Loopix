@@ -462,8 +462,13 @@ function titoCrazySvg(cls) {
   return s;
 }
 function titoCrazyRow() {
-  var r = el('div', 'tczrow'); r.id = 'titoCz'; r.appendChild(titoCrazySvg('tmini tczin tczf'));
-  var b = el('div', 'tczrb'); b.appendChild(el('b', null, LXT('Oppure…')));
-  titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('tito-pazza-riga'); titoCrazyGo(o); }; b.appendChild(k); });
+  var r = el('div', 'tczrow'); r.id = 'titoCz'; var f = titoCrazySvg('tmini tczin tczf'); r.appendChild(f);
+  var b = el('div', 'tczrb'), lab = el('b', null, LXT('Oppure…')); b.appendChild(lab);
+  var fill = function () { b.querySelectorAll('.chip').forEach(function (x) { x.remove(); }); titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('tito-pazza-riga'); titoCrazyGo(o); }; b.appendChild(k); }); };
+  fill();
+  // 🤪 toccare Tito: salta, fa l'occhiolino e tira fuori altre due idee pazze (come Tity che risponde quando la tocchi)
+  f.setAttribute('role', 'button'); f.setAttribute('tabindex', '0'); f.setAttribute('aria-label', LXT('Tito: altre idee pazze'));
+  var poke = function () { track('tito-pazzo-tocco'); f.classList.remove('tczjump'); void f.getBoundingClientRect(); f.classList.add('tczjump'); lab.textContent = LXT(TITO_CZ_LINES[Math.floor(Math.random() * TITO_CZ_LINES.length)]); fill(); clearTimeout(r._t); r._t = setTimeout(function () { lab.textContent = LXT('Oppure…'); }, 5000); };
+  f.addEventListener('click', poke); f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
   r.appendChild(b); return r;
 }
