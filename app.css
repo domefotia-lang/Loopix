@@ -1633,3 +1633,12 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 @keyframes tthink{0%{transform:none}30%{transform:rotate(-8deg) translateY(-3px)}60%{transform:rotate(-8deg) translateY(-3px)}100%{transform:none}}
 #titoTip .tflo.tpoke{animation:tthink .9s ease!important}
 @media (prefers-reduced-motion:reduce){#titoCz .tczf.tczjump,#titoTip .tflo.tpoke{animation:none!important}}
+/* il biglietto di oggi: l'idea pazza di Tito sotto le tre di Tity */
+.tkdz{display:flex;align-items:center;gap:10px;margin:10px 2px 2px;padding:8px 10px;border:2px dashed #16151A;border-radius:16px;background:#FFF8D9}
+.tkdz .tczf{width:44px;height:44px;flex:none;cursor:pointer}.tkdz .tczf.tczjump{animation:tczjump .7s ease}
+.tkdzb{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.tkdzb b{font-size:14px;margin-right:2px}.tkdzb .chip{background:#FFD23F;border:1.5px solid #16151A;color:#16151A}
+:root[data-theme="dark"] .tkdz{background:#2a2614;border-color:#FFD23F}:root[data-theme="dark"] .tkdzb b{color:#fff}
+/* Tito suggerisce mentre scrivi */
+.xsug{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}.xsug .tmini{width:26px;height:26px;flex:none}
+.xsug .chip{background:#FFF4D6;border:1.5px solid #16151A;color:#16151A;font-size:13.5px}
+:root[data-theme="dark"] .xsug .chip{background:#2A2733;color:#fff}

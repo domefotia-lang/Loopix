@@ -308,6 +308,28 @@ function storieBar() {
 }
 // 1 · 2 · 3: il passo a cui sei si accende (Chiedi → Guarda quando escono i video → Scegli quando salvi, votate o fate un piano)
 function xStep(n) { var t = document.querySelectorAll('#xpl .xtk'); t.forEach(function (b, i) { b.classList.toggle('on', i === n - 1); b.classList.toggle('done', i < n - 1); b.setAttribute('aria-current', i === n - 1 ? 'step' : 'false'); }); }
+// 💡 Tito suggerisce mentre scrivi: completa la richiesta con i dettagli che rendono i video più giusti (tutto sul telefono, niente al server)
+var X_SUG = [
+  [/cen|ristor|mangi|dinner|restaur|eat/, ['cena romantica', 'cena economica stasera', 'cena con i bimbi', 'cena speciale per un anniversario']],
+  [/pranz|brunch|colaz|lunch|breakf/, ['brunch della domenica', 'pranzo veloce', 'colazione buona vicino']],
+  [/regal|gift|natal|christmas|compl|birthday/, ['regalo per lei sotto 50 £', 'regalo per lui', 'regalo per un bimbo di 5 anni', 'regalo di Natale per i nonni']],
+  [/bimb|bambin|kid|famigl|child/, ['cosa fare con i bimbi al chiuso', 'parco giochi bello', 'museo per bambini']],
+  [/weekend|gita|viagg|trip|week/, ['gita di un giorno in treno', 'weekend romantico', 'weekend low cost']],
+  [/drink|cocktail|bar|pub|aperit/, ['cocktail bar con vista', 'pub con camino', 'aperitivo economico']],
+  [/ricett|cucin|recipe|cook/, ['ricette veloci per cena', 'dolce facile', 'ricetta vegetariana']],
+  [/piov|rain|chiuso|indoor/, ['cose da fare al chiuso', 'cinema e cena', 'escape room']],
+  [/karaok|escape|bowling|attiv|activit/, ['karaoke privato', 'escape room per due', 'bowling e cena']]
+];
+function xSugDraw(qi, go) {
+  var S = $('xSug'); if (!S) return; var v = clean(qi.value, 60).toLowerCase(); S.textContent = '';
+  if (v.length < 3) { S.hidden = true; return; }
+  var out = [];
+  X_SUG.forEach(function (r) { if (r[0].test(v)) r[1].forEach(function (t) { t = LXT(t); if (out.length < 3 && t.toLowerCase() !== v && out.indexOf(t) < 0) out.push(t); }); });
+  if (!out.length) { S.hidden = true; return; }
+  S.appendChild(titoSvg('tmini'));
+  out.forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.onclick = function () { track('cerca-suggerita'); S.hidden = true; go(t); }; S.appendChild(b); });
+  S.hidden = false;
+}
 function xplBuild() {
   var C = $('inspM'); if (!C || C.children.length) return;
   // 🔍 «Chiedi. Guarda. Scegli.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
@@ -322,6 +344,7 @@ function xplBuild() {
   var go = function (v) { v = clean(v, 60); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; xRecAdd(v, go); track('cerca'); inspLoad(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
   qb.onclick = function () { go(qi.value); }; qi.onkeydown = function (e) { if (e.key === 'Enter') go(qi.value); };
   var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
+  var sg = el('div', 'xex xsug'); sg.id = 'xSug'; sg.hidden = true; C.appendChild(sg); qi.addEventListener('input', function () { xSugDraw(qi, go); });
   // 🌉 ponte: chi è entrato da «Devo decidere» vede che c'è anche la Libreria
   var nR = (typeof feed !== 'undefined' ? feed.length : 0), br = el('button', 'lnk xbridge', '📚 ' + (nR >= 3 ? LXT('Hai') + ' ' + nR + ' ' + LXT('Reel salvati: ritrovali nella Libreria') : LXT('Hai Reel salvati? Mettili in ordine')) + ' →'); br.hidden = !smartLibBridge(); br.type = 'button'; br.onclick = function () { track('ponte-libreria'); showPane('main'); setTimeout(function () { var l = $('libOpen'); if (l) l.click(); else try { titoOnce('lib', LXT('Su Instagram o TikTok tocca Condividi → Copia link, poi qui 📋 Incolla: lo metto io sullo scaffale giusto e lo ritrovi quando ti serve.')); } catch (e) {} }, 350); }; C.appendChild(br);
   setTimeout(function () { try { titoBar(); } catch (e) {} }, 0); setTimeout(function () { try { if (curPane() === 'xpl') titoWelcome(); } catch (e) {} }, 1200);
@@ -536,6 +559,10 @@ function dayTicket() {
     });
     if (!R.childNodes.length) { W.appendChild(el('p', 'refn', '✓ ' + LXT('Per oggi è tutto: domani Tito ne porta altri tre.'))); return; }
     W.appendChild(R);
+    // 🤪 sotto le tre idee «serie» di Tity, Tito mette la sua idea pazza del giorno (si tocca Tito per cambiarla)
+    try { if (titoOn()) { var z = el('div', 'tkdz'), zf = titoCrazySvg('tmini tczf'), zb = el('div', 'tkdzb'); zb.appendChild(el('b', null, LXT('E se invece…'))); var zfill = function () { zb.querySelectorAll('.chip').forEach(function (k) { k.remove(); }); titoCrazyPick(1).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('biglietto-pazza'); titoCrazyGo(o); }; zb.appendChild(k); }); }; zfill();
+      zf.setAttribute('role', 'button'); zf.setAttribute('tabindex', '0'); zf.setAttribute('aria-label', LXT('Tito: un’altra idea pazza')); zf.addEventListener('click', function () { zf.classList.remove('tczjump'); void zf.getBoundingClientRect(); zf.classList.add('tczjump'); zfill(); track('biglietto-pazza-cambia'); });
+      z.appendChild(zf); z.appendChild(zb); W.appendChild(z); } } catch (e) {}
   };
   W._draw = draw; setTimeout(function () { tkLoad(draw); }, 0);
   return W;
