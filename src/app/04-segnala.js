@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v322', errLog = [];
+var APP_VER = 'v323', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -259,12 +259,12 @@ function mediaRaw(r, pl) {
       wrap.classList.add('igw');
     }
     if (/youtube\.com\/embed|tiktok\.com\/player|player\.vimeo\.com/.test(src)) {
-      var mb = el('button', 'mutb'); mb.type = 'button'; muteLabel(mb); mb.onclick = function (e) { e.stopPropagation(); var sp0 = wrap.querySelector('.sndp'); if (sp0) { sp0.click(); return; } muteAll(!vMuted); }; wrap.appendChild(mb);
+      var mb = el('button', 'mutb'); mb.type = 'button'; muteLabel(mb); mb.onclick = function (e) { e.stopPropagation(); var sp0 = wrap.querySelector('.sndp:not(.bye)'); if (sp0) { sp0.click(); return; } muteAll(!vMuted); }; wrap.appendChild(mb);
       // su iPhone YouTube e Vimeo partono senza audio: serve un tocco. Dato una volta, vale per tutta la sessione (riaprendo l'app si richiede)
       var sndS = sndSess(), needTap = pl && isIOSdev() && !vMuted && !/tiktok/.test(src) && !sndS;
       if (needTap) {
-        mb.textContent = '🔇'; var sp = el('button', 'sndp', '🔇 Tocca per l’audio'); sp.type = 'button';
-        sp.onclick = function (e) { e.stopPropagation(); sp.remove(); sndSess(1); muteLabel(mb); muteFrame(fr); try { if (/youtube/.test(src)) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) {} };
+        muteSet(mb, true); var sp = sndPill();
+        sp.onclick = function (e) { e.stopPropagation(); sp.classList.add('bye'); setTimeout(function () { sp.remove(); }, 220); sndSess(1); muteLabel(mb); muteStamp(mb); muteFrame(fr); try { if (/youtube/.test(src)) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) {} };
         wrap.appendChild(sp);
       } else fr.addEventListener('load', function () {
         setTimeout(function () { muteFrame(fr); }, 600); setTimeout(function () { muteFrame(fr); }, 1800);
@@ -274,12 +274,18 @@ function mediaRaw(r, pl) {
           setTimeout(function () {
             if (fr.__st === 1 || !fr.isConnected) return;
             try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'mute', args: [] }), '*'); fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) {}
-            var sp2 = el('button', 'sndp', '🔇 Tocca per l’audio'); sp2.type = 'button'; mb.textContent = '🔇';
-            sp2.onclick = function (e) { e.stopPropagation(); sp2.remove(); muteLabel(mb); muteFrame(fr); try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) {} };
+            var sp2 = sndPill(); muteSet(mb, true);
+            sp2.onclick = function (e) { e.stopPropagation(); sp2.classList.add('bye'); setTimeout(function () { sp2.remove(); }, 220); muteLabel(mb); muteStamp(mb); muteFrame(fr); try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) {} };
             wrap.appendChild(sp2);
           }, 3000);
         }
       });
+    }
+    // nel lettore: la copertina resta sopra finché il video non è pronto, poi sfuma (niente nero, niente rotelline del sito)
+    if (pl) {
+      var pst = posterEl(r), pdone = false; wrap.appendChild(pst);
+      var rev = function () { if (pdone) return; pdone = true; pst.classList.add('out'); setTimeout(function () { pst.remove(); }, 520); };
+      fr.__rev = rev; fr.addEventListener('load', function () { setTimeout(rev, /instagram/.test(src) ? 1200 : /tiktok/.test(src) ? 900 : 650); }); setTimeout(rev, 3800);
     }
     return wrap;
   }
@@ -381,6 +387,20 @@ function ttCover(u, cb) {
     try { var all = JSON.parse(localStorage.getItem(LSG + 'ttc') || '{}'); all[u] = v; var ks = Object.keys(all); if (ks.length > 120) ks.sort(function (a, b) { return all[a].at - all[b].at; }).slice(0, ks.length - 120).forEach(function (k) { delete all[k]; }); localStorage.setItem(LSG + 'ttc', JSON.stringify(all)); } catch (e) {}
     cb(t, v.a);
   }, function () { cb(''); });
+}
+// copertina del Reel per il lettore e per lo scorrimento: la foto vera (YouTube, TikTok già nota) o il fondo Reelta con chi l'ha mandato
+function posterImg(r) {
+  var s = embedFor(r.u) || '', y = s.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/); if (y) return 'https://i.ytimg.com/vi/' + y[1] + '/hqdefault.jpg';
+  var m = ttMem[r.u]; if (!m) { try { m = JSON.parse(localStorage.getItem(LSG + 'ttc') || '{}')[r.u]; } catch (e) {} }
+  return (m && m.t) || '';
+}
+function posterEl(r) {
+  var p = el('div', 'vpost'), u = get('riserv', 0) ? '' : posterImg(r);
+  if (u) { ['vpb', 'vpf'].forEach(function (k) { var im = document.createElement('img'); im.className = k; im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onerror = function () { p.classList.add('noimg'); im.remove(); }; im.src = u; p.appendChild(im); }); }
+  else p.classList.add('noimg');
+  var w = el('div', 'vpw'); w.appendChild(avatar(r.n)); w.appendChild(el('span', null, r.n)); p.appendChild(w);
+  p.appendChild(el('span', 'vpl')).innerHTML = '<i></i><i></i><i></i>';
+  return p;
 }
 function mediaIn(p) { var cv = coverFor(p._r), m = cv || media(p._r, false); p.appendChild(m); if (cv && cv.querySelector('.covq,.covc') && p._r.c) { var itm = p.closest && p.closest('.item'); if (itm) itm.classList.add('covd'); } if (!get('riserv', 0)) { var t = el('button', 'mtap'); t.type = 'button'; t.setAttribute('aria-label', 'Guarda a schermo intero'); var last = 0, tm = null; glTip(); t.onclick = function () { if (document.querySelector('.mod.open')) return; var now = Date.now(); if (now - last < 330) { clearTimeout(tm); last = 0; glHeart(p._r, m.classList && m.classList.contains('mwrap') ? m : p); return; } last = now; clearTimeout(tm); tm = setTimeout(function () { last = 0; if (!document.querySelector('.mod.open')) openSeqAt(p._r.id); }, 300); }; var o = !cv && m.querySelector && m.querySelector('.ovl'); if (cv) cv.appendChild(t); else if (o) { if (getComputedStyle(m).position === 'static') m.style.position = 'relative'; m.insertBefore(t, o); } else p.appendChild(t); } }
 function openSeqAt(id) {

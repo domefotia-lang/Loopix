@@ -137,7 +137,7 @@ function swToggle() {
     else if (/tiktok/.test(s)) w.postMessage({ type: on ? 'play' : 'pause', value: null, 'x-tiktok-player': true }, '*');
     else w.postMessage(JSON.stringify({ method: on ? 'play' : 'pause' }), '*');
   } catch (e) {}
-  var f = el('div', 'swf', on ? '▶' : '⏸'); $('st').appendChild(f); setTimeout(function () { f.remove(); }, 750);
+  var f = el('div', 'swf'); f.innerHTML = on ? '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.4" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.4" fill="currentColor"/></svg>'; $('st').appendChild(f); setTimeout(function () { f.remove(); }, 750);
 }
 // il lettore ci dice se sta andando o è fermo (anche quando il telefono blocca la partenza automatica): così il primo tocco fa la cosa giusta
 window.addEventListener('message', function (e) {
@@ -153,6 +153,36 @@ function swGo(d) { // d = +1 prossimo, -1 precedente
   seq.dir = d; showAt(seq.i + d);
 }
 function swTip() { if (get('swtip', 0) || navigator.webdriver) return; put('swtip', 1); var t = el('div', 'swtip', '👆 Scorri in su per il prossimo'); $('pl').appendChild(t); setTimeout(function () { t.remove(); }, 4300); }
+// 👆 scorrimento come nei Reel: il video segue il dito, sotto arriva la copertina del prossimo; lasciando scivola al suo posto (o torna indietro)
+var drag = null, RMO = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function peekEl(i) {
+  var r = seq.q[i] && find(seq.q[i]), p;
+  if (r) p = posterEl(r); else { p = el('div', 'vpost noimg'); p.appendChild(el('div', 'vpw', LXT('Hai visto tutto per ora ✓'))); }
+  p.classList.add('peek'); return p;
+}
+function dragStart() { var st = $('st'), m = st && st.firstElementChild; if (!m || !seq) return null; m.style.transition = 'none'; return { m: m, h: st.clientHeight || innerHeight, pk: null, d: 0, y: 0, ly: 0, lt: 0, v: 0 }; }
+function dragMove(D, dy, t) {
+  var d = dy < 0 ? 1 : -1, edge = (d < 0 && seq.i <= 0) || (d > 0 && seq.i >= seq.q.length), y = edge ? dy * 0.28 : dy;
+  if (edge) { if (D.pk) { D.pk.remove(); D.pk = null; } }
+  else if (!D.pk || D.d !== d) { if (D.pk) D.pk.remove(); D.pk = peekEl(seq.i + d); D.d = d; D.pk.style.transition = 'none'; $('st').appendChild(D.pk); }
+  if (D.pk) D.pk.style.transform = 'translate3d(0,' + (y + (d > 0 ? D.h : -D.h)) + 'px,0)';
+  D.m.style.transform = 'translate3d(0,' + y + 'px,0)';
+  if (D.lt && t > D.lt) D.v = D.v * 0.4 + 0.6 * (dy - D.ly) / (t - D.lt); D.lt = t; D.ly = dy; D.y = y;
+}
+function dragEnd(D) {
+  var d = D.ly < 0 ? 1 : -1, ms = RMO ? 0 : 320, ease = 'transform ' + ms + 'ms cubic-bezier(.2,.85,.25,1)';
+  if (d > 0 && seq.i >= seq.q.length && Math.abs(D.ly) > 60) { immSet(false); closeSeq(); return; }
+  var go = D.pk && D.d === d && (Math.abs(D.ly) > D.h * 0.2 || (Math.abs(D.v) > 0.45 && Math.abs(D.ly) > 28 && (D.v < 0) === (d > 0)));
+  D.m.style.transition = ease; if (D.pk) D.pk.style.transition = ease;
+  if (go) {
+    D.m.style.transform = 'translate3d(0,' + (d > 0 ? -D.h : D.h) + 'px,0)'; D.pk.style.transform = 'translate3d(0,0,0)';
+    try { navigator.vibrate && navigator.vibrate(6); } catch (e) {}
+    setTimeout(function () { if (!seq) return; seq.dir = d; seq.slid = true; showAt(seq.i + d); }, ms);
+  } else {
+    D.m.style.transform = ''; var pk = D.pk; if (pk) pk.style.transform = 'translate3d(0,' + (d > 0 ? D.h : -D.h) + 'px,0)';
+    setTimeout(function () { if (pk) pk.remove(); D.m.style.transition = ''; }, ms);
+  }
+}
 function arm() { clearTimeout(timer); var sec = +$('ps').value; if (sec && seq && seq.cur) timer = setTimeout(function () { showAt(seq.i + 1); }, sec * 1000); }
 function showAt(i) {
   clearTimeout(timer); var st = $('st'); st.textContent = ''; $('pr').textContent = ''; $('immR').textContent = '';
@@ -162,8 +192,10 @@ function showAt(i) {
   if (!r) { showAt(i + 1); return; }
   seq.cur = r.id; seen[r.id] = 1; put('seen', seen); reelSeen(r);
   $('pc').textContent = (i + 1) + '/' + seq.q.length + ' · ' + r.n; $('pc').setAttribute('aria-label', (i + 1) + ' di ' + seq.q.length + ', da ' + r.n);
-  var m = media(r, true); if (seq.dir) m.classList.add(seq.dir > 0 ? 'sup' : 'sdn'); seq.dir = 0; st.appendChild(m); swLayer(m); pbuild(r); arm(); setTimeout(fbFit, 30); setTimeout(fbFit, 350);
-  if (m.tagName === 'IFRAME' && /youtube\.com\/embed/.test(m.src)) m.addEventListener('load', function () { try { m.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} });
+  var m = media(r, true); if (seq.dir && !seq.slid) m.classList.add(seq.dir > 0 ? 'sup' : 'sdn'); seq.dir = 0; seq.slid = false; st.appendChild(m); swLayer(m); pbuild(r); arm(); setTimeout(fbFit, 30); setTimeout(fbFit, 350);
+  var yf = m.tagName === 'IFRAME' ? m : m.querySelector && m.querySelector('iframe');
+  if (yf && /youtube\.com\/embed/.test(yf.src)) yf.addEventListener('load', function () { try { yf.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} });
+  [i + 1, i - 1].forEach(function (k) { var nx = seq.q[k] && find(seq.q[k]), u = nx && posterImg(nx); if (u) { var im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = u; } }); // la copertina del prossimo è già pronta quando scorri
 }
 function openSeq() {
   setTimeout(fsTip, 1200);
@@ -185,29 +217,37 @@ function openSeq() {
   pl.addEventListener('touchmove', function (e) {
     if (y0 === null) return;
     dy = e.touches[0].clientY - y0; var dx = Math.abs(e.touches[0].clientX - x0); dxm = Math.max(dxm, dx);
-    if (pl.classList.contains('imm') && seq) return; // a scorrimento: niente trascinamento della scheda
+    if (pl.classList.contains('imm') && seq) { // a scorrimento: il video segue il dito
+      if (tgt && tgt.closest && tgt.closest('#immR,#immX,.ovl,.mutb,.sndp,button,a,input,select')) return;
+      if (!drag && Math.abs(dy) > 8 && Math.abs(dy) > dx * 1.2) drag = dragStart();
+      if (drag) dragMove(drag, dy, e.timeStamp || Date.now());
+      return;
+    }
     if (dy > 8 && dy > dx) { pl.classList.add('drag'); pl.style.transform = 'translateY(' + (dy * 0.7) + 'px)'; pl.style.opacity = String(Math.max(.4, 1 - dy / 600)); }
   }, { passive: true });
   pl.addEventListener('touchend', function (e) {
     if (y0 === null) return; pl.classList.remove('drag');
     if (pl.classList.contains('imm') && seq) {
       var inBar = tgt && tgt.closest && tgt.closest('#immR,#immX,.ovl,.mutb,button,a,input,select');
-      if (!inBar && Math.abs(dy) > 60 && Math.abs(dy) > dxm) swGo(dy < 0 ? 1 : -1);
+      if (drag) { var D = drag; drag = null; dragEnd(D); }
+      else if (!inBar && Math.abs(dy) > 60 && Math.abs(dy) > dxm) swGo(dy < 0 ? 1 : -1);
       else if (!inBar && Math.abs(dy) < 8 && dxm < 8 && tgt && tgt.classList && tgt.classList.contains('swz')) {
         if (e.cancelable) e.preventDefault();
         // doppio tocco = ❤️ (come Reels); un tocco solo = audio la prima volta, poi pausa/play
         var now = Date.now(), cur = seq.q[seq.i] && find(seq.q[seq.i]);
         if (now - plTap < 330) { clearTimeout(plTm); plTap = 0; if (cur) { if ((cur.x || {})[me.name] !== '❤️') react(cur.id, '❤️'); immFloat('❤️'); heartAt($('st')); track('doppio-tocco-visore'); } }
-        else { plTap = now; var tp = tgt.dataset.tap, zt = tgt; clearTimeout(plTm); plTm = setTimeout(function () { plTap = 0; if (!tp) return; if (tp === 'pass') { zt.style.pointerEvents = 'none'; clearTimeout(zt._back); zt._back = setTimeout(function () { zt.style.pointerEvents = ''; }, 2500); var n = +get('swPass', 0); if (n < 3) { put('swPass', n + 1); immFloat('▶'); var h = el('div', 'swtip', LXT('Tocca ancora ▶ per avviare il video')); $('pl').appendChild(h); setTimeout(function () { h.remove(); }, 2200); } return; } var snd = $('st').querySelector('.sndp'); if (snd) { snd.click(); track('audio-tocco'); } else swToggle(); }, 300); }
+        else { plTap = now; var tp = tgt.dataset.tap, zt = tgt; clearTimeout(plTm); plTm = setTimeout(function () { plTap = 0; if (!tp) return; if (tp === 'pass') { zt.style.pointerEvents = 'none'; clearTimeout(zt._back); zt._back = setTimeout(function () { zt.style.pointerEvents = ''; }, 2500); var n = +get('swPass', 0); if (n < 3) { put('swPass', n + 1); immFloat('▶'); var h = el('div', 'swtip', LXT('Tocca ancora ▶ per avviare il video')); $('pl').appendChild(h); setTimeout(function () { h.remove(); }, 2200); } return; } var snd = $('st').querySelector('.sndp:not(.bye)'); if (snd) { snd.click(); track('audio-tocco'); } else swToggle(); }, 300); }
       } // primo tocco: accende l'audio (su iPhone parte muto), poi pausa/play
       y0 = null; dy = 0; return;
     }
     if (dy > 110) closeSeq(); else { pl.style.transform = ''; pl.style.opacity = ''; }
     y0 = null; dy = 0;
   });
+  pl.addEventListener('touchcancel', function () { if (drag) { var D = drag; drag = null; D.ly = 0; D.v = 0; dragEnd(D); } y0 = null; dy = 0; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pl.classList.contains('show')) closeSeq(); });
 })();
 function closeSeq() {
+  drag = null;
   if ($('pl').classList.contains('imm')) immSet(false);
   $('pl').style.transform = ''; $('pl').style.opacity = ''; clearTimeout(timer); seq = null; party = null; pzHide(); $('pzB').hidden = true; $('ps').hidden = false; $('lv').hidden = true; $('p3').hidden = true; $('cd').hidden = true; $('st').textContent = ''; showPane(tab); seqLabel(); }
 window.addEventListener('message', function (e) {

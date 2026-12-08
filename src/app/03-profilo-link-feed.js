@@ -47,9 +47,17 @@ function sndSess(on) { try { if (on) sessionStorage.setItem('lxSnd', '1'); retur
 window.addEventListener('message', function (e) {
   if (!/youtube/.test(e.origin || '')) return; var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
   var st = d && (d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number' ? d.info.playerState : null); if (st === null || st === undefined) return;
-  document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) f.__st = st; });
+  document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) { f.__st = st; if (st === 1 && f.__rev) f.__rev(); } });
 });
-function muteLabel(b) { b.textContent = vMuted ? '🔇' : '🔊'; b.setAttribute('aria-label', vMuted ? 'Attiva l’audio' : 'Togli l’audio'); }
+// tasto del volume in stile Reelta (adesivo con bordo nero): altoparlante disegnato, giallo quando è muto, un timbro al tocco
+var SPK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/>';
+function muteSet(b, off) {
+  b.innerHTML = SPK + (off ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>');
+  b.classList.toggle('off', !!off); b.setAttribute('aria-label', LXT(off ? 'Attiva l’audio' : 'Togli l’audio'));
+}
+function muteStamp(b) { b.classList.remove('stamp'); void b.offsetWidth; b.classList.add('stamp'); }
+function sndPill(t) { var sp = el('button', 'sndp'); sp.type = 'button'; sp.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>'; sp.appendChild(el('span', null, LXT(t || 'Tocca per l’audio'))); return sp; }
+function muteLabel(b) { muteSet(b, vMuted); }
 function muteFrame(fr) {
   var s = fr.src || '', w = fr.contentWindow; if (!w) return;
   try {
@@ -60,7 +68,7 @@ function muteFrame(fr) {
 }
 function muteAll(on) {
   vMuted = !!on; lsSet(LSG + 'mute', vMuted ? '1' : '0');
-  document.querySelectorAll('.mutb').forEach(muteLabel);
+  document.querySelectorAll('.mutb').forEach(function (b) { muteLabel(b); muteStamp(b); });
   document.querySelectorAll('.mwrap iframe').forEach(muteFrame);
   document.querySelectorAll('.item video, .stage video').forEach(function (v) { v.muted = vMuted; });
 }
