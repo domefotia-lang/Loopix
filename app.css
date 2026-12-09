@@ -1706,3 +1706,8 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 #st>.sup{animation:sup2 .36s cubic-bezier(.2,.85,.25,1)}#st>.sdn{animation:sdn2 .36s cubic-bezier(.2,.85,.25,1)}
 @keyframes sup2{from{transform:translate3d(0,100%,0)}}@keyframes sdn2{from{transform:translate3d(0,-100%,0)}}
 @media (prefers-reduced-motion:reduce){.mutb,.mutb.stamp,.sndp,.sndp .eq i,.vpl i,#st>.sup,#st>.sdn{animation:none!important;transition:none}}
+/* ↩️ v325 · «Premi di nuovo Indietro per uscire» */
+.bkt { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; max-width: 86vw; padding: 10px 16px; border-radius: 999px; background: #16151A; color: #fff; font-size: 14px; font-weight: 700; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.25); animation: bktIn .18s ease-out; pointer-events: none; }
+:root[data-theme="dark"] .bkt { background: #FFF4D6; color: #16151A; }
+@keyframes bktIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .bkt { animation: none; } }

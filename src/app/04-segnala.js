@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v323', errLog = [];
+var APP_VER = 'v328', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -284,8 +284,8 @@ function mediaRaw(r, pl) {
     // nel lettore: la copertina resta sopra finché il video non è pronto, poi sfuma (niente nero, niente rotelline del sito)
     if (pl) {
       var pst = posterEl(r), pdone = false; wrap.appendChild(pst);
-      var rev = function () { if (pdone) return; pdone = true; pst.classList.add('out'); setTimeout(function () { pst.remove(); }, 520); };
-      fr.__rev = rev; fr.addEventListener('load', function () { setTimeout(rev, /instagram/.test(src) ? 1200 : /tiktok/.test(src) ? 900 : 650); }); setTimeout(rev, 3800);
+      var rev = function (now) { if (now === true) { pdone = true; pst.remove(); return; } if (pdone) return; pdone = true; pst.classList.add('out'); setTimeout(function () { pst.remove(); }, 470); }; // now: via subito, senza dissolvenza
+      fr.__rev = rev; fr.addEventListener('load', function () { setTimeout(rev, /instagram/.test(src) ? 400 : /tiktok/.test(src) ? 300 : 250); }); setTimeout(rev, 2000); wrap.addEventListener('pointerdown', function () { rev(true); }, true); // limite: la dissolvenza parte a 2,0 s e finisce entro 2,5 s // v326: attese più corte; un tocco la toglie subito
     }
     return wrap;
   }

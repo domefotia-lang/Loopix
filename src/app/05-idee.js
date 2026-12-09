@@ -384,10 +384,16 @@ function xplBuild() {
   T.forEach(function (t, i) { if (INSP_QEN[i] === 'gift ideas') return; var b = el('button', 'chip', t); b.type = 'button'; b.dataset.q = t; b.onclick = function () { inspLoad(t, i === 0 || i === 1 || i === 3, INSP_QEN[i]); }; tp.appendChild(b); });
 }
 // quando le nostre ricerche finiscono: la stessa ricerca, già scritta, nelle app dei video (risultati veri, nessun limite)
+function igTag(q) { // «Bob Bob Ricard London» → bobbobricard; frasi lunghe o città da sole → '' (nessun pulsante Instagram)
+  var w = String(q || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (x) { return x && !/^(london|londra|londres|uk|the|il|la|lo|el)$/.test(x); });
+  var t = w.join('').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return w.length >= 1 && w.length <= 3 && t.length >= 4 && t.length <= 24 ? t : '';
+}
 function elsewhere(q) {
-  var w = el('div', 'ailinks elsew'), e = encodeURIComponent(q), tag = q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
-  [['▶ YouTube', 'https://www.youtube.com/results?search_query=' + e, 'yt'], ['🎵 TikTok', 'https://www.tiktok.com/search?q=' + e, 'tt'], ['📸 Instagram', 'https://www.instagram.com/explore/search/keyword/?q=' + e, 'ig']].forEach(function (x) {
-    if (x[2] === 'ig' && tag.length < 3) return;
+  var w = el('div', 'ailinks elsew'), e = encodeURIComponent(q), tag = igTag(q);
+  // Instagram: l'app su iPhone ignora la ricerca per parole e apre la sua home; capisce solo gli hashtag. Hashtag se il nome è corto e chiaro, altrimenti niente pulsante
+  [['▶ YouTube', 'https://www.youtube.com/results?search_query=' + e, 'yt'], ['🎵 TikTok', 'https://www.tiktok.com/search?q=' + e, 'tt'], ['📸 Instagram', 'https://www.instagram.com/explore/tags/' + encodeURIComponent(tag) + '/', 'ig']].forEach(function (x) {
+    if (x[2] === 'ig' && !tag) return;
     var a = el('a', 'chip', LXT('Guarda su') + ' ' + x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; a.onclick = function () { track('altrove-' + x[2]); }; w.appendChild(a);
   });
   return w;
@@ -428,7 +434,7 @@ function inspLoad(q, loc, qx) {
     var keep = x.items.filter(function (v) { var t = (v.t + ' ' + v.ch).toLowerCase(); return !W.length || W.some(function (w) { return t.indexOf(w) >= 0 || t.indexOf(w.slice(0, -1)) >= 0; }); });
     var items = x.via === 'cerca' ? x.items : keep.length >= 4 ? keep : x.items;
     if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
-    var act = x.via === 'cerca' && x.k ? actForK(x.k, x.shop, q) : inspAct(qx || q, qq);
+    var act = actPick(x, qx || q, qq);
     L.appendChild(titoLine(x.via === 'cerca' && x.cmp ? LXT('Ecco cosa ho trovato: prima il mio confronto onesto, poi i video veri.') : LXT('Ecco i video veri che ho trovato: tocca per guardarli.')));
     if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); if (!xplStory) xplAuto = false; track('cerca-confronto'); }
     if (x.via === 'cerca' && items && items.length) try { act1(); } catch (e) {}
@@ -704,19 +710,35 @@ function featFor(q) {
     .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { return (Array.isArray(a) ? a : []).filter(function (f) { return /^https:\/\//.test(f.video_url || '') && /^https:\/\//.test(f.action_url || '') && f.name; }).map(function (f) { return { id: +f.id, name: clean(f.name, 60), video_url: String(f.video_url).slice(0, 300), action_url: String(f.action_url).slice(0, 300), action_label: clean(f.action_label || 'Prenota', 30) }; }); })
     .catch(function () { return []; }).then(function (a) { clearTimeout(t); return a; });
 }
+var INSP_BUY = /compr|acquist|regal|gift|present|\bbuy|shop|prezz|price|precio|amazon|prodott|product|gadget|review|recension|rese[ñn]a|unboxing|offert|\bdeals?\b|scont|discount|\bvs\b|da comprare|to buy|best .+ (for|under)|migliori? .+ (per|sotto)/;
+var INSP_PLACE = /\bwhere\b|\bdove\b|d[oó]nde|\bnear\b|vicino|cerca de|\bin (london|londra|londres)\b|\ba londra\b|tramonto|sunset|\bview|panoram|walk|passeggiat|\bgiro\b|visit|\bhill\b|quartiere|neighbou?rhood|\bspot/;
+var INSP_BUY_STRONG = /\bbuy\b|compr|acquist|amazon|to buy|order online|ordina online/; // solo un verbo di acquisto esplicito batte un posto o un ristorante
+// il pulsante dei risultati: il tipo del server, ma se dice «compra» per un posto o un ristorante lo correggo (il server può sbagliare)
+function actPick(x, q, qq) {
+  var t = inspNorm(q);
+  if (!(x && x.via === 'cerca' && x.k)) return inspAct(q, qq || q);
+  var k = x.k === 'compra' && (INSP_FOOD.test(t) || INSP_PLACE.test(t)) && !INSP_BUY_STRONG.test(t) ? (INSP_FOOD.test(t) ? 'cibo' : null) : x.k;
+  return k ? actForK(k, x.shop, q) : null;
+}
+var INSP_FOOD = /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cocktail|pizz|sushi|restaurant|dinner|lunch|cafe|coffee|food|\beat\b|\beats\b|eating|mangi|comer|cenar|restaurante|mercat|market|parc|park|cosa fare|things to do|date|serata|night/; // un solo elenco: lo usano sia inspAct sia actPick
+function inspNorm(q) { return String(q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // «café» = «cafe»
 function inspAct(q, qq) {
-  var t = String(q || '').toLowerCase(), reg = rgReg();
+  var t = inspNorm(q), reg = rgReg();
   if (/hotel|soggiorn|vacanz|viaggi|weekend a|weekend in|gita|trip|holiday|getaway|stay|city break|vacacion|escapada/.test(t)) return { k: 'prenota-viaggio', t: 'Trova dove dormire', b: '🏨 ' + LXT('Trova dove dormire'), u: 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(qq) };
   if (/tour|esperienz|bigliett|ticket|spa|corso|lezion|class|workshop|experience|attivit|activity|concert|show|mostr|teatr|museo|museum|escape room|kart|parco|zoo|actividad|entrada/.test(t)) return { k: 'prenota-esperienza', t: 'Prenota', b: '🎟️ ' + LXT('Prenota'), u: gyg(qq) };
-  if (/ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cocktail|pizz|sushi|restaurant|dinner|lunch|cafe|coffee|food|comer|cenar|restaurante|mercat|market|parc|park|cosa fare|things to do|date|serata|night/.test(t)) return { k: 'mappa', t: 'Mappa', b: '📍 ' + LXT('Vedi sulla mappa'), u: gmaps(qq) };
+  if (INSP_FOOD.test(t)) return { k: 'mappa', t: 'Mappa', b: '📍 ' + LXT('Vedi sulla mappa'), u: gmaps(qq) };
   if (/ricett|recipe|receta|cucinar|cook/.test(t)) return null;
-  var d = { GB: 'amazon.co.uk', IE: 'amazon.co.uk', IT: 'amazon.it', ES: 'amazon.es', US: 'amazon.com' }[reg] || 'amazon.co.uk';
+  if (INSP_PLACE.test(t) && !INSP_BUY_STRONG.test(t)) return null; // un posto o un'uscita non si compra su Amazon (anche con «review», «best», «gift»): meglio nessun pulsante che quello sbagliato
+  return amazonAct(q);
+}
+function amazonAct(q) {
+  var d = { GB: 'amazon.co.uk', IE: 'amazon.co.uk', IT: 'amazon.it', ES: 'amazon.es', US: 'amazon.com' }[rgReg()] || 'amazon.co.uk';
   return { k: 'compra', t: 'Compra su Amazon', b: '🛒 ' + LXT('Compra su Amazon'), u: 'https://www.' + d + '/s?k=' + encodeURIComponent(q) + (RG_AFF[d] ? '&tag=' + encodeURIComponent(RG_AFF[d]) : '') };
 }
 // il pulsante giusto dal tipo capito dall'AI (🔍 Cerca)
 function actForK(k, shop, q) {
   var x = clean(shop || q, 60);
-  if (k === 'compra') { var a = inspAct('compra ' + x, x); return a && a.k === 'compra' ? (a.u = a.u.replace(/k=[^&]*/, 'k=' + encodeURIComponent(x)), a) : a; }
+  if (k === 'compra') return amazonAct(x); // il tipo è già deciso («compra»): niente nuovo smistamento per parole
   if (k === 'viaggio') return { k: 'prenota-viaggio', t: 'Trova dove dormire', b: '🏨 ' + LXT('Trova dove dormire'), u: 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(x) };
   if (k === 'esperienza') return { k: 'prenota-esperienza', t: 'Prenota', b: '🎟️ ' + LXT('Prenota'), u: gyg(x) };
   if (k === 'cibo') return { k: 'mappa', t: 'Mappa', b: '📍 ' + LXT('Vedi sulla mappa'), u: gmaps(x) };
