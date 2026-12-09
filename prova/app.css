@@ -1721,3 +1721,4 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .plta{width:100%;min-height:140px;font-size:12px}.plsrc2{font-size:12px;margin-top:10px}
 .plc{touch-action:pan-y;transition:transform .12s ease}.plc.plyes{box-shadow:0 0 0 3px #2bb673}.plc.plno{box-shadow:0 0 0 3px #e5484d}
 .plrl{font-size:13px;font-weight:700;color:var(--t2);width:100%}.plwc{display:block;font-size:12px;color:var(--t2)}.plhint{font-size:12px;text-align:center}
+.plfab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:900;background:#16151A;color:#FFF4D6;border:2px solid #16151A;border-radius:999px;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
