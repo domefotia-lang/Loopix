@@ -1,0 +1,1003 @@
+/* ---- ✨ Ispirazione: gli Shorts di YouTube più visti su un argomento, da mandare alla propria persona ---- */
+// cosa cerchiamo davvero su YouTube per ogni categoria (in inglese: a Londra i video migliori sono in inglese)
+var INSP_QEN = ['best restaurants', 'weekend trip from', 'quick easy recipe', 'date night ideas', 'cheap travel tips', 'gift ideas'];
+var INSP_T = { it: ['Ristoranti da provare', 'Weekend fuori città', 'Ricette veloci', 'Cose da fare in coppia', 'Viaggi low cost', 'Idee regalo'], en: ['Restaurants to try', 'Weekend getaways', 'Quick recipes', 'Date ideas', 'Cheap travel', 'Gift ideas'], es: ['Restaurantes para probar', 'Escapadas de fin de semana', 'Recetas rápidas', 'Planes en pareja', 'Viajes baratos', 'Ideas de regalo'] };
+/* ---- 🗓️ «Cosa facciamo oggi?»: con chi, quando, budget, dove → 6 idee vere vicino a voi (video se c'è, altrimenti il sito) ---- */
+// quartieri di Londra: «Vicino a me» trova il più vicino sul telefono e manda solo il nome (mai la posizione)
+var OG_AREAS = [['Westminster', 51.4995, -0.1357], ['Soho', 51.5137, -0.1337], ['Covent Garden', 51.5117, -0.124], ['Camden', 51.539, -0.1426], ['King’s Cross', 51.5308, -0.1238], ['Islington', 51.5362, -0.1033], ['Hackney', 51.545, -0.0553], ['Shoreditch', 51.5265, -0.0798], ['Stratford', 51.5416, -0.0033], ['Canary Wharf', 51.5054, -0.0235], ['Greenwich', 51.4826, -0.0077], ['Lewisham', 51.4615, -0.0138], ['Eltham', 51.4508, 0.0525], ['Woolwich', 51.4906, 0.0636], ['Bromley', 51.4039, 0.0198], ['Croydon', 51.3762, -0.0982], ['Brixton', 51.4613, -0.1156], ['Clapham', 51.4618, -0.1384], ['Battersea', 51.4791, -0.1625], ['Southwark', 51.5035, -0.0804], ['Wimbledon', 51.4214, -0.2064], ['Richmond', 51.4613, -0.3037], ['Kingston', 51.4123, -0.3007], ['Hammersmith', 51.4927, -0.2339], ['Chelsea', 51.4875, -0.1687], ['Kensington', 51.5006, -0.1937], ['Notting Hill', 51.5094, -0.1967], ['Marylebone', 51.5194, -0.1499], ['Hampstead', 51.556, -0.1781], ['Highgate', 51.5716, -0.1448], ['Walthamstow', 51.5908, -0.0134], ['Tottenham', 51.5975, -0.0681], ['Wembley', 51.5588, -0.2817], ['Ealing', 51.513, -0.3089], ['Ilford', 51.559, 0.0741], ['Romford', 51.5751, 0.1857], ['Bexleyheath', 51.4573, 0.1427], ['Sutton', 51.3618, -0.1945], ['Harrow', 51.5806, -0.3416], ['Enfield', 51.6523, -0.0807]];
+var OG_EM = { food: '🍽️', kids: '🧸', outdoor: '🌳', culture: '🏛️', show: '🎭', night: '🌙', activity: '🎯' };
+function ogPref() { var p = {}; try { p = JSON.parse(localStorage.getItem(LSG + 'oggi') || '{}') || {}; } catch (e) {} var w = p.when || 'oggi', dt = p.date || ''; if (w === 'data' && (!/^\d{4}-\d{2}-\d{2}$/.test(dt) || dt < ogIso(new Date()))) { w = 'oggi'; dt = ''; } // un giorno già passato non vale più
+  return { who: p.who || 'coppia', when: w, date: dt, bud: p.bud || 'any', where: p.where || '', wl: p.wl || '' }; }
+function ogIso(x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function ogNear(cb) {
+  if (!navigator.geolocation) { cb(''); return; }
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var la = pos.coords.latitude, lo = pos.coords.longitude, best = '', bd = 1e9;
+    OG_AREAS.forEach(function (a) { var dd = Math.hypot((a[1] - la) * 111, (a[2] - lo) * 69); if (dd < bd) { bd = dd; best = a[0]; } });
+    cb(bd < 15 ? best : (Math.round(la * 10) / 10) + ', ' + (Math.round(lo * 10) / 10)); // fuori Londra: solo una zona larga ~10 km
+  }, function () { cb(''); }, { maximumAge: 6e5, timeout: 9000, enableHighAccuracy: false });
+}
+function ogForm() {
+  var p = ogPref(), c = cityGet() || 'Londra', lon = isLon(c), F = el('div', 'ogf');
+  F.appendChild(el('h3', null, '🗓️ ' + LXT('Cosa facciamo oggi?')));
+  F.appendChild(el('p', 'refn', LXT('Scegli e trovo idee vere vicino a voi: con il video se c’è, altrimenti il sito.')));
+  var row = function (lab, key, opts) {
+    var r = el('div', 'ogr'); r.dataset.k = key; r.appendChild(el('span', 'ogl', LXT(lab))); var w = el('div', 'ogc');
+    opts.forEach(function (o) { var b = el('button', 'chip', LXT(o[1])); b.type = 'button'; b.setAttribute('aria-pressed', String(p[key] === o[0])); b.onclick = function () { if (o[0] === 'near') { b.textContent = '📍 …'; ogNear(function (a) { if (!a) { b.textContent = '📍 ' + LXT('Vicino a me'); $('mh').textContent = LXT('Non riesco a sapere la zona: scegline una qui sotto.'); return; } p.where = a; p.wl = a; b.textContent = '📍 ' + a; mark(); }); return; } p[key] = o[0]; if (key === 'where') p.wl = ''; mark(); }; b._k = o[0]; w.appendChild(b); });
+    if (key === 'where') mark(true); // lo stato iniziale segue le stesse regole dei tocchi (anche «vicino a me» e la zona detta a Tito)
+    function mark(init) { w.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(key === 'where' ? (b._k === 'near' ? !!p.wl : p.where === b._k && !p.wl) : p[key] === b._k)); }); if (init) return; lsSet(LSG + 'oggi', JSON.stringify(p)); ogChanged(p); }
+    r.appendChild(w); F.appendChild(r);
+  };
+  row('Con chi', 'who', [['coppia', '💑 In coppia'], ['bimbi', '🧸 Con i bambini'], ['amici', '🍻 Con amici']]);
+  row('Quando', 'when', [['oggi', 'Oggi'], ['sera', 'Stasera'], ['domani', 'Domani'], ['weekend', 'Questo weekend'], ['data', '📅 Un altro giorno']]);
+  // 📅 calendarietto: qualsiasi giorno nei prossimi 2 mesi
+  (function () {
+    var qr = F.lastChild, dc = [].filter.call(qr.querySelectorAll('.chip'), function (b) { return b._k === 'data'; })[0], t0 = new Date();
+    var dIn = document.createElement('input'); dIn.type = 'date'; dIn.className = 'ogd'; dIn.min = ogIso(t0); dIn.max = ogIso(new Date(t0.getTime() + 60 * 864e5));
+    dIn.value = p.date || ogIso(new Date(t0.getTime() + 2 * 864e5)); dIn.hidden = p.when !== 'data'; dIn.setAttribute('aria-label', LXT('Scegli il giorno'));
+    var save = function (init) { lsSet(LSG + 'oggi', JSON.stringify(p)); if (init !== true) ogChanged(p); if (p.when === 'data' && p.date) dc.textContent = '📅 ' + fmtDay(p.date); else dc.textContent = '📅 ' + LXT('Un altro giorno'); };
+    var oc = dc.onclick; dc.onclick = function () { oc(); p.date = p.date || dIn.value; dIn.hidden = false; save(); try { if (dIn.showPicker) dIn.showPicker(); else dIn.focus(); } catch (e) { dIn.focus(); } };
+    [].forEach.call(qr.querySelectorAll('.chip'), function (b) { if (b !== dc) b.addEventListener('click', function () { dIn.hidden = true; save(); }); });
+    dIn.addEventListener('change', function () { if (!dIn.value) return; p.date = dIn.value; p.when = 'data'; [].forEach.call(qr.querySelectorAll('.chip'), function (b) { b.setAttribute('aria-pressed', String(b === dc)); }); save(); });
+    qr.appendChild(dIn); save(true);
+  })();
+  row('Budget', 'bud', [['any', 'Qualsiasi'], ['free', 'Gratis'], ['low', '£'], ['mid', '££'], ['high', '£££']]);
+  var WH = lon ? [['Central London', 'Centro'], ['North London', 'Nord'], ['South London', 'Sud'], ['East London', 'Est'], ['West London', 'Ovest']] : [['centre', 'Centro'], ['around', 'Dintorni']];
+  // 📍 una zona precisa (es. «Soho», detta a Tito) è un valore vero di «where»: ha la sua chip, selezionata, così modulo e ricerca dicono la stessa cosa
+  var own = p.where && !p.wl && !WH.some(function (o) { return o[0] === p.where; }) ? [[p.where, '📍 ' + p.where]] : [];
+  row('Dove', 'where', [['near', p.wl ? p.wl : '📍 Vicino a me']].concat(own, WH));
+  if (p.wl) { var nb = F.querySelector('.ogr:last-child .chip'); if (nb) nb.textContent = '📍 ' + p.wl; }
+  var go = withIco(el('button', 'btn wide', ''), 'spark', LXT('Trova idee')); go.type = 'button';
+  go.onclick = function () { if (typeof TALK !== 'undefined' && TALK.via === '§oggi') { talkRun(); return; } /* arrivato da Tito: una sola fonte per modulo, riepilogo e ricerca */ var q = ogPref(); if (!q.where) { q.where = lon ? 'Central London' : 'centre'; lsSet(LSG + 'oggi', JSON.stringify(q)); } ogRun(q, F); };
+  F.appendChild(go);
+  return F;
+}
+function ogRun(p, F) {
+  var L = $('inspL'), c = cityGet() || 'Londra', lon = isLon(c), city = lon ? 'London' : c;
+  L.querySelectorAll('.og').forEach(function (x) { x.remove(); });
+  var anchor = F.nextSibling, put0 = function (n) { L.insertBefore(n, anchor); };
+  var hd = el('p', 'og ogh', '✨ ' + LXT('Sto cercando idee vere vicino a voi…')); put0(hd);
+  for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel og'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); put0(sc); }
+  hd.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  var where = p.where === 'centre' ? 'the centre' : p.where === 'around' ? 'the surroundings' : p.where;
+  track('oggi-' + p.who + '-' + p.when);
+  mbCall({ a: 'oggi', where: where, city: city, who: p.who, when: p.when, date: p.when === 'data' ? p.date : undefined, bud: p.bud, lang: window.LX_LANG || 'it' }, 20000).then(function (x) {
+    L.querySelectorAll('.og.skel').forEach(function (n) { n.remove(); });
+    if (!x || x.error || !x.items || !x.items.length) { hd.textContent = x && x.error === 'limite' ? LXT('Per oggi le ricerche sono finite: domani si ricaricano. Intanto guarda le idee qui sotto.') : lon ? LXT('L’AI è molto richiesta in questo momento: riprova tra un minuto. Intanto qui sotto ci sono le idee in città scelte da noi.') : LXT('L’AI è molto richiesta in questo momento: riprova tra un minuto.'); put0(aiAskBtn(ogPrompt(p, city))); return; }
+    hd.textContent = '✨ ' + LXT('Idee per voi') + ' · ' + (p.wl || LXT({ 'Central London': 'Centro', 'North London': 'Nord', 'South London': 'Sud', 'East London': 'Est', 'West London': 'Ovest', centre: 'Centro', around: 'Dintorni' }[p.where] || p.where));
+    var cards = [];
+    x.items.forEach(function (v, i) {
+      // sito e orari solo se l'AI li ha presi da una ricerca vera (x.live): a memoria possono essere vecchi o sbagliati → mappa, che mostra il posto vero
+      var su = x.live && v.u ? v.u : '', link = su || gmaps(v.n + ' ' + (v.a || city)), k = 'og-' + v.n.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
+      var o = { k: k, it: { s: k, e: OG_EM[v.k] || '🎯', t: v.n, d: [v.a, v.p, x.live ? v.t : ''].filter(Boolean).join(' · '), l: link, b: su ? 'Sito' : 'Mappa' }, st: { u: link } };
+      var card = el('div', 'insc og'), th = el('button', 'inth pkth'); th.type = 'button'; th.appendChild(el('span', 'pke', o.it.e)); card.appendChild(th);
+      card.appendChild(el('div', 'intt', v.n)); card.appendChild(el('div', 'inch', [v.a, v.p].filter(Boolean).join(' · ')));
+      if (v.w) card.appendChild(el('div', 'ogw', v.w)); if (v.t && x.live) card.appendChild(el('div', 'inch', '🕒 ' + v.t));
+      var a = document.createElement('a'); a.className = 'btn-o wide'; a.href = link; a.target = '_blank'; a.rel = 'noopener'; withIco(a, 'pin', LXT(su ? 'Sito' : 'Mappa') + ' ↗'); a.onclick = function () { track('oggi-link'); }; card.appendChild(a);
+      var go = withIco(el('button', 'btn wide', ''), 'heart', LXT('Fatelo insieme')); go.type = 'button'; go.onclick = function () { ideaWhat(o); }; card.appendChild(go);
+      th.onclick = function () { IV.list = cards.map(function (z) { return z.o; }); ideaView(i); };
+      put0(card); cards.push({ o: o, th: th });
+    });
+    put0(el('p', 'refn og', LXT(x.live ? 'Idee trovate dall’AI con la ricerca Google: controlla orari e prezzi sul sito prima di andare.' : 'Idee scelte dall’AI tra posti stabili e conosciuti: controlla orari e prezzi sul sito prima di andare.')));
+    // un video per ogni idea, se esiste (canale ufficiale prima)
+    mbCall({ a: 'pack', qs: x.items.map(function (v) { return { q: (v.n + ' ' + (v.a || city)).slice(0, 60), o: [v.n.toLowerCase().slice(0, 40)] }; }), lang: lon ? 'en' : (window.LX_LANG || 'it'), reg: lon ? 'GB' : cityRegion(c) }).then(function (y) {
+      if (!y || !y.items) return;
+      y.items.forEach(function (vv, i) { var z = cards[i]; if (!vv || !z || !z.th.isConnected) return; z.o.st.u = 'https://www.youtube.com/shorts/' + vv.id; z.th.textContent = ''; var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + vv.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; z.th.appendChild(im); z.th.appendChild(el('span', 'inpl', '▶')); z.th.classList.remove('pkth'); });
+    }, function () {});
+  }, function () { L.querySelectorAll('.og.skel').forEach(function (n) { n.remove(); }); hd.textContent = navigator.onLine === false ? LXT('Sei offline: ecco le idee pronte. Quelle nuove tornano con la rete.') : LXT('Non sono riuscito a trovare idee adesso: riprova tra poco.'); put0(aiAskBtn(ogPrompt(p, city))); });
+}
+/* ---- 🎁 Regali: per chi, occasione, budget → 6 idee concrete, con la ricerca nel negozio.
+   Al server arrivano solo le tre scelte. I regali salvati restano su questo telefono: gli altri del cerchio non li vedono (sorprese al sicuro). ---- */
+var RG_AFF = { 'amazon.co.uk': '', 'amazon.it': '', 'amazon.es': '', 'amazon.com': '' }; // codici affiliato: vuoti finché non c'è il via libera
+// idee pronte se l'AI è occupata (mai uno schermo vuoto): [italiano, inglese, ricerca, esperienza?, prezzo]
+var RG_FB = {
+  lei: [['Corso di fiori freschi e composizioni', 'Floristry workshop', 'flower arranging workshop', 1, '£45–80'], ['Profumo in formato da viaggio', 'Travel-size perfume set', 'perfume discovery set women', 0, '£20–40'], ['Spa per due con tè', 'Spa day for two with tea', 'spa day for two afternoon tea', 1, '£90–160'], ['Libro di ricette illustrato', 'Illustrated cookbook', 'illustrated cookbook gift', 0, '£15–30'], ['Lezione di ballo per due', 'Dance class for two', 'dance class for two couples', 1, '£40–70'], ['Pigiama in cotone di qualità', 'Quality cotton pyjamas', 'women cotton pyjama set gift', 0, '£35–70']],
+  lui: [['Kit per cocktail a casa', 'Home cocktail kit', 'cocktail making kit gift', 0, '£25–50'], ['Giro in kart', 'Go-karting session', 'go karting experience', 1, '£40–70'], ['Portafoglio sottile in pelle', 'Slim leather wallet', 'slim leather wallet men', 0, '£20–45'], ['Degustazione di birre artigianali', 'Craft beer tasting', 'craft beer tasting experience', 1, '£25–45'], ['Coltello da cucina giapponese', 'Japanese kitchen knife', 'japanese chef knife gift', 0, '£40–90'], ['Biglietti per una partita', 'Tickets to a match', 'football match tickets', 1, '£40–100']],
+  noi: [['Corso di cucina italiana per due', 'Italian cooking class for two', 'italian cooking class for two', 1, '£80–140'], ['Gioco da tavolo per coppie', 'Board game for couples', 'two player board game couples', 0, '£15–35'], ['Notte in un glamping', 'A night glamping', 'glamping night for two', 1, '£90–200'], ['Album di foto da riempire insieme', 'Photo album to fill together', 'couples photo album', 0, '£20–40'], ['Cinema con divani e coperte', 'Cinema with sofas and blankets', 'luxury cinema tickets for two', 1, '£30–50'], ['Set per fondue', 'Fondue set', 'fondue set', 0, '£30–60']],
+  bimbi: [['Kit da piccolo scienziato', 'Junior science kit', 'kids science experiment kit', 0, '£15–30'], ['Giornata in una fattoria con animali', 'Day at a petting farm', 'petting farm day out', 1, '£10–25'], ['Costruzioni magnetiche', 'Magnetic building tiles', 'magnetic building tiles kids', 0, '£25–50'], ['Spettacolo per bambini a teatro', 'Children’s theatre show', 'children theatre show tickets', 1, '£15–30'], ['Libro pop-up', 'Pop-up book', 'pop up book kids', 0, '£10–20'], ['Lezione di arrampicata per bambini', 'Kids climbing session', 'kids indoor climbing session', 1, '£15–25']],
+  amici: [['Candela profumata artigianale', 'Hand-poured scented candle', 'hand poured scented candle', 0, '£15–30'], ['Quiz serale al pub insieme', 'Pub quiz night together', 'pub quiz night', 1, '£0–10'], ['Tazza fatta a mano', 'Handmade mug', 'handmade ceramic mug', 0, '£15–25'], ['Lezione di yoga all’aperto', 'Outdoor yoga class', 'outdoor yoga class', 1, '£10–20'], ['Gioco di carte da festa', 'Party card game', 'party card game adults', 0, '£15–25'], ['Brunch offerto', 'A brunch on you', 'best brunch spots', 1, '£20–40']],
+  casa: [['Pianta grande da interno', 'Large indoor plant', 'large indoor plant delivery', 0, '£30–70'], ['Coperta in lana', 'Wool throw blanket', 'wool throw blanket', 0, '£40–80'], ['Lampada da tavolo calda', 'Warm table lamp', 'table lamp living room', 0, '£30–60'], ['Corso di bricolage per la casa', 'DIY home workshop', 'diy home workshop', 1, '£40–80'], ['Set di bicchieri da vino', 'Wine glass set', 'wine glass set', 0, '£20–45'], ['Macchina per pasta fresca', 'Pasta maker', 'pasta maker machine', 0, '£30–60']]
+};
+function rgFallback(per) { var en = window.LX_LANG && window.LX_LANG !== 'it'; return (RG_FB[per] || RG_FB.noi).map(function (x) { return { n: en ? x[1] : x[0], s: x[2], k: x[3] ? 'experience' : 'thing', p: x[4], w: '' }; }); }
+/* ---- 🤖 «Chiedi alla tua AI»: se la nostra AI è occupata (o lo preferisci), la domanda si apre già scritta nella tua AI (ChatGPT o Gemini).
+   La domanda viene anche copiata: se l'app non la inserisce da sola, basta incollarla. A noi non costa niente, e decidi tu cosa mandare. ---- */
+function aiAskBtn(prompt) {
+  var b = withIco(el('button', 'btn-o wide og', ''), 'spark', LXT('Chiedi alla tua AI (ChatGPT o Gemini)')); b.type = 'button';
+  b.onclick = function (e) { if (e) e.stopPropagation(); tuaAi(prompt); }; return b;
+}
+function tuaAi(prompt) {
+  var cp = function () { try { if (navigator.clipboard) navigator.clipboard.writeText(prompt).catch(function () {}); } catch (e) {} };
+  var go = function (u, k) { cp(); track('tua-ai-' + k); window.open(u, '_blank', 'noopener'); };
+  sheet('🤖 ' + LXT('Chiedi alla tua AI'), LXT('La domanda è già pronta (e copiata): se non compare da sola, incollala.') + '\n\n«' + prompt + '»', [
+    { t: 'ChatGPT', f: function () { go('https://chatgpt.com/?q=' + encodeURIComponent(prompt), 'chatgpt'); } },
+    { t: 'Gemini', f: function () { go('https://gemini.google.com/app?q=' + encodeURIComponent(prompt), 'gemini'); } },
+    { t: LXT('Copia la domanda'), f: function () { cp(); track('tua-ai-copia'); $('mh').textContent = LXT('Domanda copiata: incollala nella tua AI.'); } }
+  ]);
+}
+function ogPrompt(p, city) {
+  var en = window.LX_LANG === 'en', W = { 'Central London': 'Central London', 'North London': 'North London', 'South London': 'South London', 'East London': 'East London', 'West London': 'West London', centre: en ? 'the centre' : 'il centro', around: en ? 'the surroundings' : 'i dintorni' }[p.where] || p.wl || p.where;
+  var who = { coppia: en ? 'a couple' : 'una coppia', bimbi: en ? 'a family with young children' : 'una famiglia con bambini piccoli', amici: en ? 'a group of friends' : 'un gruppo di amici' }[p.who];
+  var when = p.when === 'data' && p.date ? (en ? 'on ' : 'il ') + fmtDay(p.date) : ({ oggi: en ? 'today' : 'oggi', sera: en ? 'this evening' : 'stasera', domani: en ? 'tomorrow' : 'domani', weekend: en ? 'this weekend' : 'questo weekend' }[p.when]);
+  var bud = { any: en ? 'any budget' : 'qualsiasi budget', free: en ? 'free only' : 'solo gratis', low: en ? 'cheap' : 'economico', mid: en ? 'mid-range' : 'medio', high: en ? 'special occasion' : 'occasione speciale' }[p.bud];
+  return en ? 'Suggest 6 real things to do ' + when + ' in or near ' + W + ', ' + city + ', for ' + who + ', ' + bud + '. For each: name, area, price, why it suits us and the official website. Only places that really exist and are open.'
+    : 'Suggeriscimi 6 cose vere da fare ' + when + ' a ' + W + ' o vicino, ' + city + ', per ' + who + ', ' + bud + '. Per ognuna: nome, zona, prezzo, perché è adatta e il sito ufficiale. Solo posti che esistono davvero e sono aperti.';
+}
+function rgPrompt(p) {
+  var en = window.LX_LANG === 'en';
+  var per = { lei: en ? 'her (my partner)' : 'lei (la mia compagna)', lui: en ? 'him (my partner)' : 'lui (il mio compagno)', noi: en ? 'the two of us' : 'noi due', bimbi: (en ? 'children aged ' : 'bambini di ') + (p.eta || '4-6') + (en ? '' : ' anni'), amici: en ? 'a friend' : 'un amico', casa: en ? 'our home' : 'la casa' }[p.per];
+  var occ = { pensiero: en ? 'just because' : 'un pensiero senza occasione', compleanno: en ? 'a birthday' : 'un compleanno', anniversario: en ? 'an anniversary' : 'un anniversario', natale: en ? 'Christmas' : 'Natale' }[p.occ];
+  var bud = { any: en ? 'any reasonable budget' : 'qualsiasi budget ragionevole', low: en ? 'under £25' : 'sotto le 25 £', mid: en ? '£25–75' : 'tra 25 e 75 £', high: en ? '£75–250' : 'tra 75 e 250 £' }[p.bud];
+  return en ? 'Suggest 6 concrete, original gift ideas for ' + per + ', for ' + occ + ', budget ' + bud + ', buyable in the UK. Mix things and experiences, no clichés, with a typical price.'
+    : 'Suggeriscimi 6 idee regalo concrete e originali per ' + per + ', per ' + occ + ', budget ' + bud + ', acquistabili nel Regno Unito. Mescola oggetti ed esperienze, niente idee banali, con il prezzo indicativo.';
+}
+function rgPref() { var p = {}; try { p = JSON.parse(lsGet(LSG + 'regali') || '{}') || {}; } catch (e) {} return { per: p.per || 'lei', occ: p.occ || 'pensiero', bud: p.bud || 'any', eta: p.eta || '4-6' }; }
+function rgReg() { var c = cityGet(); if (c && isLon(c)) return 'GB'; var r = ((navigator.language || '').split('-')[1] || '').toUpperCase(); return ['GB', 'IT', 'ES', 'US', 'IE'].indexOf(r) >= 0 ? r : (window.LX_LANG === 'it' ? 'IT' : window.LX_LANG === 'es' ? 'ES' : 'GB'); }
+function rgShop(v, reg) {
+  if (v.k === 'experience') return { u: reg === 'GB' || reg === 'IE' ? gyg(v.s || v.n) : 'https://www.google.com/search?q=' + encodeURIComponent((v.s || v.n) + ' gift experience'), b: LXT('Cerca l’esperienza') };
+  var d = { GB: 'amazon.co.uk', IE: 'amazon.co.uk', IT: 'amazon.it', ES: 'amazon.es', US: 'amazon.com' }[reg] || 'amazon.co.uk';
+  return { u: 'https://www.' + d + '/s?k=' + encodeURIComponent(v.s || v.n) + (RG_AFF[d] ? '&tag=' + encodeURIComponent(RG_AFF[d]) : ''), b: LXT('Cerca e confronta') };
+}
+function rgList() { return get('regaliS', []); }
+function rgSaved(L) {
+  var old = $('rgS'); if (old) old.remove(); var S = rgList(); if (!S.length) return;
+  var B = el('div', 'ogf'); B.id = 'rgS'; B.appendChild(el('h3', null, '🤫 ' + LXT('I tuoi regali segreti (li vedi solo tu)')));
+  B.appendChild(el('p', 'refn', LXT('Li vedi solo tu, su questo telefono.')));
+  S.forEach(function (v) {
+    var r = el('div', 'rgrow'), a = document.createElement('a'), sh = rgShop(v, rgReg()); a.href = sh.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (v.k === 'experience' ? '🎟️ ' : '🎁 ') + v.n + (v.p ? ' · ' + v.p : '') + ' ↗'; r.appendChild(a);
+    var x = el('button', 'lnk', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Togli')); x.onclick = function () { put('regaliS', rgList().filter(function (z) { return z.n !== v.n; })); rgSaved(L); }; r.appendChild(x); B.appendChild(r);
+  });
+  L.insertBefore(B, L.firstChild ? L.firstChild.nextSibling : null);
+}
+function giftPut(t, per, rid) {
+  t = clean(t, 80); if (!t) return false;
+  if (per === 'sorpresa') { var S = rgList().filter(function (z) { return z.n !== t; }); S.unshift({ n: t, k: 'thing', p: '', s: t }); put('regaliS', S.slice(0, 30)); track('regali-sorpresa'); return true; }
+  var tk = t.toLowerCase(); if (gifts.some(function (y) { return !y.got && y.per === per && String(y.t || '').toLowerCase() === tk; })) { $('mh').textContent = '🎁 ' + LXT('È già nella lista regali.'); return true; } // niente doppioni dello stesso regalo per la stessa persona
+  var out = applyGift({ a: 'gadd', g: { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: t, per: per, r: rid || '', ts: Date.now() } }, me.name);
+  if (out) { sendEv(out); track('regali-lista'); } return !!out;
+}
+// ➕ aggiungere alla lista: dal Reel (tieni premuto) o a mano. Il nome si può correggere, poi si sceglie per chi.
+function giftAdd(pre) {
+  pre = pre || {}; var per = pre.per || 'fam';
+  $('actT').textContent = '🎁 ' + LXT('Nella lista regali'); $('actP').textContent = LXT('Cos’è? Scrivi il regalo, poi scegli per chi.');
+  var B = $('actB'); B.textContent = '';
+  var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 80; inp.id = 'gIn'; inp.placeholder = LXT('es. Lego del treno'); inp.value = clean(pre.t || '', 80); inp.setAttribute('aria-label', LXT('Il regalo')); B.appendChild(inp);
+  var w = el('div', 'ogc gper');
+  GPER.concat([['sorpresa', '🤫', 'Sorpresa per qualcuno del cerchio']]).forEach(function (o) { var b = el('button', 'chip', o[1] + ' ' + LXT(o[2])); b.type = 'button'; b.dataset.per = o[0]; b.setAttribute('aria-pressed', String(per === o[0])); b.onclick = function () { per = o[0]; w.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); nt.textContent = per === 'sorpresa' ? LXT('Resta solo sul tuo telefono: gli altri non lo vedono.') : LXT('Lo vede tutto il cerchio.'); }; w.appendChild(b); });
+  B.appendChild(w);
+  var nt = el('p', 'refn', LXT('Lo vede tutto il cerchio.')); B.appendChild(nt);
+  var go = el('button', 'btn wide', LXT('Aggiungi')); go.type = 'button'; go.style.marginTop = '8px';
+  go.onclick = function () { if (!clean(inp.value, 80)) { inp.focus(); return; } giftPut(inp.value, per, pre.r); $('actM').classList.remove('open'); $('mh').textContent = per === 'sorpresa' ? LXT('🤫 Salvato solo sul tuo telefono · lo trovi in Idee → 🎁 Regali') : LXT('🎁 Nella lista regali · la trovi in Idee → 🎁 Regali'); };
+  B.appendChild(go);
+  $('actX').onclick = function () { $('actM').classList.remove('open'); };
+  $('actM').classList.add('open'); if (!inp.value) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 300);
+}
+function rgShared(L) {
+  var old = $('rgL'), B = el('div', 'ogf'); B.id = 'rgL';
+  B.appendChild(el('h3', null, '🎁 ' + LXT('La lista regali del cerchio')));
+  B.appendChild(el('p', 'refn', gifts.length ? LXT('Lista condivisa nel cerchio: chi compra segna ✓ e gli altri lo vedono, così niente doppioni. Puoi mandarla anche a nonni e parenti: loro ti rispondono su cosa prendono.') : LXT('Tieni premuto un Reel → «Nella lista regali», oppure aggiungilo qui. La vedete tutti.')));
+  GPER.forEach(function (g) {
+    var G = gifts.filter(function (x) { return x.per === g[0]; }); if (!G.length) return;
+    B.appendChild(el('div', 'gph', g[1] + ' ' + LXT(g[2])));
+    G.forEach(function (v) {
+      var r = el('div', 'rgrow' + (v.got ? ' got' : '')), ck = el('button', 'gck', v.got ? '✓' : ''); ck.type = 'button'; ck.setAttribute('aria-pressed', String(!!v.got)); ck.setAttribute('aria-label', v.got ? LXT('Preso: togli il segno') : LXT('Segna come preso'));
+      ck.onclick = function () { ideaAct({ t: 'idea', a: 'ggot', id: v.id, on: !v.got }); if (!v.got) return; track('regali-preso'); };
+      r.appendChild(ck);
+      var a = document.createElement('a'), sh = rgShop({ k: 'thing', s: v.t, n: v.t }, rgReg()); a.href = sh.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = v.t + ' ↗'; a.onclick = function () { track('regali-lista-cerca'); }; r.appendChild(a);
+      r.appendChild(el('span', 'gby', v.got ? LXT('preso da') + ' ' + (v.got === me.name ? LXT('te') : v.got) : (v.n === me.name ? '' : v.n)));
+      var x = el('button', 'lnk', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Togli dalla lista')); x.onclick = function () { ask(LXT('Togliere dalla lista?'), v.t, LXT('Togli'), true).then(function (y) { if (y) ideaAct({ t: 'idea', a: 'gdel', id: v.id }); }); }; r.appendChild(x);
+      B.appendChild(r);
+    });
+  });
+  var ad = withIco(el('button', 'btn-o wide', ''), 'plus', LXT('Aggiungi un regalo')); ad.type = 'button'; ad.onclick = function () { giftAdd({}); }; B.appendChild(ad);
+  if (gifts.some(function (g) { return !g.got; })) { var wa = el('button', 'btn-o wide', '📲 ' + LXT('Manda la lista a nonni e parenti')); wa.type = 'button'; wa.id = 'rgWa'; wa.onclick = function () { var t = rgListText(); if (!t) return; track('regali-lista-manda'); if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; } window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); }; B.appendChild(wa); }
+  if (old) old.replaceWith(B); else L.insertBefore(B, L.firstChild);
+}
+// 🎄 a Natale (dal 20 novembre al 24 dicembre) i regali vanno in primo piano: in Cerca, negli esempi e come occasione già scelta
+function giftXmas() { var d = new Date(window.LX_NOW || Date.now()), m = d.getMonth(), g = d.getDate(); return (m === 10 && g >= 20) || (m === 11 && g <= 24); }
+function rgXmas() { var p = rgPref(); p.occ = 'natale'; lsSet(LSG + 'regali', JSON.stringify(p)); track('natale-apri'); inspLoad('§regali'); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+// 📲 la lista regali fuori dal cerchio (nonni, zii): un messaggio pronto con quello che manca, e il link a Reelta in fondo
+function rgListText() {
+  var miss = gifts.filter(function (g) { return !g.got; }); if (!miss.length) return '';
+  var lab = {}; GPER.forEach(function (g) { lab[g[0]] = g[1] + ' ' + LXT(g[2]); });
+  var out = ['🎁 ' + LXT('La nostra lista regali') + (giftXmas() ? ' 🎄' : ''), ''];
+  GPER.forEach(function (g) { var G = miss.filter(function (x) { return x.per === g[0]; }); if (!G.length) return; out.push(lab[g[0]]); G.forEach(function (x) { out.push('• ' + x.t); }); out.push(''); });
+  out.push(LXT('Dimmi cosa prendi, così non lo compriamo due volte.')); out.push(LXT('Fatta con Reelta:') + ' ' + homeUrl() + 'scopri.html');
+  return out.join('\n');
+}
+function rgForm() {
+  var p = rgPref(), F = el('div', 'ogf');
+  F.appendChild(el('h3', null, giftXmas() && p.occ === 'natale' ? '🎄 ' + LXT('Idee regalo per Natale') : '🎁 ' + LXT('Idee regalo')));
+  F.appendChild(el('p', 'refn', LXT('Scegli per chi e trovo 6 idee concrete, con il link per cercarle. Quello che salvi lo vedi solo tu.')));
+  var row = function (lab, key, opts) {
+    var r = el('div', 'ogr'); r.appendChild(el('span', 'ogl', LXT(lab))); var w = el('div', 'ogc');
+    opts.forEach(function (o) { var b = el('button', 'chip', LXT(o[1])); b.type = 'button'; b.setAttribute('aria-pressed', String(p[key] === o[0])); b.onclick = function () { p[key] = o[0]; lsSet(LSG + 'regali', JSON.stringify(p)); if (key === 'per') { var ra = F.querySelector('.ogr[data-k="eta"]'); if (ra) ra.hidden = o[0] !== 'bimbi'; } w.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); }); }; w.appendChild(b); });
+    r.appendChild(w); F.appendChild(r);
+  };
+  row('Per chi', 'per', [['lei', '💁‍♀️ Per lei'], ['lui', '🙋‍♂️ Per lui'], ['noi', '💑 Per noi due'], ['bimbi', '🧸 Per i bimbi'], ['amici', '🤝 Per un amico'], ['casa', '🏡 Per la casa']]);
+  row('Età', 'eta', [['0-3', '0–3'], ['4-6', '4–6'], ['7-9', '7–9'], ['10-12', '10–12'], ['13-16', '13–16']]); F.lastChild.hidden = p.per !== 'bimbi';
+  row('Occasione', 'occ', [['pensiero', 'Un pensiero'], ['compleanno', 'Compleanno'], ['anniversario', 'Anniversario'], ['natale', 'Natale']]);
+  row('Budget', 'bud', [['any', 'Qualsiasi'], ['low', '£'], ['mid', '££'], ['high', '£££']]);
+  var go = withIco(el('button', 'btn wide', ''), 'spark', LXT('Trova idee regalo')); go.type = 'button';
+  go.onclick = function () { rgRun(rgPref(), F); };
+  F.appendChild(go);
+  return F;
+}
+function rgRun(p, F) {
+  var L = $('inspL'), reg = rgReg();
+  L.querySelectorAll('.og').forEach(function (x) { x.remove(); });
+  var anchor = F.nextSibling, put0 = function (n) { L.insertBefore(n, anchor); };
+  var hd = el('p', 'og ogh', '🎁 ' + LXT('Cerco idee regalo…')); put0(hd);
+  for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel og'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); put0(sc); }
+  hd.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  track('regali-' + p.per + '-' + p.occ);
+  var shared = p.per === 'noi' || p.per === 'casa' || p.per === 'bimbi'; // per lei / per lui / per un amico: niente nel cerchio, è una sorpresa
+  mbCall({ a: 'regali', per: p.per, eta: p.per === 'bimbi' ? p.eta : undefined, occ: p.occ, bud: p.bud, reg: reg, lang: window.LX_LANG || 'it' }, 16000).catch(function () { return { error: 'net' }; }).then(function (x) {
+    L.querySelectorAll('.og.skel').forEach(function (n) { n.remove(); });
+    var fb = !x || x.error || !x.items || !x.items.length; // AI occupata: idee pronte, scelte da noi
+    if (fb) x = { items: rgFallback(p.per) };
+    hd.textContent = fb ? '🎁 ' + LXT(navigator.onLine === false ? 'Idee regalo pronte (sei offline: quelle nuove tornano con la rete)' : 'Idee regalo pronte (l’AI è occupata: riprova tra poco per idee nuove)') : '🎁 ' + LXT('Idee regalo per voi');
+    if (fb) put0(aiAskBtn(rgPrompt(p)));
+    var cards = [];
+    x.items.forEach(function (v, vi) {
+      var sh = rgShop(v, reg), card = el('div', 'insc og'), th = el('button', 'inth pkth'); th.type = 'button'; th.appendChild(el('span', 'pke', v.k === 'experience' ? '🎟️' : '🎁')); card.appendChild(th);
+      var ko = 'rg-' + v.n.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24), o0 = { k: ko, it: { s: ko, e: v.k === 'experience' ? '🎟️' : '🎁', t: v.n, d: [v.p, v.w].filter(Boolean).join(' · '), l: sh.u, b: 'Cerca' }, st: { u: sh.u } };
+      th.onclick = function () { IV.list = cards.map(function (z) { return z.o; }); ideaView(vi); };
+      cards.push({ o: o0, th: th });
+      card.appendChild(el('div', 'intt', v.n)); card.appendChild(el('div', 'inch', [v.k === 'experience' ? LXT('Esperienza') : LXT('Oggetto'), v.p].filter(Boolean).join(' · ')));
+      if (v.w) card.appendChild(el('div', 'ogw', v.w));
+      var a = document.createElement('a'); a.className = 'btn-o wide'; a.href = sh.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '🔍 ' + sh.b + ' ↗'; a.onclick = function () { track('regali-cerca'); }; card.appendChild(a);
+      var gp = { bimbi: 'bimbi', casa: 'casa', noi: 'noi', amici: 'amici' }[p.per];
+      if (gp) { var inL = gifts.some(function (z) { return z.t === clean(v.n, 80); }), gl = el('button', inL ? 'btn-o wide' : 'btn wide', inL ? '✓ ' + LXT('Nella lista regali') : '🎁 ' + LXT('Nella lista regali del cerchio')); gl.type = 'button'; gl.disabled = inL; gl.onclick = function () { giftPut(v.n, gp, ''); gl.textContent = '✓ ' + LXT('Nella lista regali'); gl.className = 'btn-o wide'; gl.disabled = true; }; card.appendChild(gl); } else {
+      var saved = rgList().some(function (z) { return z.n === v.n; });
+      var sv = el('button', saved ? 'btn-o wide' : 'btn wide', saved ? '✓ ' + LXT('Tenuto segreto') : '🤫 ' + LXT('Tienilo segreto (lo vedi solo tu)')); sv.type = 'button'; sv.disabled = saved;
+      sv.onclick = function () { var S = rgList().filter(function (z) { return z.n !== v.n; }); S.unshift({ n: v.n, k: v.k, p: v.p, s: v.s }); put('regaliS', S.slice(0, 30)); sv.textContent = '✓ ' + LXT('Tenuto segreto'); sv.className = 'btn-o wide'; sv.disabled = true; rgSaved(L); track('regali-segreto'); };
+      card.appendChild(sv);
+      }
+      if (shared) {
+        var k = 'rg-' + v.n.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24), o = { k: k, it: { s: k, e: v.k === 'experience' ? '🎟️' : '🎁', t: v.n, d: [v.p, v.w].filter(Boolean).join(' · '), l: sh.u, b: 'Cerca' }, st: { u: sh.u } };
+        var go = withIco(el('button', 'btn-o wide', ''), 'heart', LXT('Proponilo nel cerchio')); go.type = 'button'; go.onclick = function () { ideaWhat(o); track('regali-proponi'); }; card.appendChild(go);
+      }
+      put0(card);
+    });
+    put0(el('p', 'refn og', LXT('Idee scelte dall’AI: prezzi indicativi, controlla sul negozio prima di comprare.')));
+    // un video per ogni idea regalo, se ne esiste uno pertinente (altrimenti resta l'icona)
+    mbCall({ a: 'pack', qs: x.items.map(function (v) { return { q: (v.s || v.n).slice(0, 60), o: [] }; }), lang: 'en', reg: reg }).then(function (y) {
+      if (!y || !y.items) return;
+      y.items.forEach(function (vv, i) { var z = cards[i]; if (!vv || !z || !z.th.isConnected) return; z.o.st.u = 'https://www.youtube.com/shorts/' + vv.id; z.th.textContent = ''; var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + vv.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; z.th.appendChild(im); z.th.appendChild(el('span', 'inpl', '▶')); z.th.classList.remove('pkth'); });
+    }, function () {});
+  }, function () { L.querySelectorAll('.og.skel').forEach(function (n) { n.remove(); }); hd.textContent = navigator.onLine === false ? LXT('Sei offline: ecco le idee pronte. Quelle nuove tornano con la rete.') : LXT('Non sono riuscito a trovare idee adesso: riprova tra poco.'); });
+}
+// ✨ Idee per uscire: ora è una scheda fissa in basso (prima era una finestra). inspOpen(q) ci porta e, se serve, apre un argomento.
+var xplQ = '', xplAuto = false, xplAns = '', xplStory = false;
+// 🟣 storie in evidenza: temi pronti che girano ogni giorno (quelli di stagione e del giorno davanti), con l'anello sui non visti questa settimana
+var STORIE = [
+  ['natale', '🎄', 'Natale in città', 'mercatini di Natale e luci', 1, function (m, g) { return (m === 10 && g >= 20) || m === 11; }],
+  ['vale', '💝', 'San Valentino', 'idee per San Valentino in coppia', 1, function (m, g) { return m === 1 && g <= 14; }],
+  ['estate', '☀️', 'Fuori all’aperto', 'cose da fare all’aperto d’estate', 1, function (m) { return m >= 5 && m <= 7; }],
+  ['domenica', '🍝', 'Pranzo della domenica', 'pranzo della domenica al ristorante', 1, null, 0],
+  ['cena', '💕', 'Cena romantica', 'ristorante romantico per una cena', 1, null, 5],
+  ['cocktail', '🍸', 'Cocktail bar', 'cocktail bar consigliati', 1, null, 6],
+  ['bimbi', '🧒', 'Con i bimbi', 'cose da fare con i bambini', 1],
+  ['pioggia', '☔', 'Se piove', 'cose da fare al chiuso quando piove', 1],
+  ['gite', '🚆', 'Gite di un giorno', 'gite di un giorno in treno', 1],
+  ['brunch', '☕', 'Brunch', 'migliori brunch', 1],
+  ['parchi', '🌳', 'Passeggiate', 'passeggiate e parchi più belli', 1],
+  ['show', '🎭', 'Spettacoli e mostre', 'spettacoli e mostre da vedere', 1],
+  ['casa', '🏠', 'Serata a casa', 'idee per una serata a casa in coppia', 0],
+  ['ricette', '🍳', 'Ricette veloci', 'ricette veloci per cena', 0],
+  ['regali', '🎁', 'Regali per bimbi', 'idee regalo per bambini', 0],
+  ['gadget', '🛍️', 'Gadget utili', 'gadget utili per la casa', 0]
+];
+function storieOggi() {
+  var d = new Date(window.LX_NOW || Date.now()), m = d.getMonth(), g = d.getDate(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5), wd = (day + 4) % 7;
+  var top = [], rest = [];
+  STORIE.forEach(function (t) { if (t[5]) { if (t[5](m, g)) top.push(t); return; } if (t[6] === wd || (t[6] === 5 && wd === 6)) top.push(t); else if (t[0] === 'domenica' && wd >= 1 && wd <= 4) return; /* il pranzo della domenica solo da venerdì a domenica */ else rest.push(t); });
+  // ogni giorno un ordine diverso (sempre lo stesso per tutto il giorno)
+  rest.sort(function (a, b) { var h = function (t) { var x = day * 31; for (var i = 0; i < t[0].length; i++) x = (x * 33 + t[0].charCodeAt(i)) % 9973; return x; }; return h(a) - h(b); });
+  return top.concat(rest).slice(0, 8);
+}
+function storieWeek() { return Math.floor((new Date(window.LX_NOW || Date.now()).getTime() / 864e5 + 3) / 7); }
+function storieSeen() { try { var o = JSON.parse(localStorage.getItem(LSG + 'storie') || '{}'); return o.w === storieWeek() ? o.s || [] : []; } catch (e) { return []; } }
+function storieMark(id) { var s = storieSeen(); if (s.indexOf(id) < 0) s.push(id); try { localStorage.setItem(LSG + 'storie', JSON.stringify({ w: storieWeek(), s: s })); } catch (e) {} }
+function storieBar() {
+  var B = el('div', 'xst'); B.id = 'xSt'; B.setAttribute('aria-label', LXT('Storie in evidenza'));
+  var seen = storieSeen();
+  storieOggi().forEach(function (t) {
+    var b = el('button', 'xsc' + (seen.indexOf(t[0]) < 0 ? ' new' : '')), r = el('span', 'xsr'); b.type = 'button'; b.dataset.id = t[0];
+    r.appendChild(el('span', 'xse', t[1])); var tk = el('span', 'xsb'); tk.appendChild(r); tk.appendChild(el('span', 'xsl', LXT(t[2]))); b.appendChild(tk);
+    b.onclick = function () { storieMark(t[0]); b.classList.remove('new'); track('storia'); var q = LXT(t[3]); if (t[4]) q = inspCity(q); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(q, !!t[4]); };
+    B.appendChild(b);
+  });
+  return B;
+}
+// 1 · 2 · 3: il passo a cui sei si accende (Chiedi → Guarda quando escono i video → Scegli quando salvi, votate o fate un piano)
+function xStep(n) { var t = document.querySelectorAll('#xpl .xtk'); t.forEach(function (b, i) { b.classList.toggle('on', i === n - 1); b.classList.toggle('done', i < n - 1); b.setAttribute('aria-current', i === n - 1 ? 'step' : 'false'); }); }
+// 💡 Tito suggerisce mentre scrivi: completa la richiesta con i dettagli che rendono i video più giusti (tutto sul telefono, niente al server)
+var X_SUG = [
+  [/cen|ristor|mangi|dinner|restaur|eat/, ['cena romantica', 'cena economica stasera', 'cena con i bimbi', 'cena speciale per un anniversario']],
+  [/pranz|brunch|colaz|lunch|breakf/, ['brunch della domenica', 'pranzo veloce', 'colazione buona vicino']],
+  [/regal|gift|natal|christmas|compl|birthday/, ['regalo per lei sotto 50 £', 'regalo per lui', 'regalo per un bimbo di 5 anni', 'regalo di Natale per i nonni']],
+  [/bimb|bambin|kid|famigl|child/, ['cosa fare con i bimbi al chiuso', 'parco giochi bello', 'museo per bambini']],
+  [/weekend|gita|viagg|trip|week/, ['gita di un giorno in treno', 'weekend romantico', 'weekend low cost']],
+  [/drink|cocktail|bar|pub|aperit/, ['cocktail bar con vista', 'pub con camino', 'aperitivo economico']],
+  [/ricett|cucin|recipe|cook/, ['ricette veloci per cena', 'dolce facile', 'ricetta vegetariana']],
+  [/piov|rain|chiuso|indoor/, ['cose da fare al chiuso', 'cinema e cena', 'escape room']],
+  [/karaok|escape|bowling|attiv|activit/, ['karaoke privato', 'escape room per due', 'bowling e cena']]
+];
+function xSugDraw(qi, go) {
+  var S = $('xSug'); if (!S) return; var v = clean(qi.value, 60).toLowerCase(); S.textContent = '';
+  if (v.length < 3) { S.hidden = true; return; }
+  var out = [];
+  X_SUG.forEach(function (r) { if (r[0].test(v)) r[1].forEach(function (t) { t = LXT(t); if (out.length < 3 && t.toLowerCase() !== v && out.indexOf(t) < 0) out.push(t); }); });
+  if (!out.length) { S.hidden = true; return; }
+  S.appendChild(titoSvg('tmini'));
+  out.forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.onclick = function () { track('cerca-suggerita'); S.hidden = true; go(t); }; S.appendChild(b); });
+  S.hidden = false;
+}
+function xplBuild() {
+  var C = $('inspM'); if (!C || C.children.length) return;
+  // 🔍 «Chiedi. Guarda. Scegli.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
+  var hero = el('div', 'xhero'); var h1 = el('h2', 'xh1 sr', LXT('Chiedi. Guarda. Scegli.')); hero.appendChild(h1);
+  // 🎟️ lo slogan diventa tre biglietti: ognuno porta dove si fa quella cosa
+  var tk3 = el('div', 'xtk3'); [['chiedi', '🔍', 'Chiedi', function () { var q = $('inspQ'); if (q) { q.focus(); try { q.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } }], ['guarda', '▶️', 'Guarda', function () { showPane('main'); }], ['scegli', '💘', 'Scegli', function () { showPane('ideas'); }]].forEach(function (o) {
+    var b = el('button', 'xtk xtk-' + o[0] + (o[0] === 'chiedi' ? ' on' : '')); b.type = 'button'; b.appendChild(el('span', 'xtke', o[1])); b.appendChild(el('i', null, String(['chiedi', 'guarda', 'scegli'].indexOf(o[0]) + 1))); b.appendChild(el('b', null, LXT(o[2]))); b.onclick = function () { track('slogan-' + o[0]); o[3](); }; tk3.appendChild(b); });
+  hero.appendChild(tk3); C.appendChild(hero);
+  var tp = el('div', 'fview'); tp.id = 'inspT';
+  var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 100; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
+  var qb = el('button', 'btn', ''); qb.type = 'button'; qb.setAttribute('aria-label', LXT('Cerca')); qb.appendChild(icoEl('search'));
+  var go = function (v) { v = clean(v, 100); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; xRecAdd(v, go); track('cerca'); talkGo(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
+  qb.onclick = function () { go(qi.value); }; qi.onkeydown = function (e) { if (e.key === 'Enter') go(qi.value); };
+  var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
+  var sg = el('div', 'xex xsug'); sg.id = 'xSug'; sg.hidden = true; C.appendChild(sg); qi.addEventListener('input', function () { xSugDraw(qi, go); });
+  // 🌉 ponte: chi è entrato da «Devo decidere» vede che c'è anche la Libreria
+  var nR = (typeof feed !== 'undefined' ? feed.length : 0), br = el('button', 'lnk xbridge', '📚 ' + (nR >= 3 ? LXT('Hai') + ' ' + nR + ' ' + LXT('Reel salvati: ritrovali nella Libreria') : LXT('Hai Reel salvati? Mettili in ordine')) + ' →'); br.hidden = !smartLibBridge(); br.type = 'button'; br.onclick = function () { track('ponte-libreria'); showPane('main'); setTimeout(function () { var l = $('libOpen'); if (l) l.click(); else try { titoOnce('lib', LXT('Su Instagram o TikTok tocca Condividi → Copia link, poi qui 📋 Incolla: lo metto io sullo scaffale giusto e lo ritrovi quando ti serve.')); } catch (e) {} }, 350); }; C.appendChild(br);
+  setTimeout(function () { try { titoBar(); } catch (e) {} }, 0); setTimeout(function () { try { if (curPane() === 'xpl') titoWelcome(); } catch (e) {} }, 1200);
+  C.appendChild(storieBar());
+  if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Una lista per tutta la famiglia: basta doppioni!'))); xb.appendChild(el('i', 'xchev', '›')); xb.onclick = rgXmas; C.appendChild(xb); }
+  // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
+  var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
+  // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
+  var ex = el('div', 'xex xone'); ex.id = 'xOne';
+  var P = [['🗓️', 'Oggi', '§oggi'], ['🍕', 'Stasera cosa mangiamo?', '§stasera'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['❤️', 'I vostri gusti', '§gusti']];
+  if (!giftXmas()) P.splice(1, 0, ['🎁', 'Un regalo', '']);
+  P.forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; if (t[2] === '§accordo') b.id = 'xAcc'; if (t[2] === '§gusti') b.id = 'xGst'; if (t[2]) b.dataset.q = t[2];
+    b.onclick = function () { track('cerca-esempio'); if (!t[2]) { go(LXT(t[1])); return; } ex.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
+    ex.appendChild(b); });
+  ex.addEventListener('scroll', function () { ex.classList.toggle('fine', ex.scrollLeft + ex.clientWidth >= ex.scrollWidth - 4); }, { passive: true });
+  C.appendChild(ex);
+  var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
+  tp.hidden = true; C.appendChild(tp);
+  try { C.appendChild(titoTips()); } catch (e) {} // Tito subito sotto le scorciatoie: niente vuoto in mezzo
+  try { C.appendChild(dayTicket()); } catch (e) {}
+  var XT = el('div', 'xtalk'); XT.id = 'xTalk'; XT.hidden = true; C.appendChild(XT); /* 💬 Tito e Tity chiedono qui, sopra i risultati */
+  var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
+  var rf = el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'); rf.id = 'ytNote';
+  // link sempre visibili: la nostra privacy, i Termini di YouTube e la privacy di Google (li chiede YouTube a chi usa le sue API)
+  [['privacy.html', 'Privacy'], ['termini.html', 'Termini'], ['https://www.youtube.com/t/terms', 'Termini di YouTube'], ['https://policies.google.com/privacy', 'Privacy di Google']].forEach(function (x, i) { rf.appendChild(document.createTextNode(i ? ' · ' : ' ')); var a = document.createElement('a'); a.href = x[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(x[1]); rf.appendChild(a); });
+  C.appendChild(rf);
+  var T = INSP_T[window.LX_LANG] || INSP_T.it;
+  var ob = el('button', 'chip', '🗓️ ' + (window.LX_T || String)('Oggi')); ob.type = 'button'; ob.dataset.q = '§oggi'; ob.onclick = function () { inspLoad('§oggi'); }; tp.appendChild(ob);
+  var gb = el('button', 'chip', '🎁 ' + (window.LX_T || String)('Regali')); gb.type = 'button'; gb.dataset.q = '§regali'; gb.onclick = function () { inspLoad('§regali'); }; tp.appendChild(gb);
+  var pb = el('button', 'chip', '📍 ' + (window.LX_T || String)('Idee in città')); pb.type = 'button'; pb.dataset.q = '§pack'; pb.onclick = function () { inspLoad('§pack'); }; tp.appendChild(pb);
+  // la sfumatura a destra dice «continua»: sparisce quando sei arrivato in fondo
+  tp.addEventListener('scroll', function () { tp.classList.toggle('fine', tp.scrollLeft + tp.clientWidth >= tp.scrollWidth - 4); }, { passive: true });
+  T.forEach(function (t, i) { if (INSP_QEN[i] === 'gift ideas') return; var b = el('button', 'chip', t); b.type = 'button'; b.dataset.q = t; b.onclick = function () { inspLoad(t, i === 0 || i === 1 || i === 3, INSP_QEN[i]); }; tp.appendChild(b); });
+}
+// quando le nostre ricerche finiscono: la stessa ricerca, già scritta, nelle app dei video (risultati veri, nessun limite)
+function igTag(q) { // «Bob Bob Ricard London» → bobbobricard; frasi lunghe o città da sole → '' (nessun pulsante Instagram)
+  var w = String(q || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (x) { return x && !/^(london|londra|londres|uk|the|il|la|lo|el)$/.test(x); });
+  var t = w.join('').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return w.length >= 1 && w.length <= 3 && t.length >= 4 && t.length <= 24 ? t : '';
+}
+function elsewhere(q) {
+  var w = el('div', 'ailinks elsew'), e = encodeURIComponent(q), tag = igTag(q);
+  // Instagram: l'app su iPhone ignora la ricerca per parole e apre la sua home; capisce solo gli hashtag. Hashtag se il nome è corto e chiaro, altrimenti niente pulsante
+  [['▶ YouTube', 'https://www.youtube.com/results?search_query=' + e, 'yt'], ['🎵 TikTok', 'https://www.tiktok.com/search?q=' + e, 'tt'], ['📸 Instagram', 'https://www.instagram.com/explore/tags/' + encodeURIComponent(tag) + '/', 'ig']].forEach(function (x) {
+    if (x[2] === 'ig' && !tag) return;
+    var a = el('a', 'chip', LXT('Guarda su') + ' ' + x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; a.onclick = function () { track('altrove-' + x[2]); }; w.appendChild(a);
+  });
+  return w;
+}
+function inspOpen(q) { xplQ = q || ''; track('insp-apri'); showPane('xpl'); }
+// loc: ricerche di posti (ristoranti, cose da fare, ricerca libera) → si aggiunge la città, così YouTube trova video del posto e non a caso
+function inspCity(q) { var c = cityGet(); if (!c) return q; var cn = isLon(c) ? 'London' : c, l = q.toLowerCase(); return l.indexOf(cn.toLowerCase()) >= 0 || l.indexOf(c.toLowerCase()) >= 0 ? q : q + ' ' + cn; }
+function inspLoad(q, loc, qx) {
+  if (typeof TALK !== 'undefined' && TALK.via !== q && TALK.q !== q) { TALK.q = ''; TALK.via = ''; talkHide(); } // un'altra ricerca (scorciatoie, storie): il riepilogo di Tito e Tity sparisce
+  document.querySelectorAll('#inspT .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q === q)); });
+  if (q === '§pack') { packLoad(); return; }
+  if (q === '§regali') { var L1 = $('inspL'); L1.textContent = ''; L1.appendChild(rgForm()); rgSaved(L1); rgShared(L1); track('regali-apri'); return; }
+  if (q === '§accordo') { var La = $('inspL'); La.textContent = ''; La.appendChild(accordoForm()); track('accordo-apri'); return; }
+  if (q === '§stasera') { seraOpen(); return; }
+  if (q === '§gusti') { var Lg = $('inspL'); Lg.textContent = ''; Lg.appendChild(gustiForm()); return; }
+  if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
+  if (q.charAt(0) === '§') xplAuto = false;
+  var L = $('inspL'); L.textContent = ''; var tTip = $('titoTip'); if (tTip) tTip.hidden = true; /* un Tito solo alla volta: mentre ci sono le risposte parla lui lì */
+  if (q.charAt(0) !== '§') { L.appendChild(qBubble(qx || q, xplAns)); L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true, titoMood(qx || q))); }
+  for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
+  var qq = loc ? inspCity(qx || q) : (qx || q);
+  // un oggetto da comprare: cerco recensioni e confronti, non video qualsiasi dove compare per caso
+  var buy = !loc && (inspAct(qx || q, qq) || {}).k === 'compra' && !/recension|review|reseña|migliori|best|mejores/i.test(qq);
+  var qe = qq; if (buy) qq = qq + ' ' + ({ it: 'recensione', es: 'reseña' }[window.LX_LANG] || 'review');
+  var featP = featFor(qe);
+  var RG2 = ((navigator.language || '').split('-')[1] || '').slice(0, 2), ins = function () { return mbCall({ a: 'insp', q: qq, lang: window.LX_LANG || 'it', reg: RG2 }); };
+  // 🔍 dalla barra: l'AI capisce la richiesta (una domanda se serve), sceglie i video giusti e confronta; se non risponde, la ricerca di prima
+  var call = xplAuto ? mbCall({ a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
+  call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {
+    L.textContent = '';
+    if (q.charAt(0) !== '§') L.appendChild(qBubble(qx || q, xplAns && xplAns !== '-' ? xplAns : ''));
+    if (x && x.ask) { xplAuto = false; L.appendChild(askCard(x.ask, function (a) { xplAns = a; xplAuto = true; track('cerca-domanda'); inspLoad(q, loc, qx); })); return; }
+    xplAnsShown = xplAns; xplAns = '';
+    if (!x || x.error || !x.items) { L.appendChild(el('p', null, x && x.error === 'insp-off' ? 'L’ispirazione non è ancora attiva: arriva a breve.' : x && x.error === 'limite' ? 'Per oggi le nostre ricerche sono finite (domani si ricaricano): intanto guarda i video veri direttamente lì.' : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); if (!x || x.error !== 'insp-off') L.appendChild(elsewhere(qe)); return; }
+    if (!x.items.length) { L.appendChild(el('p', null, 'Niente su questo argomento: provane un altro.')); try { titoOnce('vuoto', LXT('Qui non ho trovato video giusti. Prova a dirlo con altre parole, per esempio «ristorante romantico Soho» invece di «cena».')); } catch (e) {} L.appendChild(elsewhere(qe)); return; }
+    // via i video fuori tema: tengo quelli che nel titolo o nel canale nominano qualcosa della ricerca (se ne restano almeno 4)
+    var STOP = { best: 1, from: 1, tips: 1, ideas: 1, with: 1, easy: 1, quick: 1, london: 1, londra: 1, londres: 1 }, W = qq.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (w) { return w.length > 3 && !STOP[w]; });
+    var keep = x.items.filter(function (v) { var t = (v.t + ' ' + v.ch).toLowerCase(); return !W.length || W.some(function (w) { return t.indexOf(w) >= 0 || t.indexOf(w.slice(0, -1)) >= 0; }); });
+    var items = x.via === 'cerca' ? x.items : keep.length >= 4 ? keep : x.items;
+    if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
+    var act = actPick(x, qx || q, qq);
+    L.appendChild(titoLine(x.via === 'cerca' && x.cmp ? LXT('Ecco cosa ho trovato: prima il mio confronto onesto, poi i video veri.') : LXT('Ecco i video veri che ho trovato: tocca per guardarli.')));
+    if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); if (!xplStory) xplAuto = false; track('cerca-confronto'); }
+    if (x.via === 'cerca' && items && items.length) try { act1(); } catch (e) {}
+    if (items && items.length) try { xStep(2); } catch (e) {}
+    if (x.via === 'cerca' && items && items.length && !xplStory) L.appendChild(refineCard(q, loc, qx, x.k));
+    var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.t].filter(Boolean).join(' · '), pr: p.p || '' }; };
+    if (items && items.length > 3) { var strong = items.filter(vidStrong); if (strong.length >= 3) items = strong.concat(items.filter(function (v) { return !vidStrong(v); }).filter(function (v) { return (+v.vw || 0) >= 2000; })); }
+    var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id, pp = plOf(v); return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: pp ? v.pl.n : v.t, d: pp ? pp.d.replace(/^📍 $/, '📍 ' + (city || v.ch)) : v.ch, pr: pp ? pp.pr : '', l: pp ? pp.u : act ? act.u : loc ? gmaps(qq) : u, b: pp ? 'Mappa' : act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
+    var FT = (x.feat || []).map(function (f) { return { k: 'ft-' + f.id, it: { s: 'ft-' + f.id, e: '⭐', t: f.name, d: '⭐ ' + LXT('In evidenza'), l: f.action_url, b: f.action_label || 'Prenota' }, st: { u: f.video_url } }; });
+    if (FT.length) { LV = FT.concat(LV); FT.forEach(function (o2, fi) { var c = el('div', 'insc feat'), th = el('button', 'inth'); th.type = 'button'; th.appendChild(el('span', 'inpl', '▶')); th.onclick = function () { IV.list = LV; ideaView(fi); track('feat-guarda'); }; c.appendChild(th); c.appendChild(el('div', 'ftag', '⭐ ' + LXT('In evidenza'))); c.appendChild(el('div', 'intt', o2.it.t)); var ab = el('a', 'btn wide inact', LXT(o2.it.b) + ' ↗'); ab.href = o2.it.l; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('feat-azione'); }; c.appendChild(ab); L.appendChild(c); }); }
+    if (xplAuto) { xplAuto = false; IV.list = LV; setTimeout(function () { ideaView(0); }, 60); track(xplStory ? 'storia-video' : 'cerca-video'); }
+    xplStory = false;
+    items.forEach(function (v, vi) {
+      var u = 'https://www.youtube.com/shorts/' + v.id, sent = feed.some(function (r) { return r.u === u; });
+      var c = el('div', 'insc'), th = el('button', 'inth'); th.type = 'button'; th.setAttribute('aria-label', (window.LX_T || String)('Guarda') + ': ' + v.t);
+      var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
+      th.onclick = function () { IV.list = LV; ideaView(vi); track('insp-guarda'); }; // a schermo intero, come le storie: si scorre al video dopo
+      c.appendChild(th);
+      var pp = plOf(v); if (pp && (v.pl.p || v.pl.a)) th.appendChild(el('span', 'inbadge', [v.pl.p, v.pl.a].filter(Boolean).join(' · '))); if (fmtViews(v.vw)) th.appendChild(el('span', 'inviews', '👁 ' + fmtViews(v.vw))); if (pp) { var pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + v.pl.n)); var meta = [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '); if (meta) pc.appendChild(el('div', 'plm', meta)); pc.appendChild(el('div', 'plsrc', '✨ ' + LXT('Dal video: verifica su Mappa e prezzi'))); c.appendChild(pc); }
+      c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', v.ch));
+      var go = el('button', 'btn-o sm inmand', sent ? '✓ Nel cerchio' : '➕ Mandalo'); go.type = 'button'; go.disabled = sent;
+      go.onclick = function () { postAll(u, ''); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.disabled = true; track('insp-manda'); };
+      var AR = el('div', 'inacts'); c.appendChild(AR); c.appendChild(go); if (pp) { var mp = el('a', 'btn-o inact', '📍 ' + LXT('Mappa e prezzi')); mp.href = pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-locale-mappa'); }; AR.appendChild(mp); AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: v.pl.n, o: [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '), q: [v.pl.n, v.pl.a, city].filter(Boolean).join(' ') })); } else if (act) { var ab = el('a', 'btn inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; AR.appendChild(ab); } if (!AR.childNodes.length) AR.remove(); L.appendChild(c);
+    });
+    try { titoCrazySearch(L, q); } catch (e) {}
+  }, function () { L.textContent = ''; L.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: la ricerca torna con la rete.') : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); L.appendChild(elsewhere(qe)); });
+}
+/* ---- 📍 Idee in città: cose da fare in due (o in gruppo) dove vivi, con il link per prenotare. Contiamo chi lo tocca. ---- */
+// dal video alla realtà: sotto ogni video trovato, dove comprarlo o prenotarlo, in base a cosa si cerca.
+// I codici affiliato (RG_AFF e simili) si aggiungono solo dopo il via libera: finché sono vuoti è un link normale.
+// ⭐ In evidenza: video di attività che ce l'hanno chiesto (approvati a mano), per parole chiave. Arrivano solo link pubblici, mai email.
+// 🔖 Salvati per dopo: video trovati in Cerca, solo su questo telefono (con il loro pulsante Compra/Prenota)
+function savList() { try { var a = JSON.parse(lsGet(LSG + 'salvati') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.k === 'string' && typeof x.t === 'string'; }).slice(0, 30) : []; } catch (e) { return []; } }
+function savHas(k) { return savList().some(function (x) { return x.k === k; }); }
+function savToggle(o) {
+  var a = savList(), had = a.some(function (x) { return x.k === o.k; });
+  a = a.filter(function (x) { return x.k !== o.k; });
+  if (!had) a.unshift({ k: o.k, t: clean(o.it.t, 90), d: clean(o.it.d || '', 60), u: o.st && /^https:\/\//.test(o.st.u) ? String(o.st.u).slice(0, 300) : '', l: /^https:\/\//.test(o.it.l || '') ? String(o.it.l).slice(0, 400) : '', b: clean(o.it.b || '', 30), ts: Date.now() });
+  lsSet(LSG + 'salvati', JSON.stringify(a.slice(0, 30))); xSavDraw(); return !had;
+}
+function xSavDraw() {
+  var B = $('xSav'); if (!B) return; B.textContent = ''; var a = savList(); B.hidden = !a.length; if (!a.length) return;
+  B.appendChild(el('h3', null, '🔖 ' + LXT('Salvati per dopo')));
+  a.slice(0, 8).forEach(function (x) {
+    var r = el('div', 'rgrow'), t = el('button', 'lnk savt', x.t); t.type = 'button';
+    t.onclick = function () { IV.list = savList().filter(function (y) { return y.u; }).map(function (y) { return { k: y.k, it: { s: y.k, e: '▶', t: y.t, d: y.d, l: y.l, b: y.b }, st: { u: y.u } }; }); ideaView(Math.max(0, IV.list.findIndex(function (y) { return y.k === x.k; }))); track('cerca-salvati-apri'); };
+    r.appendChild(t);
+    if (x.l) { var a2 = el('a', 'chip', LXT(x.b || 'Apri') + ' ↗'); a2.href = x.l; a2.target = '_blank'; a2.rel = 'noopener'; a2.onclick = function () { track('cerca-salvati-azione'); }; r.appendChild(a2); }
+    var d = el('button', 'lnk', '✕'); d.type = 'button'; d.setAttribute('aria-label', LXT('Togli dai salvati')); d.onclick = function () { lsSet(LSG + 'salvati', JSON.stringify(savList().filter(function (y) { return y.k !== x.k; }))); xSavDraw(); }; r.appendChild(d);
+    B.appendChild(r);
+  });
+}
+function xRecList() { try { var a = JSON.parse(lsGet(LSG + 'recenti') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }).slice(0, 3) : []; } catch (e) { return []; } }
+function xRecAdd(v, go) { var GEN = [LXT('Un regalo'), LXT('Dove mangiare'), LXT('Cosa fare questo weekend'), LXT('Qualcosa da comprare')]; if (GEN.indexOf(v) >= 0) return; var a = xRecList().filter(function (x) { return x.toLowerCase() !== v.toLowerCase(); }); a.unshift(v); lsSet(LSG + 'recenti', JSON.stringify(a.slice(0, 3))); xRecDraw(go); }
+function xRecDraw(go) {
+  var R = $('xRec'); if (!R) return; R.textContent = ''; var a = xRecList(); R.hidden = !a.length;
+  a.forEach(function (t) { var w = el('span', 'chip xrc'), b = el('button', null, '🕘 ' + t); b.type = 'button'; b.onclick = function () { go(t); }; var x = el('button', 'xrx', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Togli dalle ricerche recenti')); x.onclick = function () { lsSet(LSG + 'recenti', JSON.stringify(xRecList().filter(function (y) { return y !== t; }))); xRecDraw(go); }; w.appendChild(b); w.appendChild(x); R.appendChild(w); });
+}
+function askCard(a, cb) {
+  var c = el('div', 'ogf askc'), h = el('h3', 'askh'); if (titoOn()) h.appendChild(titoSvg('tmini hop')); else h.appendChild(document.createTextNode('💬 ')); h.appendChild(el('span', null, a.q)); c.appendChild(h); // è Tito che chiede
+  var w = el('div', 'xex'); (a.o || []).forEach(function (o) { var b = el('button', 'chip', o); b.type = 'button'; b.onclick = function () { cb(o); }; w.appendChild(b); });
+  var sk = el('button', 'lnk', LXT('Salta, mostrami i video')); sk.type = 'button'; sk.onclick = function () { cb('-'); }; c.appendChild(w); c.appendChild(sk); return c;
+}
+// ⚖️ confronto rapido scritto dall'AI dai video trovati: pro, contro, prezzo indicativo, e il link per cercarlo
+// 📅 dal risultato al piano: entra in Piani (con data, calendario, «com'è andata?» e il ricordo); vote = il mio sì già dato
+function xPlan(o) { var v = {}; if (o.vote) v[me.name] = 1; var k = KINDS[o.k] ? o.k : 'altro', id = uid(8); ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: k, p: clean(o.p, 60), o: clean(o.o || '', 200), ts: Date.now(), v: v, q: clean(o.q || '', 60) } }); track(o.vote ? 'cerca-facciamolo' : 'cerca-votate'); return id; }
+function planBtn(o) { var duo = typeof circleSize === 'function' && circleSize() >= 2 && typeof names !== 'undefined' && names.length > 1; var b = el('button', duo ? 'btn xpb xpv' : 'btn-o sm xpb', duo ? '🗳️ ' + LXT('Fatela votare') : '📅 ' + LXT('Facciamolo')); b.type = 'button'; b.onclick = function () { if (b.dataset.done) { showPane('ideas'); return; } xPlan({ k: o.k, p: o.p, o: o.o, q: o.q, vote: true }); b.dataset.done = '1'; b.textContent = duo ? '✓ ' + LXT('Mandata a votare · apri') : '✓ ' + LXT('Nei Piani · apri'); try { titoOnce('piano', duo ? LXT('Fatto! Il tuo sì c’è già: appena dice sì anche l’altra persona, è deciso.') : LXT('Bella scelta! L’ho messo nei Piani: scegliete il giorno e ve lo ricordo io.'), [{ t: LXT('Vai ai Piani'), f: function () { titoHide(); showPane('ideas'); } }, { t: LXT('Dopo'), f: titoHide }]); } catch (e) {} }; return b; }
+// 🎛️ «affina parlando»: più economico, più vicino… rifà la scelta sugli stessi video cercati, senza ricominciare
+function refineCard(q, loc, qx, k) {
+  var c = el('div', 'ogf afn'); c.appendChild(el('h3', null, '🎛️ ' + LXT('Affina i risultati')));
+  if (xplAnsShown && xplAnsShown !== '-') c.appendChild(el('p', 'refn', '✓ ' + LXT('Adesso:') + ' ' + xplAnsShown));
+  var CH = k === 'cibo' ? ['Più economico', 'Più elegante', 'Vicino al centro', 'Senza glutine', 'Vegetariano'] : k === 'compra' ? ['Più economico', 'Il migliore', 'Per principianti', 'Più piccolo'] : k === 'viaggio' ? ['Più economico', 'Con i bimbi', 'Weekend breve', 'Al mare'] : ['Più economico', 'Con i bimbi', 'Al chiuso', 'Più vicino'];
+  var go = function (t) { t = clean(t, 40); if (t.length < 2) return; xplAuto = true; xplAns = t; track('cerca-affina'); inspLoad(q, loc, qx); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ block: 'start' }); } catch (e) {} };
+  var w = el('div', 'xex'); CH.forEach(function (t) { var b = el('button', 'chip', LXT(t)); b.type = 'button'; b.onclick = function () { go(LXT(t)); }; w.appendChild(b); }); c.appendChild(w);
+  var r = el('div', 'afr'), i = el('input'); i.type = 'text'; i.maxLength = 40; i.placeholder = LXT('Oppure scrivilo tu: es. vicino a Soho, sotto 40 £'); i.id = 'afnQ'; var b = el('button', 'btn sm', LXT('Affina')); b.type = 'button'; b.onclick = function () { go(i.value); }; i.onkeydown = function (e) { if (e.key === 'Enter') go(i.value); };
+  r.appendChild(i); r.appendChild(b); c.appendChild(r);
+  return c;
+}
+var xplAnsShown = '';
+// 💞 «mettetevi d'accordo»: a uno piace una cosa, all'altro un'altra → posti che vanno bene a tutti e due
+function accordoForm() {
+  var F = el('div', 'ogf acc'); F.appendChild(el('h3', null, '💞 ' + LXT('Mettetevi d’accordo')));
+  F.appendChild(el('p', 'refn', LXT('Scrivete cosa piace a ciascuno: Reelta cerca i posti che vanno bene a tutti e due.')));
+  var kind = 'cibo', bud = '';
+  var kw = el('div', 'xex'); [['cibo', '🍽️ Dove mangiare'], ['fare', '🎟️ Cosa fare']].forEach(function (t, ix) { var b = el('button', 'chip', LXT(t[1])); b.type = 'button'; b.setAttribute('aria-pressed', String(ix === 0)); b.onclick = function () { kind = t[0]; kw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; kw.appendChild(b); }); F.appendChild(kw);
+  var a = el('input'), b2 = el('input'); a.type = b2.type = 'text'; a.maxLength = b2.maxLength = 25; a.id = 'accA'; b2.id = 'accB'; a.placeholder = LXT('A me piace… (es. sushi)'); b2.placeholder = LXT('All’altra persona piace… (es. pizza)'); F.appendChild(a); F.appendChild(b2);
+  var bw = el('div', 'xex'); ['£', '££', '£££'].forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.onclick = function () { bud = bud === t ? '' : t; bw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === bud)); }); }; bw.appendChild(b); }); F.appendChild(bw);
+  var go = withIco(el('button', 'btn wide', ''), 'search', LXT('Trova posti per tutti e due')); go.type = 'button'; go.id = 'accGo';
+  go.onclick = function () { var x = clean(a.value, 25), y = clean(b2.value, 25); if (!x || !y) { (x ? b2 : a).focus(); return; } var q = (kind === 'cibo' ? LXT('Dove mangiare') : LXT('Cosa fare')) + ': ' + x + ' + ' + y + ' ' + LXT('insieme'); if (kind === 'cibo' || kind === 'fare') q = inspCity(q); track('cerca-accordo'); xplAuto = true; xplAns = bud ? LXT('budget') + ' ' + bud : '-'; inspLoad(clean(q, 80), true); };
+  F.appendChild(go); return F;
+}
+// ⚙️ i tuoi gusti: restano sul telefono e accompagnano ogni ricerca (così l'app non chiede ogni volta)
+function gustiGet() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gusti') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+// 🎟️ «Il biglietto di oggi per voi due»: tre video veri al giorno, scelti dai gusti di tutti e due.
+// Un «sì» lo mette nei Piani con il tuo voto; se dice sì anche l'altra persona, è fatta (con Tito e Tity).
+// Una sola ricerca al giorno per coppia: la richiesta è uguale sui due telefoni, così il server risponde dalla cache.
+var TK_Q = ['cose da fare insieme questo weekend', 'ristoranti per una cena a due', 'idee per una serata diversa', 'posti belli da scoprire in città', 'esperienze da fare in coppia', 'mercatini ed eventi questa settimana', 'brunch e caffè speciali'];
+function tkPref() { var all = {}, o = gustiOthers(); Object.keys(o).forEach(function (n) { all[n] = o[n]; }); if (me && me.name) all[me.name] = gustiGet(); return clean(Object.keys(all).sort().map(function (n) { var t = gustiLine(all[n] || {}); return t ? n + ': ' + t : ''; }).filter(Boolean).join(' | '), 220); }
+function tkDay() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+// 👁 video «forti»: tante visualizzazioni o un canale con tanti iscritti (i piccoli e blandi restano fuori se ce ne sono abbastanza)
+function vidPop(v) { return Math.log10(1 + (+v.vw || 0)) + 0.8 * Math.log10(1 + (+v.sub || 0)); }
+function vidStrong(v) { return (+v.vw || 0) >= 20000 || (+v.sub || 0) >= 50000; }
+function vidPick(a, n) { var s = a.filter(vidStrong); return (s.length >= n ? s : a.slice()).sort(function (x, y) { return vidPop(y) - vidPop(x); }); }
+function fmtViews(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : n ? String(n) : ''; }
+function tkLoad(cb) {
+  var key = LSG + 'tkday', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (c && c.d === today && c.items) { cb(c); return; }
+  if (navigator.webdriver && !window.LX_TK) return;
+  var city = cityGet() || '', q = LXT(TK_Q[new Date().getDay() % TK_Q.length]) + (city ? ' ' + city : '');
+  mbCall({ a: 'cerca', q: q, ans: '-', pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
+    if (!x || !x.items || !x.items.length) return; x.items = vidPick(x.items, 3); var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); all.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
+    var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
+  }).catch(function () {});
+}
+function dayTicket() {
+  var W = el('div', 'tkday'); W.id = 'tkDay'; W.hidden = true;
+  var duo = typeof circleSize === 'function' && circleSize() > 1;
+  var draw = function (x) {
+    W._x = x; W.textContent = ''; W.hidden = false;
+    var H = el('div', 'tkdh'); H.appendChild(el('b', null, '🎟️ ' + LXT(duo ? 'Il biglietto di oggi per voi due' : 'Il biglietto di oggi per te'))); H.appendChild(el('small', null, LXT(duo ? 'Tre idee vere: se dite sì tutti e due, è fatta.' : 'Tre idee vere, scelte dai tuoi gusti.'))); W.appendChild(H);
+    var R = el('div', 'tkdr'), skip = get('tkskip', {});
+    var LV = x.items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: v.pl && v.pl.n ? v.pl.n : v.t, d: v.pl && v.pl.n ? '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · ') : v.ch, l: v.pl && v.pl.n ? gmaps([v.pl.n, v.pl.a, x.city].filter(Boolean).join(' ')) : u, b: v.pl && v.pl.n ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
+    x.items.forEach(function (v, vi) {
+      if (skip[v.id]) return;
+      var id = 'tk' + v.id.replace(/[^\w]/g, '').slice(0, 11), ex = findIdea(id), mine = ex && ex.v && ex.v[me.name], oth = ex ? Object.keys(ex.v || {}).filter(function (n) { return n !== me.name; }) : [];
+      var c = el('div', 'tkdc'), th = el('button', 'tkth'); th.type = 'button'; th.setAttribute('aria-label', LXT('Guarda') + ': ' + v.t);
+      var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
+      th.onclick = function () { IV.list = LV; ideaView(vi); track('biglietto-guarda'); }; c.appendChild(th);
+      var name = v.pl && v.pl.n ? v.pl.n : v.t; c.appendChild(el('div', 'tkdt', name)); var sg = ideaSig(ideaWild(v.t, v.wd)); if (sg) c.appendChild(sg);
+      if (oth.length && !mine) c.appendChild(el('div', 'tkdo', '💞 ' + oth.join(', ') + ' ' + LXT('ha detto sì!')));
+      var B = el('div', 'tkdb');
+      if (mine) { var ok = el('button', 'tkok', isMatch(ex) ? '💞 ' + LXT('Fatta! Apri') : '✓ ' + LXT('Nei Piani')); ok.type = 'button'; ok.onclick = function () { showPane('ideas'); }; B.appendChild(ok); }
+      else {
+        var si = el('button', 'tksi', '👍 ' + LXT('Sì')); si.type = 'button';
+        si.onclick = function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: KINDS[x.k] ? x.k : 'esperienza', p: clean(name, 60), o: 'https://www.youtube.com/shorts/' + v.id, ts: Date.now(), v: vv, q: '' } }); track('biglietto-si'); draw(x); };
+        var no = el('button', 'tkno', '👋 ' + LXT('Passo')); no.type = 'button'; no.onclick = function () { skip[v.id] = 1; put('tkskip', skip); track('biglietto-passo'); draw(x); };
+        B.appendChild(si); B.appendChild(no);
+      }
+      c.appendChild(B); R.appendChild(c);
+    });
+    if (!R.childNodes.length) { W.appendChild(el('p', 'refn', '✓ ' + LXT('Per oggi è tutto: domani Tito ne porta altri tre.'))); return; }
+    W.appendChild(R);
+    // 🤪 sotto le tre idee «serie» di Tity, Tito mette la sua idea pazza del giorno (si tocca Tito per cambiarla)
+    try { if (titoOn()) { var z = el('div', 'tkdz'), zf = titoCrazySvg('tmini tczf'), zb = el('div', 'tkdzb'); zb.appendChild(el('b', null, LXT('E se invece…'))); var zfill = function () { zb.querySelectorAll('.chip').forEach(function (k) { k.remove(); }); titoCrazyPick(1).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('biglietto-pazza'); titoCrazyGo(o); }; zb.appendChild(k); }); }; zfill();
+      zf.setAttribute('role', 'button'); zf.setAttribute('tabindex', '0'); zf.setAttribute('aria-label', LXT('Tito: un’altra idea pazza')); zf.addEventListener('click', function () { zf.classList.remove('tczjump'); void zf.getBoundingClientRect(); zf.classList.add('tczjump'); zfill(); track('biglietto-pazza-cambia'); });
+      z.appendChild(zf); z.appendChild(zb); W.appendChild(z); } } catch (e) {}
+  };
+  W._draw = draw; setTimeout(function () { tkLoad(draw); }, 0);
+  return W;
+}
+// 🍕 «Stasera cosa mangiamo?»: 5 posti veri con il loro video; ognuno scorre sul suo telefono (❤️ / ❌).
+// Ogni ❤️ è un voto nei Piani: il primo posto che piace a tutti e due vince («Siete d'accordo!», con Tito e Tity).
+// Una sola ricerca a sera per coppia: stessa richiesta sui due telefoni → il server risponde dalla cache.
+function seraLoad(cb, fail) {
+  var key = LSG + 'sera', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (c && c.d === today && c.items && c.items.length) { cb(c); return; }
+  if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
+  var city = cityGet() || '', g = gustiGet(), q = LXT('ristoranti per cena stasera') + (city ? ' ' + city : '');
+  mbCall({ a: 'cerca', q: q, ans: LXT('Cena') + ' ' + (g.b || '££'), pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
+    var it = x && x.items ? x.items.filter(function (v) { return v.pl && v.pl.n; }).slice(0, 5) : [];
+    if (!it.length) { fail && fail(); return; }
+    var v = { d: today, city: x.city || city, items: it }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
+  }).catch(function () { fail && fail(); });
+}
+function seraOpen() {
+  var old = $('smM'); if (old) old.remove(); track('stasera-apri');
+  var M = el('div', 'mod open smm'); M.id = 'smM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true'); M.setAttribute('aria-label', LXT('Stasera cosa mangiamo?'));
+  var B = el('div', 'card box'); M.appendChild(B); M.onclick = function (e) { if (e.target === M) M.remove(); };
+  var H = el('div', 'smh'); H.appendChild(titoSvg('tmini')); var ht = el('div'); ht.appendChild(el('b', null, '🍕 ' + LXT('Stasera cosa mangiamo?'))); ht.appendChild(el('small', null, LXT('❤️ se ti va, ❌ se passi: il primo che piace a tutti e due vince!'))); H.appendChild(ht);
+  var x = el('button', 'tkx', '✕'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = function () { M.remove(); }; H.appendChild(x); B.appendChild(H);
+  var S = el('div', 'smst'); B.appendChild(S); S.appendChild(el('p', 'refn', '⏳ ' + LXT('Tito sta cercando i posti di stasera…')));
+  document.body.appendChild(M);
+  seraLoad(function (c) {
+    var i = 0, LV = c.items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: v.pl.n, d: '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · '), pr: v.pl.p || '', l: gmaps([v.pl.n, v.pl.a, c.city].filter(Boolean).join(' ')), b: 'Mappa' }, st: { u: u } }; });
+    var idOf = function (v) { return 'sm' + v.id.replace(/[^\w]/g, '').slice(0, 11); };
+    var show = function () {
+      S.textContent = '';
+      if (i >= c.items.length) {
+        var liked = c.items.filter(function (v) { var e = findIdea(idOf(v)); return e && e.v && e.v[me.name]; });
+        S.appendChild(el('div', 'smend', liked.length ? '✓ ' + LXT('Fatto! Ora tocca agli altri: appena dite sì allo stesso posto, è fatta.') : LXT('Nessuno ti convince? Domani Tito ne porta altri.')));
+        var go = el('button', 'btn wide', '💘 ' + LXT('Apri Piani')); go.type = 'button'; go.onclick = function () { M.remove(); showPane('ideas'); }; S.appendChild(go); return;
+      }
+      var v = c.items[i], ex = findIdea(idOf(v)), oth = ex ? Object.keys(ex.v || {}).filter(function (n) { return n !== me.name; }) : [];
+      var card = el('div', 'smc'), th = el('button', 'smth'); th.type = 'button'; th.setAttribute('aria-label', LXT('Guarda') + ': ' + v.pl.n);
+      var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
+      th.onclick = function () { IV.list = LV; ideaView(i); }; card.appendChild(th);
+      if (oth.length) card.appendChild(el('div', 'smo', '💞 ' + oth.join(', ') + ' ' + LXT('l’ha già scelto!')));
+      card.appendChild(el('div', 'smn', v.pl.n)); card.appendChild(el('div', 'smd', ['📍 ' + (v.pl.a || c.city), v.pl.t, v.pl.p].filter(Boolean).join(' · ')));
+      card.appendChild(el('div', 'smk', (i + 1) + ' / ' + c.items.length)); S.appendChild(card);
+      var R = el('div', 'smb'), no = el('button', 'smno', '❌'), si = el('button', 'smsi', '❤️'); no.type = si.type = 'button'; no.setAttribute('aria-label', LXT('Passo')); si.setAttribute('aria-label', LXT('Mi va'));
+      var pick = function (yes) {
+        card.classList.add(yes ? 'gor' : 'gol'); try { if (navigator.vibrate) navigator.vibrate(yes ? 15 : 8); } catch (e) {}
+        if (yes) { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: idOf(v), r: '', k: 'cibo', p: clean(v.pl.n, 60), o: gmaps([v.pl.n, v.pl.a, c.city].filter(Boolean).join(' ')), ts: Date.now(), v: vv, q: '' } }); track('stasera-si'); var e2 = findIdea(idOf(v)); if (e2 && isMatch(e2)) { M.remove(); return; } }
+        setTimeout(function () { i++; show(); }, navigator.webdriver ? 0 : 260);
+      };
+      no.onclick = function () { pick(false); }; si.onclick = function () { pick(true); }; R.appendChild(no); R.appendChild(si); S.appendChild(R);
+      var x0 = null; card.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      card.addEventListener('touchmove', function (e) { if (x0 === null) return; var dx = e.touches[0].clientX - x0; card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)'; }, { passive: true });
+      card.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = (e.changedTouches[0] || {}).clientX - x0; x0 = null; if (dx > 80) pick(true); else if (dx < -80) pick(false); else card.style.transform = ''; });
+    };
+    show();
+  }, function () { S.textContent = ''; S.appendChild(el('p', 'refn', LXT('Non riesco a trovare posti adesso: riprova tra un attimo, o scegli la tua città in Impostazioni.'))); });
+}
+function gustiOthers() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gustiO') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+var GUSTI_T = [['pizza', '🍕', 'Pizza'], ['indiano', '🍛', 'Indiano'], ['sushi', '🍣', 'Sushi'], ['pub', '🍺', 'Pub'], ['cocktail', '🍸', 'Cocktail'], ['brunch', '🥞', 'Brunch'], ['parchi', '🌳', 'Parchi'], ['musei', '🎨', 'Musei'], ['teatro', '🎭', 'Teatro'], ['live', '🎶', 'Musica dal vivo'], ['mercatini', '🛍️', 'Mercatini'], ['sport', '⚽', 'Sport']];
+function gustiLine(g) { var L = [], tl = function (k) { var t = GUSTI_T.find(function (x) { return x[0] === k; }); return t ? t[2] : ''; }; if (g.L && g.L.length) L.push(LXT('ci piace') + ': ' + g.L.map(tl).filter(Boolean).join(', ')); if (g.N && g.N.length) L.push(LXT('no') + ': ' + g.N.map(tl).filter(Boolean).join(', ')); if (g.w) L.push(g.w); if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); if (g.n) L.push(LXT('da evitare') + ': ' + g.n); return L.join('; '); }
+// 🧠 i gusti di tutti e due: i miei + quelli che il partner ha condiviso (Tity li «segna»)
+function gustiPref() { var L = [], m = gustiLine(gustiGet()); if (m) L.push(m); var o = gustiOthers(); Object.keys(o).forEach(function (n) { if (n !== (me && me.name)) { var t = gustiLine(o[n] || {}); if (t) L.push(n + ': ' + t); } }); return clean(L.join(' | '), 220); }
+function gustiShare(g) { if (!me || !me.name || !circleSize || circleSize() < 2) return; var x = { w: clean(g.w || '', 140), b: g.b || '', d: g.d || '', k: g.k || '', z: g.z || '', n: g.n || '', L: (g.L || []).slice(0, 12), N: (g.N || []).slice(0, 12) }; try { sendEv({ t: 'gusti', g: x, n: me.name }); } catch (e) {} }
+function gustiIn(d, who) {
+  var n = who || clean(d.n, 30); if (!n || !d.g || typeof d.g !== 'object' || (me && n === me.name)) return null;
+  var ok = function (a) { return Array.isArray(a) ? a.filter(function (k) { return GUSTI_T.some(function (x) { return x[0] === k; }); }).slice(0, 12) : []; };
+  var g = { L: ok(d.g.L), N: ok(d.g.N), w: clean(d.g.w, 140), b: ['£', '££', '£££'].indexOf(d.g.b) >= 0 ? d.g.b : '', d: clean(d.g.d, 30), k: clean(d.g.k, 30), z: clean(d.g.z, 30), n: clean(d.g.n, 30), ts: Date.now() };
+  var o = gustiOthers(); o[n] = g; try { localStorage.setItem(LSG + 'gustiO', JSON.stringify(o)); } catch (e) {}
+  return { t: 'gusti', g: g, n: n };
+}
+function gustiForm() {
+  var g = gustiGet(); g.L = g.L || []; g.N = g.N || [];
+  var F = el('div', 'ogf gst2'); F.appendChild(el('h3', null, '❤️ ' + LXT('I vostri gusti')));
+  if (typeof tityLine === 'function' && titoOn()) F.appendChild(tityLine(LXT('Toccate gli adesivi: una volta ❤️ vi piace, due volte 🚫 no. Io segno tutto 📋')));
+  else F.appendChild(el('p', 'refn', LXT('Toccate gli adesivi: una volta ❤️ vi piace, due volte 🚫 no.')));
+  // ❤️ / 🚫 adesivi
+  var T = el('div', 'gstk'); GUSTI_T.forEach(function (t) {
+    var b = el('button', 'gsk'); b.type = 'button'; b.dataset.k = t[0];
+    var paint = function () { var on = g.L.indexOf(t[0]) >= 0, no = g.N.indexOf(t[0]) >= 0; b.className = 'gsk' + (on ? ' on' : no ? ' no' : ''); b.setAttribute('aria-label', LXT(t[2]) + (on ? ' ❤️' : no ? ' 🚫' : '')); b.textContent = ''; b.appendChild(el('span', 'gse', t[1])); b.appendChild(el('b', null, LXT(t[2]))); if (on || no) b.appendChild(el('i', 'gsm', on ? '❤️' : '🚫')); };
+    b.onclick = function () { var on = g.L.indexOf(t[0]), no = g.N.indexOf(t[0]); if (on >= 0) { g.L.splice(on, 1); g.N.push(t[0]); } else if (no >= 0) g.N.splice(no, 1); else g.L.push(t[0]); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} paint(); };
+    paint(); T.appendChild(b); });
+  F.appendChild(T);
+  // 💷 budget, 🧒 bimbi: biglietti
+  var row = function (lab, opts, key, multi) { F.appendChild(el('div', 'gsl2', LXT(lab))); var w = el('div', 'gsr'); var cur = function () { return (g[key] || '').split(', ').filter(Boolean); };
+    opts.forEach(function (o) { var b = el('button', 'gsp', o); b.type = 'button'; var pt = function () { b.setAttribute('aria-pressed', String(multi ? cur().indexOf(o) >= 0 : g[key] === o)); }; b.onclick = function () { if (multi) { var c = cur(), x = c.indexOf(o); if (x >= 0) c.splice(x, 1); else c.push(o); g[key] = c.join(', '); } else g[key] = g[key] === o ? '' : o; w.querySelectorAll('.gsp').forEach(function (y) { y._pt(); }); }; b._pt = pt; pt(); w.appendChild(b); }); F.appendChild(w); };
+  row('Budget di solito', ['£', '££', '£££'], 'b', false);
+  row('Bimbi (età)', ['0–3', '4–6', '7–9', '10–12', '13+'], 'k', true);
+  // ✍️ il resto, a parole (facoltativo)
+  F.appendChild(el('div', 'gsl2', LXT('Altro da dire a Tito? (facoltativo)')));
+  var w = el('textarea'); w.id = 'gs_w'; w.maxLength = 140; w.rows = 2; w.placeholder = LXT('es. odiamo le code, zona Soho, niente scale per il passeggino'); w.value = [g.w, g.d, g.z, g.n].filter(Boolean).join('; '); F.appendChild(w);
+  var multi = circleSize && circleSize() > 1, sh = null;
+  if (multi) { sh = el('button', 'gssh'); sh.type = 'button'; sh.id = 'gs_sh'; var on = g.sh !== false; var pt = function () { sh.setAttribute('aria-pressed', String(on)); sh.textContent = (on ? '💞 ' : '🙈 ') + LXT(on ? 'Condiviso con il cerchio: Tito sceglie per tutti e due' : 'Solo per me'); }; sh.onclick = function () { on = !on; pt(); }; sh._on = function () { return on; }; pt(); F.appendChild(sh); }
+  var o = gustiOthers(), on2 = Object.keys(o).filter(function (n) { return n !== (me && me.name) && gustiLine(o[n] || {}); });
+  if (on2.length) { var ob = el('div', 'gso'); ob.appendChild(el('b', null, '📋 ' + LXT('Segnato da Tity:'))); on2.forEach(function (n) { ob.appendChild(el('p', null, n + ': ' + gustiLine(o[n]))); }); F.appendChild(ob); }
+  var sv = el('button', 'btn wide', '✓ ' + LXT('Salva')); sv.type = 'button'; sv.id = 'gsSave';
+  sv.onclick = function () { g.w = clean(w.value, 140); g.d = ''; g.z = ''; g.n = ''; if (sh) g.sh = sh._on(); try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} if (!sh || sh._on()) gustiShare(g); track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Segnato! Tito lo userà nelle ricerche'); };
+  F.appendChild(sv); return F;
+}
+function cmpCard(m, k, vu) {
+  var c = el('div', 'ogf cmpc'); c.appendChild(el('h3', null, '⚖️ ' + LXT('Confronto rapido')));
+  // troppe scelte bloccano (Schwartz): Tito ne consiglia UNA, le altre si aprono con un tocco
+  var more = null;
+  (m.rows || []).slice(0, 3).forEach(function (r, ri) {
+    var row = el('div', 'cmpr' + (ri === 0 && (m.rows || []).length > 1 ? ' pick' : '')), h = el('div', 'cmph');
+    if (ri === 0 && (m.rows || []).length > 1) { var tg = el('div', 'cpick'); if (titoOn()) tg.appendChild(titoSvg('tmini')); tg.appendChild(el('span', null, LXT('Il consiglio di Tito'))); row.appendChild(tg); }
+    h.appendChild(el('b', null, r.n)); if (r.p) h.appendChild(el('span', 'cmpp', r.p)); row.appendChild(h);
+    var place = k === 'cibo' || k === 'viaggio' || k === 'esperienza';
+    if (place && r.a) row.appendChild(el('div', 'cmpo', '📍 ' + r.a));
+    if (r.pro) row.appendChild(el('div', 'cmpo', '👍 ' + r.pro)); if (r.con) row.appendChild(el('div', 'cmpo', '👎 ' + r.con));
+    var a = actForK(k || 'compra', place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : r.n); var rb = el('div', 'cmpb'); if (a) { var l = el('a', 'lnk', LXT(a.t) + ' ↗'); l.href = a.u; l.target = '_blank'; l.rel = 'noopener'; l.onclick = function () { track('cerca-confronto-link'); }; rb.appendChild(l); }
+    if (place || k === 'compra') { var sbx = saperBox({ n: r.n + (place && r.a ? ', ' + r.a : ''), k: k, city: m.city || '' }); sbx.classList.add('mini'); row.appendChild(sbx); }
+    rb.appendChild(planBtn({ k: k === 'come' ? 'altro' : k, p: r.n, o: [r.a, r.p, r.pro].filter(Boolean).join(' · '), q: place ? [r.n, r.a, m.city].filter(Boolean).join(' ') : '' })); row.appendChild(rb);
+    if (ri === 1) { more = el('div', 'cmore'); more.hidden = true; var mb = el('button', 'btn-o sm cmoreb', LXT('Vedi le altre') + ' (' + (Math.min(3, (m.rows || []).length) - 1) + ')'); mb.type = 'button'; mb.onclick = function () { more.hidden = false; mb.remove(); track('confronto-altre'); }; c.appendChild(mb); c.appendChild(more); }
+    (ri >= 1 ? more : c).appendChild(row);
+  });
+  if (m.tip) c.appendChild(el('p', 'refn', '💡 ' + m.tip));
+  c.appendChild(el('p', 'refn cmpn', LXT(k === 'cibo' || k === 'viaggio' || k === 'esperienza' ? 'Riassunto dell’AI dai video: prezzi e indirizzi sono indicativi, controllali sulla mappa prima di andare.' : 'Riassunto dell’AI dai video: controlla prezzo e dettagli prima di comprare.')));
+  if (circleSize() >= 2 && (m.rows || []).length >= 2) { var vt = el('button', 'btn wide', '🗳️ ' + LXT('Votate insieme')); vt.type = 'button'; vt.id = 'cmpVote'; vt.onclick = function () { try { xStep(3); } catch (e) {} if (vt.dataset.done) { showPane('ideas'); return; } (m.rows || []).slice(0, 4).forEach(function (r) { var pl = k === 'cibo' || k === 'viaggio' || k === 'esperienza'; xPlan({ k: k === 'come' ? 'altro' : k, p: r.n, o: [r.a, r.p, r.pro].filter(Boolean).join(' · '), q: pl ? [r.n, r.a, m.city].filter(Boolean).join(' ') : '', vote: false }); }); vt.dataset.done = '1'; vt.textContent = '✓ ' + LXT('Sono in Piani: votate sì o passo, dove siete d’accordo si fa'); try { titoOnce('voto', LXT('Fatto! Ognuno vota sì o passo nei Piani. Dove siete d’accordo, vi avviso io. 💞')); } catch (e) {} }; c.appendChild(vt); }
+  if (vu) { var sh = withIco(el('button', 'btn-o wide', ''), 'heart', LXT('Decidete insieme: mandalo')); sh.type = 'button'; sh.onclick = function () { var txt = '⚖️ ' + (m.rows || []).map(function (r) { return r.n + (r.p ? ' (' + r.p + ')' : ''); }).join(' · '); postAll(vu, txt.slice(0, 280)); sh.textContent = '✓ ' + LXT('Mandato'); sh.disabled = true; track('cerca-confronto-manda'); }; c.appendChild(sh); }
+  return c;
+}
+function featFor(q) {
+  var w = String(q || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (x) { return x.length > 2; }).slice(0, 8);
+  if (!w.length || !window.fetch || navigator.onLine === false) return Promise.resolve([]);
+  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 1500);
+  return fetch(SRV.url + '/rest/v1/featured?select=id,name,video_url,action_url,action_label&tags=ov.' + encodeURIComponent('{' + w.map(function (x) { return '"' + x.replace(/"/g, '') + '"'; }).join(',') + '}') + '&limit=2', { headers: { apikey: SRV.key, Authorization: 'Bearer ' + SRV.key }, signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { return (Array.isArray(a) ? a : []).filter(function (f) { return /^https:\/\//.test(f.video_url || '') && /^https:\/\//.test(f.action_url || '') && f.name; }).map(function (f) { return { id: +f.id, name: clean(f.name, 60), video_url: String(f.video_url).slice(0, 300), action_url: String(f.action_url).slice(0, 300), action_label: clean(f.action_label || 'Prenota', 30) }; }); })
+    .catch(function () { return []; }).then(function (a) { clearTimeout(t); return a; });
+}
+var INSP_BUY = /compr|acquist|regal|gift|present|\bbuy|shop|prezz|price|precio|amazon|prodott|product|gadget|review|recension|rese[ñn]a|unboxing|offert|\bdeals?\b|scont|discount|\bvs\b|da comprare|to buy|best .+ (for|under)|migliori? .+ (per|sotto)/;
+var INSP_PLACE = /\bwhere\b|\bdove\b|d[oó]nde|\bnear\b|vicino|cerca de|\bin (london|londra|londres)\b|\ba londra\b|tramonto|sunset|\bview|panoram|walk|passeggiat|\bgiro\b|visit|\bhill\b|quartiere|neighbou?rhood|\bspot/;
+var INSP_BUY_STRONG = /\bbuy\b|compr|acquist|amazon|to buy|order online|ordina online/; // solo un verbo di acquisto esplicito batte un posto o un ristorante
+// il pulsante dei risultati: il tipo del server, ma se dice «compra» per un posto o un ristorante lo correggo (il server può sbagliare)
+function actPick(x, q, qq) {
+  var t = inspNorm(q);
+  if (!(x && x.via === 'cerca' && x.k)) return inspAct(q, qq || q);
+  var k = x.k === 'compra' && (INSP_FOOD.test(t) || INSP_PLACE.test(t)) && !INSP_BUY_STRONG.test(t) ? (INSP_FOOD.test(t) ? 'cibo' : null) : x.k;
+  return k ? actForK(k, x.shop, q) : null;
+}
+var INSP_FOOD = /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cocktail|pizz|sushi|restaurant|dinner|lunch|cafe|coffee|food|\beat\b|\beats\b|eating|mangi|comer|cenar|restaurante|mercat|market|parc|park|cosa fare|things to do|date|serata|night/; // un solo elenco: lo usano sia inspAct sia actPick
+function inspNorm(q) { return String(q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // «café» = «cafe»
+function inspAct(q, qq) {
+  var t = inspNorm(q), reg = rgReg();
+  if (/hotel|soggiorn|vacanz|viaggi|weekend a|weekend in|gita|trip|holiday|getaway|stay|city break|vacacion|escapada/.test(t)) return { k: 'prenota-viaggio', t: 'Trova dove dormire', b: '🏨 ' + LXT('Trova dove dormire'), u: 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(qq) };
+  if (/tour|esperienz|bigliett|ticket|spa|corso|lezion|class|workshop|experience|attivit|activity|concert|show|mostr|teatr|museo|museum|escape room|kart|parco|zoo|actividad|entrada/.test(t)) return { k: 'prenota-esperienza', t: 'Prenota', b: '🎟️ ' + LXT('Prenota'), u: gyg(qq) };
+  if (INSP_FOOD.test(t)) return { k: 'mappa', t: 'Mappa', b: '📍 ' + LXT('Vedi sulla mappa'), u: gmaps(qq) };
+  if (/ricett|recipe|receta|cucinar|cook/.test(t)) return null;
+  if (INSP_PLACE.test(t) && !INSP_BUY_STRONG.test(t)) return null; // un posto o un'uscita non si compra su Amazon (anche con «review», «best», «gift»): meglio nessun pulsante che quello sbagliato
+  return amazonAct(q);
+}
+function amazonAct(q) {
+  var d = { GB: 'amazon.co.uk', IE: 'amazon.co.uk', IT: 'amazon.it', ES: 'amazon.es', US: 'amazon.com' }[rgReg()] || 'amazon.co.uk';
+  return { k: 'compra', t: 'Compra su Amazon', b: '🛒 ' + LXT('Compra su Amazon'), u: 'https://www.' + d + '/s?k=' + encodeURIComponent(q) + (RG_AFF[d] ? '&tag=' + encodeURIComponent(RG_AFF[d]) : '') };
+}
+// il pulsante giusto dal tipo capito dall'AI (🔍 Cerca)
+function actForK(k, shop, q) {
+  var x = clean(shop || q, 60);
+  if (k === 'compra') return amazonAct(x); // il tipo è già deciso («compra»): niente nuovo smistamento per parole
+  if (k === 'viaggio') return { k: 'prenota-viaggio', t: 'Trova dove dormire', b: '🏨 ' + LXT('Trova dove dormire'), u: 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(x) };
+  if (k === 'esperienza') return { k: 'prenota-esperienza', t: 'Prenota', b: '🎟️ ' + LXT('Prenota'), u: gyg(x) };
+  if (k === 'cibo') return { k: 'mappa', t: 'Mappa', b: '📍 ' + LXT('Vedi sulla mappa'), u: gmaps(x) };
+  return null;
+}
+function gmaps(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+function gyg(q) { return 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(q); }
+var PACK_LON = [
+  { s: 'stafford-bar', e: '🍸', t: 'American Bar al The Stafford', d: 'St James’s · cocktail in un bar leggendario', q: 'American Bar The Stafford London', l: gmaps('American Bar The Stafford London'), b: 'Prenota', v: 'https://www.instagram.com/reel/Dfo738_RFrq/' },
+  { s: 'stafford-tea', e: '🫖', t: 'Afternoon tea al The Stafford', d: 'St James’s · lusso a 5 stelle', q: 'The Stafford London afternoon tea', l: gmaps('The Stafford London'), b: 'Prenota', v: 'https://www.instagram.com/reel/De39FyPRwj-/' },
+  { s: 'stafford-caines', e: '⭐', t: 'Cena da Michael Caines al The Stafford', d: 'St James’s · una stella Michelin', q: 'Michael Caines at The Stafford', l: gmaps('Michael Caines at The Stafford London'), b: 'Prenota', v: 'https://www.instagram.com/reel/DZkBViYs7jP/' },
+  { s: 'stafford-terrace', e: '🌿', t: 'La terrazza dell’American Bar', d: 'St James’s · cocktail all’aperto, nel cortile', q: 'American Bar terrace The Stafford London', l: gmaps('American Bar The Stafford London'), b: 'Prenota', v: 'https://www.instagram.com/reel/DeolyknIgQl/' },
+  { s: 'candlelight', o: ['candlelight', 'fever'], e: '🎶', t: 'Concerto a lume di candela', d: 'Candlelight · musica tra mille candele', q: 'Candlelight concert London', l: 'https://feverup.com/en/london/candlelight', b: 'Biglietti' },
+  { s: 'o2', o: ['the o2'], e: '🎤', t: 'Concerti all’O2', d: 'Greenwich · i grandi live', q: 'The O2 arena London gig night', l: 'https://www.theo2.co.uk/events', b: 'Biglietti' },
+  { s: 'stadio', o: ['tottenham hotspur', 'spurs'], e: '⚽', t: 'Tour dello stadio Tottenham', d: 'Spogliatoi e tunnel dei giocatori', q: 'Tottenham Hotspur Stadium tour skywalk', l: gyg('Tottenham Hotspur Stadium tour'), b: 'Prenota' },
+  { s: 'everyman', o: ['everyman'], e: '🎬', t: 'Cinema Everyman', d: 'Divani, coperte e drink in sala', q: 'Everyman cinema sofa London', l: 'https://www.everymancinema.com/', b: 'Biglietti' },
+  { s: 'bobbob', o: ['bob bob ricard'], e: '🥂', t: 'Bob Bob Ricard', d: 'Soho · il tasto «Press for Champagne» al tavolo', q: 'Bob Bob Ricard restaurant', l: gmaps('Bob Bob Ricard Soho London'), b: 'Prenota' },
+  { s: 'oxo', o: ['oxo tower', 'harvey nichols'], e: '🌃', t: 'Cena all’OXO Tower', d: 'South Bank · tavoli sul Tamigi', q: 'OXO Tower Brasserie view', l: gmaps('OXO Tower Restaurant London'), b: 'Prenota' },
+  { s: 'skygarden', o: ['sky garden'], e: '🌇', t: 'Sky Garden', d: 'City · vista gratis, si prenota', q: 'Sky Garden London', l: 'https://skygarden.london/', b: 'Prenota' },
+  { s: 'borough', o: ['borough market'], e: '🥙', t: 'Borough Market', d: 'Street food da dividere', q: 'Borough Market food London', l: gmaps('Borough Market London'), b: 'Portami lì' },
+  { s: 'primrose', o: ['royal parks'], e: '🌅', t: 'Primrose Hill al tramonto', d: 'Gratis · la vista più romantica', q: 'Primrose Hill sunset London', l: gmaps('Primrose Hill London'), b: 'Portami lì' }
+];
+var PACK_XMAS = [
+  { s: 'winterwonderland', o: ['winter wonderland'], e: '🎡', t: 'Winter Wonderland a Hyde Park', d: 'Luci, giostre e vin brulé', q: 'Hyde Park Winter Wonderland', l: 'https://hydeparkwinterwonderland.com/', b: 'Biglietti' },
+  { s: 'skate', o: ['somerset house', 'skate'], e: '⛸️', t: 'Pattinaggio a Somerset House', d: 'Sotto l’albero più bello di Londra', q: 'Skate at Somerset House', l: gmaps('Skate at Somerset House London'), b: 'Biglietti' },
+  { s: 'kew', o: ['kew'], e: '✨', t: 'Christmas at Kew', d: 'Un sentiero di luci nei giardini', q: 'Christmas at Kew Gardens trail', l: gmaps('Kew Gardens London'), b: 'Biglietti' }
+];
+function xmasOn() { var d = new Date(), m = d.getMonth(), g = d.getDate(); return (m === 10 && g >= 15) || m === 11 || (m === 0 && g <= 6); }
+// Stafford nascosta finché l'HR non dà il consenso scritto: per rimetterla basta STAFFORD_OK = true
+var STAFFORD_OK = !!window.LX_STAFFORD; // i test la riaccendono per controllarla
+function packLon() { return (xmasOn() ? PACK_XMAS : []).concat(PACK_LON).filter(function (x) { return STAFFORD_OK || !/^stafford-/.test(x.s); }); }
+// al server: la ricerca e i nomi dei canali ufficiali (vincono su tutti gli altri)
+function packQ(x) { return x.o ? { q: x.q, o: x.o } : x.q; }
+function isLon(c) { return /^(Londra|London|Londres)$/.test(c); }
+// Fuori Londra: solo 2–3 grandi eventi in città (niente piccoli locali), poi le idee di Londra per chi ci viene.
+function packFor(c) {
+  if (isLon(c)) return [];
+  var gs = function (x) { return 'https://www.google.com/search?q=' + encodeURIComponent(x); };
+  return [
+    { s: 'concerti', e: '🎤', t: 'Un grande concerto', d: { f: 'I prossimi live a', c: c }, q: 'concert ' + c + ' live crowd', l: gs('concerti ' + c + ' biglietti'), b: 'Biglietti' },
+    { s: 'partita', e: '⚽', t: 'Una partita allo stadio', d: { f: 'Biglietti ufficiali a', c: c }, q: 'stadium atmosphere ' + c, l: gs('biglietti ufficiali partita ' + c), b: 'Biglietti' },
+    { s: 'esperienze', e: '🎟️', t: 'Un’esperienza insieme', d: { f: 'Tour e attività a', c: c }, q: 'things to do ' + c, l: gyg(c), b: 'Prenota' }
+  ];
+}
+var CITY_TZ = { 'Europe/London': 'Londra', 'America/New_York': 'New York', 'Europe/Paris': 'Parigi', 'Europe/Madrid': 'Madrid', 'Europe/Berlin': 'Berlino', 'Europe/Dublin': 'Dublino', 'Europe/Amsterdam': 'Amsterdam', 'America/Los_Angeles': 'Los Angeles', 'America/Chicago': 'Chicago', 'Europe/Lisbon': 'Lisbona' };
+var CITY_IT = ['Milano', 'Roma', 'Napoli', 'Torino', 'Firenze', 'Bologna'];
+function tzName() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+// il nome della città nella lingua dell'app (Londra / London / Londres…)
+var CITY_N = { londra: 'Londra', london: 'Londra', londres: 'Londra', roma: 'Roma', rome: 'Roma', milano: 'Milano', milan: 'Milano', 'milán': 'Milano', parigi: 'Parigi', paris: 'Parigi', napoli: 'Napoli', naples: 'Napoli', 'nápoles': 'Napoli', firenze: 'Firenze', florence: 'Firenze', florencia: 'Firenze', venezia: 'Venezia', venice: 'Venezia', venecia: 'Venezia', torino: 'Torino', turin: 'Torino', 'turín': 'Torino' };
+function cityShow(c) { var k = CITY_N[String(c || '').trim().toLowerCase()]; return k ? LXT(k) : c; }
+function cityGet() { var c = ''; try { c = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} return c || CITY_TZ[tzName()] || ''; }
+function citySet(c) { lsSet(LSG + 'city', c); pkvBusy = 0; setTimeout(function () { try { storiesRender(); packPrefetch(); } catch (e) {} }, 0); track('citta-' + c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 24)); }
+function cityRegion(c) { return isLon(c) ? 'GB' : CITY_IT.indexOf(c) >= 0 || tzName() === 'Europe/Rome' ? 'IT' : tzName().indexOf('America/') === 0 ? 'US' : ((navigator.language || '').split('-')[1] || 'GB').slice(0, 2); }
+function cityPick(then) {
+  var opts = (tzName() === 'Europe/Rome' ? CITY_IT : ['Londra', 'Milano', 'Roma', 'New York', 'Parigi', 'Madrid']).map(function (c) { return { t: '📍 ' + c, f: function () { citySet(c); then(c); } }; });
+  opts.push({ t: '✏️ ' + (window.LX_T || String)('Un’altra città'), f: function () { var v = clean(prompt((window.LX_T || String)('Scrivi la tua città') + ':') || '', 40).trim(); if (v.length >= 2) { citySet(v); then(v); } } });
+  sheet('📍 ' + (window.LX_T || String)('Dove siete?'), (window.LX_T || String)('Vi mostro idee per uscire nella vostra città.'), opts);
+}
+function packLoad(keep) {
+  var L = $('inspL'), c = cityGet(); if (!keep) L.textContent = '';
+  if (!c) { cityPick(function () { packLoad(); }); L.appendChild(el('p', 'refn', '📍 ' + (window.LX_T || String)('Scegli la tua città.'))); return; }
+  var top = el('div'); top.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px';
+  top.appendChild(el('b', null, '📍 ' + cityShow(c))); var ch = el('button', 'chip', (window.LX_T || String)('Cambia città')); ch.type = 'button'; ch.onclick = function () { cityPick(function () { packLoad(); }); }; top.appendChild(ch); L.appendChild(top);
+  var hL = null, loc = packFor(c), P = loc.concat(packLon()), cards = [], slug = c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 16);
+  P.forEach(function (it, i) {
+    if (loc.length && i === loc.length) { var h = el('p', null, '✈️ ' + (window.LX_T || String)('Se venite a Londra')); h.style.cssText = 'grid-column:1/-1;font-weight:800;margin:10px 0 0'; L.appendChild(h); hL = h; }
+    var k = it.s + (i < loc.length ? '-' + slug : '');
+    var card = el('div', 'insc'), th = el('div', 'inth pkth'); th.appendChild(el('span', 'pke', it.e)); card.appendChild(th);
+    card.appendChild(el('div', 'intt', it.t)); card.appendChild(el('div', 'inch', typeof it.d === 'string' ? it.d : (window.LX_T || String)(it.d.f) + ' ' + it.d.c));
+    var a = document.createElement('a'); a.className = 'btn'; a.href = it.l; a.target = '_blank'; a.rel = 'noopener'; withIco(a, it.b === 'Biglietti' ? 'ticket' : it.b === 'Prenota' ? 'cal' : 'pin', (window.LX_T || String)(it.b) + ' ↗');
+    a.onclick = function () { track('idea-link-' + k); }; card.appendChild(a);
+    var go = withIco(el('button', 'btn-o wide', ''), 'plus', LXT('Mandalo')); go.type = 'button'; card.appendChild(go);
+    var st = { u: it.l };
+    go.onclick = function () { postAll(st.u, it.t); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.disabled = true; track('idea-manda-' + k); };
+    if (it.v) st.u = it.v;
+    if (it.v) th.appendChild(el('span', 'inpl', '▶'));
+    th.onclick = function () { ideaView(Math.max(0, IV.list.indexOf(cards[i]))); };
+    L.appendChild(card); cards.push({ th: th, st: st, it: it, k: k, card: card, sec: i < loc.length ? 0 : 1, reg: i < loc.length ? cityRegion(c) : 'GB' });
+  });
+  IV.list = cards;
+  var wv = withIco(el('button', 'btn-o wide wvid', ''), 'play', (window.LX_T || String)('Guarda i video delle idee')); wv.type = 'button'; wv.style.gridColumn = '1/-1'; wv.onclick = function () { ideaView(0); }; L.insertBefore(wv, top.nextSibling);
+  var ft = el('p', 'refn', (window.LX_T || String)('Idee scelte da Reelta. I video vengono dai canali ufficiali e da YouTube.')); L.appendChild(ft);
+  track('idee-viste-' + (loc.length ? 'altra-citta' : 'londra'));
+  var fill = function (off) { return function (x) {
+    if (!x || !x.items) return;
+    x.items.forEach(function (v, i) {
+      var o = cards[off + i]; if (!v || !o || !o.th.isConnected) return;
+      if (!o.it.v) o.st.u = 'https://www.youtube.com/shorts/' + v.id;
+      var b = el('button', 'inth'); b.type = 'button'; b.setAttribute('aria-label', (window.LX_T || String)('Guarda') + ': ' + o.it.t);
+      var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; b.appendChild(im); b.appendChild(el('span', 'inpl', '▶'));
+      b.onclick = function () { ideaView(Math.max(0, IV.list.indexOf(o))); };
+      o.th.replaceWith(b); o.th = b; o.vid = true;
+    });
+  }; };
+  // dove non c'è nessun video: scheda piccola, in fondo alla sua parte, con «guarda i video» su TikTok e Instagram (niente riquadro vuoto)
+  var done = function () {
+    if (!L.isConnected || !ft.isConnected) return;
+    cards.forEach(function (o) {
+      if (o.vid || o.it.v || o.nov) return; o.nov = true; o.card.classList.add('novid'); o.th.remove();
+      var w = elsewhere(o.it.q || (o.it.t + ' ' + (o.sec ? 'London' : c))); w.classList.add('novl'); var yt = w.querySelector('a'); if (yt && /YouTube/.test(yt.textContent)) yt.remove(); w.querySelectorAll('a').forEach(function (a) { a.textContent = a.textContent.replace(LXT('Guarda su') + ' ', ''); }); /* il titolo dice già «Video su questo posto» */
+      o.card.appendChild(el('div', 'novh', LXT('Video su questo posto:'))); o.card.appendChild(w);
+    });
+    [0, 1].forEach(function (sx) { var at = sx ? ft : hL; if (!at) return; cards.filter(function (o) { return o.sec === sx && o.nov; }).forEach(function (o) { L.insertBefore(o.card, at); }); });
+    IV.list = cards.filter(function (o) { return !o.nov; });
+  };
+  var settle = function (pr) { return pr.then(function (x) { return x; }, function () { return null; }); };
+  Promise.all([loc.length ? settle(mbCall({ a: 'pack', qs: loc.map(packQ), lang: window.LX_LANG || 'it', reg: cityRegion(c) })).then(fill(0)) : null, settle(mbCall({ a: 'pack', qs: packLon().map(packQ), lang: 'en', reg: 'GB' })).then(fill(loc.length))]).then(done);
+}
+/* ---- icone disegnate (stesso tratto della barra in basso) al posto delle emoji nei tasti ---- */
+var ICO = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  next: '<path d="M6 5.5l8.5 6.5L6 18.5z"/><path d="M18 5.5v13"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  mark: '<path d="M6.5 4.5h11v15.5L12 16l-5.5 4z"/>',
+  dots: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
+  trash: '<path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2h9.2L17.5 7M10.3 10.5v5.5M13.7 10.5v5.5"/>',
+  bag: '<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  bed: '<path d="M3.5 18.5v-11M3.5 14h17v4.5M20.5 14v-2.5a3 3 0 0 0-3-3h-6v5.5"/><circle cx="7.5" cy="11" r="1.8"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  ticket: '<path d="M3.5 7.5h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v10" stroke-dasharray="2 2.2"/>',
+  pin: '<path d="M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  spark: '<path d="M12 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M18.5 3.5v3M17 5h3"/>',
+  chat: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16 14.2a4.6 4.6 0 0 1 5 4.8"/>',
+  copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>',
+  share: '<path d="M12 3.5v11M8 7.5l4-4 4 4M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>'
+};
+function icoEl(n) { var w = document.createElement('span'); w.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICO[n] || '') + '</svg>'; return w.firstChild; }
+var EMOJI_LEAD = /^[☀-➿\uD83C-􏰀-\uDFFF️‍⭐⬆↔-↪⏩-⏺\s]+/;
+function withIco(b, n, label) {
+  if (!b) return b; var t = label != null ? label : b.textContent.replace(EMOJI_LEAD, '').trim();
+  b.textContent = ''; b.appendChild(icoEl(n)); b.appendChild(document.createTextNode(t)); b.classList.add('hasico'); return b;
+}
+function decorateStatic() {
+  [['invWA', 'chat'], ['invSh', 'share'], ['invCp', 'copy'], ['kMore', 'users'], ['haveInv', 'mail'], ['gdDemo', 'play']].forEach(function (x) { try { if ($(x[0]) && !$(x[0]).querySelector('.ico')) withIco($(x[0]), x[1]); } catch (e) {} });
+}
+setTimeout(decorateStatic, 0);
+/* ---- ▶ le idee come i Reel: video a tutto schermo dai canali ufficiali, sotto «Fatelo insieme» e «Prenota» ---- */
+var IV = { list: [], i: 0 };
+function ideaVidOf(o) { if (o.st && /^\.\/v\/[\w-]+\.mp4$/.test(o.st.u)) return o.st.u; return o.st && /^https:\/\/(www\.)?(youtube\.com|youtu\.be|instagram\.com|tiktok\.com|vm\.tiktok\.com|facebook\.com)\//.test(o.st.u) ? o.st.u : ''; }
+function ideaView(i) {
+  if (!IV.list.length) return; var V = $('ideaV');
+  if (!V) {
+    V = el('div'); V.id = 'ideaV'; V.setAttribute('role', 'dialog'); V.setAttribute('aria-modal', 'true');
+    V.innerHTML = '<div class="ivtop"><button type="button" class="ivx" id="ivX" aria-label="Chiudi">✕</button><span id="ivN"></span><button type="button" class="ivsv" id="ivSv" aria-label="Salva per dopo" aria-pressed="false"></button></div><div class="ivst" id="ivS"></div><div class="ivp" id="ivP"><b id="ivT"></b><span id="ivD"></span><div class="ivb"><button type="button" class="btn" id="ivGo"></button><a class="btn-o" id="ivBk" target="_blank" rel="noopener"></a></div><div class="ivnav"><button type="button" class="btn-o" id="ivPr" aria-label="Precedente">‹</button><span id="ivC"></span><button type="button" class="btn-o" id="ivNx" aria-label="Successivo">›</button></div></div>';
+    document.body.appendChild(V);
+    $('ivX').onclick = ideaViewClose; $('ivPr').onclick = function () { ideaViewAt(IV.i - 1); }; $('ivNx').onclick = function () { ideaViewAt(IV.i + 1); };
+    // 👆 gesti: su/giù o destra/sinistra su tutto il lettore (i bordi neri accanto al video, il titolo, la parte sotto) → video dopo/prima
+    var g0 = null, g1 = null, gEnd = function () { if (!g0 || !g1) { g0 = null; return; } var dx = g1.x - g0.x, dy = g1.y - g0.y; g0 = null; var ax = Math.abs(dx), ay = Math.abs(dy); if (Math.max(ax, ay) < 50) return; ideaViewAt(IV.i + ((ay > ax ? dy : dx) < 0 ? 1 : -1)); track('idee-video-gesto'); };
+    V.addEventListener('touchstart', function (e) { var t = e.target; g0 = t && t.closest && t.closest('a,button,input,iframe,video') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; g1 = g0; }, { passive: true });
+    V.addEventListener('touchmove', function (e) { if (g0) g1 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+    V.addEventListener('touchend', gEnd, { passive: true }); V.addEventListener('touchcancel', gEnd, { passive: true }); // Android/Samsung: se il browser inizia a scorrere manda «cancel» invece di «end»
+    document.addEventListener('keydown', function (e) { if (!V.classList.contains('open')) return; if (e.key === 'Escape') ideaViewClose(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') ideaViewAt(IV.i + 1); if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ideaViewAt(IV.i - 1); });
+  }
+  $('ivSv').onclick = function () { var o = IV.list[IV.i]; if (!o || !o.it) return; var on = savToggle(o); $('ivSv').setAttribute('aria-pressed', String(on)); $('ivSv').textContent = ''; $('ivSv').appendChild(icoEl('mark')); $('mh').textContent = on ? LXT('🔖 Salvato · lo trovi in Cerca') : ''; track(on ? 'cerca-salva' : 'cerca-salva-togli'); };
+  withIco($('ivGo'), 'heart', LXT('Fatelo insieme')); $('ivGo').onclick = function () { ideaWhat(IV.list[IV.i]); };
+  V.classList.add('open'); track('idee-video-apri'); ideaViewAt(i || 0);
+  if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('div', 'ivtip', '👆 ' + LXT('Scorri per il video dopo') + ' · ' + LXT('doppio tocco = salva')); $('ivS').appendChild(tp); setTimeout(function () { tp.classList.add('off'); }, 3500); } // una volta sola
+}
+function ideaViewAt(i) {
+  var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); S.textContent = '';
+  var u = ideaVidOf(o); try { var sn = JSON.parse(localStorage.getItem(LSG + 'ivseen') || '{}'); if (!sn[o.k]) { sn[o.k] = 1; localStorage.setItem(LSG + 'ivseen', JSON.stringify(sn)); } } catch (e) {}
+  if (u && /^\.\/v\//.test(u)) { // video del locale caricato da noi (con il loro permesso): parte da solo, in loop; un tocco per l'audio
+    var vd = document.createElement('video'); vd.src = u; vd.autoplay = true; vd.muted = true; vd.loop = true; vd.playsInline = true; vd.setAttribute('playsinline', ''); vd.style.objectFit = 'cover';
+    var sb = el('button', 'ivsnd', '🔇'); sb.type = 'button'; sb.setAttribute('aria-label', LXT('Audio')); sb.onclick = function () { vd.muted = !vd.muted; sb.textContent = vd.muted ? '🔇' : '🔊'; if (!vd.muted) vd.play().catch(function () {}); };
+    vd.onclick = function () { sb.click(); }; var wr = el('div', 'ivvw'); wr.appendChild(vd); wr.appendChild(sb); S.appendChild(wr); vd.play().catch(function () {}); track('idea-guarda-' + o.k);
+  } else if (u && /instagram\.com\/(reels?|p|tv)\/([\w-]+)/.test(u)) { // reel di Instagram: il riquadro ufficiale intero, con il nome dell'account, senza ritagli
+    var igid = /instagram\.com\/(?:reels?|p|tv)\/([\w-]+)/.exec(u)[1], igw = el('div', 'ivig'), igf = document.createElement('iframe');
+    igf.src = 'https://www.instagram.com/p/' + igid + '/embed/'; igf.title = LXT(it.t); igf.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; igf.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups'); igf.referrerPolicy = 'strict-origin-when-cross-origin';
+    igw.appendChild(igf); S.appendChild(igw); track('idea-guarda-' + o.k);
+    var tip = el('div', 'ivtip', '▶ ' + LXT('Tocca il video per farlo partire')); S.appendChild(tip); setTimeout(function () { tip.classList.add('off'); }, 3500);
+  } else if (u) { var m = mediaRaw({ u: u, n: LXT(it.t), id: 'iv' + IV.i }, true); S.appendChild(m); track('idea-guarda-' + o.k); ivGestures(S, m, o); }
+  else { var ph = el('div', 'ivph'); ph.appendChild(el('span', null, it.e)); S.appendChild(ph); }
+  $('ivN').textContent = '📍 ' + (cityGet() || '');
+  $('ivT').textContent = LXT(it.t); $('ivD').textContent = typeof it.d === 'string' ? LXT(it.d) : LXT(it.d.f) + ' ' + it.d.c;
+  // 💷 il prezzo in vista, non nascosto dietro la mappa (feedback: «non si capisce che il prezzo è nella mappa»)
+  if (it.pr) { var pz = el('span', 'ivpr', '💷 ' + it.pr); $('ivD').insertBefore(pz, $('ivD').firstChild); }
+  var oldS = $('ivSap'); if (oldS) oldS.remove();
+  if (/^yt-/.test(o.k) && it.b === 'Mappa') { var sp = saperBox({ n: LXT(it.t), v: o.k.slice(3), city: cityGet(), k: 'cibo' }); sp.id = 'ivSap'; sp.classList.add('mini'); $('ivD').parentNode.insertBefore(sp, $('ivD').nextSibling); }
+  var bk = $('ivBk'); bk.href = it.l; withIco(bk, it.b === 'Biglietti' || it.b === 'Prenota' ? 'ticket' : it.b === 'Trova dove dormire' ? 'bed' : it.b === 'Dove comprarlo' || it.b === 'Compra su Amazon' ? 'bag' : 'pin', (it.b === 'Mappa' ? LXT('Mappa, orari e recensioni') : LXT(it.b)) + ' ↗'); bk.onclick = function () { track('idea-link-' + o.k); track('cerca-azione-' + (it.b === 'Compra su Amazon' ? 'compra' : it.b === 'Mappa' ? 'mappa' : 'prenota')); };
+  var sv = $('ivSv'); if (sv) { sv.textContent = ''; sv.appendChild(icoEl('mark')); sv.setAttribute('aria-pressed', String(savHas(o.k))); sv.setAttribute('aria-label', LXT('Salva per dopo')); }
+  var srch = /^(yt|ft)-/.test(o.k) && it.l && !/youtube\.com/.test(it.l); bk.className = srch ? 'btn' : 'btn-o'; $('ivGo').classList.toggle('btn-o', srch); $('ivGo').classList.toggle('btn', !srch); bk.hidden = !it.l;
+  $('ivC').textContent = (IV.i + 1) + ' / ' + n;
+}
+// 👆 gesti sul video (come nelle storie): scorri = video dopo/prima, un tocco = pausa/play, doppio tocco = 🔖 salva.
+// Il riquadro di YouTube «mangia» i tocchi, quindi ci mettiamo sopra uno strato trasparente e comandiamo il video noi.
+function ivGestures(S, m, o) {
+  var fr = m.querySelector ? m.querySelector('iframe') : null; if (!fr || !/youtube/.test(fr.src || '')) return;
+  var gz = el('div', 'ivgz'), tm = null, last = 0;
+  var flash = function (t) { var f = el('div', 'ivfl', t); S.appendChild(f); setTimeout(function () { f.remove(); }, 700); };
+  var cmd = function (fn) { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); } catch (e) {} };
+  gz.addEventListener('click', function () {
+    var now = Date.now();
+    if (now - last < 300) { clearTimeout(tm); last = 0; var sv = $('ivSv'); if (sv && sv.getAttribute('aria-pressed') !== 'true') sv.click(); flash('🔖'); track('idee-video-doppio'); return; }
+    last = now; clearTimeout(tm); tm = setTimeout(function () { fr.__pz = !fr.__pz; cmd(fr.__pz ? 'pauseVideo' : 'playVideo'); flash(fr.__pz ? '⏸' : '▶'); }, 300);
+  });
+  S.appendChild(gz);
+}
+function ideaViewClose() { var V = $('ideaV'); if (!V) return; V.classList.remove('open'); $('ivS').textContent = ''; try { storiesRender(); } catch (e) {} }
+// «Fatelo insieme»: proporlo alla propria persona (diventa un piano da decidere), scegliere già il giorno, o mandare il video nel cerchio
+function ideaWhat(o) {
+  try { if (curPane() === 'xpl') xStep(3); } catch (e) {}
+  var it = o.it, id = ('pi-' + o.k).slice(0, 40), desc = typeof it.d === 'string' ? LXT(it.d) : LXT(it.d.f) + ' ' + it.d.c;
+  var mk = function () { var x = findIdea(id); if (x) { if (!x.v[me.name]) ideaAct({ t: 'idea', a: 'vote', id: id, on: true }); return findIdea(id); } var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: /^(bobbob|oxo|stafford-caines|romantico|brunch)/.test(o.k) ? 'cibo' : 'esperienza', p: clean(LXT(it.t), 60), o: clean(desc, 200), ts: Date.now(), v: v, q: '', u: it.l } }); return findIdea(id); };
+  sheet('💞 ' + LXT('Cosa volete fare?'), LXT(it.t), [
+    { ic: 'heart', t: LXT('Proponilo alla tua persona'), f: function () { mk(); track('idea-proponi-' + o.k); $('mh').textContent = LXT('Piano proposto: gli altri lo trovano in «Decidete insieme».'); ideaViewClose(); try { $('inspM').classList.remove('open'); } catch (e) {} } },
+    { ic: 'cal', t: LXT('Scegliete il giorno'), f: function () { var x = mk(); track('idea-giorno-' + o.k); ideaViewClose(); try { $('inspM').classList.remove('open'); } catch (e) {} if (x) { showPane('ideas'); pickDay(x); } } },
+    { ic: 'plus', t: LXT('Manda il video nel cerchio'), f: function () { postAll(o.st.u, LXT(it.t)); track('idea-manda-' + o.k); } }
+  ]);
+}
+/* ---- 📍 le idee come «storie» in cima al feed: sempre a portata di dito, prima quelle con il video ufficiale del locale ---- */
+var PK_SHORT = { 'stafford-bar': 'American Bar', 'stafford-tea': 'Afternoon tea', 'stafford-caines': 'Michael Caines', 'stafford-terrace': 'Terrazza', winterwonderland: 'Winter Wonderland', skate: 'Pattinaggio', kew: 'Kew', candlelight: 'Candlelight', o2: 'O2', stadio: 'Tottenham', everyman: 'Cinema', bobbob: 'Bob Bob Ricard', oxo: 'OXO Tower', skygarden: 'Sky Garden', borough: 'Borough', primrose: 'Primrose Hill', concerti: 'Concerti', partita: 'Partita', esperienze: 'Esperienze' };
+var PKV = {}, pkvBusy = 0;
+function packList() {
+  var c = cityGet(), loc = c && !isLon(c) ? packFor(c) : [], slug = (c || '').toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 16);
+  var L = loc.map(function (it) { return { it: it, k: it.s + '-' + slug }; }).concat(packLon().map(function (it) { return { it: it, k: it.s }; }));
+  L.forEach(function (o) { o.st = { u: o.it.v || (PKV[o.it.q] ? 'https://www.youtube.com/shorts/' + PKV[o.it.q] : o.it.l) }; });
+  return L.filter(function (o) { return o.it.v; }).concat(L.filter(function (o) { return !o.it.v; }));
+}
+function packPrefetch() {
+  if (pkvBusy || !srvOn()) return; pkvBusy = 1; var c = cityGet(), loc = c && !isLon(c) ? packFor(c) : [];
+  var got = function (qs) { return function (x) { if (x && x.items) x.items.forEach(function (v, i) { if (v && v.id) PKV[qs[i]] = v.id; }); try { storiesRender(); } catch (e) {} }; };
+  var q1 = packLon().map(function (x) { return x.q; }); mbCall({ a: 'pack', qs: packLon().map(packQ), lang: 'en', reg: 'GB' }).then(got(q1), function () {});
+  if (loc.length) { var q2 = loc.map(function (x) { return x.q; }); mbCall({ a: 'pack', qs: loc.map(packQ), lang: window.LX_LANG || 'it', reg: cityRegion(c) }).then(got(q2), function () {}); }
+}
+function storiesEl() {
+  var c0 = cityGet(); if (!feed.length || !c0 || !isLon(c0) || newCount() > 0) return null; // prima il contenuto: le idee in cima solo per chi vive a Londra, a feed avviato, senza Reel nuovi da vedere
+  var L = packList(); if (!L.length || !me || !me.name) return null;
+  var seen = {}; try { seen = JSON.parse(localStorage.getItem(LSG + 'ivseen') || '{}'); } catch (e) {}
+  var row = el('div', 'stor'); row.id = 'stor'; row.setAttribute('aria-label', LXT('Idee per uscire'));
+  L.forEach(function (o, i) {
+    var b = el('button', 'sto' + (seen[o.k] ? ' seen' : '')); b.type = 'button'; b.setAttribute('aria-label', LXT(o.it.t));
+    var ring = el('span', 'stor-r'), face = el('span', 'stor-f'), yid = /youtube\.com\/shorts\/([\w-]+)/.exec(o.st.u);
+    if (yid) { var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + yid[1] + '/default.jpg'; im.alt = ''; im.loading = 'lazy'; face.appendChild(im); } else face.textContent = o.it.e;
+    ring.appendChild(face); b.appendChild(ring); b.appendChild(el('span', 'stor-n', LXT(PK_SHORT[o.it.s] || o.it.t)));
+    if (o.it.v) b.appendChild(el('span', 'stor-v', '▶'));
+    b.onclick = function () { track('storia-' + o.k); IV.list = packList(); ideaView(i); };
+    row.appendChild(b);
+  });
+  return row;
+}
+function storiesRender() { var W = $('storW'); if (!W) return; var n = storiesEl(), sl = $('stor') ? $('stor').scrollLeft : 0; W.textContent = ''; if (n) { W.appendChild(n); n.scrollLeft = sl; } }
+function packAuto() {
+  if (navigator.webdriver || !srvOn() || document.querySelector('.mod.open') || !me || !me.name) return false;
+  var seen = 1; try { seen = localStorage.getItem(LSG + 'packSeen'); } catch (e) {} if (seen) return false;
+  lsSet(LSG + 'packSeen', '1');
+  track('idee-auto'); inspOpen(); return true;
+}
+function lazyMedia(r) {
+  var ph = el('div', 'mph'); ph._r = r;
+  if (!('IntersectionObserver' in window)) { mediaIn(ph); ph._on = true; return ph; }
+  if (!feedNear) {
+    feedNear = new IntersectionObserver(function (es) { es.forEach(function (e) { var p = e.target; if (e.isIntersecting && !p._on) { p._on = true; p.textContent = ''; mediaIn(p); } }); }, { root: $('feed'), rootMargin: '150% 0px' });
+    feedFar = new IntersectionObserver(function (es) { es.forEach(function (e) { var p = e.target; if (!e.isIntersecting && p._on && p.isConnected) { p._on = false; p.textContent = ''; } }); }, { root: $('feed'), rootMargin: '500% 0px' });
+  }
+  setTimeout(function () { feedNear.observe(ph); feedFar.observe(ph); }, 0);
+  return ph;
+}

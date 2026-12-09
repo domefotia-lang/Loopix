@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<!-- © 2026 Reelta. Tutti i diritti riservati. Vietati copia, modifica e distribuzione senza permesso. -->
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https:; connect-src 'self' https://rvtxhsasngpqtojntpcn.supabase.co https://*.peerjs.com wss://*.peerjs.com https://www.tiktok.com https://*.goatcounter.com https://gc.zgo.at; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<script src="lang.js"></script>
+<script src="store.js"></script>
+<script src="boot.js"></script>
+<title>PROVA · Reelta</title>
+<meta name="description" content="Chiedi. Guarda. Scegli. Video veri per decidere cosa comprare, dove mangiare e cosa fare. Senza account.">
+<!-- anteprima quando si manda il link o l'invito (WhatsApp, iMessage…). Al cambio di indirizzo vanno aggiornati questi due URL. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Reelta">
+<meta property="og:title" content="Reelta · Chiedi. Guarda. Scegli.">
+<meta property="og:description" content="Tocca per entrare: scrivi il tuo nome e sei dentro. Video veri per decidere cosa comprare, dove mangiare e cosa fare.">
+<meta property="og:image" content="https://joinreelta.github.io/og.jpg?p3">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://joinreelta.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E0E11">
+<link rel="apple-touch-icon" href="icon-180.png?p3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reelta">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;display=swap" rel="stylesheet" crossorigin="anonymous" media="print" id="lxFonts">
+<link rel="stylesheet" href="app.css">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preload" href="app.js?v326" as="script">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".5" stop-color="#F6E2B4"/><stop offset="1" stop-color="#3BE8D8"/></linearGradient><linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".35" stop-color="#9A6BFF"/><stop offset=".65" stop-color="#3BE8D8"/><stop offset="1" stop-color="#F6E2B4"/></linearGradient></defs></svg>
+<div class="app" id="app">
+<header><button class="hset" id="hdSet" aria-label="Menu" aria-expanded="false" aria-controls="dw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="hdDot" hidden></i></button><button class="logo" id="home" aria-label="Reelta, torna alla Home"><img class="mark" src="icon-180.png?p3" alt=""><span data-nt translate="no">Reelta</span></button><div class="ppl" id="av" role="button" tabindex="0" aria-label="Il tuo profilo" style="cursor:pointer"></div><button class="hset" id="bell" aria-label="Notifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i id="bellN" hidden></i></button><button class="badge" id="bd" aria-live="polite"></button></header>
+
+<div class="inv2 instb" id="ios" hidden style="margin:10px 14px 0"><span id="iosT"><b>📲 Mettila sulla Home</b><small>Si apre come un’app, con le notifiche.</small></span><button class="btn go" id="instGo">Installa</button><button class="btn-o" id="ix" aria-label="Non ora">✕</button></div>
+
+  <div class="inv2" id="ib" hidden><span id="it"></span><button class="btn-o" id="ij">Unisciti</button><button class="btn-o" id="ibx" aria-label="Non ora">✕</button></div>
+
+<div class="inv2" id="pb" hidden style="cursor:pointer"><span>Hai copiato un Reel? <b>Tocca qui</b> per aggiungerlo.</span><button class="btn-o" id="pbx" aria-label="Chiudi">✕</button></div>
+
+<section class="pane" id="setup">
+  <div class="hero"><img class="big-mark" src="logo-reelta.webp?p3" width="170" height="170" alt="Reelta"><h1>Chiedi. Guarda. Scegli.</h1><p>Video veri per decidere cosa comprare, dove mangiare e cosa fare. Meno scroll, più uscite.</p></div>
+  <div class="card">
+    <h2 id="sT">Crea il tuo cerchio</h2>
+    <p id="sP">Tu e una persona, in privato.</p>
+    <button type="button" class="linkb" id="kMore" hidden>👥 Vuoi fare un gruppo di amici?</button>
+    <div id="kindBox" role="group" aria-label="Tipo di cerchio"><p style="margin:0 0 6px"><b>Che cerchio vuoi creare?</b></p>
+      <div class="chips" style="padding:0 0 10px;flex-wrap:wrap">
+        <button type="button" class="chip" id="kC" aria-pressed="true">Una persona</button>
+        <button type="button" class="chip" id="kG" aria-pressed="false">Un gruppo (fino a 8)</button>
+        <button type="button" class="chip" id="kB" aria-pressed="false" hidden>∷ Gruppo (fino a 10)</button>
+      </div></div>
+    <input id="nm" placeholder="Il tuo nome" aria-label="Il tuo nome" maxlength="30" autocomplete="given-name">
+    <div id="scopoBox" role="group" aria-label="Cosa vuoi fare per prima">
+      <button type="button" class="scpb2" id="sScC" aria-pressed="true"><b>🔍 Devo decidere qualcosa</b><small>Dove andare, cosa regalare: chiedi a Tito.</small></button>
+      <button type="button" class="scpb2" id="sScL" aria-pressed="false"><b>📚 Salvo Reel e poi non li ritrovo</b><small>Mandali qui: si mettono in ordine da soli.</small></button></div>
+    <button type="button" class="btn-o wide" id="haveInv" style="margin:0 0 10px">📋 Ho ricevuto un invito</button>
+    <input id="ic" placeholder="Hai un invito? Incolla qui il link" aria-label="Link di invito" autocomplete="off">
+    <p id="icHelp">Se qualcuno ti ha invitato, incolla il suo link. Se no, lascia vuoto: creerai il tuo cerchio.</p>
+    <button class="btn" id="go">Inizia</button>
+    <button type="button" class="btn-o wide" id="instQ" hidden style="margin-top:10px;font-size:14.5px">📲 Ho già Reelta sulla Home</button>
+    <div id="inst" hidden class="inv2" style="margin:10px 0 0;flex-direction:column;align-items:stretch">
+      <span id="instA"><b>📲 Hai già Reelta sulla schermata Home?</b> Su iPhone i link si aprono in Safari, che è una copia separata. Entra dall’app:</span>
+      <button class="btn" id="instC" style="margin-top:8px">Sì: copia l’invito per l’app</button>
+      <span id="instT" hidden style="margin-top:8px">Copiato ✓ Ora chiudi Safari, apri <b>Reelta dall’icona</b> e tocca <b>“Incolla l’invito che hai ricevuto”</b>.</span>
+      <span id="instTA" hidden style="margin-top:8px">Copiato ✓ Ora apri <b>Reelta dall’icona</b> e tocca <b>“Incolla”</b> (il pulsante dorato in basso, oppure “Incolla l’invito che hai ricevuto”). Poi tocca <b>Entra</b>.</span>
+      <span style="margin-top:10px;font-size:14px">Non ce l’hai? Entra qui sopra con il tuo nome: dopo ti spiego come metterla sulla Home.</span>
+    </div>
+    <button class="btn-o wide" id="sCancel" hidden style="margin-top:8px">Annulla</button>
+    <div class="hint" id="sH" aria-live="polite"></div>
+    <button class="btn-o wide" id="bkR2" style="margin-top:10px">🔑 Hai un codice di recupero o una copia? Ripristina</button>
+    <button class="btn-o" id="inf2" style="margin-top:10px">ℹ️ Come funziona e privacy</button>
+  </div>
+  <p style="font-size:14px;padding:0 4px">I Reel restano sui telefoni del cerchio. Non servono account né carte.</p>
+</section>
+
+<section class="pane" id="main">
+  <div id="storW"></div>
+  <div class="strip" hidden><div class="who" id="who"></div><button class="btn-o" id="inv" hidden>Invita</button></div>
+  <div class="duo"><button class="btn go" id="sq" hidden>Guarda</button><button class="btn-o" id="sp" hidden>📺 Guardiamolo insieme</button></div>
+  <div class="steps" id="stp" hidden></div>
+  <div class="nov" id="nov" hidden></div>
+  <div class="svy" id="svy" hidden></div>
+  <div class="fw"><div class="feed" id="feed" tabindex="0" aria-label="Feed dei Reel"></div><button class="pill" id="nw" hidden></button></div>
+  <div class="comp">
+    <button id="manual" hidden></button>
+    <div id="mbox"><div class="lbar"><input id="ru" placeholder="Incolla o scrivi un link…" aria-label="Link del Reel" inputmode="url" autocomplete="off"><button class="btn" id="add">Aggiungi</button></div>
+    <input id="rc" placeholder="Aggiungi un commento (facoltativo)" aria-label="Commento" maxlength="300" hidden></div>
+    <div class="hint" id="mh" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="pane" id="pl">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="strip"><div class="who" id="pc"></div><select id="ps" aria-label="Come passare al Reel successivo"><option value="0">Scorri tu</option><option value="20">Da solo ogni 20 s</option><option value="40">Da solo ogni 40 s</option><option value="60">Da solo ogni 60 s</option></select><button class="btn-o" id="psum" aria-label="Di cosa parla?">📝</button><button class="btn-o" id="px">Chiudi</button></div>
+  <div class="immc" id="immX" hidden><button id="immOut" aria-label="Esci dallo schermo intero">✕</button></div><div class="immc" id="immR" hidden></div>
+  <div class="stage" id="st"></div>
+  <div class="live" id="lv" hidden><div id="ll"></div><div class="r"><input id="li" placeholder="Scrivi in diretta…" aria-label="Commento in diretta" maxlength="300"><button class="btn-o" id="lsend">Invia</button></div></div>
+  <div class="cd" id="cd" hidden></div>
+  <div class="pz" id="pz" hidden role="status" aria-live="polite"></div>
+  <div class="pbar"><div class="bar" id="pr"></div><div class="nav"><button class="btn-o" id="pp">⏮ Prima</button><button class="btn-o pfsb" id="pfs" aria-label="Schermo intero">⛶</button><button class="btn-o" id="p3" hidden>3·2·1</button><button class="btn-o" id="pzB" hidden aria-label="Metti in pausa per tutti">⏸</button><button class="btn go" id="pn" style="flex:1">Prossimo ⏭</button></div></div>
+</section>
+
+<section class="pane" id="xpl" aria-label="Cerca"><div class="head"><h2>Cerca</h2></div><div id="inspM" class="xplb"></div></section>
+
+<section class="pane" id="ideas" aria-label="Piani">
+  <div class="head"><h2>Piani</h2><button class="btn-o" id="inew">+ Nuovo piano</button></div>
+  <div class="chips" id="ichips"></div>
+  <div class="list" id="ilist"></div>
+</section>
+
+<section class="pane" id="circle" aria-label="Persone"><div class="head"><h2>Persone</h2><button class="btn-o" id="pplProf">Il tuo profilo ›</button></div><button type="button" class="trrow" id="trGo" hidden><span>🤝</span><span><b>Trasparenza di coppia</b><small id="trGoS"></small></span><span>›</span></button><div class="list">
+  <div class="card"><h2 id="cT">Il tuo cerchio</h2><div id="mlist"></div><button class="btn" id="inv2">Invita una persona</button><details class="more" id="cMore"><summary>Altre opzioni</summary><button class="btn-o wide" id="invKill" style="margin-top:8px">🔒 Annulla gli inviti già mandati</button><label class="tog" id="ttlBox" style="margin-top:12px">Messaggi a tempo<select id="ttlS" aria-label="Messaggi a tempo"><option value="0">Mai</option><option value="86400000">Dopo 24 ore</option><option value="604800000">Dopo 7 giorni</option></select></label></details><div class="hint" id="ch" aria-live="polite"></div></div>
+  <div class="card" id="repC" hidden><h2>🚩 Segnalazioni</h2><div id="repL"></div></div>
+  <div class="card" id="mutC" hidden><h2>🔇 Persone silenziate</h2><p style="margin-top:0">Non vedi i loro Reel e messaggi su questo telefono. Loro non lo sanno.</p><div id="mutL"></div></div>
+  <div class="card"><h2>I tuoi cerchi</h2><div id="devC" hidden class="inv2" style="margin:0 0 10px"><span>🛠️ <b>Modalità sviluppatore</b> attiva su questo telefono</span><button class="btn-o" id="devN">📊 Numeri</button><button class="btn-o" id="devS" data-nt translate="no">🩺 Salute</button><button class="btn-o" id="devX">Disattiva</button></div><div id="clist"></div><button class="btn-o wide" id="newC">➕ Crea un altro cerchio</button></div>
+  <div class="card" hidden><h2>Ricordi della settimana</h2><div id="recap"></div></div>
+  <div class="card"><button class="btn-o wide" style="margin-top:0" id="refGo">💌 Consiglia Reelta ad altre persone</button></div>
+
+</div></section>
+
+<section class="pane" id="chat" aria-label="Messaggi"><div class="head"><h2>Messaggi</h2><button class="btn-o" id="fixB" aria-label="Messaggi fissati e ricerca">📌 Pinned · 🔍</button></div><p class="hint chint">Tocca un messaggio per copiarlo, fissarlo 📌 o eliminarlo.</p><div id="ttlNote" hidden></div>
+  <div class="list" id="clog" aria-live="polite"></div>
+  <div class="cbar"><div class="rbar" id="rBar" hidden><div><b id="rN"></b><span id="rT"></span></div><button type="button" id="rX" aria-label="Annulla la risposta">✕</button></div><input type="file" id="mFile" accept="image/*,video/*" hidden><input type="file" id="mCamP" accept="image/*" capture="environment" hidden><input type="file" id="mCamV" accept="video/*" capture="environment" hidden><div class="lbar"><button type="button" id="mAdd" class="madd" aria-label="Manda foto o video">📷</button><input id="cin" placeholder="Scrivi un messaggio…" aria-label="Messaggio" maxlength="1000" autocomplete="off"><button class="btn" id="csend">Invia</button></div></div>
+</section>
+
+<section class="pane" id="prof" aria-label="Il tuo profilo"><div class="head"><h2>Il tuo profilo</h2></div><div class="list">
+  <div class="card" id="prC">
+    <div class="prof"><span id="prA"></span><div><b id="prN"></b><div class="hint" style="margin:2px 0 0">Lo vedono le persone di questo cerchio.</div></div></div>
+    <input id="prI" maxlength="30" autocomplete="off" aria-label="Il tuo nome" placeholder="Il tuo nome">
+    <div class="prow"><button class="btn-o" id="prF">📷 Scegli una foto</button><button class="btn-o" id="prX">Nessuna immagine</button></div>
+    <div class="hint" style="margin:10px 0 6px">Oppure scegli un avatar:</div>
+    <div class="emos" id="prE"></div>
+    <button class="btn wide" id="prS">Salva il profilo</button><div class="hint" id="prH" aria-live="polite"></div>
+    <input type="file" id="prFile" accept="image/*" hidden>
+  </div>
+  <div class="card" id="lgC"><h2>Lingua</h2><select id="langSel" aria-label="Lingua"><option value="">Automatica (lingua del telefono)</option><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option></select><p class="hint">La lingua cambia subito. Messaggi e Reel restano come sono stati scritti.</p></div>
+</div></section>
+<section class="pane" id="style" aria-label="Impostazioni"><div class="head"><h2>Impostazioni</h2></div><div class="list">
+  <button class="card prow2" id="goProf" type="button"><span id="gpA"></span><span><b id="gpN"></b><small>Profilo, foto e lingua</small></span><span aria-hidden="true">›</span></button>
+  <div class="card" id="hlpC"><h2>❓ Aiuto</h2><button class="btn-o wide" style="margin-top:0" id="help">❓ Come si usa</button><button class="btn-o wide" id="demoGo">▶ Guarda come funziona</button><button class="btn-o wide" id="bug">🛠️ Segnala un problema</button><button class="btn-o wide" id="svGo">💬 Dai un parere su Reelta</button><button class="btn-o wide" id="inf">ℹ️ Privacy e regole</button></div>
+  <div class="card" id="kpC"><h2>⭐ Reel da tenere</h2><p style="margin-top:0">Su ogni Reel tocca ☆ accanto al nome per tenerlo. Si conserva il link: se l’autore cancella il video, sparisce anche qui.</p>
+    <label class="tog">Reel non tenuti<select id="rkS" aria-label="Reel non tenuti"><option value="0">Tienili tutti</option><option value="7">Puliscili dopo 7 giorni</option><option value="30">Puliscili dopo 30 giorni</option></select></label>
+    <div class="hint" id="rkH">La pulizia vale solo per questo telefono. Il giorno prima ti avviso.</div></div>
+  <div class="card" id="trC" hidden><h2>🤝 Trasparenza di coppia</h2><p style="margin-top:0">Se la accendete tutti e due, ognuno vede in quali altri gruppi è l’altro: quanti, di che tipo e, per i Duo, con chi. Dei gruppi non si vedono i nomi delle persone, solo quante sono. Si spegne quando si vuole, e l’altro lo vede.</p><label class="tog">Mostra i miei altri gruppi<input type="checkbox" id="trB"></label><p class="hint" id="trS" aria-live="polite"></p><div id="trL"></div></div>
+  <div class="card" id="ntC"><h2>🔔 Notifiche</h2>
+    <button class="btn" id="pushB" hidden type="button" style="margin:0 0 6px">🔔 Avvisami anche ad app chiusa</button>
+    <p class="hint" id="pushH" hidden style="margin:0 0 12px"></p>
+    <p class="hint" style="margin-top:0">Come ti avviso quando arriva qualcosa mentre Reelta è aperta.</p>
+    <div class="hint" style="margin:4px 0 6px">Effetto luce (tocca per provarlo):</div>
+    <div class="fxs" id="ntFx"></div>
+    <div class="hint" style="margin:12px 0 6px">Colore della luce:</div>
+    <div class="cols" id="ntCol"></div>
+    <p class="hint" id="ntPlus" style="margin:10px 0 0"></p><div class="hint" id="ntH" aria-live="polite"></div>
+    <label class="tog" style="margin-top:14px">Avviso elegante in alto<input type="checkbox" id="ntPill"></label>
+    <label class="tog" style="margin-top:10px">Suono discreto<input type="checkbox" id="ntSound"></label>
+    <label class="tog" style="margin-top:10px" id="ntVibL">Vibrazione<input type="checkbox" id="ntVib"></label>
+    <div class="hint" style="margin:14px 0 6px">Avvisami per:</div>
+    <label class="tog">Nuovi Reel<input type="checkbox" id="ntReel"></label>
+    <label class="tog" style="margin-top:10px">Messaggi<input type="checkbox" id="ntMsg"></label>
+    <label class="tog" style="margin-top:10px">Nuovi piani<input type="checkbox" id="ntIdea"></label>
+    <label class="tog" style="margin-top:14px">Silenzioso di notte (23–7)<input type="checkbox" id="ntQuiet"></label>
+    <button class="btn-o wide" id="ntTry" style="margin-top:14px">✨ Prova l’effetto</button>
+    <p class="hint">Ad app chiusa gli avvisi arriveranno con le notifiche del telefono, appena attiviamo il server. Lì la luce dei bordi (Samsung: Illuminazione bordi) e il flash della fotocamera (iPhone: Impostazioni → Accessibilità → Audio e immagini → Flash LED per avvisi) si accendono da soli.</p>
+  </div>
+  <div class="card" id="apC"><h2 data-e="🎨">Aspetto</h2>
+    <div class="mode" id="modeB" role="group" aria-label="Aspetto">
+      <button data-m="light"><span aria-hidden="true">☀️</span>Chiaro</button>
+      <button data-m="dark"><span aria-hidden="true">🌙</span>Scuro</button>
+      <button data-m="auto"><span aria-hidden="true">🌗</span>Automatico</button>
+    </div>
+    <p id="modeP"></p>
+    <button class="btn-o wide" id="simpleT" type="button" style="margin-top:10px"></button>
+    <p class="hint">La versione semplice mostra l’essenziale: i Reel, i piani e le idee vicino a voi.</p></div>
+  <div class="card" id="rsC"><h2>🕶️ Privacy</h2>
+    <label class="tog">Modalità riservata<input type="checkbox" id="rsT"></label>
+    <p id="rsP" style="margin-top:6px"></p>
+    <label class="tog" style="margin-top:10px">Conferme di lettura (✓✓)<input type="checkbox" id="rcT"></label>
+    <p style="margin-top:6px">Se le spegni, gli altri non sanno quando leggi, ma non vedi nemmeno quando leggono loro.</p>
+  </div>
+  <div class="card"><h2 data-e="🎟️">Tito, la guida</h2><label class="tog">Mostra Tito: benvenuto e consigli<input type="checkbox" id="titoT"></label><p class="hint">Spento, l’app resta uguale: solo meno aiuti.</p></div>
+  <div class="card"><h2 data-e="🔍">Lettura facile</h2><label class="tog">Testo e pulsanti più grandi<input type="checkbox" id="bigT"></label></div>
+  <div class="card"><h2 data-e="🌈">Colori</h2><div class="themes" id="themes"></div><p>Questi 5 temi restano gratis.</p></div>
+  <div class="card" id="pnC"><h2 data-e="🔒">Blocco con PIN</h2><p id="pinS"></p><button class="btn" id="pinB"></button><button class="btn-o wide" id="pinR" hidden>Togli il PIN</button><div id="bioBox" hidden style="margin-top:12px"><label class="tog">Sblocco con Face ID / impronta<input type="checkbox" id="bioT"></label><div class="hint" id="bioH" aria-live="polite"></div></div></div>
+  <div class="card" id="supC" hidden><h2>❤️ Sostieni Reelta</h2><p>Reelta è gratis e senza pubblicità. Se ti piace, puoi offrire un contributo libero, una volta sola. Non sblocca niente e non è un abbonamento.</p><a class="btn" id="supA" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">Offri un contributo</a></div>
+  <div class="card" id="bkC"><h2 data-e="💾">Copia di sicurezza</h2><div id="bkCl" hidden><h3 style="margin:0 0 6px">☁️ Copia automatica</h3><p class="hint" id="bkCp" style="margin-top:0"></p><button class="btn" id="bkCo">☁️ Attiva la copia automatica</button><button class="btn-o wide danger" id="bkCx" hidden>Disattiva la copia automatica</button></div><h3 style="margin:16px 0 6px">📄 Oppure un file</h3><p style="margin-top:0">Salva tutti i tuoi cerchi in un file protetto da password. Se cambi telefono o reinstalli Reelta, lo ricarichi e ritrovi tutto, senza nuovi inviti.</p><button class="btn-o wide" id="bkS">💾 Salva una copia</button><button class="btn-o wide" id="bkR">📂 Ripristina da una copia</button><div class="hint" id="bkH" aria-live="polite"></div></div>
+  <div class="card"><button class="btn-o wide danger" style="margin-top:0" id="out">Esci da questo cerchio e cancellalo dal telefono</button></div>
+</div></section>
+
+<nav class="tabs" id="tabs" hidden aria-label="Sezioni">
+  <button data-p="xpl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Cerca</button>
+  <button data-p="main"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3.5"/><path d="M10.5 9.2v5.6l4.6-2.8z" fill="currentColor"/></svg>Insieme</button>
+  <button class="fab" id="paste" aria-label="Manda un Reel: incolla il link che hai copiato"><span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="4" rx="1.5"/><path d="M7 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1"/><path d="M12 11v6M9 14h6"/></svg></span>Incolla</button>
+  <button data-p="ideas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span id="tIdea">Piani</span></button>
+  <button data-p="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg><span id="tChat">Messaggi</span></button>
+</nav>
+</div>
+
+<div class="mod" id="im" role="dialog" aria-modal="true" aria-labelledby="imT"><div class="card" style="max-width:340px;width:100%;max-height:85dvh;overflow-y:auto">
+  <h2 id="imT">Come funziona</h2>
+  <p>• <b>Privato:</b> Reel, piani e messaggi restano sui telefoni del cerchio. Non c’è un archivio online, non servono account né carte.</p>
+  <p>• <b>Su invito:</b> per ora Reelta è in beta. Si entra con un link d’invito, che vale 24 ore. Chi crea il cerchio può annullare in ogni momento gli inviti già mandati.</p>
+  <p>• <b>Cerchi:</b> con una persona o un gruppo fino a 8, separati tra loro. Li trovi in Cerchio → I tuoi cerchi.</p>
+  <p>• <b>Chi crea il cerchio</b> è il centro e può togliere chi vuole. Se qualcuno non è collegato, Reel e messaggi lo aspettano sul server, cifrati: il server non può leggerli e li cancella appena consegnati.</p>
+  <p>• <b>Collegamenti protetti:</b> i telefoni si parlano in modo cifrato e si riconoscono a ogni collegamento, così nessuno può fingersi un altro. Un servizio pubblico (PeerJS) aiuta solo i telefoni a trovarsi: vede gli indirizzi di rete, non i contenuti.</p>
+  <p>• <b>Video:</b> sono quelli di Instagram, TikTok, YouTube e delle altre piattaforme, mostrati dentro Reelta. Quelle piattaforme possono registrare che li guardi.</p>
+  <p>• <b>Copia di sicurezza:</b> in Cerchio puoi salvare tutto in un file protetto da password. Senza copia, cancellando l’app i dati di questo telefono si perdono.</p>
+  <p>• <b>Su iPhone</b> Reelta non compare in “Condividi”: copia il link del Reel e tocca “Incolla”. Apri Reelta sempre dall’icona sulla schermata Home.</p>
+  <p>• <b>Piani:</b> i pulsanti aprono Google Maps, Booking e GetYourGuide. Se un pulsante dice “partner”, prenotando da lì Reelta riceve una piccola commissione: per te il prezzo non cambia.</p>
+  <p>• <b>PIN:</b> chiede il PIN all’apertura e cifra i dati salvati sul telefono: senza PIN non si leggono. Se lo dimentichi, i dati si possono solo cancellare (o ripristinare da una copia di sicurezza).</p>
+  <p>• <b>Pareri:</b> ogni tanto Reelta chiede 3 domande. Le risposte e alcuni numeri d’uso (quanti Reel e piani a settimana, mai i contenuti né i nomi) partono solo se tocchi “Invia”, e prima vedi esattamente cosa parte.</p>
+  <p id="statP" hidden>• Contiamo in modo anonimo quante volte si usa Reelta (aperture, Reel condivisi, cerchi creati), senza cookie, senza nomi e senza vedere i contenuti.</p>
+  <p>• <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">Leggi la privacy policy completa</a></p>
+  <p>• <a href="termini.html" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">Condizioni d’uso</a> · Reelta è per maggiori di 18 anni</p>
+  <button class="btn" id="imc">Ho capito</button>
+</div></div>
+
+ <div class="mod" id="invM" role="dialog" aria-modal="true" aria-labelledby="invT"><div class="card" style="max-width:350px;width:100%;max-height:88dvh;overflow-y:auto">
+  <h2 id="invT"></h2><p id="invS" style="margin-top:0"></p>
+  <ol class="steps" style="margin:6px 0 12px">
+    <li><span class="n">1</span><span>Manda l’invito a chi vuoi (basta un tocco qui sotto).</span></li>
+    <li><span class="n">2</span><span>Lei/lui apre il link e scrive il suo nome.</span></li>
+    <li><span class="n">3</span><span>Entra da solo nel cerchio, anche se tu hai Reelta chiusa.</span></li>
+  </ol>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px"><span style="font-weight:700;margin-right:2px">Lingua dell’invito:</span><span id="invL" data-nt style="display:flex;gap:6px"></span></div>
+  <button class="btn" id="invWA">💬 Invia su WhatsApp</button>
+  <button class="btn-o wide" id="invSh" style="margin-top:8px">📤 Altre app…</button>
+  <button class="btn-o wide" id="invCp" style="margin-top:8px">📋 Copia invito</button>
+  <div class="hint" id="invH" aria-live="polite" style="white-space:pre-wrap;word-break:break-all"></div>
+  <button class="btn-o wide" id="refGo2" style="margin-top:10px;font-size:14px">💌 Vuoi solo consigliare Reelta? Manda l’app ad altre persone</button>
+  <button class="btn-o wide" id="invX" style="margin-top:8px">Chiudi</button>
+</div></div>
+
+<div class="mod" id="pwM" role="dialog" aria-modal="true" aria-labelledby="pwT"><div class="card" style="max-width:340px;width:100%">
+  <h2 id="pwT"></h2><p id="pwP"></p>
+  <input id="pwI" type="password" autocomplete="new-password" aria-label="Password" placeholder="Password (almeno 6 caratteri)">
+  <div class="hint" id="pwH" aria-live="polite"></div>
+  <button class="btn" id="pwOk">Continua</button>
+  <button class="btn-o wide" id="pwNo">Annulla</button>
+</div></div>
+<input type="file" id="bkF" hidden>
+
+<div class="mod" id="ntfM" role="dialog" aria-modal="true" aria-labelledby="ntfT"><div class="card" style="max-width:420px;width:100%;max-height:82vh;display:flex;flex-direction:column"><h2 id="ntfT" style="margin-bottom:4px">🔔 Notifiche</h2><div id="ntfL" style="overflow-y:auto;margin:6px -6px 10px;-webkit-overflow-scrolling:touch"></div><button class="btn-o wide" id="ntfX">Chiudi</button></div></div>
+<div class="mod" id="actM" role="dialog" aria-modal="true" aria-labelledby="actT"><div class="card" style="max-width:340px;width:100%">
+  <h2 id="actT"></h2><p id="actP" style="margin-top:0"></p>
+  <div id="actB"></div>
+  <button class="btn-o wide" id="actX">Annulla</button>
+</div></div>
+
+<div class="mod" id="bugM" role="dialog" aria-modal="true" aria-labelledby="bugT"><div class="card" style="max-width:350px;width:100%">
+  <h2 id="bugT">Segnala un problema</h2>
+  <p style="margin-top:0">Scrivi in due parole cosa è successo. Aggiungo io i dettagli tecnici (niente Reel, messaggi o chiavi).</p>
+  <textarea id="bugI" rows="3" maxlength="500" placeholder="Es. tocco Incolla ma non succede niente" style="width:100%;border-radius:16px;padding:10px 12px;font:inherit;border:1px solid var(--line);background:var(--s1);color:var(--t)"></textarea>
+  <div id="bugFix" hidden style="margin:10px 0 0"><p style="margin:0 0 6px;font-weight:700">Prima prova queste soluzioni rapide:</p><div id="bugFixL" style="display:flex;flex-direction:column;gap:8px"></div></div>
+  <button class="btn" id="bugSend" style="margin-top:10px">📨 Invia a Reelta</button>
+  <button class="btn-o wide" id="bugWA" style="margin-top:8px">💬 Oppure manda su WhatsApp</button>
+  <button class="btn-o wide" id="bugCp" style="margin-top:8px">📋 Copia il testo</button>
+  <div class="hint" id="bugH" aria-live="polite"></div>
+  <button class="btn-o wide" id="bugX" style="margin-top:8px">Chiudi</button>
+</div></div>
+
+<div id="edgeL" aria-hidden="true"></div><div id="isl" role="status" aria-live="polite"><span id="islA"></span><div class="it"><b id="islN"></b> <span id="islW"></span><div id="islT" data-nt></div></div></div>
+<div id="veil" role="button" aria-label="Tocca per tornare a Reelta"><img src="icon-180.png?p3" alt=""><span>Tocca per tornare</span></div>
+
+<div class="mod" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askP"><div class="card" style="max-width:340px;width:100%">
+  <h2 id="askT"></h2><p id="askP"></p>
+  <button class="btn" id="askOk"></button>
+  <button class="btn-o wide" id="askNo">Annulla</button>
+</div></div>
+
+<div class="mod" id="gd" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="card" style="max-width:350px;width:100%;max-height:88dvh;overflow-y:auto">
+  <h2 id="gdT">Eccoti in Reelta 👋</h2>
+  <p id="gdW" class="refn">Chiedi a Reelta cosa comprare, dove mangiare o cosa fare: ti mostra i video veri, decidete insieme e prenotate con un tocco.</p>
+  <p>Due cose e ci sei:</p>
+  <ol class="steps" id="gdS"></ol>
+  <button class="btn" id="gdGo"></button>
+  <button class="btn-o wide" id="gdDemo">Guarda come funziona (30 s)</button>
+  <button class="btn-o wide" id="gdX">Ho capito</button>
+</div></div>
+
+<div class="mod" id="sumM" role="dialog" aria-modal="true" aria-labelledby="sumT"><div class="card" style="max-width:360px;width:100%;max-height:calc(var(--apph,100dvh) - 32px);overflow-y:auto">
+  <h2 id="sumT">Di cosa parla?</h2>
+  <div id="sumB"></div>
+  <div class="hint" id="sumH" aria-live="polite"></div>
+  <button class="btn-o wide" id="sumX">Chiudi</button>
+</div></div>
+
+<div class="mod demo" id="demoM" role="dialog" aria-modal="true" aria-label="Come funziona Reelta"><div class="dmw"><div class="dmtop"><span>▶ Demo · situazione di prova</span><button id="demoX" type="button">Salta</button></div><div class="dmph" id="demoS"></div><div class="dmcap"><b id="demoT"></b><span id="demoP"></span></div><div class="dmdots" id="demoD"></div><button class="btn go wide" id="demoN" type="button">Avanti</button></div></div>
+<div class="mod" id="backM" role="dialog" aria-modal="true" aria-labelledby="backT"><div class="card"><h2 id="backT">Era un po’ che non ci vedevamo 🙂</h2><p style="margin-top:0">Cosa ti aveva fatto allontanare? Basta un tocco. È anonimo e ci aiuta a migliorare Reelta.</p><div class="backc" id="backC"></div><textarea id="backI" rows="3" maxlength="400" placeholder="Raccontaci in due parole…" aria-label="Il motivo, con parole tue" hidden></textarea><p class="hint" id="backH"></p><div class="duo"><button class="btn-o" id="backX">Non ora</button><button class="btn go" id="backOk" hidden>Invia</button></div></div></div><div class="mod" id="fbM" role="dialog" aria-modal="true" aria-labelledby="fbT"><div class="card"><h2 id="fbT">💭 Com’è andata?</h2><p style="margin-top:0" id="fbP"></p><div class="backc" id="fbC"></div><div class="duo"><button class="btn-o" id="fbX">Più tardi</button></div></div></div>
+<div class="mod" id="drM" role="dialog" aria-modal="true" aria-labelledby="drT"><div class="card"><h2 id="drT">📲 Reelta nel menu Condividi</h2><p style="margin-top:0">Così il Reel arriva qui senza copiare il link. Si fa una volta sola:</p><ol class="isteps"><li><div style="flex:1;min-width:0">Tocca <b>Copia il codice e continua</b>: si apre l’app Comandi.<div class="shil" aria-hidden="true"><span class="sb">Copia il codice e continua</span><i class="tp" style="left:50%;top:50%"></i></div></div></li><li><div style="flex:1;min-width:0">Tocca <b>Configura comando rapido</b>, poi <b>Incolla</b> e <b>Aggiungi comando rapido</b>. Fatto!<div class="shil" aria-hidden="true"><div class="fld">XbHE·····Ptdnc<span class="bub">Incolla</span></div><span class="ib">Aggiungi comando rapido</span><i class="tp" style="left:50%;top:78%"></i></div></div></li></ol><p style="margin:10px 0 4px">Da ora, su Instagram o TikTok tocchi <b>Condividi in…</b> → <b>Reelta</b>.</p><p class="hint">La prima volta l’iPhone chiede il permesso: tocca <b>Consenti sempre</b>. Consiglio: in Modifica azioni metti Reelta nei <b>Preferiti</b>, così lo trovi in cima.</p><p class="hint">Al nostro server arriva solo il link pubblico del video, sotto un codice casuale del tuo telefono, e viene cancellato appena lo ritiri.</p><div class="duo"><button class="btn-o" id="drX">Più tardi</button><div id="drCB" style="margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.06);font-size:13px"><div>Il tuo codice Reelta (va nel comando rapido):</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><code id="drCd" style="flex:1;font-size:14px;word-break:break-all;user-select:all;-webkit-user-select:all"></code><button type="button" class="btn-o" id="drCp">Copia</button></div></div><button class="btn go" id="drGo">Copia il codice e continua</button></div></div></div>
+<div class="mod" id="instM" role="dialog" aria-modal="true" aria-labelledby="instT"><div class="card"><h2 id="instT">📲 Reelta sulla Home</h2><ol class="isteps" id="instL"></ol><div class="duo"><button class="btn-o" id="instX">Più tardi</button><button class="btn go" id="instA" hidden></button></div></div></div>
+<div class="iarr" id="iarr" hidden aria-hidden="true">⬇</div>
+<div id="dw" aria-hidden="true"><nav class="dwp" role="dialog" aria-modal="true" aria-label="Menu" id="dwP"></nav><div class="dws" id="dwS"></div></div>
+<div class="mod" id="decM" role="dialog" aria-modal="true" aria-labelledby="decT"><div class="card">
+  <h2 id="decT">Decidete insieme</h2>
+  <p id="decP">Ti va? Se piace anche all’altra persona, lo organizzate insieme.</p>
+  <div id="decC"></div>
+  <div class="decbtns" id="decB"><button type="button" id="decNo">👋 Passo</button><button type="button" id="decSi">😍 Sì!</button></div>
+  <button class="btn-o wide" id="decX" style="margin-top:12px">Chiudi</button>
+</div></div>
+<div class="mod" id="pinM" role="dialog" aria-modal="true" aria-labelledby="pinT"><div class="card" style="max-width:380px;width:100%;max-height:calc(var(--apph,100dvh) - 32px);display:flex;flex-direction:column">
+  <h2 id="pinT">📌 Pinned</h2>
+  <div style="position:relative;margin:0 0 10px"><span aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.7">🔍</span><input id="pinQ" placeholder="Cerca una parola…" aria-label="Cerca nei messaggi" autocomplete="off" style="width:100%;padding:11px 12px 11px 36px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--t);font:inherit"></div>
+  <div id="pinL" style="overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px"></div>
+  <button class="btn-o wide" id="pinX" style="margin-top:10px">Chiudi</button>
+</div></div>
+<div class="mod" id="mvM" role="dialog" aria-modal="true" aria-label="Foto o video"><div class="card">
+  <div id="mvB"></div>
+  <div class="hint" id="mvH" style="margin:0"></div>
+  <div class="mvr"><button class="btn-o" id="mvS">⬇️ Salva sul telefono</button><button class="btn-o" id="mvP">📌 Fissa</button></div>
+  <button class="btn-o wide" id="mvX" style="margin:0">Chiudi</button>
+</div></div>
+<div class="mod" id="refM" role="dialog" aria-modal="true" aria-labelledby="refT"><div class="card" style="max-width:360px;width:100%;max-height:calc(var(--apph,100dvh) - 32px);overflow-y:auto">
+  <h2 id="refT">Consiglia Reelta</h2>
+  <p>Manda l’app ad altre persone: creano il loro cerchio, separato dal vostro. Conta quando la usano davvero (almeno 3 Reel).</p>
+  <ol class="refl">
+    <li><b>1 cerchio</b><span>1 mese di Stile: temi, effetti luce e suoni</span></li>
+    <li><b>3 cerchi</b><span>Stile per sempre</span></li>
+    <li><b>5 cerchi</b><span>3 mesi di “Riconosci dal video”</span></li>
+    <li><b>10 cerchi</b><span>6 mesi di Reelta Plus completo</span></li>
+  </ol>
+  <p class="refn"><b>🏅 Traguardi da pioniere:</b> chi entra adesso li tiene così per sempre; per chi arriverà più avanti serviranno più cerchi. Ogni anno i traguardi ripartono e potete vincerli di nuovo.</p>
+  <p class="refn">Anche il cerchio che arriva riceve 1 mese di Stile. I premi si attivano con l’arrivo di Reelta Plus: i cerchi che consigli da oggi contano già.</p>
+  <button class="btn" id="refSend">💌 Manda l’app</button><button class="btn-o wide" id="refNo">Chiudi</button>
+</div></div>
+
+<div class="mod" id="svM" role="dialog" aria-modal="true" aria-labelledby="svT"><div class="card" style="max-width:360px;width:100%;max-height:calc(var(--apph,100dvh) - 32px);overflow-y:auto">
+  <h2 id="svT">Il tuo parere</h2>
+  <p>Bastano 30 secondi. Prima di inviare vedi tutto quello che parte.</p>
+  <div id="svQ"></div>
+  <div id="svP" hidden><p class="svpl">Ecco cosa parte, niente di più:</p><pre class="svpre" id="svTx" data-nt></pre></div>
+  <button class="btn" id="svOk">Avanti</button><button class="btn-o wide" id="svNo">Non ora</button>
+  <div class="hint" id="svH" aria-live="polite"></div>
+</div></div>
+
+<div class="mod" id="idm" role="dialog" aria-modal="true" aria-labelledby="idT"><div class="card" style="max-width:340px;width:100%">
+  <div class="idh"><h2 id="idT">Nuovo piano</h2><button type="button" class="ikS" id="ikS" hidden></button></div>
+  <div class="aires" id="iAiR" hidden></div>
+  <button class="aibtn" id="iAi" type="button" hidden><b>✨ Riconosci dal video</b><span>L’AI compila il piano per te</span></button>
+  <p class="iq" id="iQ">Cosa vi ha colpito?</p>
+  <div class="kgrid" id="ikg" role="radiogroup" aria-label="Tipo di piano"></div><input type="hidden" id="ik" value="viaggio">
+  <input id="ip" placeholder="Dove? (es. Lisbona)" maxlength="60" aria-label="Luogo o cosa">
+  <button class="isug" id="iSg" hidden></button>
+  <button type="button" id="inote" class="btn-o wide" style="border:0;background:none;font-size:14.5px;min-height:0;padding:6px;justify-content:flex-start">＋ Aggiungi una nota</button>
+  <input id="io" placeholder="Nota (facoltativa)" maxlength="200" aria-label="Nota">
+  <label class="isec" id="iSec" hidden><input type="checkbox" id="iSecC"> <span>🤫 Tienilo segreto (solo tu)</span></label>
+  <button class="btn" id="iok">Salva il piano</button><button class="btn-o wide" id="iok2" hidden style="border:0;background:none;text-decoration:underline;font-size:14.5px;min-height:0;padding:8px">＋ Salva e fanne un altro da questo Reel</button><button class="btn-o wide" id="ino">Annulla</button>
+  <div class="hint" id="iH" aria-live="polite"></div>
+</div></div>
+
+<div class="mod" id="pinm" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="card" style="max-width:320px;width:100%">
+  <h2 id="pT">Imposta un PIN</h2>
+  <input type="password" inputmode="numeric" id="p1" autocomplete="off" aria-label="PIN">
+  <input type="password" inputmode="numeric" id="p2" placeholder="Ripeti il PIN" autocomplete="off" aria-label="Ripeti il PIN">
+  <button class="btn" id="pOk">Salva</button><button class="btn-o wide" id="pNo">Annulla</button>
+  <div class="hint" id="pH" aria-live="polite"></div>
+</div></div>
+
+<div class="mod lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT"><div class="card" style="max-width:320px;width:100%;text-align:center">
+  <div class="logo" style="font-size:28px;margin-bottom:8px;justify-content:center"><img class="mark" src="icon-180.png?p3" alt="">Reelta</div>
+  <h2 id="lkT">🔒 Inserisci il PIN</h2>
+  <input type="password" inputmode="numeric" id="lockIn" autocomplete="off" aria-label="PIN" style="text-align:center;font-size:20px;letter-spacing:6px">
+  <button class="btn" id="lockBio" hidden>🙂 Sblocca con Face ID / impronta</button>
+  <button class="btn" id="lockGo">Sblocca</button>
+  <div class="hint" id="lockH" aria-live="polite"></div>
+  <button class="btn-o wide" id="lockF">Ho dimenticato il PIN</button>
+</div></div>
+
+<script id="pjs" src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous" async></script>
+<script src="vault.js"></script>
+</body>
+</html>
