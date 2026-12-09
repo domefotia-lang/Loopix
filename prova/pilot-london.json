@@ -448,8 +448,8 @@
    "n": "Greenwich Park",
    "k": "aperto",
    "z": "Greenwich",
-   "lat": "",
-   "lon": "",
+   "lat": 51.4794,
+   "lon": -0.0049,
    "a": "",
    "oh": "",
    "w": "",
@@ -465,7 +465,8 @@
     "dentro": false,
     "bimbi": true
    },
-   "yt": "https://www.youtube.com/watch?v=5Qgq0tbheqg"
+   "yt": "https://www.youtube.com/watch?v=5Qgq0tbheqg",
+   "ver": "coordinate date da Domenico"
   },
   {
    "id": "web:cutty-sark",
@@ -473,8 +474,8 @@
    "n": "Cutty Sark",
    "k": "attrazione",
    "z": "Greenwich",
-   "lat": "",
-   "lon": "",
+   "lat": 51.4828,
+   "lon": -0.0098,
    "a": "",
    "oh": "",
    "w": "",
@@ -490,7 +491,8 @@
     "dentro": true,
     "bimbi": true
    },
-   "yt": "https://www.youtube.com/watch?v=TPOCofMzHhk"
+   "yt": "https://www.youtube.com/watch?v=TPOCofMzHhk",
+   "ver": "coordinate date da Domenico"
   }
  ]
 }
