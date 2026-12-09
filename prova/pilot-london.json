@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "citta": "london",
+ "fatto": "2026-12-09",
+ "fonte": "© OpenStreetMap contributors (ODbL) · video: YouTube",
+ "items": [
+  {
+   "id": "osm:way/4982149",
+   "osm": "https://www.openstreetmap.org/way/4982149",
+   "n": "Larkhall Park",
+   "k": "aperto",
+   "z": "Battersea e fiume",
+   "lat": 51.47336,
+   "lon": -0.13103,
+   "a": "Courland Grove",
+   "oh": "24/7",
+   "w": "https://beta.lambeth.gov.uk/parks/larkhall-park",
+   "vid": "",
+   "vt": "",
+   "vch": "",
+   "mom": "WEEKEND · MORNING",
+   "bud": "Free",
+   "why_en": "Quiet neighbourhood green space in Stockwell for a relaxed weekend walk.",
+   "why": "Quiet neighbourhood green space in Stockwell for a relaxed weekend walk.",
+   "tag": {
+    "dentro": false,
+    "bimbi": true
+   }
+  },
+  {
+   "id": "osm:way/840130236",
+   "osm": "https://www.openstreetmap.org/way/840130236",
+   "n": "Battersea Park",
+   "k": "aperto",
+   "z": "Battersea e fiume",
+   "lat": 51.47922,
+   "lon": -0.15741,
+   "a": "",
+   "oh": "08:00-dusk",
+   "w": "https://www.wandsworth.gov.uk/batterseapark",
+   "vid": "",
+   "vt": "",
+   "vch": "",
+   "mom": "WEEKEND · AFTERNOON",
+   "bud": "Free",
+   "why_en": "Riverside strolls, Peace Pagoda views, and lakeside coffee without spending anything.",
+   "why": "Riverside strolls, Peace Pagoda views, and lakeside coffee without spending anything.",
+   "tag": {
+    "dentro": false,
+    "bimbi": true
+   }
+  },
+  {
+   "id": "osm:way/147249462",
+   "osm": "https://www.openstreetmap.org/way/147249462",
+   "n": "The Orange",
+   "k": "bere",
+   "z": "Battersea e fiume",
+   "lat": 51.49053,
+   "lon": -0.15235,
+   "a": "37-39 Pimlico Road",
+   "oh": "",
+   "w": "https://www.theorange.co.uk/",
+   "vid": "",
+   "vt": "",
+   "vch": "",
+   "mom": "FRIDAY · EVENING",
+   "bud": "",
+   "why_en": "Belgravia gastropub with a rooftop terrace, craft drinks, and wood-fired pizzas.",
+   "why": "Belgravia gastropub with a rooftop terrace, craft drinks, and wood-fired pizzas.",
+   "tag": {
+    "dentro": true,
+    "bimbi": false
+   }
+  },
+  {
+   "id": "osm:node/148782410",
+   "osm": "https://www.openstreetmap.org/node/148782410",
+   "n": "The White Ferry",
+   "k": "bere",
+   "z": "Battersea e fiume",
+   "lat": 51.48899,
+   "lon": -0.14674,
+   "a": "1a Sutherland Street",
+   "oh": "Mo-Su,PH 00:00-00:00",
+   "w": "",
+   "vid": "",
+   "vt": "",
+   "vch": "",
+   "mom": "FRIDAY · EVENING",
+   "bud": "",
+   "why_en": "Casual Victoria pub for an easy pint without dressing up.",
+   "why": "Casual Victoria pub for an easy pint without dressing up.",
+   "tag": {
+    "dentro": true,
+    "bimbi": false
+   }
+  },
+  {
+   "id": "osm:node/8379987676",
+   "osm": "https://www.openstreetmap.org/node/8379987676",
+   "n": "Gordon Ramsay",
+   "k": "cibo",
+   "z": "South Kensington e Chelsea",
+   "lat": 51.48551,
+   "lon": -0.16206,
+   "a": "68 Royal Hospital Road",
+   "oh": "",
+   "w": "https://www.gordonramsayrestaurants.com/restaurant-gordon-ramsay/",
+   "vid": "",
+   "vt": "",
+   "vch": "",
+   "mom": "SATURDAY · EVENING",
+   "bud": "£200+ / PERSON",
+   "why_en": "Three-Michelin-star French tasting menu in Chelsea for a milestone celebration.",
+   "why": "Three-Michelin-star French tasting menu in Chelsea for a milestone celebration.",
+   "tag": {
+    "dentro": true,
+    "bimbi": false
+   }
+  },
+  {
+   "id": "osm:way/10807015",
+   "osm": "https://www.openstreetmap.org/way/10807015",
+   "n": "National Army Museum",
+   "k": "cultura",
+   "z": "South Kensington e Chelsea",
+   "lat": 51.48624,
+   "lon": -0.16029,
+   "a": "",
+   "oh": "",
+   "w": "https://www.nam.ac.uk/",
+   "vid": "",
+   "vt": "",
+   "vch": "",
+   "mom": "WEEKEND · AFTERNOON",
+   "bud": "Free",
+   "why_en": "Rainy-day Chelsea museum with interactive galleries and a bright ground-floor café.",
+   "why": "Rainy-day Chelsea museum with interactive galleries and a bright ground-floor café.",
+   "tag": {
+    "dentro": true,
+    "bimbi": true
+   }
+  },
+  {
+   "id": "osm:node/8356642782",
+   "osm": "https://www.openstreetmap.org/node/8356642782",
+   "n": "Kat Coffee",
+   "k": "caffè",
+   "z": "South Kensington e Chelsea",
+   "lat": 51.48985,
+   "lon": -0.15602,
+   "a": "93 Lower Sloane Street",
+   "oh": "Mo-Sa 07:30-17:00; Su 08:30-17:00",
+   "w": "https://www.katcoffee.co.uk/",
+   "vid": "",
+   "vt": "",
+   "vch": "",
+   "mom": "SATURDAY · MORNING",
+   "bud": "",
+   "why_en": "Independent Sloane Square café for specialty coffee and pastries before shopping.",
+   "why": "Independent Sloane Square café for specialty coffee and pastries before shopping.",
+   "tag": {
+    "dentro": true,
+    "bimbi": false
+   }
+  }
+ ]
+}
