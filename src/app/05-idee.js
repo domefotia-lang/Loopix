@@ -913,7 +913,7 @@ function ideaView(i) {
     document.body.appendChild(V);
     $('ivX').onclick = ideaViewClose; $('ivPr').onclick = function () { ideaViewAt(IV.i - 1); }; $('ivNx').onclick = function () { ideaViewAt(IV.i + 1); };
     // 👆 gesti: su/giù o destra/sinistra su tutto il lettore (i bordi neri accanto al video, il titolo, la parte sotto) → video dopo/prima
-    var g0 = null, g1 = null, gEnd = function () { if (!g0 || !g1) { g0 = null; return; } var dx = g1.x - g0.x, dy = g1.y - g0.y; g0 = null; var ax = Math.abs(dx), ay = Math.abs(dy); if (Math.max(ax, ay) < 50) return; ideaViewAt(IV.i + ((ay > ax ? dy : dx) < 0 ? 1 : -1)); track('idee-video-gesto'); };
+    var g0 = null, g1 = null, gEnd = function () { if (!g0 || !g1) { g0 = null; return; } var dx = g1.x - g0.x, dy = g1.y - g0.y; g0 = null; var ax = Math.abs(dx), ay = Math.abs(dy); if (Math.max(ax, ay) < 30) return; /* v345: basta un gesto più corto */ ideaViewAt(IV.i + ((ay > ax ? dy : dx) < 0 ? 1 : -1)); track('idee-video-gesto'); };
     V.addEventListener('touchstart', function (e) { var t = e.target; g0 = t && t.closest && t.closest('a,button,input,iframe,video') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; g1 = g0; }, { passive: true });
     V.addEventListener('touchmove', function (e) { if (g0) g1 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
     V.addEventListener('touchend', gEnd, { passive: true }); V.addEventListener('touchcancel', gEnd, { passive: true }); // Android/Samsung: se il browser inizia a scorrere manda «cancel» invece di «end»
@@ -925,7 +925,7 @@ function ideaView(i) {
   if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('div', 'ivtip', '👆 ' + LXT('Scorri per il video dopo') + ' · ' + LXT('doppio tocco = salva')); $('ivS').appendChild(tp); setTimeout(function () { tp.classList.add('off'); }, 3500); } // una volta sola
 }
 function ideaViewAt(i) {
-  var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); S.textContent = '';
+  var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); var keep = ivKeep(S);
   var u = ideaVidOf(o); try { var sn = JSON.parse(localStorage.getItem(LSG + 'ivseen') || '{}'); if (!sn[o.k]) { sn[o.k] = 1; localStorage.setItem(LSG + 'ivseen', JSON.stringify(sn)); } } catch (e) {}
   if (u && /^\.\/v\//.test(u)) { // video del locale caricato da noi (con il loro permesso): parte da solo, in loop; un tocco per l'audio
     var vd = document.createElement('video'); vd.src = u; vd.autoplay = true; vd.muted = true; vd.loop = true; vd.playsInline = true; vd.setAttribute('playsinline', ''); vd.style.objectFit = 'cover';
@@ -936,14 +936,28 @@ function ideaViewAt(i) {
     igf.src = 'https://www.instagram.com/p/' + igid + '/embed/'; igf.title = LXT(it.t); igf.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; igf.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups'); igf.referrerPolicy = 'strict-origin-when-cross-origin';
     igw.appendChild(igf); S.appendChild(igw); track('idea-guarda-' + o.k);
     var tip = el('div', 'ivtip', '▶ ' + LXT('Tocca il video per farlo partire')); S.appendChild(tip); setTimeout(function () { tip.classList.add('off'); }, 3500);
-  } else if (u) { var m = mediaRaw({ u: u, n: LXT(it.t), id: 'iv' + IV.i }, true); S.appendChild(m); track('idea-guarda-' + o.k); ivGestures(S, m, o); }
+  } else if (u) {
+    var yid = ivYid(u);
+    if (yid && keep) { // v340: stesso lettore, video nuovo → su iPhone l'audio già concesso resta acceso (niente nuovo permesso)
+      keep.style.display = ''; IV.yf.title = 'Reel di ' + LXT(it.t); IV.yf.__pz = false; IV.yf.dataset.vid = yid;
+      ivCmd('loadVideoById', [{ videoId: yid, startSeconds: 0 }]); if (!vMuted && sndSess()) ivCmd('unMute');
+      var ovk = keep.querySelector('.ovl'); if (ovk) ovk.href = u; track('idea-guarda-' + o.k); track('audio-riuso'); ivGestures(S, keep, o);
+    } else {
+      if (IV.yw) { IV.yw.remove(); IV.yw = IV.yf = null; }
+      var m = mediaRaw({ u: u, n: LXT(it.t), id: 'iv' + IV.i }, true); S.appendChild(m); track('idea-guarda-' + o.k); ivGestures(S, m, o);
+      if (yid) { IV.yw = m; IV.yf = m.querySelector('iframe'); if (IV.yf) { IV.yf.dataset.vid = yid; var yf = IV.yf;
+        yf.addEventListener('load', function () { try { yf.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'iv' }), '*'); } catch (e) {} });
+        // v347: se il proprietario non lascia vedere il video fuori da YouTube (errori 100/101/150), si passa da soli al prossimo
+        yf.__onErr = function (c) { if (!/^(100|101|150)$/.test(String(c)) || !$('ideaV').classList.contains('open') || IV.list.length < 2) return; track('idee-video-bloccato'); try { bkToast('⏭️ ' + LXT('Questo video si vede solo su YouTube: passo al prossimo')); } catch (e) {} ideaViewAt(IV.i + 1); }; } }
+    }
+  }
   else { var ph = el('div', 'ivph'); ph.appendChild(el('span', null, it.e)); S.appendChild(ph); }
   $('ivN').textContent = '📍 ' + (cityGet() || '');
   $('ivT').textContent = LXT(it.t); $('ivD').textContent = typeof it.d === 'string' ? LXT(it.d) : LXT(it.d.f) + ' ' + it.d.c;
   // 💷 il prezzo in vista, non nascosto dietro la mappa (feedback: «non si capisce che il prezzo è nella mappa»)
   if (it.pr) { var pz = el('span', 'ivpr', '💷 ' + it.pr); $('ivD').insertBefore(pz, $('ivD').firstChild); }
   var oldS = $('ivSap'); if (oldS) oldS.remove();
-  if (/^yt-/.test(o.k) && it.b === 'Mappa') { var sp = saperBox({ n: LXT(it.t), v: o.k.slice(3), city: cityGet(), k: 'cibo' }); sp.id = 'ivSap'; sp.classList.add('mini'); $('ivD').parentNode.insertBefore(sp, $('ivD').nextSibling); }
+  if (/^yt-/.test(o.k) && it.b === 'Mappa') { var sp = saperBox({ n: LXT(it.t), v: /^yt-[\w-]{11}$/.test(o.k) ? o.k.slice(3) : '', city: cityGet(), k: 'cibo' }); sp.id = 'ivSap'; sp.classList.add('mini'); $('ivD').parentNode.insertBefore(sp, $('ivD').nextSibling); }
   var bk = $('ivBk'); bk.href = it.l; withIco(bk, it.b === 'Biglietti' || it.b === 'Prenota' ? 'ticket' : it.b === 'Trova dove dormire' ? 'bed' : it.b === 'Dove comprarlo' || it.b === 'Compra su Amazon' ? 'bag' : 'pin', (it.b === 'Mappa' ? LXT('Mappa, orari e recensioni') : LXT(it.b)) + ' ↗'); bk.onclick = function () { track('idea-link-' + o.k); track('cerca-azione-' + (it.b === 'Compra su Amazon' ? 'compra' : it.b === 'Mappa' ? 'mappa' : 'prenota')); };
   var sv = $('ivSv'); if (sv) { sv.textContent = ''; sv.appendChild(icoEl('mark')); sv.setAttribute('aria-pressed', String(savHas(o.k))); sv.setAttribute('aria-label', LXT('Salva per dopo')); }
   var srch = /^(yt|ft)-/.test(o.k) && it.l && !/youtube\.com/.test(it.l); bk.className = srch ? 'btn' : 'btn-o'; $('ivGo').classList.toggle('btn-o', srch); $('ivGo').classList.toggle('btn', !srch); bk.hidden = !it.l;
@@ -962,8 +976,20 @@ function ivGestures(S, m, o) {
     last = now; clearTimeout(tm); tm = setTimeout(function () { fr.__pz = !fr.__pz; cmd(fr.__pz ? 'pauseVideo' : 'playVideo'); flash(fr.__pz ? '⏸' : '▶'); }, 300);
   });
   S.appendChild(gz);
+  // ⤢ v345 · il nostro «grande»: nasconde i tasti sotto e il video prende tutto lo schermo (quello di YouTube su iPhone non funziona)
+  var fs = el('button', 'ivfs'); fs.type = 'button'; fs.setAttribute('aria-label', LXT('Schermo intero'));
+  fs.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  fs.onclick = function (e) { e.stopPropagation(); var on = $('ideaV').classList.toggle('big'); fs.classList.toggle('on', on); track(on ? 'idee-video-grande' : 'idee-video-piccolo'); };
+  if ($('ideaV').classList.contains('big')) fs.classList.add('on');
+  S.appendChild(fs);
 }
-function ideaViewClose() { var V = $('ideaV'); if (!V) return; V.classList.remove('open'); $('ivS').textContent = ''; try { storiesRender(); } catch (e) {} }
+function ideaViewClose() { var V = $('ideaV'); if (!V) return; V.classList.remove('open', 'big'); ivKeep($('ivS')); ivCmd('pauseVideo'); try { storiesRender(); } catch (e) {} }
+// v340: un solo lettore YouTube che resta vivo (nascosto e in pausa) e cambia video. Su iPhone il permesso dell'audio vale per il lettore,
+// non per il singolo video: dato una volta, i video dopo (e quelli rivisti) partono già con l'audio, anche chiudendo e riaprendo il lettore.
+function ivYid(u) { var e = embedFor(u) || '', m = /youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/.exec(e); return m ? m[1] : ''; }
+function ivCmd(fn, args) { var f = IV.yf; if (!f || !f.contentWindow) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: args || [] }), '*'); } catch (e) {} }
+function ivKeep(S) { var k = IV.yw && IV.yw.isConnected && IV.yw.parentNode === S && IV.yf && IV.yf.isConnected ? IV.yw : null; if (!k) IV.yw = IV.yf = null;
+  Array.prototype.slice.call(S.childNodes).forEach(function (c) { if (c !== k) S.removeChild(c); }); if (k) k.style.display = 'none'; return k; }
 // «Fatelo insieme»: proporlo alla propria persona (diventa un piano da decidere), scegliere già il giorno, o mandare il video nel cerchio
 function ideaWhat(o) {
   try { if (curPane() === 'xpl') xStep(3); } catch (e) {}

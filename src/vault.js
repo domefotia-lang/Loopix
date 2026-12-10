@@ -2,10 +2,11 @@
 window.LX_FONTS = function (t) {
   var f = document.getElementById('lxFonts'); if (!f) return;
   if (!t) { try { t = JSON.parse(localStorage.getItem('loopix3:theme') || '"reelta"'); } catch (e) { t = 'reelta'; } }
-  var u = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600';
-  if (t === 'pop') u += '&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800';
-  if (t === 'classico') u += ';9..144,700&family=Figtree:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,600;9..40,700&family=Inter:wght@400;500;600;700';
-  u += '&display=swap';
+  // v348: Plus Jakarta Sans e Fraunces sono dentro l'app (fonts/); da Google si scaricano solo i caratteri in più degli stili Pop e Classico
+  var u = '';
+  if (t === 'pop') u = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap';
+  if (t === 'classico') u = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,600;9..40,700&family=Inter:wght@400;500;600;700&display=swap';
+  if (!u) { if (f.hasAttribute('href')) f.removeAttribute('href'); f.media = 'print'; return; }
   if (f.getAttribute('href') !== u) f.setAttribute('href', u);
   f.media = 'all';
 };

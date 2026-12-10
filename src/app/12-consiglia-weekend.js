@@ -101,6 +101,7 @@ function applyGift(d, who) {
 }
 function applyIdea(d, who) {
   if (/^g(add|got|del)$/.test(d.a || '')) return applyGift(d, who);
+  if (d.a === 'giro') { try { return ogGiroIn(d, who); } catch (e) { return null; } } // 🔄 v340 «Altre idee» per tutti e due
   if (d.a === 'add') {
     var i = normIdea(d.i, who); if (!i) return null;
     var old = findIdea(i.id);

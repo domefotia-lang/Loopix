@@ -43,10 +43,11 @@ var incoming = null;
 function safeUrl(u) { try { var x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } }
 // 🔊/🔇 come su Instagram: vale per tutti i video che lo permettono (YouTube, TikTok, Vimeo) e se lo ricorda
 var vMuted = false; try { vMuted = localStorage.getItem(LSG + 'mute') === '1'; } catch (e) {}
-// audio concesso in questa sessione (si azzera chiudendo l'app)
-function sndSess(on) { try { if (on) sessionStorage.setItem('lxSnd', '1'); return sessionStorage.getItem('lxSnd') === '1'; } catch (e) { return false; } }
+// audio concesso: v340 resta ricordato anche chiudendo l'app (prima si azzerava a ogni apertura)
+function sndSess(on) { try { if (on) localStorage.setItem(LSG + 'snd', '1'); return localStorage.getItem(LSG + 'snd') === '1'; } catch (e) { return false; } }
 window.addEventListener('message', function (e) {
   if (!/youtube/.test(e.origin || '')) return; var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+  if (d && d.event === 'onError') { document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source && typeof f.__onErr === 'function') f.__onErr(d.info); }); return; } // v347: video che non si può vedere fuori da YouTube
   var st = d && (d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number' ? d.info.playerState : null); if (st === null || st === undefined) return;
   document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) { f.__st = st; if (st === 1 && f.__rev) f.__rev(); } });
 });

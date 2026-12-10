@@ -1829,12 +1829,12 @@ html.rs:not(.light) #xXmas.xmas,html.rs:not(.light) .card.idea.ex{background:var
 html.rs:not(.light) #ios.instb *,html.rs:not(.light) .tipb *,html.rs:not(.light) .ttb.in *,html.rs:not(.light) .tczrb>*:not(.chip),html.rs:not(.light) #xXmas.xmas *,html.rs:not(.light) .card.idea.ex *:not(.btn):not(.r-btn){color:inherit}
 html.rs:not(.light) #ios.instb .sub,html.rs:not(.light) #ios.instb small,html.rs:not(.light) #xXmas.xmas span{color:var(--m)!important}
 html.rs:not(.light) .xtk.on{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
-html.rs:not(.light) .chip:not(.on):not(.etisug),html.rs:not(.light) .btn-o,html.rs:not(.light) .r-btn:not(.plan),html.rs:not(.light) .etib,html.rs:not(.light) ol li,html.rs:not(.light) ul.how li{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.rs:not(.light) .chip:not(.on):not(.etisug):not([aria-pressed="true"]),html.rs:not(.light) .btn-o,html.rs:not(.light) .r-btn:not(.plan),html.rs:not(.light) .etib,html.rs:not(.light) ol li,html.rs:not(.light) ul.how li{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
 html.rs:not(.light) .r-btn.plan{background:var(--g)!important;color:var(--ink)!important;border-color:transparent!important}
 html.rs:not(.light) #ios.instb *:not(.btn):not(button),html.rs:not(.light) #xXmas.xmas b,html.rs:not(.light) #xXmas.xmas strong,html.rs:not(.light) .tipb *:not(.btn):not(button){color:var(--t)!important}
 html.rs:not(.light) #xXmas.xmas span:not(:first-child){color:var(--m)!important}
 html.rs:not(.light) #ios.instb button:not(.btn){background:var(--s2)!important;color:var(--t)!important}
-html.rs:not(.light) #xpl .xone .chip:not(.on),html.rs:not(.light) #xpl .xtk.on,html.rs:not(.light) #xpl .chip:not(.on){background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.rs:not(.light) #xpl .xone .chip:not(.on):not([aria-pressed="true"]),html.rs:not(.light) #xpl .xtk.on,html.rs:not(.light) #xpl .chip:not(.on):not([aria-pressed="true"]){background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
 html.rs:not(.light) #titoTip .ttb,html.rs:not(.light) .ttip .ttb{background:rgba(175,245,210,.13)!important;color:var(--t)!important;border:1.5px solid rgba(175,245,210,.5)!important;box-shadow:none!important;transform:none!important}
 html.rs:not(.light) .ttip.tczon .ttb{background:rgba(255,210,63,.16)!important;border-color:rgba(255,210,63,.55)!important}
 /* testi chiari dentro i riquadri resi neutri */
@@ -1889,3 +1889,39 @@ header #bd{margin-left:0}
 header #hdChat{order:1}
 header{justify-content:flex-start!important;gap:8px}
 header #home{margin-right:auto!important}header #av,header #hdChat,header #bd{margin-left:0!important}
+/* v340 · 🔄 Altre idee: sotto le proposte, largo e tranquillo (non compete con il Sì) */
+.ogaltre{display:block;width:100%;margin:6px 0 14px;padding:12px;font-weight:700}
+/* v344 · la faccina di Tity / Tito sul bollino delle proposte */
+.ogb.hasf{display:inline-flex;align-items:center;gap:5px;padding-left:4px}
+.ogb .ogbf{display:inline-block;flex:0 0 auto;width:26px;height:26px;margin:-6px 0 -6px -2px}
+.ogb .ogbf svg{width:100%;height:100%;display:block;overflow:visible}
+/* v345 · lettore delle idee: lo strato dei gesti copre tutto il video (niente tasti morti di YouTube), gesti senza che la pagina scorra, e il nostro «schermo intero» */
+#ideaV .ivst>.ivgz{inset:0!important}
+#ideaV{overscroll-behavior:contain}#ideaV .ivst{touch-action:none}
+#ideaV .ivst>.ivfs{position:absolute!important;right:12px;bottom:12px;width:44px!important;height:44px!important;max-width:none!important;margin:0!important;z-index:6;border-radius:50%;border:2px solid #16151A;background:#fff;color:#16151A;box-shadow:2px 2px 0 #16151A;display:flex;align-items:center;justify-content:center;padding:0}
+#ideaV .ivst>.ivfs.on{background:#FFD43B}
+#ideaV.big .ivp{display:none}#ideaV.big .ivst>*:not(.ivgz):not(.ivfs):not(.ivfl):not(.ivtip){max-width:calc((100dvh - 80px) * 9 / 16)}
+/* v346 · 🪣 il curatore (solo sviluppatore) */
+.cura{display:flex;flex-direction:column;gap:8px;text-align:left}
+.cura input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:2px solid #16151A;background:var(--s1);color:var(--t);font:inherit;font-size:16px}
+.cura .curk{display:flex;gap:6px;flex-wrap:wrap}#actM .cura .chip[aria-pressed="true"]{background:#FFD43B!important;color:#16151A!important;border:2px solid #16151A!important;box-shadow:2px 2px 0 #16151A}
+.cura .curwd{align-self:flex-start}#actM .cura .curwd[aria-pressed="true"]{background:#C9A2FF!important;color:#16151A!important;border:2px solid #16151A!important}
+.cura .curmsg{margin:0;font-weight:700}.cura .curgia{margin:0;color:#2E9E5B;font-weight:700}.curerr{margin:0;color:#D9452B;font-size:14px;min-height:0}
+/* v347 · nel lettore niente testo selezionato per sbaglio mentre si scorre */
+#ideaV{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* v347 · tema scuro: le scelte toccate (regali, filtri…) si vedono di nuovo accese — il restyle le spegneva tutte */
+html.rs:not(.light) .chip[aria-pressed="true"]{background:#FFD43B!important;color:#16151A!important;border:1.5px solid #16151A!important;box-shadow:2px 3px 0 #000}
+/* v347 · le righe di scelta dei regali usano la classe .ogc come le schede di Oggi: niente riquadro da scheda attorno alle scelte */
+.ogf .ogc{display:flex!important;flex-wrap:wrap!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important}
+/* v348 · 👎 «Non ispira» (solo sviluppatore) */
+#ideaV .ivno{margin-left:auto;margin-right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);font-size:20px;display:flex;align-items:center;justify-content:center}
+
+#ideaV .ivno:not([hidden])+.ivsv{margin-left:0}
+/* v348 · i caratteri dello stile di Reelta stanno dentro l'app (niente Google Fonts): più veloce e una dipendenza in meno. Licenza SIL OFL in fonts/ */
+@font-face{font-family:'Plus Jakarta Sans';src:url(fonts/plus-jakarta-sans.woff) format('woff');font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Fraunces';src:url(fonts/fraunces.woff) format('woff');font-weight:500 600;font-style:normal;font-display:swap}
+/* v348 · tema scuro: il riquadro di Tity nelle domande di Cerca era chiaro (la regola scura guardava un attributo che l'app non usa) */
+html:not(.light) .talkq.bytity{background:#163326!important;color:#fff!important;border-color:#AFF5D2!important}
+html:not(.light) .talkq.bytity h3,html:not(.light) .talkq.bytity .askh{color:#16151A}
+html:not(.light) .talkq.bytity p,html:not(.light) .talkq.bytity small,html:not(.light) .talkq.bytity label{color:#E6FFF2!important}

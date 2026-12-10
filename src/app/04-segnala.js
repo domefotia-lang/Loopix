@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v339', errLog = [];
+var APP_VER = 'v348', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -223,7 +223,7 @@ function mediaRaw(r, pl) {
   }
   if (src) {
     if (pl && /tiktok\.com\/player/.test(src)) src += '&autoplay=1';
-    if (pl && /youtube\.com\/embed/.test(src)) src += '&autoplay=1' + (isIOSdev() ? '&mute=1' : '');
+    if (pl && /youtube\.com\/embed/.test(src)) src += '&autoplay=1' + (isIOSdev() ? '&mute=1&fs=0' : ''); // v345: su iPhone il tasto «schermo intero» di YouTube dentro l'app non funziona: lo togliamo (c'è il nostro)
     // nel lettore partono da soli dove la piattaforma lo permette (su iPhone senza audio: un tocco per sentirlo)
     if (pl && /player\.vimeo\.com/.test(src)) src += (src.indexOf('?') < 0 ? '?' : '&') + 'autoplay=1&muted=1';
     if (pl && /dailymotion\.com\/embed/.test(src)) src += (src.indexOf('?') < 0 ? '?' : '&') + 'autoplay=1&mute=1';
@@ -261,7 +261,7 @@ function mediaRaw(r, pl) {
     if (/youtube\.com\/embed|tiktok\.com\/player|player\.vimeo\.com/.test(src)) {
       var mb = el('button', 'mutb'); mb.type = 'button'; muteLabel(mb); mb.onclick = function (e) { e.stopPropagation(); var sp0 = wrap.querySelector('.sndp:not(.bye)'); if (sp0) { sp0.click(); return; } muteAll(!vMuted); }; wrap.appendChild(mb);
       // su iPhone YouTube e Vimeo partono senza audio: serve un tocco. Dato una volta, vale per tutta la sessione (riaprendo l'app si richiede)
-      var sndS = sndSess(), needTap = pl && isIOSdev() && !vMuted && !/tiktok/.test(src) && !sndS;
+      var sndS = sndSess(), needTap = pl && isIOSdev() && !vMuted && !/tiktok/.test(src) && !sndS; // v340: sndS ora è ricordato anche chiudendo l'app
       if (needTap) {
         muteSet(mb, true); var sp = sndPill();
         sp.onclick = function (e) { e.stopPropagation(); sp.classList.add('bye'); setTimeout(function () { sp.remove(); }, 220); sndSess(1); muteLabel(mb); muteStamp(mb); muteFrame(fr); try { if (/youtube/.test(src)) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) {} };
