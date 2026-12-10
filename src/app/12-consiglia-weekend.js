@@ -553,7 +553,7 @@ function planNudge() {
   var today = new Date().toISOString().slice(0, 10);
   var soon = ideas.filter(function (i) { if (!i.w || i.d) return false; var dd = (new Date(i.w + 'T12:00:00') - Date.now()) / 864e5; return dd >= -1 && dd <= 2; });
   var old = ideas.filter(function (i) { return !i.d && !i.w && Date.now() - i.ts > 10 * 864e5; });
-  var dec = toDecide();
+  var dec = OGGI_ON ? [] : toDecide(); // v331: le proposte da votare stanno in Oggi (con il numero sul tasto): niente finestra «aspetta il tuo sì, sì o passo»
   if (!soon.length && !old.length && !dec.length) return;
   put('inudge', Date.now());
   var t, b;

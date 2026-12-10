@@ -112,7 +112,8 @@ function ogReelName(r) {
   if (t && !OG_JUNK.test(t) && words.length >= 2) { if (t.length > 50) { t = t.slice(0, 50); t = t.slice(0, Math.max(t.lastIndexOf(' '), 30)) + '…'; } return t.charAt(0).toUpperCase() + t.slice(1); }
   var k = (a && KINDS[a.k] && a.k !== 'altro' ? a.k : '') || guessKind(r.c) || '', KN = { viaggio: 'Un posto', cibo: 'Un’idea per mangiare', esperienza: 'Una cosa da fare', compra: 'Una cosa da comprare', ricetta: 'Una ricetta' };
   var pl = ogPlat(r.u) || 'Reel', L = window.LX_LANG; if (KN[k]) return LXT(KN[k]) + ' · ' + pl;
-  return L === 'en' ? r.n + '’s ' + pl : L === 'es' ? 'El ' + pl + ' de ' + r.n : 'Il ' + pl + ' di ' + r.n;
+  var w = pl === 'TikTok' ? pl : pl === 'YouTube' || pl === 'Facebook' ? (L === 'en' ? 'video' : L === 'es' ? 'vídeo' : 'video') : 'Reel'; // «Il Reel di Marianna», «Il TikTok di Marianna», «Il video di Marianna»
+  return L === 'en' ? r.n + '’s ' + w : L === 'es' ? 'El ' + w + ' de ' + r.n : 'Il ' + w + ' di ' + r.n;
 }
 function ogReelCard(r) {
   var title = ogReelName(r), k = (r.aiX && KINDS[r.aiX.k] && r.aiX.k !== 'altro' ? r.aiX.k : '') || guessKind(r.c) || 'esperienza';
