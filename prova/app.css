@@ -1901,3 +1901,9 @@ header #home{margin-right:auto!important}header #av,header #hdChat,header #bd{ma
 #ideaV .ivst>.ivfs{position:absolute!important;right:12px;bottom:12px;width:44px!important;height:44px!important;max-width:none!important;margin:0!important;z-index:6;border-radius:50%;border:2px solid #16151A;background:#fff;color:#16151A;box-shadow:2px 2px 0 #16151A;display:flex;align-items:center;justify-content:center;padding:0}
 #ideaV .ivst>.ivfs.on{background:#FFD43B}
 #ideaV.big .ivp{display:none}#ideaV.big .ivst>*:not(.ivgz):not(.ivfs):not(.ivfl):not(.ivtip){max-width:calc((100dvh - 80px) * 9 / 16)}
+/* v346 · 🪣 il curatore (solo sviluppatore) */
+.cura{display:flex;flex-direction:column;gap:8px;text-align:left}
+.cura input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:2px solid #16151A;background:var(--s1);color:var(--t);font:inherit;font-size:16px}
+.cura .curk{display:flex;gap:6px;flex-wrap:wrap}#actM .cura .chip[aria-pressed="true"]{background:#FFD43B!important;color:#16151A!important;border:2px solid #16151A!important;box-shadow:2px 2px 0 #16151A}
+.cura .curwd{align-self:flex-start}#actM .cura .curwd[aria-pressed="true"]{background:#C9A2FF!important;color:#16151A!important;border:2px solid #16151A!important}
+.cura .curmsg{margin:0;font-weight:700}.cura .curgia{margin:0;color:#2E9E5B;font-weight:700}.curerr{margin:0;color:#D9452B;font-size:14px;min-height:0}
