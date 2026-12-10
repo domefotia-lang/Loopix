@@ -1914,3 +1914,14 @@ header #home{margin-right:auto!important}header #av,header #hdChat,header #bd{ma
 html.rs:not(.light) .chip[aria-pressed="true"]{background:#FFD43B!important;color:#16151A!important;border:1.5px solid #16151A!important;box-shadow:2px 3px 0 #000}
 /* v347 · le righe di scelta dei regali usano la classe .ogc come le schede di Oggi: niente riquadro da scheda attorno alle scelte */
 .ogf .ogc{display:flex!important;flex-wrap:wrap!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important}
+/* v348 · 👎 «Non ispira» (solo sviluppatore) */
+#ideaV .ivno{margin-left:auto;margin-right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);font-size:20px;display:flex;align-items:center;justify-content:center}
+
+#ideaV .ivno:not([hidden])+.ivsv{margin-left:0}
+/* v348 · i caratteri dello stile di Reelta stanno dentro l'app (niente Google Fonts): più veloce e una dipendenza in meno. Licenza SIL OFL in fonts/ */
+@font-face{font-family:'Plus Jakarta Sans';src:url(fonts/plus-jakarta-sans.woff) format('woff');font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Fraunces';src:url(fonts/fraunces.woff) format('woff');font-weight:500 600;font-style:normal;font-display:swap}
+/* v348 · tema scuro: il riquadro di Tity nelle domande di Cerca era chiaro (la regola scura guardava un attributo che l'app non usa) */
+html:not(.light) .talkq.bytity{background:#163326!important;color:#fff!important;border-color:#AFF5D2!important}
+html:not(.light) .talkq.bytity h3,html:not(.light) .talkq.bytity .askh{color:#16151A}
+html:not(.light) .talkq.bytity p,html:not(.light) .talkq.bytity small,html:not(.light) .talkq.bytity label{color:#E6FFF2!important}
