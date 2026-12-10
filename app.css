@@ -1787,3 +1787,9 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .ogrm{background:#FFD43B;color:#16151A;flex:1.25!important}.ogrm:disabled{background:#fff;opacity:.75;cursor:default}
 :root:not(.light) .ogrm:disabled{background:#3A3843;color:#fff}
 .ogmore{display:block;width:100%;margin:-4px 0 6px;background:none;border:2px dashed var(--line);border-radius:16px;padding:12px;color:var(--m);font:inherit;font-weight:800;cursor:pointer}
+/* ==== v331: barra Oggi · Cerca · [Incolla] · Libreria · Piani, Messaggi in alto, 💬 Scrivile sulle schede ==== */
+#hdChat{position:relative}#hdChat svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#hdChatN{position:absolute;top:-4px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#E2735A;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;border:2px solid var(--bg);box-sizing:content-box}
+.ogwr{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:#fff;border:2.5px solid #16151A;box-shadow:2px 3px 0 #16151A;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ogwr:active{transform:translate(2px,3px);box-shadow:0 0 0 #16151A}
+.chnz{padding:0 16px 10px}#chNudge{font-weight:800}

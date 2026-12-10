@@ -346,6 +346,7 @@ function ideaMenu(i, links) {
   (links || []).forEach(function (l) { o.push({ t: l.t + (l.p ? ' (partner)' : ''), f: function () { window.open(l.u, '_blank', 'noopener'); } }); });
   if (i.r && find(i.r)) o.push({ t: '▶ Rivedi il Reel', f: function () { goReel(i.r); } });
   if (!i.d) o.push({ t: i.w ? '📅 Cambia data' : '📅 Scegli una data', f: function () { pickDay(i); } });
+  if (OGGI_ON && circleSize() > 1) o.push({ t: '💬 ' + LXT('Scrivile'), f: function () { ogWrite(i.p); } });
   if (!i.d && i.w) o.push({ t: '🗓️ Metti in calendario', f: function () { toCal(i); } });
   if (!i.d) o.push({ t: mine ? '👎 Non mi va più' : '👍 Mi va', f: function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: !mine }); } });
   o.push({ t: i.d ? '↺ Rimetti tra quelli da fare' : '✓ Segna come fatto', f: function () { ideaAct({ t: 'idea', a: 'done', id: i.id, on: !i.d }); } });
@@ -506,6 +507,7 @@ function matchIn(i) {
   if (OGGI_ON && i.k !== 'compra') { var mp = document.createElement('a'); mp.className = 'ogmap'; mp.href = gmaps(i.p + ' ' + (cityGet() || '')); mp.target = '_blank'; mp.rel = 'noopener'; var mi = el('span', 'ogmapi'); mi.innerHTML = DW_MAP; mp.appendChild(mi); var mt = el('span'); mt.appendChild(el('b', null, LXT('Apri la mappa'))); mt.appendChild(el('small', null, i.p)); mp.appendChild(mt); mp.onclick = function () { track('festa-mappa'); }; c.appendChild(mp); }
   var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 ' + LXT('Scegliamo quando')); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };
   c.appendChild(go);
+  if (OGGI_ON) { var wq = el('button', 'btn-o wide', '💬 ' + LXT('Scrivile')); wq.style.marginTop = '8px'; wq.onclick = function () { m.classList.remove('open'); ogWrite(i.p); }; c.appendChild(wq); }
 }
 $('decSi').addEventListener('click', function () { if (decMode === 'rit') ritAnswer(true); else decAnswer(true); });
 $('decNo').addEventListener('click', function () { if (decMode === 'rit') ritAnswer(false); else decAnswer(false); });

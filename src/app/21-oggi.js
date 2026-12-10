@@ -38,7 +38,7 @@ function oggiLoad(force) {
 function oggiDeck() {
   var S = ogS(), sk = get('oskip', {}), isk = get('iskip', {}), mine = me.name, now = Date.now(), byTs = function (a, b) { return (+b.ts || 0) - (+a.ts || 0); };
   var turn = ideas.filter(function (i) { return !i.d && !i.v[mine] && !isk[i.id] && !S.gone[i.id] && Object.keys(i.v || {}).length && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 6);
-  var reels = (feed || []).filter(function (r) { return r.n !== mine && !isMuted(r.n) && now - (+r.ts || 0) < 7 * 864e5 && !sk['r:' + r.id] && !S.gone['r:' + r.id] && !ideas.some(function (i) { return i.r === r.id; }); }).sort(byTs).slice(0, 5);
+  var reels = (feed || []).filter(function (r) { return r.n !== mine && !isMuted(r.n) && ogPlanable(r) && now - (+r.ts || 0) < 7 * 864e5 && !sk['r:' + r.id] && !S.gone['r:' + r.id] && !ideas.some(function (i) { return i.r === r.id; }); }).sort(byTs).slice(0, 5);
   var props = [];
   if (S.data) S.data.all.forEach(function (v) {
     var id = ogId(v, S.data.eve), ex = findIdea(id);
@@ -65,6 +65,7 @@ function ogCard(o) {
   var pl = el('span', 'ogpl'); pl.innerHTML = OG_PLAY; cv.appendChild(pl);
   if (o.views) cv.appendChild(el('span', 'ogvw', '👁 ' + o.views));
   cv.onclick = o.play; C.appendChild(cv);
+  if (o.write && ogDuo()) { var wr = el('button', 'ogwr', '💬'); wr.type = 'button'; wr.setAttribute('aria-label', LXT('Scrivile')); wr.onclick = function (e) { e.stopPropagation(); ogWrite(o.write); track('oggi-scrivi'); }; C.appendChild(wr); }
   var B = el('div', 'ogcb'); B.appendChild(el('b', 'ogt', o.title)); if (o.meta) B.appendChild(el('small', 'ogm', o.meta)); if (o.sig) B.appendChild(o.sig); C.appendChild(B);
   var A = el('div', 'ogca'), si = el('button', 'ogsi', '👍 ' + LXT('Sì')), al = el('button', 'ogal', LXT('Proponi altro'));
   si.type = al.type = 'button';
@@ -76,18 +77,27 @@ function ogCard(o) {
   A.appendChild(si); A.appendChild(al); C.appendChild(A);
   return C;
 }
+// 💬 i messaggi nascono da una cosa precisa: la chat si apre con il nome della proposta già scritto
+function ogWrite(t) { showPane('chat'); setTimeout(function () { var c = $('cin'); if (!c) return; c.value = '📍 ' + clean(t, 60) + ': '; try { c.focus(); c.setSelectionRange(c.value.length, c.value.length); } catch (e) {} }, 120); }
 function ogView(list, i) { IV.list = list; ideaView(i); }
 function ogLV(v, city) { var u = 'https://www.youtube.com/shorts/' + v.id, p = v.pl && v.pl.n; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: p ? v.pl.n : v.t, d: p ? '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · ') : v.ch, pr: p ? v.pl.p || '' : '', l: p ? gmaps([v.pl.n, v.pl.a, city].filter(Boolean).join(' ')) : u, b: p ? 'Mappa' : 'YouTube' }, st: { u: u } }; }
 function ogSaid(duo) { try { bkToast(duo ? '💌 ' + LXT('Proposto! Lo trova in cima al suo mazzo') : '✓ ' + LXT('Nei Piani')); } catch (e) {} }
 function ogIdeaCard(i, why) {
   var y = ogYt(i.o), r = i.r && find(i.r), who = i.n !== me.name ? i.n : Object.keys(i.v || {}).filter(function (n) { return n !== me.name; })[0];
   var img = y ? 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg' : r ? posterImg(r) : '';
-  return ogCard({ key: 'i:' + i.id, cls: 'turn', title: i.p, who: who, emo: (KINDS[i.k] || '🎟️').split(' ')[0], img: img,
+  return ogCard({ key: 'i:' + i.id, cls: 'turn', title: i.p, write: i.p, who: who, emo: (KINDS[i.k] || '🎟️').split(' ')[0], img: img,
     badge: (i.nz && Date.now() - i.nz < 864e5 ? '🔔 ' + (who || '') + ' ' + LXT('ti aspetta') : '💞 ' + (who || '') + ' ' + LXT('ha detto sì')), meta: LXT('E tu?') + ' · ' + ogAgo(i.ts),
     play: function () { if (y) ogView([{ k: 'yt-' + y, it: { s: 'yt-' + y, e: '▶', t: i.p, d: '', l: gmaps(i.p + ' ' + (cityGet() || '')), b: 'Mappa' }, st: { u: 'https://www.youtube.com/shorts/' + y } }], 0); else if (r) openSeqAt(r.id); else if (/^https:/.test(i.o)) window.open(i.o, '_blank', 'noopener'); },
     yes: function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); track('oggi-si-turno'); },
     no: function () { var k = get('iskip', {}); k[i.id] = Date.now(); put('iskip', k); track('oggi-altro-turno'); }
   });
+}
+// 🎭 nel mazzo entrano solo i Reel da cui può nascere un'uscita o un acquisto: quelli che fanno ridere, calcio, allenamento, AI e lavoro restano nella Libreria
+var OG_NOPLAN = { ridere: 1, calcio: 1, sport: 1, ai: 1, lavoro: 1 };
+function ogPlanable(r) {
+  if (r.g === '😂 Fa ridere' || r.g === '📰 Notizia') return false;
+  try { var m = etiMap()[r.id]; if (m) return !OG_NOPLAN[m]; var g = etiGuess(r); if (g && OG_NOPLAN[g.id]) return false; } catch (e) {}
+  return !(r.aiX && r.aiX.k === 'altro' && !r.c);
 }
 // 🏷️ il nome di un Reel: quello riconosciuto dall'AI se c'è già, poi la descrizione ripulita; se resta niente di vero, un nome di riserva per tipo
 var OG_JUNK = /^(wow+|omg|lol|ahah+|guarda( qua| qui)?|ci andiamo\??|andiamo\??|amore|bello|bella|top|dai|vero|questo|questa|look|this|check this out|so good|yes|si+|no|reel|video|link|bio)$/i;
@@ -101,11 +111,12 @@ function ogReelName(r) {
   var words = t.split(' ').filter(function (w) { var x = w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); return x.length >= 3 && !OG_STOP[x]; });
   if (t && !OG_JUNK.test(t) && words.length >= 2) { if (t.length > 50) { t = t.slice(0, 50); t = t.slice(0, Math.max(t.lastIndexOf(' '), 30)) + '…'; } return t.charAt(0).toUpperCase() + t.slice(1); }
   var k = (a && KINDS[a.k] && a.k !== 'altro' ? a.k : '') || guessKind(r.c) || '', KN = { viaggio: 'Un posto', cibo: 'Un’idea per mangiare', esperienza: 'Una cosa da fare', compra: 'Una cosa da comprare', ricetta: 'Una ricetta' };
-  var pl = ogPlat(r.u); return LXT(KN[k] || 'Un Reel') + (pl ? ' · ' + pl : '');
+  var pl = ogPlat(r.u) || 'Reel', L = window.LX_LANG; if (KN[k]) return LXT(KN[k]) + ' · ' + pl;
+  return L === 'en' ? r.n + '’s ' + pl : L === 'es' ? 'El ' + pl + ' de ' + r.n : 'Il ' + pl + ' di ' + r.n;
 }
 function ogReelCard(r) {
   var title = ogReelName(r), k = (r.aiX && KINDS[r.aiX.k] && r.aiX.k !== 'altro' ? r.aiX.k : '') || guessKind(r.c) || 'esperienza';
-  return ogCard({ key: 'r:' + r.id, cls: 'reel', title: title, who: r.n, emo: (KINDS[k] || '🎟️').split(' ')[0], img: posterImg(r),
+  return ogCard({ key: 'r:' + r.id, cls: 'reel', title: title, write: title, who: r.n, emo: (KINDS[k] || '🎟️').split(' ')[0], img: posterImg(r),
     badge: '📩 ' + LXT('Da') + ' ' + r.n, meta: LXT('Vi va?') + ' · ' + ogAgo(r.ts),
     play: function () { openSeqAt(r.id); },
     yes: function () { var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: 'rl' + String(r.id).replace(/[^\w]/g, '').slice(0, 30), r: r.id, k: k, p: title, o: r.u, ts: Date.now(), v: v, q: '' } }); ogSaid(ogDuo()); track('oggi-si-reel'); },
@@ -133,6 +144,7 @@ function ogWaitCard(i) {
   var av = el('span', 'ogwa'); av.appendChild(avatar(who)); av.appendChild(el('i', 'ogdots')).innerHTML = '<i></i><i></i><i></i>'; cv.appendChild(av);
   cv.onclick = function () { if (y) ogView([{ k: 'yt-' + y, it: { s: 'yt-' + y, e: '▶', t: i.p, d: '', l: gmaps(i.p + ' ' + (cityGet() || '')), b: 'Mappa' }, st: { u: 'https://www.youtube.com/shorts/' + y } }], 0); else if (r) openSeqAt(r.id); else showPane('ideas'); };
   C.appendChild(cv);
+  var wr = el('button', 'ogwr', '💬'); wr.type = 'button'; wr.setAttribute('aria-label', LXT('Scrivile')); wr.onclick = function () { ogWrite(i.p); track('oggi-scrivi-attesa'); }; C.appendChild(wr);
   var B = el('div', 'ogcb'); B.appendChild(el('b', 'ogt', i.p)); B.appendChild(el('small', 'ogm', LXT('Hai detto sì') + ' ' + ogAgo(i.ts) + ' · ' + LXT('manca solo') + ' ' + who)); C.appendChild(B);
   var A = el('div', 'ogca'), nz = get('onudge', {}), last = +nz[i.id] || 0, can = Date.now() - last > 12 * 36e5;
   var rb = el('button', 'ogrm', can ? '🔔 ' + LXT('Ricordaglielo') : '✓ ' + LXT('Ricordato')); rb.type = 'button'; rb.disabled = !can;
@@ -149,7 +161,7 @@ function oggiRender() {
   H.textContent = '';
   var hd = el('div', 'ogh'), ht = el('div'); ht.appendChild(el('h2', null, LXT(duo ? 'Oggi per voi' : 'Oggi per te')));
   var day = ''; try { day = new Date().toLocaleDateString(window.LX_LANG === 'en' ? 'en-GB' : window.LX_LANG === 'es' ? 'es-ES' : 'it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
-  ht.appendChild(el('small', null, [day, cityGet()].filter(Boolean).join(' · '))); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
+  ht.appendChild(el('small', null, [day, cityGet() ? LXT(cityGet()) : ''].filter(Boolean).join(' · '))); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Chiedi altro a Tito…'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
   var d = oggiDeck(), F = document.createDocumentFragment(), keys = {}, n = 0;
@@ -177,7 +189,13 @@ function oggiRender() {
   var ic = ideasChanged; ideasChanged = function () { var r = ic.apply(this, arguments); ogSoon(); return r; };
   var ar = addReel; addReel = function () { var r = ar.apply(this, arguments); ogSoon(); return r; };
   setTimeout(ogTab, 1500);
-  if (OGGI_ON) TABS = ['oggi', 'ideas', 'chat'];
+  if (OGGI_ON) TABS = ['oggi', 'xpl', 'main', 'ideas'];
+  // 📚 il tasto Libreria apre i vostri Reel con la Libreria sopra (chiudendola restano tutti i Reel)
+  var lt = document.querySelector('#tabs button[data-p="main"]'); if (lt && OGGI_ON) lt.addEventListener('click', function () { setTimeout(function () { if ($('libM') || curPane() !== 'main' || !feed.length) return; try { libOpen(feed.filter(function (r) { return !isMuted(r.n); }), function (v) { fview = v; render(); }); } catch (e) {} }, 120); });
+  // 💬 i Messaggi in alto a destra, con il numero dei nuovi; dentro la chat c'è «👋 Avvisa»
+  var hc = $('hdChat'); if (hc) hc.addEventListener('click', function () { showPane('chat'); });
+  var ct = chatTab; chatTab = function () { var r = ct.apply(this, arguments); var n = $('hdChatN'); if (n) { n.hidden = !chatSeen; n.textContent = chatSeen > 9 ? '9+' : chatSeen ? String(chatSeen) : ''; } return r; };
+  var chh = document.querySelector('#chat .chint'); if (chh && OGGI_ON && !$('chNudge')) { var nb = el('button', 'chip', '👋 ' + LXT('Avvisa che stai aspettando')); nb.id = 'chNudge'; nb.type = 'button'; nb.onclick = function () { $('bd').click(); }; var nw = el('div', 'chnz'); nw.appendChild(nb); chh.parentNode.insertBefore(nw, chh); }
   // a mezzanotte e alle 17 le proposte cambiano: quando si torna sull'app si ricaricano se serve
   document.addEventListener('visibilitychange', function () { if (!document.hidden && curPane() === 'oggi') { var S = ogS(); if (S.data && S.eve !== ogEve()) oggiLoad(true); else oggiRender(); } });
 })();
