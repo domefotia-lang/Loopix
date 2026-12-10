@@ -166,8 +166,9 @@ function instGo() {
 if (inBrowser) {
   $('iosT').querySelector('small').textContent = me && me.role !== 'host' ? 'Così ritrovi il cerchio e ricevi le notifiche.' : 'Si apre come un’app, con le notifiche.';
 }
-$('ios').hidden = !inBrowser || seenBanner || !get('act1', 0); // «Mettila sulla Home» dopo la prima azione vera (primo Reel o prima ricerca), non all'avvio
-function act1() { if (get('act1', 0)) return; put('act1', 1); try { if (inBrowser && !seenBanner && !window.__inst) $('ios').hidden = false; } catch (e) {} }
+$('ios').hidden = !inBrowser || seenBanner || !get('act1', 0) || get('instN', 0) >= 3; // «Mettila sulla Home» dopo la prima azione vera (primo Reel o prima ricerca), non all'avvio; v338: in cima al massimo 3 volte, poi resta solo nel menu
+if (!$('ios').hidden) put('instN', get('instN', 0) + 1);
+function act1() { if (get('act1', 0)) return; put('act1', 1); try { if (inBrowser && !seenBanner && !window.__inst && get('instN', 0) < 3) { $('ios').hidden = false; put('instN', get('instN', 0) + 1); } } catch (e) {} }
 // chi apre Reelta dal browser per la seconda volta: invito chiaro a installarla (al massimo una volta al giorno, 3 volte in tutto)
 (function () {
   if (!inBrowser || inApp || navigator.webdriver) return;
@@ -187,7 +188,7 @@ $('instGo').addEventListener('click', instGo);
 $('instX').addEventListener('click', instClose);
 $('instM').addEventListener('click', function (e) { if (e.target === $('instM')) instClose(); });
 document.addEventListener('lx-bip', function () { if (window.__inst) $('ios').hidden = true; });
-$('ix').addEventListener('click', function () { $('ios').hidden = true; try { sessionStorage.setItem('lx-banner', '1'); } catch (e) {} renderSteps(); });
+$('ix').addEventListener('click', function () { $('ios').hidden = true; put('instN', 3); try { sessionStorage.setItem('lx-banner', '1'); } catch (e) {} renderSteps(); }); // ✕ = non in cima mai più: resta «Mettila sulla Home» nel menu
 $('haveInv').addEventListener('click', async function () {
   icOpen = true; syncKind();
   var t = '';
@@ -235,7 +236,9 @@ $('hdSet').addEventListener('click', dwOpen);
 $('dwS').addEventListener('click', dwClose);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('dw').classList.contains('open')) dwClose(); });
 
-$('av').addEventListener('click', function () { pplHintOff(); showPane('circle'); }); $('av').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pplHintOff(); showPane('circle'); } });
+$('av').addEventListener('click', function () { pplHintOff(); dwOpen(); }); $('av').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pplHintOff(); dwOpen(); } }); // v338: intestazione a 3 elementi, la foto apre il menu (profilo, persone, novità)
+$('av').setAttribute('aria-label', 'Menu e profilo'); $('av').setAttribute('aria-controls', 'dw');
+(function () { var dot = function () { var n = !$('bellN').hidden || !$('hdDot').hidden; $('av').classList.toggle('hasN', n); }; try { var mo = new MutationObserver(dot); mo.observe($('bellN'), { attributes: true, attributeFilter: ['hidden'] }); mo.observe($('hdDot'), { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {} dot(); })();
 $('pplProf').addEventListener('click', function () { showPane('prof'); });
 $('trGo').addEventListener('click', function () { dwGo('style', 'trC'); });
 $('goProf').addEventListener('click', function () { showPane('prof'); });
@@ -243,6 +246,7 @@ $('devN').addEventListener('click', function () {
   ask('📊 Il numero che conta', 'Guarda in quest\'ordine (ultimi 7 giorni):\n\n1. cerca → quante ricerche\n2. cerca-video / insp-video → hanno guardato i video\n3. cerca-azione-compra / -prenota / -mappa → hanno toccato il pulsante (qui nascono i soldi)\n4. cerca-salva, cerca-confronto-manda, cerca-facciamolo, cerca-votate → tornano o decidono in due\n• scopo-cerca contro scopo-libreria → cosa cercano le persone al primo avvio; libreria-etichetta → usano davvero la libreria\n5. attivo-settimana → tornano ogni settimana\n\nSe si perdono tra 1 e 2 i video non convincono; tra 2 e 3 manca la fiducia o il pulsante giusto.', 'Apri i numeri').then(function (y) { if (y) window.open('https://loopix.goatcounter.com/', '_blank', 'noopener'); });
 });
 $('devS').addEventListener('click', devHealth);
+$('devP').addEventListener('click', function () { pilotOpen(); });
 $('devX').addEventListener('click', function () { ask('Disattivare la modalità sviluppatore?', 'Per riattivarla dovrai incollare di nuovo la tua chiave.', 'Disattiva', true).then(function (y) { if (y) { lsDel(LSG + 'dev'); isDev = false; applyDev(); } }); });
 $('newC').addEventListener('click', function () { if (!canCreateAny()) return; ask('Creare un altro cerchio?', 'Sarà separato dagli altri: Reel, piani e persone non si mescolano.', 'Continua').then(function (y) { if (y) newCircle(); }); });
 $('pinB').addEventListener('click', function () { openPin('set'); });
@@ -617,3 +621,5 @@ function ritFromPush(src) {
 }
 if (window.__qrit) ritFromPush('url');
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.q === 'rit') ritFromPush('sw'); });
+// v338: «… ora ha Reelta chiusa: quello che mandi arriva lo stesso» è un avviso del momento, non una scritta fissa: dopo qualche secondo sparisce
+(function () { var m = $('mh'); if (!m || !window.MutationObserver) return; var t = 0; new MutationObserver(function () { clearTimeout(t); if (/arriva lo stesso|still gets there|llega igual/.test(m.textContent)) t = setTimeout(function () { if (/arriva lo stesso|still gets there|llega igual/.test(m.textContent)) m.textContent = ''; }, 8000); }).observe(m, { childList: true, characterData: true, subtree: true }); })();

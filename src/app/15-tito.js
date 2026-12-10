@@ -128,7 +128,7 @@ function titoWxAcc(f) { // aggiunge (o toglie) l'ombrello, la sciarpa o gli occh
 function titoWx(cb) {
   if (!titoOn()) return; var c = cityGet(); if (!c) return;
   var key = LSG + 'wx', o = null; try { o = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
-  var done = function (w) { TITO_WX = w; document.querySelectorAll('.tito.tflo,.tito.tbar').forEach(titoWxAcc); if (cb) cb(w); };
+  var done = function (w) { TITO_WX = w; document.querySelectorAll('.tito.tflo,.tito.tbar').forEach(titoWxAcc); try { xCtx(); } catch (e) {} if (cb) cb(w); };
   if (o && o.c === c && Date.now() - o.at < 1800000 && o.w) { done(o.w); return; }
   if (navigator.webdriver && !window.LX_WX) return;
   mbCall({ a: 'meteo', city: c }, 12000).then(function (w) { if (!w || w.error || typeof w.t !== 'number') return; try { localStorage.setItem(key, JSON.stringify({ c: c, at: Date.now(), w: w })); } catch (e) {} done(w); }).catch(function () {});

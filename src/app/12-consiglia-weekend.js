@@ -68,7 +68,7 @@ function cleanF(f) { var o = {}; if (f && typeof f === 'object') Object.keys(f).
 function cleanV(v) { var o = {}; if (v && typeof v === 'object') Object.keys(v).slice(0, 8).forEach(function (n) { if (v[n] && clean(n, 30)) o[clean(n, 30)] = 1; }); return o; }
 function normIdea(i, who) {
   if (!i || typeof i.id !== 'string' || i.id.length > 40) return null;
-  var p = clean(i.p, 60); if (!p) return null;
+  var p = cleanT(i.p, 60); if (!p) return null;
   return { id: clean(i.id, 40), r: typeof i.r === 'string' ? clean(i.r, 40) : '', k: KINDS[i.k] ? i.k : 'altro', p: p, o: clean(i.o, 200), n: who || clean(i.n, 30) || 'Ospite', ts: +i.ts || Date.now(), v: cleanV(i.v), f: cleanF(i.f), d: !!i.d, w: /^\d{4}-\d{2}-\d{2}$/.test(i.w || '') ? i.w : '', q: clean(i.q || '', 60), u: /^https:\/\/[^\s<>"]{8,300}$/.test(i.u || '') ? String(i.u) : '', wa: Math.max(0, +i.wa || 0) || undefined, da: Math.max(0, +i.da || 0) || undefined };
 }
 function findIdea(id) { return ideas.filter(function (x) { return x.id === id; })[0]; }
@@ -407,10 +407,10 @@ function mixDone(st) { var m = get('mix', null); if (m) { m.st = st; put('mix', 
 function mixCard(c, m) {
   var s = m.s; c.appendChild(el('div', 'e', (KINDS[s.k] || '✨').split(' ')[0]));
   c.appendChild(el('p', 'refn', '✨ ' + LXT('Un’idea di Reelta per voi')));
-  c.appendChild(el('h3', null, clean(s.p, 60)));
+  c.appendChild(el('h3', null, cleanT(s.p, 60)));
   if (s.why) c.appendChild(el('p', null, clean(s.why, 160)));
   if (s.o) c.appendChild(el('p', 'refn', clean(s.o, 200)));
-  var lk = el('div', 'ailinks'); linksFor({ k: s.k, p: clean(s.p, 60), q: clean(s.shop || '', 60) }).slice(0, 3).forEach(function (L) { var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener noreferrer' + (L.p ? ' sponsored' : ''); lk.appendChild(a); }); c.appendChild(lk);
+  var lk = el('div', 'ailinks'); linksFor({ k: s.k, p: cleanT(s.p, 60), q: clean(s.shop || '', 60) }).slice(0, 3).forEach(function (L) { var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener noreferrer' + (L.p ? ' sponsored' : ''); lk.appendChild(a); }); c.appendChild(lk);
 }
 function ritShow() {
   var mx = mixCur();
@@ -446,7 +446,7 @@ function ritAnswer(yes) {
   if (r.mix) {
     var mx = mixCur(); $('decC').className = yes ? 'r' : 'l';
     setTimeout(function () {
-      if (yes && mx) { var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: uid(8), r: '', k: mx.s.k, p: clean(mx.s.p, 60), o: clean(mx.s.o || mx.s.why || '', 200), ts: Date.now(), v: v, q: clean(mx.s.shop || '', 60) } }); track('idea-weekend-si'); $('mh').textContent = LXT(OGGI_ON ? 'Proposto! Lo trovano in cima a Oggi.' : 'Piano proposto: gli altri lo trovano in «Decidete insieme».'); }
+      if (yes && mx) { var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: uid(8), r: '', k: mx.s.k, p: cleanT(mx.s.p, 60), o: clean(mx.s.o || mx.s.why || '', 200), ts: Date.now(), v: v, q: clean(mx.s.shop || '', 60) } }); track('idea-weekend-si'); $('mh').textContent = LXT(OGGI_ON ? 'Proposto! Lo trovano in cima a Oggi.' : 'Piano proposto: gli altri lo trovano in «Decidete insieme».'); }
       mixDone(yes ? 'si' : 'no'); ritShow(); try { renderNov(); } catch (e) {}
     }, 230); return;
   } var c = $('decC'); c.className = yes ? 'r' : 'l';

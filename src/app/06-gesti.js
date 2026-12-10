@@ -33,6 +33,7 @@ function dwOpen() {
   rf.onclick = function () { dwClose(); $('refGo').click(); }; if (feed.length >= 3) P.appendChild(rf); // consigliarla ha senso dopo averla usata un po'
   // 🎟️ adesivi: le cose che si usano davvero, con il contatore quando c'è qualcosa
   var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(typeof e === 'string' ? el('span', 'dwe', e) : e); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
+  var nN = $('bellN').hidden ? 0 : (+$('bellN').textContent || 1); tile('🔔', 'Novità', function () { dwClose(); bellOpen(); }, nN, nN ? 1 : 0); // la campanella vive qui, con il suo numero
   tile('👥', 'Persone e inviti', function () { dwGo('circle'); });
   tile(dwDuo(), 'I vostri gusti', function () { dwGo('xpl', null, function () { inspLoad('§gusti'); }); });
   if (n.dec && !OGGI_ON) tile('💘', 'Piani da decidere', function () { dwGo('ideas', null, decOpen); }, n.dec, 1);
@@ -52,12 +53,12 @@ function dwOpen() {
   pills('Reelta', [['❓', 'Come si usa', function () { dwClose(); $('help').click(); }], ['🛠️', 'Segnala un problema', function () { dwClose(); $('bug').click(); }]].concat(plusShown ? [] : [['⭐', 'Reelta Plus · in arrivo', function () { dwClose(); plusAsk(); }]]));
   P.appendChild(el('div', 'ft', 'Reelta ' + APP_VER + ' · privata e cifrata'));
   P.appendChild(el('div', 'ft', '© 2026 Reelta. Tutti i diritti riservati.'));
-  var D = $('dw'); D.classList.add('open'); D.setAttribute('aria-hidden', 'false'); $('hdSet').setAttribute('aria-expanded', 'true');
+  var D = $('dw'); D.classList.add('open'); D.setAttribute('aria-hidden', 'false'); $('hdSet').setAttribute('aria-expanded', 'true'); $('av').setAttribute('aria-expanded', 'true');
   setTimeout(function () { var f = P.querySelector('button'); if (f) f.focus({ preventScroll: true }); }, 60);
 }
 function dwClose() {
   var D = $('dw'); if (!D.classList.contains('open')) return;
-  D.classList.remove('open'); D.setAttribute('aria-hidden', 'true'); $('hdSet').setAttribute('aria-expanded', 'false'); try { if (D.contains(document.activeElement)) $('hdSet').focus({ preventScroll: true }); } catch (e) {}
+  D.classList.remove('open'); D.setAttribute('aria-hidden', 'true'); $('hdSet').setAttribute('aria-expanded', 'false'); $('av').setAttribute('aria-expanded', 'false'); try { if (D.contains(document.activeElement)) $('av').focus({ preventScroll: true }); } catch (e) {}
 }
 function heartAt(item) { var h = el('div', 'bigheart', '❤️'); item.appendChild(h); setTimeout(function () { h.remove(); }, 900); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
 function rxPress(b, r) {

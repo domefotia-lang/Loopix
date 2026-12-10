@@ -56,6 +56,7 @@ var svCur = '', svAns = {}, svStep = 0;
 function svDue() {
   var t = tst(), days = (Date.now() - t.s) / 864e5;
   if (Date.now() < (t.snooze || 0)) return '';
+  if (typeof ideas === 'undefined' || ideas.filter(function (x) { return x && x.d; }).length < 2) return ''; // v338: il sondaggio solo dopo almeno 2 piani fatti, mai prima
   if (days >= 28 && !t.done.s4) return 's4';
   if (days >= 7 && !t.done.s1 && days < 28) return 's1';
   return '';
@@ -149,9 +150,9 @@ function aiBox(r) {
     }
     var sure = x.p && x.k && x.k !== 'altro', anyP = false;
     if (sure) {
-      out.appendChild(el('div', 'sumtag', ({ compra: '🛍️ ', viaggio: '✈️ ', cibo: '🍝 ', esperienza: '🎟️ ', ricetta: '👨‍🍳 ' }[x.k] || '') + clean(x.p, 60)));
+      out.appendChild(el('div', 'sumtag', ({ compra: '🛍️ ', viaggio: '✈️ ', cibo: '🍝 ', esperienza: '🎟️ ', ricetta: '👨‍🍳 ' }[x.k] || '') + cleanT(x.p, 60)));
       var lk = el('div', 'ailinks');
-      linksFor({ k: x.k, p: clean(x.p, 60), q: clean(x.shop || '', 60), g: x.go }).forEach(function (L) { if (L.p) anyP = true; var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener noreferrer' + (L.p ? ' sponsored' : ''); a.onclick = function () { track('ai-link-' + x.k); }; lk.appendChild(a); });
+      linksFor({ k: x.k, p: cleanT(x.p, 60), q: clean(x.shop || '', 60), g: x.go }).forEach(function (L) { if (L.p) anyP = true; var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener noreferrer' + (L.p ? ' sponsored' : ''); a.onclick = function () { track('ai-link-' + x.k); }; lk.appendChild(a); });
       out.appendChild(lk);
       var pb = el('button', 'btn-o wide', '💘 Fanne un piano: decidete insieme'); pb.type = 'button'; pb.onclick = function () { $('sumM').classList.remove('open'); openIdea(r.id); }; out.appendChild(pb);
     }
@@ -229,7 +230,7 @@ function aiFocusRow(onGo, mini) {
   go.onclick = function () { var t = clean(inp.value, 40); if (!t && !shot) { inp.focus(); return; } track('ai-focus'); onGo(t, shot); shot = ''; cam.textContent = '📸 Screenshot'; };
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
   if (mini) { /* una barra sola, larga: le icone 📸 e 🔍 stanno dentro a destra, il campo non si schiaccia mai */
-    w.classList.add('mini'); inp.placeholder = LXT('Cerchi qualcosa di preciso? (es. giacca, cravatta…)'); cam.textContent = '📸'; cam.className = 'afi'; go.textContent = '🔍'; go.className = 'afi go'; go.setAttribute('aria-label', LXT('Cerca'));
+    w.classList.add('mini'); inp.placeholder = LXT('Cerca nel video…'); inp.title = LXT('Cerchi qualcosa di preciso? (es. giacca, cravatta…)'); cam.textContent = '📸'; cam.className = 'afi'; go.textContent = '🔍'; go.className = 'afi go'; go.setAttribute('aria-label', LXT('Cerca'));
     fi.onchange = function () { var f = fi.files && fi.files[0]; if (!f) return; shrinkShot(f).then(function (b) { shot = b; cam.textContent = '✓'; note.textContent = LXT('Screenshot pronto: tocca 🔍. Va solo all’AI per questa ricerca, non viene salvato.'); note.hidden = false; track('ai-screenshot'); }, function () { note.textContent = LXT('Questo file non è un’immagine.'); note.hidden = false; }); fi.value = ''; };
     var go0 = go.onclick; go.onclick = function () { var t = clean(inp.value, 40), g = t && guessKind(t); if ((t || shot) && typeof setKind === 'function') setKind(g || 'compra'); go0(); cam.textContent = '📸'; };
     note.hidden = true; }
@@ -248,9 +249,9 @@ function aiPlan(focus, img) {
     if (sure) { setKind(x.k); if (x.p) $('ip').value = x.p; if (x.o) { $('io').value = x.o; $('idm').classList.add('note'); } aiLast = { k: x.k, p: clean(x.p || '', 60), q: clean(x.shop || '', 60), done: avoid.concat(x.p ? [x.p] : []) }; lb.textContent = '↻ ' + LXT('Un’altra idea'); b.querySelector('span').textContent = ''; $('idm').classList.add('aid'); }
     else { lb.textContent = '✨ Riprova'; $('idm').classList.remove('auto');  }
     out.textContent = (x.sum ? '✨ ' + x.sum : '') + (sure ? '' : ' Scegli tu qui sotto: ci metti un attimo.'); out.hidden = !out.textContent;
-    if (sure && x.p && x.k === 'ricetta') { var spb = el('button', 'sapb', ''); spb.type = 'button'; if (titoOn()) spb.appendChild(titoSvg('tmini')); spb.appendChild(el('span', null, '🛒 ' + LXT('Lista della spesa'))); spb.onclick = function () { spesaOpen({ n: clean(x.p, 80), v: ytIdOf(r.u) }); }; var spw = el('div', 'sapw'); spw.appendChild(spb); out.appendChild(spw); }
-    if (sure && x.p && ['cibo', 'viaggio', 'esperienza', 'compra'].indexOf(x.k) >= 0) try { out.appendChild(saperBox({ n: clean(x.p, 80), k: x.k, v: ytIdOf(r.u), u: r.u, city: cityGet() })); } catch (e) {}
-    if (sure && x.p && x.k !== 'altro') { var lk = el('div', 'ailinks'); linksFor({ k: x.k, p: clean(x.p, 60), q: aiLast.q, g: x.go }).forEach(function (L) { var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener'; lk.appendChild(a); }); out.appendChild(lk); }
+    if (sure && x.p && x.k === 'ricetta') { var spb = el('button', 'sapb', ''); spb.type = 'button'; if (titoOn()) spb.appendChild(titoSvg('tmini')); spb.appendChild(el('span', null, '🛒 ' + LXT('Lista della spesa'))); spb.onclick = function () { spesaOpen({ n: cleanT(x.p, 80), v: ytIdOf(r.u) }); }; var spw = el('div', 'sapw'); spw.appendChild(spb); out.appendChild(spw); }
+    if (sure && x.p && ['cibo', 'viaggio', 'esperienza', 'compra'].indexOf(x.k) >= 0) try { out.appendChild(saperBox({ n: cleanT(x.p, 80), k: x.k, v: ytIdOf(r.u), u: r.u, city: cityGet() })); } catch (e) {}
+    if (sure && x.p && x.k !== 'altro') { var lk = el('div', 'ailinks'); linksFor({ k: x.k, p: cleanT(x.p, 60), q: aiLast.q, g: x.go }).forEach(function (L) { var a = el('a', 'chip', L.t); a.href = L.u; a.target = '_blank'; a.rel = 'noopener'; lk.appendChild(a); }); out.appendChild(lk); }
     ideaSug();
   }, function (e) { b.hidden = false; $('idm').classList.remove('auto');  b.disabled = false; b.classList.remove('busy'); lb.textContent = '✨ Riconosci dal video'; out.textContent = navigator.onLine === false ? LXT('Sei offline: l’AI torna con la rete. Intanto scegli tu qui sotto.') : e && e.message === 'limite' ? 'Per oggi l’AI ha finito i suggerimenti: domani si ricarica. Intanto scegli tu qui sotto.' : 'Non sono riuscito a capirlo dal video: scegli tu qui sotto.'; out.hidden = false; });
 }

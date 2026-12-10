@@ -51,7 +51,7 @@ function poolLoad(eve, cb, fallback) {
   var key = LSG + 'pool', c = null, today = tkDay(), use = function (x) { var it = poolPick(x.items || [], eve, city); if (it.length < 10) { fallback(); return; } cb({ d: today, city: city, k: eve ? 'cibo' : 'esperienza', items: it.slice(0, 10), res: it.slice(10) }); };
   try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (c && c.d === today && c.city === city && c.items) { use(c); return; }
-  mbCall({ a: 'pool', city: 'london' }, 25000).then(function (x) {
+  mbCall({ a: 'pool', city: 'london' }, 9000).then(function (x) {
     if (!x || !x.items || !x.items.length) { fallback(); return; }
     var v = { d: today, city: city, items: x.items }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} use(v);
   }).catch(function () { fallback(); });

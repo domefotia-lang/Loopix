@@ -88,7 +88,7 @@ window.__qback=/[?&]q=back\b/.test(location.search);window.__qrit=/[?&]q=rit\b/.
   }
   window.__migPack = pack;
   // VECCHIO indirizzo: porta le persone nella nuova casa
-  if (!NEW_HOME || (location.origin + location.pathname).indexOf(NEW_HOME) === 0 || location.protocol.indexOf('http') !== 0 || /^(localhost|127\.)/.test(location.hostname)) return;
+  if (!NEW_HOME || (location.origin + location.pathname).indexOf(NEW_HOME) === 0 || location.protocol.indexOf('http') !== 0 || /^(localhost|127\.)/.test(location.hostname) || /\/prova\//.test(location.pathname)) return; // la pagina di prova resta dov'è (niente trasloco)
   var hasData = !!localStorage.getItem('loopixreg');
   if (!hasData) { location.replace(NEW_HOME + location.search + location.hash); return; }
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), home = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);

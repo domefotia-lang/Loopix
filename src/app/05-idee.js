@@ -311,6 +311,13 @@ function storieBar() {
   return B;
 }
 // 1 · 2 · 3: il passo a cui sei si accende (Chiedi → Guarda quando escono i video → Scegli quando salvi, votate o fate un piano)
+function xCtx() { // «Giovedì · sera · 10° senza pioggia»
+  var p = $('xCtx'); if (!p) return; var d = new Date(window.LX_NOW || Date.now()), h = d.getHours(), g = '';
+  try { g = d.toLocaleDateString(window.LX_LANG || 'it', { weekday: 'long' }); g = g.charAt(0).toUpperCase() + g.slice(1); } catch (e) {}
+  var m = LXT(h < 12 ? 'mattina' : h < 18 ? 'pomeriggio' : 'sera'), w = typeof TITO_WX !== 'undefined' && TITO_WX, t = '';
+  if (w) { var ek = w.ek || w.k, et = typeof w.et === 'number' ? w.et : w.t; if (typeof et === 'number') t = Math.round(et) + '° ' + LXT(ek === 'rain' ? 'con pioggia' : ek === 'snow' ? 'con neve' : 'senza pioggia'); }
+  p.textContent = [g, m, t].filter(Boolean).join(' · ');
+}
 function xStep(n) { var t = document.querySelectorAll('#xpl .xtk'); t.forEach(function (b, i) { b.classList.toggle('on', i === n - 1); b.classList.toggle('done', i < n - 1); b.setAttribute('aria-current', i === n - 1 ? 'step' : 'false'); }); }
 // 💡 Tito suggerisce mentre scrivi: completa la richiesta con i dettagli che rendono i video più giusti (tutto sul telefono, niente al server)
 var X_SUG = [
@@ -342,6 +349,8 @@ function xplBuild() {
   var tk3 = el('div', 'xtk3'); [['chiedi', '🔍', 'Chiedi', function () { var q = $('inspQ'); if (q) { q.focus(); try { q.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } }], ['guarda', '▶️', 'Guarda', function () { showPane('main'); }], ['scegli', '💘', 'Scegli', function () { showPane('ideas'); }]].forEach(function (o) {
     var b = el('button', 'xtk xtk-' + o[0] + (o[0] === 'chiedi' ? ' on' : '')); b.type = 'button'; b.appendChild(el('span', 'xtke', o[1])); b.appendChild(el('i', null, String(['chiedi', 'guarda', 'scegli'].indexOf(o[0]) + 1))); b.appendChild(el('b', null, LXT(o[2]))); b.onclick = function () { track('slogan-' + o[0]); o[3](); }; tk3.appendChild(b); });
   hero.appendChild(tk3); C.appendChild(hero);
+  // v338: al posto dei tre passi, una riga di contesto che si scrive da sola (giorno, momento, meteo se c'è); i passi restano nascosti per chi li cerca
+  var cx = el('p', 'xctx'); cx.id = 'xCtx'; hero.appendChild(cx); xCtx();
   var tp = el('div', 'fview'); tp.id = 'inspT';
   var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 100; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
   var qb = el('button', 'btn', ''); qb.type = 'button'; qb.setAttribute('aria-label', LXT('Cerca')); qb.appendChild(icoEl('search'));
@@ -501,7 +510,7 @@ function askCard(a, cb) {
 }
 // ⚖️ confronto rapido scritto dall'AI dai video trovati: pro, contro, prezzo indicativo, e il link per cercarlo
 // 📅 dal risultato al piano: entra in Piani (con data, calendario, «com'è andata?» e il ricordo); vote = il mio sì già dato
-function xPlan(o) { var v = {}; if (o.vote) v[me.name] = 1; var k = KINDS[o.k] ? o.k : 'altro', id = uid(8); ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: k, p: clean(o.p, 60), o: clean(o.o || '', 200), ts: Date.now(), v: v, q: clean(o.q || '', 60) } }); track(o.vote ? 'cerca-facciamolo' : 'cerca-votate'); return id; }
+function xPlan(o) { var v = {}; if (o.vote) v[me.name] = 1; var k = KINDS[o.k] ? o.k : 'altro', id = uid(8); ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: k, p: cleanT(o.p, 60), o: clean(o.o || '', 200), ts: Date.now(), v: v, q: clean(o.q || '', 60) } }); track(o.vote ? 'cerca-facciamolo' : 'cerca-votate'); return id; }
 function planBtn(o) { var duo = typeof circleSize === 'function' && circleSize() >= 2 && typeof names !== 'undefined' && names.length > 1; var b = el('button', duo ? 'btn xpb xpv' : 'btn-o sm xpb', duo ? '🗳️ ' + LXT('Fatela votare') : '📅 ' + LXT('Facciamolo')); b.type = 'button'; b.onclick = function () { if (b.dataset.done) { showPane('ideas'); return; } xPlan({ k: o.k, p: o.p, o: o.o, q: o.q, vote: true }); b.dataset.done = '1'; b.textContent = duo ? '✓ ' + LXT('Mandata a votare · apri') : '✓ ' + LXT('Nei Piani · apri'); try { titoOnce('piano', duo ? LXT('Fatto! Il tuo sì c’è già: appena dice sì anche l’altra persona, è deciso.') : LXT('Bella scelta! L’ho messo nei Piani: scegliete il giorno e ve lo ricordo io.'), [{ t: LXT('Vai ai Piani'), f: function () { titoHide(); showPane('ideas'); } }, { t: LXT('Dopo'), f: titoHide }]); } catch (e) {} }; return b; }
 // 🎛️ «affina parlando»: più economico, più vicino… rifà la scelta sugli stessi video cercati, senza ricominciare
 function refineCard(q, loc, qx, k) {
@@ -532,7 +541,7 @@ function gustiGet() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gusti
 // 🎟️ «Il biglietto di oggi per voi due»: tre video veri al giorno, scelti dai gusti di tutti e due.
 // Un «sì» lo mette nei Piani con il tuo voto; se dice sì anche l'altra persona, è fatta (con Tito e Tity).
 // Una sola ricerca al giorno per coppia: la richiesta è uguale sui due telefoni, così il server risponde dalla cache.
-var TK_Q = ['cose da fare insieme questo weekend', 'ristoranti per una cena a due', 'idee per una serata diversa', 'posti belli da scoprire in città', 'esperienze da fare in coppia', 'mercatini ed eventi questa settimana', 'brunch e caffè speciali'];
+var TK_Q = ['cose da fare insieme questo weekend', 'ristoranti per una cena a due', 'idee per una serata diversa', 'posti belli da scoprire in città', 'esperienze da fare in coppia', 'mercatini ed eventi questa settimana', 'brunch e caffè speciali', 'musei e mostre da vedere', 'locali con musica dal vivo', 'passeggiate e parchi più belli', 'cocktail bar consigliati', 'cose insolite da fare in città', 'cibo di strada e mercati', 'attività al chiuso per due'];
 function tkPref() { var all = {}, o = gustiOthers(); Object.keys(o).forEach(function (n) { all[n] = o[n]; }); if (me && me.name) all[me.name] = gustiGet(); return clean(Object.keys(all).sort().map(function (n) { var t = gustiLine(all[n] || {}); return t ? n + ': ' + t : ''; }).filter(Boolean).join(' | '), 220); }
 function tkDay() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 // 👁 video «forti»: tante visualizzazioni o un canale con tanti iscritti (i piccoli e blandi restano fuori se ce ne sono abbastanza)
@@ -544,19 +553,31 @@ function tkLoad(cb, fail) {
   var key = LSG + 'tkday', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (c && c.d === today && c.items && c.cv === 2) { cb(c); return; } // v334: le copie vecchie (senza riserva) si riscaricano una volta
   if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
-  var city = cityGet() || '', q = LXT(TK_Q[new Date().getDay() % TK_Q.length]) + (city ? ' ' + city : '');
+  var city = cityGet() || '', q = LXT(TK_Q[Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) % TK_Q.length]) + (city ? ' ' + city : '');
   mbCall({ a: 'cerca', q: q, ans: '-', pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
     if (!x || !x.items || !x.items.length) { fail && fail(); return; } var raw = x.items.slice(); x.items = vidPick(x.items, 3); var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); raw.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
     var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it, res: all.concat(raw.filter(function (v) { return all.indexOf(v) < 0; })).slice(0, 20), cv: 2 }; /* v333: anche i video meno forti restano di riserva per «Proponi altro» */ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
   }).catch(function () { fail && fail(); });
+}
+var TK_VK = LSG + 'tkseen';
+function tkPick(x) { // 3 video della rosa di oggi mai visti su questo telefono (uno «pazzo» se c'è); visti tutti → storico svuotato e si rimescola
+  var seen = []; try { seen = JSON.parse(localStorage.getItem(TK_VK) || '[]'); } catch (e) {} if (!Array.isArray(seen)) seen = [];
+  var skip = get('tkskip', {}), P = x.pool.filter(function (v) { return v && v.id && !skip[v.id]; }), U = P.filter(function (v) { return seen.indexOf(v.id) < 0; });
+  if (U.length < 3) { seen = seen.filter(function (id) { return !P.some(function (v) { return v.id === id; }); }); U = P.slice(); }
+  U = p2Mescola(U); var W1 = U.filter(function (v) { return v.wd; }), S2 = U.filter(function (v) { return !v.wd; });
+  var it = W1.length && S2.length >= 2 ? [S2[0], W1[0], S2[1]] : U.slice(0, 3);
+  it.forEach(function (v) { if (seen.indexOf(v.id) < 0) seen.push(v.id); }); try { localStorage.setItem(TK_VK, JSON.stringify(seen.slice(-300))); } catch (e) {}
+  return it;
 }
 function dayTicket() {
   var W = el('div', 'tkday'); W.id = 'tkDay'; W.hidden = true;
   var duo = typeof circleSize === 'function' && circleSize() > 1;
   var draw = function (x) {
     W._x = x; W.textContent = ''; W.hidden = false;
+    var xp = x.pool || x.res; if (xp && xp.length > 3 && !W._pick) { W._pick = tkPick({ pool: xp }); } // una volta per apertura (ridisegnare dopo un sì non cambia le idee)
+    if (W._pick) x = { d: x.d, k: x.k, city: x.city, pool: x.pool, res: x.res, cv: x.cv, items: W._pick };
     var H = el('div', 'tkdh'); H.appendChild(el('b', null, '🎟️ ' + LXT(duo ? 'Il biglietto di oggi per voi due' : 'Il biglietto di oggi per te'))); H.appendChild(el('small', null, LXT(duo ? 'Tre idee vere: se dite sì tutti e due, è fatta.' : 'Tre idee vere, scelte dai tuoi gusti.'))); W.appendChild(H);
-    var R = el('div', 'tkdr'), skip = get('tkskip', {});
+    var R = el('div', 'tkdr'), skip = get('tkskip', {}), tkWild = 0;
     var LV = x.items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: v.pl && v.pl.n ? v.pl.n : v.t, d: v.pl && v.pl.n ? '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · ') : v.ch, l: v.pl && v.pl.n ? gmaps([v.pl.n, v.pl.a, x.city].filter(Boolean).join(' ')) : u, b: v.pl && v.pl.n ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
     x.items.forEach(function (v, vi) {
       if (skip[v.id]) return;
@@ -564,14 +585,14 @@ function dayTicket() {
       var c = el('div', 'tkdc'), th = el('button', 'tkth'); th.type = 'button'; th.setAttribute('aria-label', LXT('Guarda') + ': ' + v.t);
       var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
       th.onclick = function () { IV.list = LV; ideaView(vi); track('biglietto-guarda'); }; c.appendChild(th);
-      var name = v.pl && v.pl.n ? v.pl.n : v.t; c.appendChild(el('div', 'tkdt', name)); var sg = ideaSig(ideaWild(v.t, v.wd)); if (sg) c.appendChild(sg);
+      var name = v.pl && v.pl.n ? v.pl.n : v.t; c.appendChild(el('div', 'tkdt', name)); var wd = ideaWild(v.t, v.wd), sg = wd && !tkWild ? ideaSig(true) : null; if (sg) { tkWild = 1; c.appendChild(sg); } // Tito parla solo sull'idea davvero pazza, una volta
       if (oth.length && !mine) c.appendChild(el('div', 'tkdo', '💞 ' + oth.join(', ') + ' ' + LXT('ha detto sì!')));
       var B = el('div', 'tkdb');
       if (mine) { var ok = el('button', 'tkok', isMatch(ex) ? '💞 ' + LXT('Fatta! Apri') : '✓ ' + LXT('Nei Piani')); ok.type = 'button'; ok.onclick = function () { showPane('ideas'); }; B.appendChild(ok); }
       else {
-        var si = el('button', 'tksi', '👍 ' + LXT('Sì')); si.type = 'button';
+        var si = el('button', 'tksi', '👍 ' + LXT('Ci sto')); si.type = 'button';
         si.onclick = function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: KINDS[x.k] ? x.k : 'esperienza', p: clean(name, 60), o: 'https://www.youtube.com/shorts/' + v.id, ts: Date.now(), v: vv, q: '' } }); track('biglietto-si'); draw(x); };
-        var no = el('button', 'tkno', '👋 ' + LXT('Passo')); no.type = 'button'; no.onclick = function () { skip[v.id] = 1; put('tkskip', skip); track('biglietto-passo'); draw(x); };
+        var no = el('button', 'tkno', LXT('Passa')); no.type = 'button'; no.onclick = function () { skip[v.id] = 1; put('tkskip', skip); track('biglietto-passo'); draw(x); };
         B.appendChild(si); B.appendChild(no);
       }
       c.appendChild(B); R.appendChild(c);

@@ -1795,3 +1795,97 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .chnz{padding:0 16px 10px}#chNudge{font-weight:800}
 /* v333: chi propone — Tity (le sicure) e Tito (le pazze) */
 .ogc.prop.safe .ogb{background:#FFD43B}.ogc.prop.wild .ogb{background:#C9A2FF;transform:rotate(2deg)}
+/* 🗳️ candidati del pilot (solo sviluppatore) */
+.plm .box{max-width:520px}.plh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.plbar{font-size:13px;color:var(--t2);margin:4px 0 10px}.plk{font-size:13px;font-weight:700;color:var(--t2)}.pln{margin:4px 0 6px;font-size:20px}
+.pllk,.placts,.plch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.placts .btn,.placts .btn-o{flex:1 1 45%}
+.plth{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#111}.plth img{width:100%;height:100%;object-fit:cover;display:block}
+.plplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.plwhy{width:100%;box-sizing:border-box;min-height:44px;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t);font-size:15px}
+.plta{width:100%;min-height:140px;font-size:12px}.plsrc2{font-size:12px;margin-top:10px}
+.plc{touch-action:pan-y;transition:transform .12s ease}.plc.plyes{box-shadow:0 0 0 3px #2bb673}.plc.plno{box-shadow:0 0 0 3px #e5484d}
+.plrl{font-size:13px;font-weight:700;color:var(--t2);width:100%}.plwc{display:block;font-size:12px;color:var(--t2)}.plhint{font-size:12px;text-align:center}
+.plfab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:900;background:#16151A;color:#FFF4D6;border:2px solid #16151A;border-radius:999px;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+body:has(#plM) .plfab{display:none}
+.p2m{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.p2b{max-width:460px;margin:0 auto}.p2h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.p2t{font-size:22px;margin:8px 0 4px}
+.p2c{margin:12px 0;padding:12px;border-radius:16px;background:var(--s1);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.p2l{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--g)}.p2n{margin:0;font-size:20px}.p2c .refn{margin:0}.p2w{margin:0;font-size:15px;line-height:1.35}
+.p2r{display:flex;gap:8px}.p2r>button{flex:1}.p2map{align-self:flex-start}.p2q{margin:14px 0;padding:12px;border-radius:14px;background:var(--s2);display:flex;flex-direction:column;gap:10px}.p2m .btn.wide,.p2m .btn-o.wide{width:100%;margin-top:8px}
+.p2lk>a{flex:1;text-align:center}
+/* ===== Restyling · Blocco 1 (v338) ===== */
+/* niente riquadri tratteggiati sui tasti: bordo pieno e discreto (le perforazioni del biglietto restano, sono separatori) */
+.etib.sug,.isug,.iempty .ex,.demob,.plust,#libM .libask,.lnk.xbridge,.ntfE,.tkdz{border-style:solid!important}
+.etib.sug{opacity:1}
+.isug,.demob,.lnk.xbridge,.ntfE{border-color:var(--line,rgba(127,127,127,.3))!important}
+/* l'etichetta nella barra del Reel: o l'emoji intera o niente testo tagliato a metà */
+.bar .etib .etn{display:none}
+.bar .etib{width:44px;max-width:44px;min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+/* a capo pulito: niente parole spezzate a metà nei titoli */
+h1,h2,h3,.pln,.p2n{overflow-wrap:break-word;word-break:normal;hyphens:manual}
+/* ===== Restyling · Blocco 1 (v338) · modalità scura: superfici neutre, il corallo solo sull'azione principale ===== */
+html.rs:not(.light) #ios.instb,html.rs:not(.light) .tipb,html.rs:not(.light) .ttb.in,html.rs:not(.light) .tczrb,
+html.rs:not(.light) #xXmas.xmas,html.rs:not(.light) .card.idea.ex{background:var(--s1)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.rs:not(.light) #ios.instb *,html.rs:not(.light) .tipb *,html.rs:not(.light) .ttb.in *,html.rs:not(.light) .tczrb>*:not(.chip),html.rs:not(.light) #xXmas.xmas *,html.rs:not(.light) .card.idea.ex *:not(.btn):not(.r-btn){color:inherit}
+html.rs:not(.light) #ios.instb .sub,html.rs:not(.light) #ios.instb small,html.rs:not(.light) #xXmas.xmas span{color:var(--m)!important}
+html.rs:not(.light) .xtk.on{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
+html.rs:not(.light) .chip:not(.on):not(.etisug),html.rs:not(.light) .btn-o,html.rs:not(.light) .r-btn:not(.plan),html.rs:not(.light) .etib,html.rs:not(.light) ol li,html.rs:not(.light) ul.how li{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.rs:not(.light) .r-btn.plan{background:var(--g)!important;color:var(--ink)!important;border-color:transparent!important}
+html.rs:not(.light) #ios.instb *:not(.btn):not(button),html.rs:not(.light) #xXmas.xmas b,html.rs:not(.light) #xXmas.xmas strong,html.rs:not(.light) .tipb *:not(.btn):not(button){color:var(--t)!important}
+html.rs:not(.light) #xXmas.xmas span:not(:first-child){color:var(--m)!important}
+html.rs:not(.light) #ios.instb button:not(.btn){background:var(--s2)!important;color:var(--t)!important}
+html.rs:not(.light) #xpl .xone .chip:not(.on),html.rs:not(.light) #xpl .xtk.on,html.rs:not(.light) #xpl .chip:not(.on){background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.rs:not(.light) #titoTip .ttb,html.rs:not(.light) .ttip .ttb{background:rgba(175,245,210,.13)!important;color:var(--t)!important;border:1.5px solid rgba(175,245,210,.5)!important;box-shadow:none!important;transform:none!important}
+html.rs:not(.light) .ttip.tczon .ttb{background:rgba(255,210,63,.16)!important;border-color:rgba(255,210,63,.55)!important}
+/* testi chiari dentro i riquadri resi neutri */
+html.rs:not(.light) #xpl .xtk.on *,html.rs:not(.light) #titoTip .ttb *:not(.chip):not(button),html.rs:not(.light) .ttip .ttb *:not(.chip):not(button){color:var(--t)!important}
+/* Tito e Tity: niente fumetti colorati pieni, una riga discreta con il loro colore solo sul bordo sinistro */
+/* Tito e Tity restano personaggi: fumetto piccolo nel loro colore, più tenue (giallo per Tito, menta per Tity) */
+html.rs:not(.light) .isig,html.rs:not(.light) .tyline{background:rgba(255,210,63,.16)!important;color:var(--t)!important;border:1.5px solid rgba(255,210,63,.55)!important;box-shadow:none!important;transform:none!important}
+html.rs:not(.light) .isig.iss,html.rs:not(.light) .tyline{background:rgba(175,245,210,.13)!important;border-color:rgba(175,245,210,.5)!important}
+html.rs:not(.light) .isig *,html.rs:not(.light) .tyline p{color:var(--t)!important}
+/* una sola azione forte per schermata: «+ Nuovo piano» col colore del marchio, «Aiuto» e le schede neutre */
+html.rs:not(.light) #inew{background:var(--g)!important;color:var(--ink)!important;border-color:transparent!important;box-shadow:none!important}
+/* ===== Restyling · Blocco 2 (v338) ===== */
+/* intestazione a 3 elementi: logo a sinistra, stato al centro-destra, foto a destra (che apre il menu con campanella e impostazioni) */
+header #hdSet,header #bell{display:none!important}
+header #home{order:0}
+header #bd{order:1;margin-left:auto}
+header #av{order:2;position:relative}
+header #av.hasN::after{content:'';position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#FF5A5F;border:2px solid var(--bg,#0E0E11)}
+/* schermo intero: il volume fisso in alto a destra, lontano dai tasti in basso */
+#pl.imm .mutb{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;right:12px!important}
+#pl.imm .mutb{top:calc(env(safe-area-inset-top,0px) + 62px)!important}
+@media (max-width:340px){#pl #immR{gap:10px!important;padding:0 6px env(safe-area-inset-bottom,0px)!important}#immR .imrx{gap:2px}#immR button.imt{width:30px!important}}
+/* le 3 proposte di oggi: tre schede larghe una sotto l'altra (si confrontano tutte), titolo leggibile, tasti grandi per il pollice */
+.tkdr{grid-template-columns:1fr!important;gap:10px!important}
+.tkdc{display:grid!important;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto 1fr;column-gap:10px;align-items:start}
+.tkdc .tkth{grid-column:1;grid-row:1/span 4;height:100%;min-height:128px;aspect-ratio:auto;border-bottom:0;border-right:2px solid #16151A}
+.tkdc .tkdt{grid-column:2;font-size:15.5px;line-height:1.25;-webkit-line-clamp:3;min-height:0;padding:10px 10px 0 0}
+.tkdc .isig,.tkdc .tkdo{grid-column:2;margin:6px 10px 0 0!important;padding:0}
+.tkdc .tkdb{grid-column:2;align-self:end;padding:8px 10px 10px 0;gap:8px}
+.tkdb button{min-height:44px;font-size:14.5px;border-radius:12px}
+.tkdb .tksi{background:var(--g,#FF6A4D)!important;color:var(--ink,#1A0A05)!important}
+html.light .tkdb .tksi{color:#fff!important}
+.tkdc{grid-template-columns:96px minmax(0,1fr)!important}
+.tkdc>*{min-width:0}
+.tkdc .isig{white-space:normal!important;overflow:visible!important}
+.tkdc .tkdb{display:flex}
+.tkdc .tkdb button{flex:1 1 0;min-width:0}
+.tkdc .tkdb button{white-space:nowrap}
+@media (max-width:360px){.tkdc{grid-template-columns:76px minmax(0,1fr)!important}.tkdc .tkdb button{font-size:13px;padding:6px 4px}}
+html.rs:not(.light) .tkdb .tkno{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
+/* lo stato «Collegato» non serve a nessuno: il pallino compare solo quando c'è qualcosa da fare (Offline, Avvisa, Invita) */
+header #bd.live{display:none!important}
+/* Cerca: via i tre passi «Chiedi · Guarda · Scegli», resta una riga di contesto sopra la ricerca */
+#xpl .xtk3{display:none!important}
+.xctx{margin:6px 2px 8px;font-size:13.5px;font-weight:700;color:var(--m);letter-spacing:.01em}
+/* finestra del piano: il campo di ricerca non si accavalla con 📸 e 🔍 */
+.mini .afi{flex:none;margin-left:6px}
+.mini .afi+.afi{margin-left:8px}
+/* v339: intestazione con Messaggi (da v331) — logo a sinistra, poi a destra 💬, stato e foto */
+header #home{margin-right:auto}
+header #bd{margin-left:0}
+header #hdChat{order:1}
+header{justify-content:flex-start!important;gap:8px}
+header #home{margin-right:auto!important}header #av,header #hdChat,header #bd{margin-left:0!important}
