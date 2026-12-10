@@ -1891,3 +1891,7 @@ header{justify-content:flex-start!important;gap:8px}
 header #home{margin-right:auto!important}header #av,header #hdChat,header #bd{margin-left:0!important}
 /* v340 · 🔄 Altre idee: sotto le proposte, largo e tranquillo (non compete con il Sì) */
 .ogaltre{display:block;width:100%;margin:6px 0 14px;padding:12px;font-weight:700}
+/* v344 · la faccina di Tity / Tito sul bollino delle proposte */
+.ogb.hasf{display:inline-flex;align-items:center;gap:5px;padding-left:4px}
+.ogb .ogbf{display:inline-block;flex:0 0 auto;width:26px;height:26px;margin:-6px 0 -6px -2px}
+.ogb .ogbf svg{width:100%;height:100%;display:block;overflow:visible}
