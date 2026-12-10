@@ -1925,3 +1925,6 @@ html.rs:not(.light) .chip[aria-pressed="true"]{background:#FFD43B!important;colo
 html:not(.light) .talkq.bytity{background:#163326!important;color:#fff!important;border-color:#AFF5D2!important}
 html:not(.light) .talkq.bytity h3,html:not(.light) .talkq.bytity .askh{color:#16151A}
 html:not(.light) .talkq.bytity p,html:not(.light) .talkq.bytity small,html:not(.light) .talkq.bytity label{color:#E6FFF2!important}
+/* v349 · «⋯» sulle proposte: togli questa, meno di questo tipo, le tue proposte */
+.ogcb{position:relative}.ogcb .ogdots{position:absolute;right:8px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:22px;font-weight:900;line-height:1;opacity:.7}
+.ogcb .ogdots+.ogt{padding-right:40px}
