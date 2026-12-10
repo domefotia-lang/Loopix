@@ -1776,3 +1776,14 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 :root:not(.light) .ogsk .ogcv{background-image:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 70%)}:root:not(.light) .ogsk .skl{background:rgba(255,255,255,.1)}
 @media (prefers-reduced-motion:no-preference){.ogsk .ogcv{animation:ogshim 1.3s linear infinite!important}.ogsk .skl{animation:skp 1.3s ease-in-out infinite}}
 @keyframes ogshim{from{background-position:100% 0}to{background-position:0 0}}
+/* ==== v330: «In attesa» come scheda vera ==== */
+.ogc.wait{background:#E6F0FF}:root:not(.light) .ogc.wait{background:#222B3D}
+.ogc.wait .ogb{background:#8FB8FF}
+.ogc.wait .ogwa{position:absolute;right:14px;bottom:14px}
+.ogc.wait .ogwa .av{width:52px;height:52px;font-size:22px;border:2.5px solid #16151A}
+.ogc.wait .ogdots{right:-6px;bottom:-6px;padding:4px 6px}.ogc.wait .ogdots i{width:5px;height:5px}
+.ogc.wait .ogimg img{filter:saturate(.85)}
+.ogc.wait .ogm{white-space:normal}
+.ogrm{background:#FFD43B;color:#16151A;flex:1.25!important}.ogrm:disabled{background:#fff;opacity:.75;cursor:default}
+:root:not(.light) .ogrm:disabled{background:#3A3843;color:#fff}
+.ogmore{display:block;width:100%;margin:-4px 0 6px;background:none;border:2px dashed var(--line);border-radius:16px;padding:12px;color:var(--m);font:inherit;font-weight:800;cursor:pointer}

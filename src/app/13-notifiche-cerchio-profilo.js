@@ -79,7 +79,7 @@ function saveIdea(more) {
   if ($('ik').value === 'compra') { // 🛍️ → lista regali del cerchio, oppure segreto (resta solo su questo telefono)
     var sec = $('iSecC').checked, okG = giftPut(p, sec ? 'sorpresa' : 'fam', ideaRid); if (!okG) { $('iH').textContent = LXT('È già nella lista regali.'); return; }
     track(sec ? 'piano-regalo-segreto' : 'piano-regalo'); $('idm').classList.remove('open');
-    if (tab === 'main') $('mh').textContent = sec ? '🤫 ' + LXT('Tenuto segreto: lo trovi in Cerca → Regali di Natale.') : '🎁 ' + LXT('Aggiunto alla lista regali: lo trovi in Cerca → Regali di Natale.');
+    if (tab === 'main') $('mh').textContent = sec ? '🤫 ' + LXT((OGGI_ON ? 'Tenuto segreto: lo trovi in ☰ → Cerca con Tito → Regali di Natale.' : 'Tenuto segreto: lo trovi in Cerca → Regali di Natale.')) : '🎁 ' + LXT((OGGI_ON ? 'Aggiunto alla lista regali: lo trovi in ☰ → Cerca con Tito → Regali di Natale.' : 'Aggiunto alla lista regali: lo trovi in Cerca → Regali di Natale.'));
     return; }
   var v = {}; v[me.name] = 1; track('piano-creato'); tcount('p');
   ideaAct({ t: 'idea', a: 'add', i: { id: uid(8), r: ideaRid, k: $('ik').value, p: p, o: clean($('io').value, 200), ts: Date.now(), v: v, q: aiLast && aiLast.p === p && aiLast.k === $('ik').value ? aiLast.q : '' } });

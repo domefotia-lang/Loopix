@@ -158,6 +158,7 @@ function libOpen(vis, go) {
 // 🚪 la scelta iniziale sta nella schermata di ingresso (nome + cosa vuoi fare): niente finestra in più dopo
 (function () {
   var c = $('sScC'), l = $('sScL'), g = $('go'); if (!c || !l || !g) return; var pick = 'cerca';
+  if (OGGI_ON) { var sb = $('scopoBox'); if (sb) sb.hidden = true; } // v330: si entra sempre in Oggi, niente scelta «Cerca o Libreria»
   scopoTicket(c, 'cerca'); scopoTicket(l, 'lib'); c.parentNode.classList.add('stw');
   var paint = function () { c.setAttribute('aria-pressed', String(pick === 'cerca')); l.setAttribute('aria-pressed', String(pick === 'lib')); };
   c.onclick = function () { pick = 'cerca'; paint(); }; l.onclick = function () { pick = 'lib'; paint(); };

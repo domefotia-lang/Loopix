@@ -359,6 +359,7 @@ function xplBuild() {
   // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
   var ex = el('div', 'xex xone'); ex.id = 'xOne';
   var P = [['🗓️', 'Oggi', '§oggi'], ['🍕', 'Stasera cosa mangiamo?', '§stasera'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['❤️', 'I vostri gusti', '§gusti']];
+  if (OGGI_ON) P = P.filter(function (x) { return x[2] !== '§stasera' && x[2] !== '§accordo'; }).map(function (x) { return x[2] === '§oggi' ? ['🗓️', 'Cosa fare oggi', '§oggi'] : x; }); // v330: Stasera e «Mettetevi d’accordo» sono dentro Oggi
   if (!giftXmas()) P.splice(1, 0, ['🎁', 'Un regalo', '']);
   P.forEach(function (t) { var b = el('button', 'chip', t[0] + ' ' + LXT(t[1])); b.type = 'button'; if (t[2] === '§accordo') b.id = 'xAcc'; if (t[2] === '§gusti') b.id = 'xGst'; if (t[2]) b.dataset.q = t[2];
     b.onclick = function () { track('cerca-esempio'); if (!t[2]) { go(LXT(t[1])); return; } ex.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); inspLoad(t[2]); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
@@ -376,7 +377,7 @@ function xplBuild() {
   [['privacy.html', 'Privacy'], ['termini.html', 'Termini'], ['https://www.youtube.com/t/terms', 'Termini di YouTube'], ['https://policies.google.com/privacy', 'Privacy di Google']].forEach(function (x, i) { rf.appendChild(document.createTextNode(i ? ' · ' : ' ')); var a = document.createElement('a'); a.href = x[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(x[1]); rf.appendChild(a); });
   C.appendChild(rf);
   var T = INSP_T[window.LX_LANG] || INSP_T.it;
-  var ob = el('button', 'chip', '🗓️ ' + (window.LX_T || String)('Oggi')); ob.type = 'button'; ob.dataset.q = '§oggi'; ob.onclick = function () { inspLoad('§oggi'); }; tp.appendChild(ob);
+  var ob = el('button', 'chip', '🗓️ ' + (window.LX_T || String)(OGGI_ON ? 'Cosa fare oggi' : 'Oggi')); ob.type = 'button'; ob.dataset.q = '§oggi'; ob.onclick = function () { inspLoad('§oggi'); }; tp.appendChild(ob);
   var gb = el('button', 'chip', '🎁 ' + (window.LX_T || String)('Regali')); gb.type = 'button'; gb.dataset.q = '§regali'; gb.onclick = function () { inspLoad('§regali'); }; tp.appendChild(gb);
   var pb = el('button', 'chip', '📍 ' + (window.LX_T || String)('Idee in città')); pb.type = 'button'; pb.dataset.q = '§pack'; pb.onclick = function () { inspLoad('§pack'); }; tp.appendChild(pb);
   // la sfumatura a destra dice «continua»: sparisce quando sei arrivato in fondo
@@ -897,7 +898,7 @@ function ideaView(i) {
     V.addEventListener('touchend', gEnd, { passive: true }); V.addEventListener('touchcancel', gEnd, { passive: true }); // Android/Samsung: se il browser inizia a scorrere manda «cancel» invece di «end»
     document.addEventListener('keydown', function (e) { if (!V.classList.contains('open')) return; if (e.key === 'Escape') ideaViewClose(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') ideaViewAt(IV.i + 1); if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ideaViewAt(IV.i - 1); });
   }
-  $('ivSv').onclick = function () { var o = IV.list[IV.i]; if (!o || !o.it) return; var on = savToggle(o); $('ivSv').setAttribute('aria-pressed', String(on)); $('ivSv').textContent = ''; $('ivSv').appendChild(icoEl('mark')); $('mh').textContent = on ? LXT('🔖 Salvato · lo trovi in Cerca') : ''; track(on ? 'cerca-salva' : 'cerca-salva-togli'); };
+  $('ivSv').onclick = function () { var o = IV.list[IV.i]; if (!o || !o.it) return; var on = savToggle(o); $('ivSv').setAttribute('aria-pressed', String(on)); $('ivSv').textContent = ''; $('ivSv').appendChild(icoEl('mark')); $('mh').textContent = on ? LXT(OGGI_ON ? '🔖 Salvato · lo ritrovi in ☰ → Cerca con Tito' : '🔖 Salvato · lo trovi in Cerca') : ''; track(on ? 'cerca-salva' : 'cerca-salva-togli'); };
   withIco($('ivGo'), 'heart', LXT('Fatelo insieme')); $('ivGo').onclick = function () { ideaWhat(IV.list[IV.i]); };
   V.classList.add('open'); track('idee-video-apri'); ideaViewAt(i || 0);
   if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('div', 'ivtip', '👆 ' + LXT('Scorri per il video dopo') + ' · ' + LXT('doppio tocco = salva')); $('ivS').appendChild(tp); setTimeout(function () { tp.classList.add('off'); }, 3500); } // una volta sola
@@ -948,7 +949,7 @@ function ideaWhat(o) {
   var it = o.it, id = ('pi-' + o.k).slice(0, 40), desc = typeof it.d === 'string' ? LXT(it.d) : LXT(it.d.f) + ' ' + it.d.c;
   var mk = function () { var x = findIdea(id); if (x) { if (!x.v[me.name]) ideaAct({ t: 'idea', a: 'vote', id: id, on: true }); return findIdea(id); } var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: /^(bobbob|oxo|stafford-caines|romantico|brunch)/.test(o.k) ? 'cibo' : 'esperienza', p: clean(LXT(it.t), 60), o: clean(desc, 200), ts: Date.now(), v: v, q: '', u: it.l } }); return findIdea(id); };
   sheet('💞 ' + LXT('Cosa volete fare?'), LXT(it.t), [
-    { ic: 'heart', t: LXT('Proponilo alla tua persona'), f: function () { mk(); track('idea-proponi-' + o.k); $('mh').textContent = LXT('Piano proposto: gli altri lo trovano in «Decidete insieme».'); ideaViewClose(); try { $('inspM').classList.remove('open'); } catch (e) {} } },
+    { ic: 'heart', t: LXT('Proponilo alla tua persona'), f: function () { mk(); track('idea-proponi-' + o.k); $('mh').textContent = LXT(OGGI_ON ? 'Proposto! Lo trovano in cima a Oggi.' : 'Piano proposto: gli altri lo trovano in «Decidete insieme».'); ideaViewClose(); try { $('inspM').classList.remove('open'); } catch (e) {} } },
     { ic: 'cal', t: LXT('Scegliete il giorno'), f: function () { var x = mk(); track('idea-giorno-' + o.k); ideaViewClose(); try { $('inspM').classList.remove('open'); } catch (e) {} if (x) { showPane('ideas'); pickDay(x); } } },
     { ic: 'plus', t: LXT('Manda il video nel cerchio'), f: function () { postAll(o.st.u, LXT(it.t)); track('idea-manda-' + o.k); } }
   ]);

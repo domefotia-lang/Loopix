@@ -253,7 +253,7 @@ function showPane(id) {
 var msgs = get('msgs', []), chatSeen = 0;
 if (!get('chatAt', 0)) put('chatAt', Date.now());
 function appBadge() {
-  try { var n = (typeof newCount === 'function' ? newCount() : 0) + (chatSeen || 0); if (!navigator.setAppBadge) return; if (n > 0) navigator.setAppBadge(n).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); } catch (e) {}
+  try { var n = (OGGI_ON && typeof ogTurnCount === 'function' ? ogTurnCount() : typeof newCount === 'function' ? newCount() : 0) + (chatSeen || 0); if (!navigator.setAppBadge) return; if (n > 0) navigator.setAppBadge(n).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); } catch (e) {}
 }
 function chatTab() { appBadge(); if (tab !== 'chat') renderNov(); $('tChat').textContent = chatSeen ? 'Messaggi (' + chatSeen + ')' : 'Messaggi'; }
 var lastSeenSent = 0;

@@ -107,7 +107,7 @@ function titoOnce(key, msg, btns) {
 function titoWelcome(force) {
   if (!titoOn() || (titoSeen().indexOf('tour') >= 0 && !force)) return false;
   if (!force && (navigator.webdriver && !window.LX_TITO)) return false;
-  if (!force && !scopoGet() && !window.LX_TITO) return false; // prima la domanda «cosa vuoi fare», poi il benvenuto
+  if (!force && !OGGI_ON && !scopoGet() && !window.LX_TITO) return false; // prima la domanda «cosa vuoi fare», poi il benvenuto
   var S = titoSeen(); if (S.indexOf('tour') < 0) { S.push('tour'); try { localStorage.setItem(LSG + 'titoS', JSON.stringify(S)); } catch (e) {} }
   titoSay(LXT('Ciao, sono Tito, il padrone di casa! 🎟️ Ti faccio vedere Reelta in 30 secondi?'), [{ t: LXT('Sì, dai'), f: function () { titoHide(); titoTour(); } }, { t: LXT('Dopo'), f: function () { titoHide(); track('tito-tour-dopo'); titoSay(LXT('Va bene! Se hai un dubbio, in ogni pagina tocca me: «Aiuto».'), null, 5000); } }], 20000);
   track('tito-tour'); return true;
@@ -209,14 +209,21 @@ function titoHelpBtn(p) {
 function titoHelpData(p) {
   var mine = function () { return (typeof ideas !== 'undefined' ? ideas : []).filter(function (i) { return !i.done && !(i.v || {})[me.name] && Object.keys(i.v || {}).length; }).length; };
   if (p === 'xpl') return { t: LXT('Cerca'), w: LXT('Qui chiedi cosa comprare, dove mangiare o cosa fare: ti mostro video veri e un confronto onesto.'),
-    tips: [LXT('Scrivi come lo diresti a un amico: «regalo per un bimbo di 10 anni», «cena romantica a Soho».'), LXT('I biglietti in alto cambiano ogni giorno: toccane uno per partire.'), LXT('Dopo i risultati puoi affinare («più economico») o fare «📅 Facciamolo».')],
-    act: [['💞 ' + LXT('Mettetevi d’accordo'), function () { inspLoad('§accordo'); }], ['❤️ ' + LXT('Cosa conta per voi'), function () { inspLoad('§gusti'); }]] };
+    tips: [LXT('Scrivi come lo diresti a un amico: «regalo per un bimbo di 10 anni», «cena romantica a Soho».'), LXT(OGGI_ON ? 'Le 3 proposte del giorno le trovi in Oggi: qui cerchi qualcosa di preciso.' : 'I biglietti in alto cambiano ogni giorno: toccane uno per partire.'), LXT('Dopo i risultati puoi affinare («più economico») o fare «📅 Facciamolo».')],
+    act: (OGGI_ON ? [] : [['💞 ' + LXT('Mettetevi d’accordo'), function () { inspLoad('§accordo'); }]]).concat([['❤️ ' + LXT('Cosa conta per voi'), function () { inspLoad('§gusti'); }]]) };
+  if (p === 'oggi') { var nt = 0; try { nt = ogTurnCount(); } catch (e) {}
+    return { t: LXT('Oggi'), w: LXT('Qui c’è tutto quello da decidere oggi: le proposte vere del giorno, i Reel che vi mandate e quello che aspetta un sì.'),
+      tips: [LXT('Tocca 👍 Sì su quello che ti piace: è già una proposta, l’altra persona la trova in cima al suo mazzo.'), LXT('Non ti convince? «Proponi altro» e ne arriva un’altra.'), LXT('Quando dite sì tutti e due: festa, mappa e data. Lo ritrovate in Piani.')],
+      act: [['🔍 ' + LXT('Chiedi qualcosa a Tito'), function () { inspOpen(); }], ['📋 ' + LXT('Incolla un Reel'), function () { var b = $('paste'); if (b) b.click(); }]], dot: nt > 0 }; }
   if (p === 'main') { var n0 = (typeof feed !== 'undefined' ? feed : []).length, td = 0; try { td = libTodo(feed).length; } catch (e) {}
     return { t: LXT('Insieme'), w: LXT('Qui arrivano i Reel che vi mandate. Da ognuno puoi fare un piano, e li tieni in ordine negli scaffali.'),
       tips: [LXT('Copia il link di un Reel da Instagram, TikTok o YouTube e tocca 📋 Incolla.'), LXT('Tocca 🏷️ sotto un Reel per metterlo su uno scaffale; li ritrovi in 📚 Libreria.'), LXT('Tocca ✨ Piano per trasformare il Reel in un\'uscita.')],
       act: n0 ? (td ? [['🧹 ' + LXT('Sistema i tuoi Reel') + ' (' + td + ')', function () { libSort(feed); }]] : [['📚 ' + LXT('Apri la Libreria'), function () { var b = $('libOpen'); if (b) b.click(); }]]) : [['📋 ' + LXT('Incolla un Reel'), function () { var c = document.querySelector('#feed .empty .btn, #feed .empty .btn-o'); if (c) c.click(); }]],
       dot: td >= 3 }; }
   if (p === 'ideas') { var nv = mine();
+    if (OGGI_ON) return { t: LXT('Piani'), w: LXT('Qui ci sono i piani che avete deciso insieme: scegliete il giorno, e dopo resta il ricordo.'),
+      tips: [LXT('Le proposte da votare sono in Oggi: qui arriva quello a cui avete detto sì tutti e due.'), LXT('Scegli la data e aggiungilo al calendario: ve lo ricordo io il giorno prima.'), LXT('Il giorno dopo vi chiedo «Com\'è andata?»: nasce la card del ricordo.')],
+      act: [['🗓️ ' + LXT('Vai a Oggi'), function () { showPane('oggi'); }]], dot: !!ideaSeen };
     return { t: LXT('Piani'), w: LXT('Qui le idee diventano uscite: ognuno vota sì o passo, scegliete il giorno, e dopo resta il ricordo.'),
       tips: [nv ? '🗳️ ' + nv + ' ' + LXT(nv === 1 ? 'piano aspetta il tuo voto.' : 'piani aspettano il tuo voto.') : LXT('Quando votate tutti e due sì, il piano «si fa».'), LXT('Scegli la data e aggiungilo al calendario: ve lo ricordo io il giorno prima.'), LXT('Il giorno dopo vi chiedo «Com\'è andata?»: nasce la card del ricordo.')],
       act: [['+ ' + LXT('Crea un piano'), function () { var b = $('inew'); if (b) { b.hidden = false; b.click(); } }]], dot: nv > 0 }; }
@@ -251,7 +258,13 @@ function titoHelpMount() {
 function titoTour() {
   titoHide(); titoTourEnd(); track('tito-tour-via');
   var hasReel = typeof feed !== 'undefined' && feed.length;
-  var S = [
+  var S = OGGI_ON ? [ // v330: la presentazione sul flusso nuovo, tutta su Oggi
+    { p: 'oggi', q: '#ogL .ogc:not(.ogsk)', t: LXT('Ogni giorno qui trovi le proposte vere del giorno, i Reel che vi mandate e quello che aspetta un sì.') },
+    { p: 'oggi', q: '#ogL .ogsi', t: LXT('Tocca 👍 Sì su quello che ti piace: è già una proposta. Non ti convince? «Proponi altro».') },
+    { p: '', q: '#paste', t: LXT('Vedi un Reel che vi piace? Copia il link e tocca Incolla: arriva in Oggi anche all’altra persona.') },
+    { p: '', q: '#tabs [data-p="ideas"]', t: LXT('Quando dite sì tutti e due: festa, mappa e data. I piani decisi li ritrovate qui, in Piani.') },
+    { p: 'oggi', q: '#oggi .ogask', t: LXT('E per qualcosa di preciso chiedi a me, qui. Buon divertimento!') }
+  ] : [
     { p: 'xpl', q: '.xbar', t: LXT('Qui mi chiedi cosa comprare, dove mangiare o cosa fare: ti mostro video veri e un confronto onesto.') },
     { p: '', q: '#paste', t: LXT('Qui mettete i Reel che vi mandate: copiate il link da Instagram, TikTok o YouTube e toccate Incolla.') },
     hasReel ? { p: 'main', q: '#libOpen', t: LXT('I Reel si mettono da soli sugli scaffali (Cibo, Viaggi, Ridere…): li ritrovi qui in 📚 Libreria, e con 🏷️ sotto il Reel li sposti dove vuoi.') } : { p: '', q: '#tabs [data-p="main"]', t: LXT('In Insieme i Reel si mettono da soli sugli scaffali (Cibo, Viaggi, Ridere…): li ritrovi in 📚 Libreria, e con 🏷️ li sposti dove vuoi.') },
@@ -308,7 +321,7 @@ function titoAskRow(pg) {
       b.disabled = false; out.textContent = '';
       if (!x || x.error || !x.r) throw new Error(x && x.error);
       out.appendChild(el('p', null, x.r)); i.value = '';
-      var GO = { xpl: ['🔍 ' + LXT('Vai a Cerca'), function () { showPane('xpl'); }], main: ['🎬 ' + LXT('Vai a Insieme'), function () { showPane('main'); }], lib: ['📚 ' + LXT('Apri la Libreria'), function () { showPane('main'); setTimeout(function () { var l = $('libOpen'); if (l) l.click(); }, 300); }], paste: ['📋 ' + LXT('Incolla un Reel'), function () { var c = $('paste'); if (c) c.click(); }], ideas: ['💡 ' + LXT('Vai a Piani'), function () { showPane('ideas'); }], chat: ['💬 ' + LXT('Vai a Messaggi'), function () { showPane('chat'); }], invite: ['💌 ' + LXT('Invita'), function () { invite(); }], tour: ['▶ ' + LXT('Rifammi vedere Reelta'), function () { titoTour(); }] };
+      var GO = { oggi: ['🗓️ ' + LXT('Vai a Oggi'), function () { showPane('oggi'); }], xpl: ['🔍 ' + LXT('Apri Cerca'), function () { showPane('xpl'); }], main: ['🎬 ' + LXT('Apri i vostri Reel'), function () { showPane('main'); }], lib: ['📚 ' + LXT('Apri la Libreria'), function () { showPane('main'); setTimeout(function () { var l = $('libOpen'); if (l) l.click(); }, 300); }], paste: ['📋 ' + LXT('Incolla un Reel'), function () { var c = $('paste'); if (c) c.click(); }], ideas: ['💡 ' + LXT('Vai a Piani'), function () { showPane('ideas'); }], chat: ['💬 ' + LXT('Vai a Messaggi'), function () { showPane('chat'); }], invite: ['💌 ' + LXT('Invita'), function () { invite(); }], tour: ['▶ ' + LXT('Rifammi vedere Reelta'), function () { titoTour(); }] };
       var g = GO[x.go]; if (g) { var k = el('button', 'btn sm', g[0]); k.type = 'button'; k.onclick = function () { titoHide(); track('tito-vai-' + x.go); g[1](); }; out.appendChild(k); }
     }).catch(function (e) { b.disabled = false; out.textContent = navigator.onLine === false ? LXT('Sei offline: ti rispondo appena torna la rete.') : e && e.message === 'limite' ? LXT('Per oggi ho risposto abbastanza: domani ci sono di nuovo!') : LXT('Non ci sono riuscito: riprova tra un attimo.'); });
   };

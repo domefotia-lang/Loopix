@@ -131,7 +131,7 @@ function mbCall(body, ms) { // con rete pessima la richiesta si ferma da sola in
 // 🔔 che tipo di novità è (solo il tipo, mai il contenuto): il telefono di chi riceve vede «Nuovo Reel», «Nuovo messaggio»…
 function pushK(m) {
   var t = m && m.t; if (t === 'reel' || t === 'msg' || t === 'cmt' || t === 'sum' || t === 'sumq') return t; if (t === 'react') return 'rx'; if (t === 'trill') return 'nudge'; if (t === 'jhi') return 'join';
-  if (t === 'idea') { var a = m.a; return a === 'add' ? 'plan' : a === 'vote' ? (m.on ? 'vote' : '-') : a === 'when' ? 'when' : a === 'done' || a === 'feel' || a === 'pic' ? 'mem' : a === 'gadd' ? 'gift' : '-'; }
+  if (t === 'idea') { var a = m.a; return a === 'add' ? 'plan' : a === 'vote' ? (m.on ? 'vote' : '-') : a === 'when' ? 'when' : a === 'done' || a === 'feel' || a === 'pic' ? 'mem' : a === 'gadd' ? 'gift' : a === 'nudge' ? 'nudge' : '-'; }
   return '';
 }
 function mbAvvisa(box, k, fan) { var b = { a: 'avvisa', box: box, k: k }; if (fan) { b.fan = 1; b.ep = myEp(); } return mbCall(b).catch(function () {}); }

@@ -14,8 +14,11 @@ function ogEve() { return new Date().getHours() >= 17; }
 function ogId(v, eve) { return (eve ? 'sm' : 'tk') + String(v.id).replace(/[^\w]/g, '').slice(0, 11); }
 function ogYt(u) { var m = String(u || '').match(/youtube\.com\/(?:shorts\/|watch\?v=|embed\/)([\w-]{11})|youtu\.be\/([\w-]{11})/); return m ? m[1] || m[2] : ''; }
 function ogAgo(ts) { var h = Math.floor((Date.now() - (+ts || Date.now())) / 36e5), n = h < 24 ? h + ' h' : Math.floor(h / 24) + (window.LX_LANG === 'it' || !window.LX_LANG ? ' g' : ' d'); if (h < 1) return LXT('adesso'); return window.LX_LANG === 'en' ? n + ' ago' : window.LX_LANG === 'es' ? 'hace ' + n : 'da ' + n; }
-function ogSoon() { var S = ogS(); clearTimeout(S.t); S.t = setTimeout(oggiRender, 60); }
-function oggiShow() { oggiRender(); oggiLoad(false); }
+function ogSoon() { var S = ogS(); clearTimeout(S.t); S.t = setTimeout(function () { oggiRender(); ogTab(); }, 60); }
+// 🔴 il numero sul tasto Oggi: solo quello che tocca a te (proposte già con un sì dell'altra persona + Reel ricevuti)
+function ogTurnCount() { try { if (!me || !me.name) return 0; var d = oggiDeck(); return d.turn.length + d.reels.length; } catch (e) { return 0; } }
+function ogTab() { var t = $('tOggi'); if (!t) return; var n = ogTurnCount(); t.textContent = n ? LXT('Oggi') + ' (' + n + ')' : LXT('Oggi'); try { appBadge(); } catch (e) {} }
+function oggiShow() { oggiRender(); ogTab(); oggiLoad(false); setTimeout(function () { try { if (curPane() === 'oggi') { if (!titoWelcome()) titoFirstHint('oggi'); } } catch (e) {} }, 1200); }
 // le proposte di oggi: riuso le stesse richieste di prima (Biglietto di giorno, Stasera dalle 17) così i due telefoni restano allineati
 function oggiLoad(force) {
   var S = ogS(), eve = ogEve();
@@ -42,7 +45,7 @@ function oggiDeck() {
     if (sk[id] || isk[id] || S.gone[id] || (ex && Object.keys(ex.v || {}).length) || (ex && ex.d)) return; // votata (da me o dall'altra persona) → sta in «Tocca a te» o «In attesa»
     props.push(v);
   });
-  var wait = ogDuo() ? ideas.filter(function (i) { return !i.d && i.v[mine] && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 4) : [];
+  var wait = ogDuo() ? ideas.filter(function (i) { return !i.d && i.v[mine] && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 8) : [];
   return { turn: turn, reels: reels, props: props.slice(0, 3), wait: wait };
 }
 // la copertina della scheda: la foto vera se c'è, altrimenti il fondo Reelta con il tipo e chi lo propone
@@ -80,14 +83,28 @@ function ogIdeaCard(i, why) {
   var y = ogYt(i.o), r = i.r && find(i.r), who = i.n !== me.name ? i.n : Object.keys(i.v || {}).filter(function (n) { return n !== me.name; })[0];
   var img = y ? 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg' : r ? posterImg(r) : '';
   return ogCard({ key: 'i:' + i.id, cls: 'turn', title: i.p, who: who, emo: (KINDS[i.k] || '🎟️').split(' ')[0], img: img,
-    badge: '💞 ' + (who || '') + ' ' + LXT('ha detto sì'), meta: LXT('E tu?') + ' · ' + ogAgo(i.ts),
+    badge: (i.nz && Date.now() - i.nz < 864e5 ? '🔔 ' + (who || '') + ' ' + LXT('ti aspetta') : '💞 ' + (who || '') + ' ' + LXT('ha detto sì')), meta: LXT('E tu?') + ' · ' + ogAgo(i.ts),
     play: function () { if (y) ogView([{ k: 'yt-' + y, it: { s: 'yt-' + y, e: '▶', t: i.p, d: '', l: gmaps(i.p + ' ' + (cityGet() || '')), b: 'Mappa' }, st: { u: 'https://www.youtube.com/shorts/' + y } }], 0); else if (r) openSeqAt(r.id); else if (/^https:/.test(i.o)) window.open(i.o, '_blank', 'noopener'); },
     yes: function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); track('oggi-si-turno'); },
     no: function () { var k = get('iskip', {}); k[i.id] = Date.now(); put('iskip', k); track('oggi-altro-turno'); }
   });
 }
+// 🏷️ il nome di un Reel: quello riconosciuto dall'AI se c'è già, poi la descrizione ripulita; se resta niente di vero, un nome di riserva per tipo
+var OG_JUNK = /^(wow+|omg|lol|ahah+|guarda( qua| qui)?|ci andiamo\??|andiamo\??|amore|bello|bella|top|dai|vero|questo|questa|look|this|check this out|so good|yes|si+|no|reel|video|link|bio)$/i;
+var OG_STOP = { il: 1, lo: 1, la: 1, le: 1, gli: 1, un: 1, una: 1, uno: 1, di: 1, da: 1, in: 1, con: 1, per: 1, che: 1, ci: 1, the: 1, and: 1, for: 1, this: 1, with: 1, you: 1, your: 1, questo: 1, questa: 1, qui: 1, qua: 1, guarda: 1, andiamo: 1, wow: 1, omg: 1, amore: 1, link: 1, bio: 1 };
+function ogPlat(u) { u = String(u || ''); return /instagram\./.test(u) ? 'Instagram' : /tiktok\./.test(u) ? 'TikTok' : /youtu/.test(u) ? 'YouTube' : /facebook\.|fb\.watch/.test(u) ? 'Facebook' : ''; }
+function ogReelName(r) {
+  var a = r.aiX; if (a && a.k !== 'altro' && clean(a.p || '', 60).length >= 3) return clean(a.p, 60);
+  var t = String(r.c || '').replace(/https?:\/\/\S+/g, ' ').replace(/[#@]\S+/g, ' ').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, ' ')
+    .replace(/\b(link in bio|link nella bio|seguimi|follow( me| for more)?|salva(lo)? per dopo|save (this|for later)|tagga( chi)?[^.!?\n]*|condividi[^.!?\n]*|like (and|&) (share|follow))\b/gi, ' ');
+  t = (t.split(/[\n.!?|]/).map(function (x) { return x.replace(/\s+/g, ' ').replace(/^[\s\-–—:,;'"«»]+|[\s\-–—:,;'"«»]+$/g, ''); }).filter(Boolean)[0] || '');
+  var words = t.split(' ').filter(function (w) { var x = w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); return x.length >= 3 && !OG_STOP[x]; });
+  if (t && !OG_JUNK.test(t) && words.length >= 2) { if (t.length > 50) { t = t.slice(0, 50); t = t.slice(0, Math.max(t.lastIndexOf(' '), 30)) + '…'; } return t.charAt(0).toUpperCase() + t.slice(1); }
+  var k = (a && KINDS[a.k] && a.k !== 'altro' ? a.k : '') || guessKind(r.c) || '', KN = { viaggio: 'Un posto', cibo: 'Un’idea per mangiare', esperienza: 'Una cosa da fare', compra: 'Una cosa da comprare', ricetta: 'Una ricetta' };
+  var pl = ogPlat(r.u); return LXT(KN[k] || 'Un Reel') + (pl ? ' · ' + pl : '');
+}
 function ogReelCard(r) {
-  var cap = clean(String(r.c || '').replace(/#\S+/g, ''), 60), title = cap || LXT('Il Reel di') + ' ' + r.n, k = guessKind(r.c) || 'esperienza';
+  var title = ogReelName(r), k = (r.aiX && KINDS[r.aiX.k] && r.aiX.k !== 'altro' ? r.aiX.k : '') || guessKind(r.c) || 'esperienza';
   return ogCard({ key: 'r:' + r.id, cls: 'reel', title: title, who: r.n, emo: (KINDS[k] || '🎟️').split(' ')[0], img: posterImg(r),
     badge: '📩 ' + LXT('Da') + ' ' + r.n, meta: LXT('Vi va?') + ' · ' + ogAgo(r.ts),
     play: function () { openSeqAt(r.id); },
@@ -105,14 +122,25 @@ function ogPropCard(v, idx, list) {
     no: function () { var s = get('oskip', {}); s[id] = Date.now(); put('oskip', s); track('oggi-altro'); }
   });
 }
-// «In attesa»: chi deve ancora rispondere, con un segno vivo (avatar che pulsa + puntini che scrivono)
-function ogWaitRow(i) {
-  var miss = ogOthers().filter(function (n) { return !i.v[n]; }), who = miss[0] || LXT('l’altra persona');
-  var R = el('button', 'ogw'); R.type = 'button'; R.dataset.k = 'w:' + i.id;
-  var av = el('span', 'ogwa'); av.appendChild(avatar(who)); av.appendChild(el('i', 'ogdots', '')).innerHTML = '<i></i><i></i><i></i>'; R.appendChild(av);
-  var t = el('span', 'ogwt'); t.appendChild(el('b', null, LXT('Aspetti') + ' ' + who + (miss.length > 1 ? ' +' + (miss.length - 1) : ''))); t.appendChild(el('small', null, i.p + ' · ' + LXT('il tuo sì') + ' ' + ogAgo(i.ts))); R.appendChild(t);
-  R.onclick = function () { showPane('ideas'); };
-  return R;
+// ⏳ «In attesa»: una scheda vera, come le altre. Chi deve ancora rispondere, con un segno vivo (avatar che pulsa + puntini che scrivono).
+// 🔔 Ricordaglielo: una notifica gentile (al massimo una ogni 12 ore per proposta). «Ritira il sì» la rimette tra le proposte.
+function ogWaitCard(i) {
+  var miss = ogOthers().filter(function (n) { return !i.v[n]; }), who = miss[0] || LXT('l’altra persona'), y = ogYt(i.o), r = i.r && find(i.r);
+  var C = el('article', 'ogc wait'); C.dataset.k = 'w:' + i.id;
+  var cv = el('button', 'ogcv'); cv.type = 'button'; cv.setAttribute('aria-label', LXT('Guarda') + ': ' + i.p);
+  cv.appendChild(ogCover(y ? 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg' : r ? posterImg(r) : '', (KINDS[i.k] || '🎟️').split(' ')[0], ''));
+  cv.appendChild(el('span', 'ogb', '⏳ ' + LXT('Aspetti') + ' ' + who + (miss.length > 1 ? ' +' + (miss.length - 1) : '')));
+  var av = el('span', 'ogwa'); av.appendChild(avatar(who)); av.appendChild(el('i', 'ogdots')).innerHTML = '<i></i><i></i><i></i>'; cv.appendChild(av);
+  cv.onclick = function () { if (y) ogView([{ k: 'yt-' + y, it: { s: 'yt-' + y, e: '▶', t: i.p, d: '', l: gmaps(i.p + ' ' + (cityGet() || '')), b: 'Mappa' }, st: { u: 'https://www.youtube.com/shorts/' + y } }], 0); else if (r) openSeqAt(r.id); else showPane('ideas'); };
+  C.appendChild(cv);
+  var B = el('div', 'ogcb'); B.appendChild(el('b', 'ogt', i.p)); B.appendChild(el('small', 'ogm', LXT('Hai detto sì') + ' ' + ogAgo(i.ts) + ' · ' + LXT('manca solo') + ' ' + who)); C.appendChild(B);
+  var A = el('div', 'ogca'), nz = get('onudge', {}), last = +nz[i.id] || 0, can = Date.now() - last > 12 * 36e5;
+  var rb = el('button', 'ogrm', can ? '🔔 ' + LXT('Ricordaglielo') : '✓ ' + LXT('Ricordato')); rb.type = 'button'; rb.disabled = !can;
+  rb.onclick = function () { if (rb.disabled) return; nz[i.id] = Date.now(); put('onudge', nz); ideaAct({ t: 'idea', a: 'nudge', id: i.id }); rb.textContent = '✓ ' + LXT('Ricordato'); rb.disabled = true; try { bkToast('🔔 ' + LXT('Fatto: le arriva un promemoria gentile')); } catch (e) {} track('oggi-ricorda'); };
+  var wb = el('button', 'ogal', LXT('Ritira il sì')); wb.type = 'button';
+  wb.onclick = function () { if (C.classList.contains('bye')) return; C.style.height = C.offsetHeight + 'px'; C.classList.add('bye', 'no'); setTimeout(function () { C.classList.add('shut'); }, RMO ? 0 : 300); setTimeout(function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: false }); track('oggi-ritira'); ogSoon(); }, RMO ? 0 : 540); };
+  A.appendChild(rb); A.appendChild(wb); C.appendChild(A);
+  return C;
 }
 function ogSkel(n) { var F = document.createDocumentFragment(); for (var k = 0; k < n; k++) { var C = el('div', 'ogc ogsk'); C.appendChild(el('div', 'ogcv')); var B = el('div', 'ogcb'); B.appendChild(el('i', 'skl')); B.appendChild(el('i', 'skl s2')); C.appendChild(B); F.appendChild(C); } return F; }
 function oggiRender() {
@@ -121,13 +149,17 @@ function oggiRender() {
   H.textContent = '';
   var hd = el('div', 'ogh'), ht = el('div'); ht.appendChild(el('h2', null, LXT(duo ? 'Oggi per voi' : 'Oggi per te')));
   var day = ''; try { day = new Date().toLocaleDateString(window.LX_LANG === 'en' ? 'en-GB' : window.LX_LANG === 'es' ? 'es-ES' : 'it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
-  ht.appendChild(el('small', null, [day, cityGet()].filter(Boolean).join(' · '))); hd.appendChild(ht); H.appendChild(hd);
+  ht.appendChild(el('small', null, [day, cityGet()].filter(Boolean).join(' · '))); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Chiedi altro a Tito…'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
   var d = oggiDeck(), F = document.createDocumentFragment(), keys = {}, n = 0;
   var sec = function (t) { F.appendChild(el('h3', 'ogsec', LXT(t))); };
   var add = function (node) { var k = node.dataset.k; keys[k] = 1; if (!S.keys[k]) { node.classList.add('ogin'); node.style.animationDelay = (n++ * 90) + 'ms'; } F.appendChild(node); };
   if (d.turn.length || d.reels.length) { sec('Tocca a te'); d.turn.forEach(function (i) { add(ogIdeaCard(i)); }); d.reels.forEach(function (r) { add(ogReelCard(r)); }); }
+  if (d.wait.length) {
+    sec('In attesa'); d.wait.slice(0, S.waitAll ? 8 : 2).forEach(function (i) { add(ogWaitCard(i)); });
+    if (d.wait.length > 2 && !S.waitAll) { var mw = el('button', 'ogmore', '+ ' + (d.wait.length - 2) + ' ' + LXT('in attesa')); mw.type = 'button'; mw.onclick = function () { S.waitAll = true; oggiRender(); }; F.appendChild(mw); }
+  }
   if (srvOn()) {
     sec(S.eve === true || (S.eve === null && ogEve()) ? 'Per stasera' : 'Le proposte di oggi');
     if (S.busy && !S.data) { F.appendChild(titoLine(LXT(ogEve() ? 'Tito sceglie dove mangiare stasera…' : 'Tito sceglie le proposte di oggi…'), true, ogEve() ? 'eat' : 'trip')); F.appendChild(ogSkel(3)); }
@@ -135,7 +167,6 @@ function oggiRender() {
     else if (S.fail) { var fb = el('div', 'ogend'); fb.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: le proposte tornano con la rete.') : LXT('Le proposte non sono arrivate adesso.'))); var rt = el('button', 'btn-o', '↻ ' + LXT('Riprova')); rt.type = 'button'; rt.onclick = function () { oggiLoad(true); }; fb.appendChild(rt); F.appendChild(fb); }
     else if (S.data) { var en = el('div', 'ogend'); if (titoOn()) en.appendChild(titoSvg('tmini hop')); en.appendChild(el('p', null, LXT('Per oggi Tito ha finito le proposte. Chiedigli qualcosa di preciso:'))); var a2 = el('button', 'btn-o', '🔍 ' + LXT('Chiedi a Tito')); a2.type = 'button'; a2.onclick = ask.onclick; en.appendChild(a2); F.appendChild(en); }
   }
-  if (d.wait.length) { sec('In attesa'); d.wait.forEach(function (i) { add(ogWaitRow(i)); }); }
   if (!d.turn.length && !d.reels.length && !d.props.length && !d.wait.length && !srvOn()) { var e0 = el('div', 'ogend'); e0.appendChild(el('p', null, LXT('Mandatevi un Reel con 📋 Incolla: arriva qui, e con un Sì diventa un piano.'))); F.appendChild(e0); }
   var mt = ideas.filter(function (i) { return isMatch(i) && !i.d; }).length;
   if (mt) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
@@ -145,6 +176,7 @@ function oggiRender() {
 (function () {
   var ic = ideasChanged; ideasChanged = function () { var r = ic.apply(this, arguments); ogSoon(); return r; };
   var ar = addReel; addReel = function () { var r = ar.apply(this, arguments); ogSoon(); return r; };
+  setTimeout(ogTab, 1500);
   if (OGGI_ON) TABS = ['oggi', 'ideas', 'chat'];
   // a mezzanotte e alle 17 le proposte cambiano: quando si torna sull'app si ricaricano se serve
   document.addEventListener('visibilitychange', function () { if (!document.hidden && curPane() === 'oggi') { var S = ogS(); if (S.data && S.eve !== ogEve()) oggiLoad(true); else oggiRender(); } });
