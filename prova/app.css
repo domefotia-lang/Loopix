@@ -1889,3 +1889,5 @@ header #bd{margin-left:0}
 header #hdChat{order:1}
 header{justify-content:flex-start!important;gap:8px}
 header #home{margin-right:auto!important}header #av,header #hdChat,header #bd{margin-left:0!important}
+/* v340 · 🔄 Altre idee: sotto le proposte, largo e tranquillo (non compete con il Sì) */
+.ogaltre{display:block;width:100%;margin:6px 0 14px;padding:12px;font-weight:700}
