@@ -542,12 +542,12 @@ function vidPick(a, n) { var s = a.filter(vidStrong); return (s.length >= n ? s 
 function fmtViews(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : n ? String(n) : ''; }
 function tkLoad(cb, fail) {
   var key = LSG + 'tkday', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
-  if (c && c.d === today && c.items) { cb(c); return; }
+  if (c && c.d === today && c.items && c.cv === 2) { cb(c); return; } // v334: le copie vecchie (senza riserva) si riscaricano una volta
   if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
   var city = cityGet() || '', q = LXT(TK_Q[new Date().getDay() % TK_Q.length]) + (city ? ' ' + city : '');
   mbCall({ a: 'cerca', q: q, ans: '-', pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
     if (!x || !x.items || !x.items.length) { fail && fail(); return; } var raw = x.items.slice(); x.items = vidPick(x.items, 3); var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); raw.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
-    var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it, res: all.concat(raw.filter(function (v) { return all.indexOf(v) < 0; })).slice(0, 12) }; /* v333: anche i video meno forti restano di riserva per «Proponi altro» */ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
+    var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it, res: all.concat(raw.filter(function (v) { return all.indexOf(v) < 0; })).slice(0, 20), cv: 2 }; /* v333: anche i video meno forti restano di riserva per «Proponi altro» */ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
   }).catch(function () { fail && fail(); });
 }
 function dayTicket() {
@@ -591,13 +591,13 @@ function dayTicket() {
 // Una sola ricerca a sera per coppia: stessa richiesta sui due telefoni → il server risponde dalla cache.
 function seraLoad(cb, fail) {
   var key = LSG + 'sera', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
-  if (c && c.d === today && c.items && c.items.length) { cb(c); return; }
+  if (c && c.d === today && c.items && c.items.length && c.cv === 2) { cb(c); return; }
   if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
   var city = cityGet() || '', g = gustiGet(), q = LXT('ristoranti per cena stasera') + (city ? ' ' + city : '');
   mbCall({ a: 'cerca', q: q, ans: LXT('Cena') + ' ' + (g.b || '££'), pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
-    var it = x && x.items ? x.items.filter(function (v) { return v.pl && v.pl.n; }).slice(0, 10) : []; // v333: 5 nel mazzo + riserva
+    var it = x && x.items ? x.items.filter(function (v) { return v.pl && v.pl.n; }).slice(0, 20) : []; // v334: 10 nel mazzo + riserva
     if (!it.length) { fail && fail(); return; }
-    var v = { d: today, city: x.city || city, items: it }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
+    var v = { d: today, city: x.city || city, items: it, cv: 2 }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
   }).catch(function () { fail && fail(); });
 }
 function seraOpen() {

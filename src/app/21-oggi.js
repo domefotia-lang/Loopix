@@ -33,7 +33,28 @@ function oggiLoad(force) {
     } else S.fail = true;
     oggiRender();
   };
-  try { if (eve) seraLoad(done, function () { done(null); }); else tkLoad(done, function () { done(null); }); } catch (e) { done(null); }
+  var old = function () { try { if (eve) seraLoad(done, function () { done(null); }); else tkLoad(done, function () { done(null); }); } catch (e) { done(null); } };
+  poolLoad(eve, done, old); // v334: prima il serbatoio dei canali locali, se manca o è povero la ricerca di prima
+}
+// 🪣 v334 · il serbatoio: video recenti dei canali della città, già capiti da Gemini sul server (nessuna ricerca YouTube).
+// Stesso ordine sui due telefoni: si mescola con un seme fatto dai nomi del cerchio + giorno + città, così gli id «tk…»/«sm…» combaciano.
+function poolSeed(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+function poolPick(items, eve, city) {
+  var a = items.filter(function (v) { return v && v.id && v.pl && v.pl.n && (!eve || v.k === 'cibo' || v.k === 'drink'); });
+  var nm = (typeof names !== 'undefined' ? names : []).slice().sort().join('|'), rnd = poolSeed(nm + '#' + tkDay() + '#' + city + '#' + (eve ? 'e' : 'd'));
+  a = a.map(function (v) { return { v: v, r: rnd() - 0.15 * Math.log10(1 + (+v.vw || 0)) / 6 }; }).sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.v; }); // un po' di peso ai più visti, ma ogni giorno cambia
+  return a.slice(0, 24);
+}
+function poolLoad(eve, cb, fallback) {
+  var city = cityGet() || '';
+  if (!isLon(city) || (navigator.webdriver && !window.LX_POOL)) { fallback(); return; } // per ora il serbatoio c'è solo per Londra
+  var key = LSG + 'pool', c = null, today = tkDay(), use = function (x) { var it = poolPick(x.items || [], eve, city); if (it.length < 10) { fallback(); return; } cb({ d: today, city: city, k: eve ? 'cibo' : 'esperienza', items: it.slice(0, 10), res: it.slice(10) }); };
+  try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (c && c.d === today && c.city === city && c.items) { use(c); return; }
+  mbCall({ a: 'pool', city: 'london' }, 25000).then(function (x) {
+    if (!x || !x.items || !x.items.length) { fallback(); return; }
+    var v = { d: today, city: city, items: x.items }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} use(v);
+  }).catch(function () { fallback(); });
 }
 function oggiDeck() {
   var S = ogS(), sk = get('oskip', {}), isk = get('iskip', {}), mine = me.name, now = Date.now(), byTs = function (a, b) { return (+b.ts || 0) - (+a.ts || 0); };
@@ -46,9 +67,9 @@ function oggiDeck() {
     props.push(v);
   });
   var wait = ogDuo() ? ideas.filter(function (i) { return !i.d && i.v[mine] && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 8) : [];
-  // v333: 5 proposte alternate tra Tity (le sicure: posti veri, molto visti) e Tito (le pazze: idee insolite), Tity per prima
+  // v334: 10 proposte alternate tra Tity (le sicure: posti veri, molto visti) e Tito (le pazze: idee insolite), Tity per prima
   var safe = props.filter(function (v) { return !ideaWild(v.t, v.wd); }), wild = props.filter(function (v) { return ideaWild(v.t, v.wd); }), mix = [];
-  for (var k = 0; mix.length < 5 && (safe.length || wild.length); k++) { var q = (k % 2 === 0 ? safe : wild).length ? (k % 2 === 0 ? safe : wild) : (safe.length ? safe : wild); mix.push(q.shift()); }
+  for (var k = 0; mix.length < 10 && (safe.length || wild.length); k++) { var q = (k % 2 === 0 ? safe : wild).length ? (k % 2 === 0 ? safe : wild) : (safe.length ? safe : wild); mix.push(q.shift()); }
   return { turn: turn, reels: reels, props: mix, wait: wait };
 }
 // la copertina della scheda: la foto vera se c'è, altrimenti il fondo Reelta con il tipo e chi lo propone
@@ -131,7 +152,7 @@ function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
   return ogCard({ key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
     badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Tity consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
-    meta: v.pl && v.pl.n ? '📍 ' + [v.pl.a, v.pl.p].filter(Boolean).join(' · ') : v.ch, sig: ideaSig(ideaWild(v.t, v.wd)),
+    meta: v.pl && v.pl.n ? '📍 ' + [v.pl.a, v.pl.p, v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : ''].filter(Boolean).join(' · ') : v.ch, // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
     play: function () { ogView(list.map(function (x) { return ogLV(x, D.city); }), idx); track('oggi-guarda'); },
     yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: 'https://www.youtube.com/shorts/' + v.id, ts: Date.now(), v: vv, q: '' } }); ogSaid(ogDuo()); track('oggi-si'); },
     no: function () { var s = get('oskip', {}); s[id] = Date.now(); put('oskip', s); track('oggi-altro'); }
