@@ -64,12 +64,13 @@ function ideaSug() {
 }
 var ideas = get('ideas', []), ifilter = 'tutte', ikind = '', ideaRid = '';
 var FEEL = ['❤️', '😊', '😐', 'no'];
+function cleanFN(f) { var o = {}, k = 0; if (f && typeof f === 'object') Object.keys(f).slice(0, 8).forEach(function (n) { var t = cleanT(f[n] || '', 120); if (t && clean(n, 30)) { o[clean(n, 30)] = t; k++; } }); return k ? o : undefined; } // v353: la frase del ricordo, cifrata come il resto
 function cleanF(f) { var o = {}; if (f && typeof f === 'object') Object.keys(f).slice(0, 8).forEach(function (n) { if (FEEL.indexOf(f[n]) >= 0 && clean(n, 30)) o[clean(n, 30)] = f[n]; }); return o; }
 function cleanV(v) { var o = {}; if (v && typeof v === 'object') Object.keys(v).slice(0, 8).forEach(function (n) { if (v[n] && clean(n, 30)) o[clean(n, 30)] = 1; }); return o; }
 function normIdea(i, who) {
   if (!i || typeof i.id !== 'string' || i.id.length > 40) return null;
   var p = cleanT(i.p, 60); if (!p) return null;
-  return { id: clean(i.id, 40), r: typeof i.r === 'string' ? clean(i.r, 40) : '', k: KINDS[i.k] ? i.k : 'altro', p: p, o: clean(i.o, 200), n: who || clean(i.n, 30) || 'Ospite', ts: +i.ts || Date.now(), v: cleanV(i.v), f: cleanF(i.f), d: !!i.d, w: /^\d{4}-\d{2}-\d{2}$/.test(i.w || '') ? i.w : '', q: clean(i.q || '', 60), u: /^https:\/\/[^\s<>"]{8,300}$/.test(i.u || '') ? String(i.u) : '', wa: Math.max(0, +i.wa || 0) || undefined, da: Math.max(0, +i.da || 0) || undefined };
+  return { id: clean(i.id, 40), r: typeof i.r === 'string' ? clean(i.r, 40) : '', k: KINDS[i.k] ? i.k : 'altro', p: p, o: clean(i.o, 200), n: who || clean(i.n, 30) || 'Ospite', ts: +i.ts || Date.now(), v: cleanV(i.v), f: cleanF(i.f), d: !!i.d, w: /^\d{4}-\d{2}-\d{2}$/.test(i.w || '') ? i.w : '', q: clean(i.q || '', 60), u: /^https:\/\/[^\s<>"]{8,300}$/.test(i.u || '') ? String(i.u) : '', wa: Math.max(0, +i.wa || 0) || undefined, da: Math.max(0, +i.da || 0) || undefined, fn: cleanFN(i.fn) };
 }
 function findIdea(id) { return ideas.filter(function (x) { return x.id === id; })[0]; }
 function ideasChanged(rid) { try { var tkd = $('tkDay'); if (tkd && tkd._x && tkd.isConnected) tkd._draw(tkd._x); } catch (e) {}
@@ -118,7 +119,7 @@ function applyIdea(d, who) {
   if (d.a === 'when') { if (at && (+x.wa || 0) > at) return null; who = who || clean(d.n, 30); x.w = /^\d{4}-\d{2}-\d{2}$/.test(d.w || '') ? d.w : ''; if (at) x.wa = at; if (x.w && who && who !== me.name && OGGI_ON && !(tab === 'ideas' && $('ideas').classList.contains('show'))) { ideaSeen++; ideaTab(); } if (x.w && who && who !== me.name) actLog('when', who, x.p + ' · ' + new Date(x.w + 'T12:00').toLocaleDateString(window.LX_LANG === 'en' ? 'en-GB' : window.LX_LANG === 'es' ? 'es-ES' : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' }), x.id); ideasChanged(); return { t: 'idea', a: 'when', id: x.id, w: x.w, at: at || undefined, n: who || undefined }; }
   if (d.a === 'done') { if (at && (+x.da || 0) > at) return null; x.d = !!d.on; if (at) x.da = at; ideasChanged(); return { t: 'idea', a: 'done', id: x.id, on: x.d, at: at || undefined }; }
   // «com'è andata?» dopo la data del piano: ognuno risponde con un tocco; «non ci siamo andati» toglie la data, così si può riprogrammare
-  if (d.a === 'feel') { var fn = who || clean(d.n, 30), fe = FEEL.indexOf(d.e) >= 0 ? d.e : ''; if (!fn || !fe) return null; x.f = x.f || {}; x.f[fn] = fe; if (fe === 'no') { if (!Object.keys(x.f).some(function (k) { return x.f[k] !== 'no'; })) x.w = ''; } else x.d = true; ideasChanged(); if (fn !== me.name && fe !== 'no') noteIn('idea', fn, x.p + ' ' + fe); return { t: 'idea', a: 'feel', id: x.id, e: fe, n: fn }; }
+  if (d.a === 'feel') { var fn = who || clean(d.n, 30), fe = FEEL.indexOf(d.e) >= 0 ? d.e : ''; if (!fn || !fe) return null; x.f = x.f || {}; x.f[fn] = fe; var nt = fe !== 'no' ? cleanT(d.nt || '', 120) : ''; if (nt) { x.fn = x.fn || {}; x.fn[fn] = nt; } if (fe === 'no') { if (!Object.keys(x.f).some(function (k) { return x.f[k] !== 'no'; })) x.w = ''; } else x.d = true; ideasChanged(); if (fn !== me.name && fe !== 'no') noteIn('idea', fn, x.p + ' ' + fe); return { t: 'idea', a: 'feel', id: x.id, e: fe, n: fn, nt: nt || undefined }; }
   // 📸 la foto del ricordo: cifrata come quelle dei messaggi; ognuno la conserva nel proprio telefono
   if (d.a === 'pic') { var pa = cleanAtt(d.m); if (!pa) return null; x.ph = pa; x.d = true; if (who !== me.name) { try { mediaKeep(pa, false); } catch (e) {} } ideasChanged(); return { t: 'idea', a: 'pic', id: x.id, m: pa }; }
   // 🔔 v330 «Ricordaglielo»: chi aspetta manda un promemoria gentile; arriva solo a chi non ha ancora detto sì
@@ -297,7 +298,7 @@ function renderIdeas() {
     c.appendChild(el('h3', null, i.p));
     if (i.o) c.appendChild(el('p', null, i.o));
     if (i.w) { var wl = el('div', 'when'); if (titoOn()) { wl.classList.add('tyw'); wl.appendChild(titySvg('tymini')); wl.appendChild(document.createTextNode('✅ ' + LXT('Segnato:') + ' ' + fmtDay(i.w))); } else wl.textContent = '📅 ' + fmtDay(i.w); c.appendChild(wl); }
-    var fk = Object.keys(i.f || {}).filter(function (n) { return i.f[n] !== 'no'; }); if (fk.length) c.appendChild(el('div', 'when', '💭 ' + fk.map(function (n) { return n + ' ' + i.f[n]; }).join(' · ')));
+    var fk = Object.keys(i.f || {}).filter(function (n) { return i.f[n] !== 'no'; }); if (fk.length) c.appendChild(el('div', 'when', '💭 ' + fk.map(function (n) { return n + ' ' + i.f[n]; }).join(' · '))); if (i.fn) Object.keys(i.fn).forEach(function (n) { c.appendChild(el('div', 'when fbnt', '✍️ ' + n + ': «' + i.fn[n] + '»')); });
     // un solo passo avanti, ben visibile: quello che serve adesso
     var go = el('div', 'inext'), btn = function (cls, t, f) { var b = el('button', cls, t); b.type = 'button'; b.onclick = f; go.appendChild(b); return b; };
     if (!i.d && stg === 0 && !mine && !voters.length && !sk[i.id] && !tyDone && titoOn()) { tyDone = 1; c.appendChild(tityLine(LXT('Allora? Sì o passo? Io segno tutto 📋'))); }
@@ -586,7 +587,7 @@ function starterOpen() {
     var x = L[n]; C.appendChild(el('div', 'stp', (n + 1) + '/' + L.length));
     var em = el('div', 'ste', x.e); C.appendChild(em); C.appendChild(el('h2', null, x.t));
     // il video vero dell'idea (stesso archivio delle Idee in città, già pronto sul server): copertina e tocco per guardarlo
-    if (srvOn() && navigator.onLine !== false && !get('riserv', 0)) { var nn = n; mbCall({ a: 'pack', qs: [packQ(x)], lang: 'en', reg: 'GB' }, 6000).then(function (y) { var v = y && y.items && y.items[0]; if (!v || nn !== n || !em.isConnected) return; var a = el('a', 'stv'); a.href = 'https://www.youtube.com/shorts/' + v.id; a.target = '_blank'; a.rel = 'noopener'; var im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; a.appendChild(im); a.appendChild(el('span', 'covp', '▶')); em.replaceWith(a); }, function () {}); }
+    if (srvOn() && navigator.onLine !== false && !get('riserv', 0)) { var nn = n; mbCall({ a: 'pack', qs: [packQ(x)], lang: 'en', reg: 'GB' }, 20000).then(function (y) { var v = y && y.items && y.items[0]; if (!v || nn !== n || !em.isConnected) return; var a = el('a', 'stv'); a.href = 'https://www.youtube.com/shorts/' + v.id; a.target = '_blank'; a.rel = 'noopener'; var im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; a.appendChild(im); a.appendChild(el('span', 'covp', '▶')); em.replaceWith(a); }, function () {}); }
     C.appendChild(el('p', null, typeof x.d === 'string' ? x.d : (window.LX_T || String)(x.d.f) + ' ' + x.d.c));
     C.appendChild(el('div', 'sth', LXT('Vi andrebbe di farlo insieme?')));
     var row = el('div', 'strow');

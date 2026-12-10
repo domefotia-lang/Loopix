@@ -66,12 +66,64 @@ function ogBal(list, eve, strict) {
   }
   return out;
 }
+// 🎭🍷 v349 · contenuti «audaci» (comicità per adulti, cabaret) al massimo uno per giro e sempre per ultimo; posti dove si va per bere mai per primi.
+// Si decide sul serbatoio, uguale sui due telefoni, così i giri restano allineati.
+function ogAuAl(list) {
+  var nonAu = list.filter(function (v) { return !v.au; }), au = list.filter(function (v) { return v.au; }), out = [];
+  while (nonAu.length) {
+    var ch = nonAu.splice(0, 9);
+    if (ch[0] && ch[0].al) { var j = -1; for (var q = 1; q < ch.length; q++) if (!ch[q].al) { j = q; break; } if (j > 0) { var t = ch[0]; ch[0] = ch[j]; ch[j] = t; } }
+    if (au.length) ch.push(au.shift());
+    out = out.concat(ch);
+  }
+  return out;
+}
+// ☔ v353 · meteo e giorno: non si toglie niente, si cambia solo l'ordine (a Londra pioviggina quasi sempre)
+var OG_OUT = /parc|park|zoo|giardin|garden|mercat|market|playground|rovin|ruin|passegg|walk|tour|piazza|square|lido|fattoria|farm|kayak|canoe|canoa|boat|barca|picnic|rooftop|terrazz|beach|spiaggia|outdoor|all'aperto|open[- ]air|hike|trekking|cycle|bike|bici/i;
+var OG_LONG = /day trip|gita|fuori porta|countryside|campagna|seaside|beach|spiaggia|coast|costa|castle|castello|safari|theme park|parco divertimenti|cotswolds|brighton|oxford|cambridge|windsor|bath\b/i;
+function ogTxt(v) { return ((v.pl && v.pl.t) || '') + ' ' + ((v.pl && v.pl.n) || '') + ' ' + (v.t || ''); }
+function ogOut(v) { return !!v && !ogFood(v) && OG_OUT.test(ogTxt(v)); }
+function ogWet(eve) { var w = typeof TITO_WX !== 'undefined' ? TITO_WX : null; if (!w) try { var o = JSON.parse(localStorage.getItem(LSG + 'wx') || 'null'); if (o && Date.now() - o.at < 3 * 36e5) w = o.w; } catch (e) {} if (!w) return false; var k = eve ? (w.ek || w.k) : w.k; return k === 'rain' || k === 'snow'; }
+function ogWeekday() { var d = new Date(window.LX_NOW || Date.now()).getDay(); return d >= 1 && d <= 4; } // lun–gio; il venerdì sera conta già come weekend
+function ogCtx(o, eve) {
+  if (ogWet(eve)) { var a = o.filter(function (v) { return !ogOut(v); }); if (a.length) o = a.concat(o.filter(ogOut)); }
+  if (ogWeekday()) { var b = o.filter(function (v) { return !OG_LONG.test(ogTxt(v)); }); if (b.length) o = b.concat(o.filter(function (v) { return OG_LONG.test(ogTxt(v)); })); }
+  return o;
+}
+// ↩️ v353 · «Annulla» per 4 secondi dopo «Proponi altro»: la scheda torna dov'era
+function ogUndo(f) {
+  var o = $('bkT'); if (o) o.remove();
+  o = el('div', 'bkt ogun'); o.id = 'bkT'; o.setAttribute('role', 'status');
+  o.appendChild(el('span', null, LXT('Scartata')));
+  var b = el('button', null, '↩️ ' + LXT('Annulla')); b.type = 'button'; o.appendChild(b); document.body.appendChild(o);
+  var t = setTimeout(function () { if (o.isConnected) o.remove(); }, 4000);
+  b.onclick = function () { clearTimeout(t); o.remove(); try { f(); } catch (e) {} ogSoon(); track('oggi-annulla'); };
+}
+// 🎯 v349 · le scelte di ognuno (solo sul suo telefono): «Non mostrarmelo più», «Meno di questo tipo», niente alcol, niente spettacoli audaci
+function ogTaste() { var p = get('ogpref', null) || {}; p.hide = p.hide || {}; p.less = p.less || {}; return p; }
+function ogTyKey(v) { return String((v && v.pl && v.pl.t) || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function ogBlocked(v, p) { p = p || ogTaste(); if (p.hide[v.id]) return true; if (p.noal && v.al) return true; if (p.noau && v.au) return true; var k = ogTyKey(v); return !!(k && (p.less[k] || 0) >= 2); }
+function ogPrefOpen() {
+  var p = ogTaste(), nh = Object.keys(p.hide).length + Object.keys(p.less).length, on = function (b) { return b ? '✓ ' : '○ '; };
+  sheet('🎯 ' + LXT('Le tue proposte'), LXT('Valgono solo sul tuo telefono. Nessuno vede cosa togli.'), [
+    { t: on(!p.noal) + '🍷 ' + LXT('Posti dove si va soprattutto per bere'), f: function () { var q = ogTaste(); q.noal = !q.noal; put('ogpref', q); track('pref-alcol-' + (q.noal ? 'no' : 'si')); ogSoon(); ogPrefOpen(); } },
+    { t: on(!p.noau) + '🎭 ' + LXT('Comicità e spettacoli per adulti'), f: function () { var q = ogTaste(); q.noau = !q.noau; put('ogpref', q); track('pref-audace-' + (q.noau ? 'no' : 'si')); ogSoon(); ogPrefOpen(); } }
+  ].concat(nh ? [{ t: '↩️ ' + LXT('Rimetti quello che hai tolto') + ' (' + nh + ')', f: function () { var q = ogTaste(); q.hide = {}; q.less = {}; put('ogpref', q); try { bkToast('↩️ ' + LXT('Rimesso tutto')); } catch (e) {} ogSoon(); } }] : []));
+}
+function ogMore(v) {
+  var k = ogTyKey(v), nm = v.pl && v.pl.n ? v.pl.n : v.t, ty = v.pl && v.pl.t ? v.pl.t : '';
+  sheet('⋯ ' + clean(nm, 40), '', [
+    { t: '🙈 ' + LXT('Non mostrarmelo più'), f: function () { var q = ogTaste(); q.hide[v.id] = Date.now(); put('ogpref', q); track('oggi-togli'); try { bkToast('🙈 ' + LXT('Non lo vedrai più')); } catch (e) {} ogSoon(); } }
+  ].concat(k ? [{ t: '👎 ' + LXT('Meno di questo tipo') + ' (' + ty + ')', f: function () { var q = ogTaste(); q.less[k] = (q.less[k] || 0) + 1; q.hide[v.id] = Date.now(); put('ogpref', q); track('oggi-meno-tipo');
+      try { bkToast(q.less[k] >= 2 ? '👍 ' + LXT('Ok, niente più') + ' ' + ty + '. ' + LXT('Puoi cambiarlo in «Le tue proposte».') : '👍 ' + LXT('Ok, meno') + ' ' + ty); } catch (e) {} ogSoon(); } }] : [])
+    .concat([{ t: '🎯 ' + LXT('Le tue proposte'), f: ogPrefOpen }]));
+}
 function poolSeed(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 function poolPick(items, eve, city) {
   var a = items.filter(function (v) { return v && v.id && v.pl && v.pl.n && (!eve || ogFood(v) || ogNight(v)); }); // v340: la sera anche cose da fare al chiuso (teatro, comedy, cinema…), non parchi o mercati
   var nm = (typeof names !== 'undefined' ? names : []).slice().sort().join('|'), rnd = poolSeed(nm + '#' + tkDay() + '#' + city + '#' + (eve ? 'e' : 'd'));
   a = a.map(function (v) { return { v: v, r: rnd() - 0.15 * Math.log10(1 + (+v.vw || 0)) / 6 - (v.u ? 1 : 0) }; }) /* v346: i Reel scelti a mano dallo sviluppatore vengono prima */.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.v; }); // un po' di peso ai più visti, ma ogni giorno cambia
-  var st = ogBal(a, eve, true); return st.length >= 10 ? st : ogBal(a, eve); // giri da 10 bilanciati; se le cose da fare non bastano nemmeno per il primo giro, si riempie
+  var st = ogBal(a, eve, true); return ogAuAl(st.length >= 10 ? st : ogBal(a, eve)); // giri da 10 bilanciati; se le cose da fare non bastano nemmeno per il primo giro, si riempie
 }
 function poolLoad(eve, cb, fallback) {
   var city = cityGet() || '';
@@ -95,7 +147,9 @@ function oggiDeck() {
   var turn = ideas.filter(function (i) { return !i.d && !i.v[mine] && !isk[i.id] && !S.gone[i.id] && Object.keys(i.v || {}).length && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 6);
   var reels = (feed || []).filter(function (r) { return r.n !== mine && !isMuted(r.n) && ogPlanable(r) && now - (+r.ts || 0) < 7 * 864e5 && !sk['r:' + r.id] && !S.gone['r:' + r.id] && !ideas.some(function (i) { return i.r === r.id; }); }).sort(byTs).slice(0, 5);
   var props = [];
+  var PF = ogTaste();
   if (S.data) S.data.all.forEach(function (v) {
+    if (ogBlocked(v, PF)) return; // v349: tolto da te (o il suo tipo, o alcol / audace se li hai esclusi)
     var id = ogId(v, S.data.eve), ex = findIdea(id);
     if (sk[id] || isk[id] || S.gone[id] || (ex && Object.keys(ex.v || {}).length) || (ex && ex.d)) return; // votata (da me o dall'altra persona) → sta in «Tocca a te» o «In attesa»
     props.push(v);
@@ -104,16 +158,27 @@ function oggiDeck() {
   // v334: 10 proposte alternate tra Tity (le sicure: posti veri, molto visti) e Tito (le pazze: idee insolite), Tity per prima
   // Tity (sicure) e Tito (pazze) alternati, ma dentro i posti che il limite del cibo lascia: prima si decide dove va il cibo, poi chi
   var tw = function (L) { var slots = ogBal(L, S.data && S.data.eve).map(ogFood), F = L.filter(ogFood), N = L.filter(function (v) { return !ogFood(v); });
-    return slots.map(function (f, k) { var Q = f ? F : N, wantW = k % 2 === 1, pick = Q.filter(function (v) { return !!ideaWild(v.t, v.wd) === wantW; })[0] || Q[0]; Q.splice(Q.indexOf(pick), 1); return pick; }); };
+    var AU = L.filter(function (v) { return v.au; }), LL = L.filter(function (v) { return !v.au; }); slots = ogBal(LL, S.data && S.data.eve).map(ogFood); F = LL.filter(ogFood); F = F.filter(cm).concat(F.filter(function (v) { return !cm(v); })); N = LL.filter(function (v) { return !ogFood(v); });
+    var o = slots.map(function (f, k) { var Q = f ? F : N, wantW = k % 2 === 1, pick = Q.filter(function (v) { return !!ideaWild(v.t, v.wd) === wantW; })[0] || Q[0]; Q.splice(Q.indexOf(pick), 1); return pick; });
+    if (o[0] && o[0].al) { for (var q = 1; q < o.length; q++) if (!o[q].al) { var t = o[0]; o[0] = o[q]; o[q] = t; break; } } // v349: mai per primo un posto dove si va per bere
+    var lessK = function (v) { var k = ogTyKey(v); return k && (PF.less[k] || 0) === 1; }; o = o.filter(function (v) { return !lessK(v); }).concat(o.filter(lessK)); // v349: «meno di questo tipo» una volta → in fondo
+    o = ogCtx(o, S.data && S.data.eve); // v353: con la pioggia le cose all'aperto in fondo; nei giorni feriali le gite lunghe in fondo
+    return o.concat(AU.slice(0, 1)); }; // v349: al massimo un contenuto audace, sempre per ultimo
   // v340: prima le 10 del giro, poi la riserva (per «Proponi altro»): così un giro nuovo non ripesca quelle appena viste
+  // 🍝 v352 · la cucina detta a Tito nelle ultime 12 ore: tra i posti per mangiare escono prima quelli di quella cucina (sempre nel limite del cibo)
+  var ck = (function () { var c = get('ogcuc', null); return c && Date.now() - (+c.t || 0) < 12 * 36e5 && typeof TALK_CUC_RX !== 'undefined' && TALK_CUC_RX[c.k] ? c.k : ''; })();
+  var cm = function (v) { return !!ck && ogFood(v) && TALK_CUC_RX[ck].test(((v.pl && v.pl.t) || '') + ' ' + ((v.pl && v.pl.n) || '') + ' ' + (v.t || '')); };
   var nIt = S.data && S.data.pool ? S.data.nIt : 1e9, ids = S.data ? S.data.all.map(function (v) { return v.id; }) : [];
   var head = props.filter(function (v) { return ids.indexOf(v.id) < nIt; }), tail = props.filter(function (v) { return ids.indexOf(v.id) >= nIt; });
+  if (ck) { var hf = head.filter(function (v) { return ogFood(v) && !cm(v); }), tm = tail.filter(cm); while (hf.length && tm.length) { var a0 = hf.pop(), b0 = tm.shift(); head[head.indexOf(a0)] = b0; tail[tail.indexOf(b0)] = a0; } }
   return { turn: turn, reels: reels, props: tw(head).concat(tw(tail)).slice(0, 10), wait: wait };
 }
 // la copertina della scheda: la foto vera se c'è, altrimenti il fondo Reelta con il tipo e chi lo propone
-function ogCover(img, emo, who) {
+function ogCover(img, emo, who, fb) {
   var c = el('span', 'ogimg');
-  if (img) { var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); c.classList.add('noimg'); }; im.src = img; c.appendChild(im); }
+  if (img) { var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
+    // v349: copertina in alta definizione (maxres); se YouTube non ce l'ha (dà un'immagine grigia di 120 px o un errore) si torna a quella normale
+    im.onerror = function () { if (fb && im.src !== fb) { im.src = fb; return; } im.remove(); c.classList.add('noimg'); }; im.onload = function () { if (fb && im.naturalWidth && im.naturalWidth < 200 && im.src !== fb) im.src = fb; }; im.src = img; c.appendChild(im); }
   else c.classList.add('noimg');
   c.appendChild(el('span', 'ogemo', emo || '🎟️')); if (who) { var a = el('span', 'ogwho'); a.appendChild(avatar(who)); c.appendChild(a); }
   return c;
@@ -122,7 +187,7 @@ var OG_PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
 function ogCard(o) {
   var C = el('article', 'ogc ' + (o.cls || '')); C.dataset.k = o.key;
   var cv = el('button', 'ogcv'); cv.type = 'button'; cv.setAttribute('aria-label', LXT('Guarda') + ': ' + o.title);
-  cv.appendChild(ogCover(o.img, o.emo, o.who));
+  cv.appendChild(ogCover(o.img, o.emo, o.who, o.imgFb));
   if (o.badge) { var bg = el('span', 'ogb', o.badge); // v344: sul bollino la faccina vera di Tity (sicure) o di Tito (pazze), non l'emoji
     var who2 = /\bsafe\b/.test(o.cls || '') ? 'tity' : /\bwild\b/.test(o.cls || '') ? 'tito' : '';
     if (who2 && titoOn()) { try { bg.textContent = o.badge.replace(/^\S+\s/, ''); bg.insertBefore(who2 === 'tity' ? titySvg('ogbf') : titoSvg('ogbf'), bg.firstChild); bg.classList.add('hasf'); } catch (e) {} }
@@ -131,12 +196,12 @@ function ogCard(o) {
   if (o.views) cv.appendChild(el('span', 'ogvw', '👁 ' + o.views));
   cv.onclick = o.play; C.appendChild(cv);
   if (o.write && ogDuo()) { var wr = el('button', 'ogwr', '💬'); wr.type = 'button'; wr.setAttribute('aria-label', LXT('Scrivile')); wr.onclick = function (e) { e.stopPropagation(); ogWrite(o.write); track('oggi-scrivi'); }; C.appendChild(wr); }
-  var B = el('div', 'ogcb'); B.appendChild(el('b', 'ogt', o.title)); if (o.meta) B.appendChild(el('small', 'ogm', o.meta)); if (o.sig) B.appendChild(o.sig); C.appendChild(B);
+  var B = el('div', 'ogcb'); if (o.more) { var md = el('button', 'ogdots', '⋯'); md.type = 'button'; md.setAttribute('aria-label', LXT('Altre scelte')); md.onclick = function (e) { e.stopPropagation(); o.more(); }; B.appendChild(md); } B.appendChild(el('b', 'ogt', o.title)); if (o.meta) B.appendChild(el('small', 'ogm', o.meta)); if (o.sig) B.appendChild(o.sig); C.appendChild(B);
   var A = el('div', 'ogca'), si = el('button', 'ogsi', '👍 ' + LXT('Sì')), al = el('button', 'ogal', LXT('Proponi altro'));
   si.type = al.type = 'button';
   // la scheda vola via (a destra il sì, a sinistra l'altro), poi lo spazio si chiude piano: niente salti
   var go = function (k, f) { if (C.classList.contains('bye')) return; C.style.height = C.offsetHeight + 'px'; C.classList.add('bye', k); try { navigator.vibrate && navigator.vibrate(k === 'yes' ? 14 : 6); } catch (e) {}
-    setTimeout(function () { C.classList.add('shut'); }, RMO ? 0 : 300); setTimeout(function () { f(); ogSoon(); }, RMO ? 0 : 540); };
+    setTimeout(function () { C.classList.add('shut'); }, RMO ? 0 : 300); setTimeout(function () { f(); ogSoon(); if (k === 'no' && o.undo) ogUndo(o.undo); }, RMO ? 0 : 540); };
   si.onclick = function () { go('yes', o.yes); };
   al.onclick = function () { go('no', o.no); };
   A.appendChild(si); A.appendChild(al); C.appendChild(A);
@@ -154,7 +219,8 @@ function ogIdeaCard(i, why) {
     badge: (i.nz && Date.now() - i.nz < 864e5 ? '🔔 ' + (who || '') + ' ' + LXT('ti aspetta') : '💞 ' + (who || '') + ' ' + LXT('ha detto sì')), meta: LXT('E tu?') + ' · ' + ogAgo(i.ts),
     play: function () { if (y) ogView([{ k: 'yt-' + y, it: { s: 'yt-' + y, e: '▶', t: i.p, d: '', l: gmaps(i.p + ' ' + (cityGet() || '')), b: 'Mappa' }, st: { u: 'https://www.youtube.com/shorts/' + y } }], 0); else if (r) openSeqAt(r.id); else if (/^https:/.test(i.o)) window.open(i.o, '_blank', 'noopener'); },
     yes: function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); track('oggi-si-turno'); },
-    no: function () { var k = get('iskip', {}); k[i.id] = Date.now(); put('iskip', k); track('oggi-altro-turno'); }
+    no: function () { var k = get('iskip', {}); k[i.id] = Date.now(); put('iskip', k); track('oggi-altro-turno'); },
+    undo: function () { var k = get('iskip', {}); delete k[i.id]; put('iskip', k); }
   });
 }
 // 🎭 nel mazzo entrano solo i Reel da cui può nascere un'uscita o un acquisto: quelli che fanno ridere, calcio, allenamento, AI e lavoro restano nella Libreria
@@ -186,17 +252,20 @@ function ogReelCard(r) {
     badge: '📩 ' + LXT('Da') + ' ' + r.n, meta: LXT('Vi va?') + ' · ' + ogAgo(r.ts),
     play: function () { openSeqAt(r.id); },
     yes: function () { var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: 'rl' + String(r.id).replace(/[^\w]/g, '').slice(0, 30), r: r.id, k: k, p: title, o: r.u, ts: Date.now(), v: v, q: '' } }); ogSaid(ogDuo()); track('oggi-si-reel'); },
-    no: function () { var s = get('oskip', {}); s['r:' + r.id] = Date.now(); put('oskip', s); track('oggi-altro-reel'); }
+    no: function () { var s = get('oskip', {}); s['r:' + r.id] = Date.now(); put('oskip', s); track('oggi-altro-reel'); },
+    undo: function () { var s = get('oskip', {}); delete s['r:' + r.id]; put('oskip', s); }
   });
 }
 function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
-  return ogCard({ key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
+  return ogCard({ key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg', imgFb: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
     badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Tity consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
     meta: v.pl && v.pl.n ? '📍 ' + [v.pl.a, v.pl.p, v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : ''].filter(Boolean).join(' · ') : v.ch, // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
     play: function () { ogView(list.map(function (x) { return ogLV(x, D.city); }), idx); track('oggi-guarda'); },
+    more: function () { ogMore(v); },
     yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: ogVu(v), ts: Date.now(), v: vv, q: '' } }); ogSaid(ogDuo()); track('oggi-si'); },
-    no: function () { var s = get('oskip', {}); s[id] = Date.now(); put('oskip', s); track('oggi-altro'); }
+    no: function () { var s = get('oskip', {}); s[id] = Date.now(); put('oskip', s); track('oggi-altro'); },
+    undo: function () { var s = get('oskip', {}); delete s[id]; put('oskip', s); }
   });
 }
 // ⏳ «In attesa»: una scheda vera, come le altre. Chi deve ancora rispondere, con un segno vivo (avatar che pulsa + puntini che scrivono).

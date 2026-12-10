@@ -101,9 +101,24 @@ function talkParse(t, s, m, k) {
   if (ax) { var A1 = ax[2].split(STOP)[0].replace(/[,.;]+$/, '').trim(); takeArea(A1, (ax[1] + A1).trim()); }
   var wx = /(?:^|\s)((?:a|in|at|en|por)\s+)((?:[A-ZÀ-Ý][\p{L}'’-]+)(?:\s+[A-ZÀ-Ý][\p{L}'’-]+){0,2})/gu, w2;
   while ((w2 = wx.exec(o))) { var A2 = w2[2].trim(); if (!isCity(A2)) { takeArea(A2, (w2[1] + A2).trim()); break; } }
+  talkCucParse(o, s, m); // v352
   if (s.area == null && s.place == null && s.home == null) { var lo = ' ' + l.replace(/[^\p{L}'’ ]/gu, ' ') + ' '; TALK_AREAS.some(function (z) { if (lo.indexOf(' ' + z + ' ') >= 0) { s.area = clean(talkTitle(z), 30); m.area = o.substr(l.indexOf(z), z.length); return true; } }); }
   return s;
 }
+// 🍝 v352 · cucine, diete e desideri riconosciuti davvero (italiano, inglese, spagnolo): diventano pillole in «Ho capito» e vanno nella ricerca
+var TALK_CUC = [ // le diete prima: «vegan brunch» è vegano prima che brunch
+  ['vegano', /\b(vegan[oaie]?|vegan|vegano)\b/i], ['vegetariano', /\b(vegetarian[oaie]?|vegetarian|veggie)\b/i], ['halal', /\bhal[aā]l\b/i], ['kosher', /\b(kosher|kasher)\b/i], ['senzaglutine', /(senza glutine|gluten[- ]free|sin gluten|celiac)/i],
+  ['italiano', /\b(ital(?:ian[oa]?|ian|iano|iana|ianos?)|trattoria|osteria|pasta)\b/i], ['pizza', /\bpizz(?:a|e|eria|erie|as)\b/i], ['giapponese', /\b(giappones[ei]|japanese|japon[eé]s[a]?|ramen)\b/i], ['sushi', /\bsushi\b/i], ['indiano', /\b(indian[oaie]?|indian|india|hind[uú]|curry)\b/i], ['cinese', /\b(cines[ei]|chinese|chin[oa]|dim sum)\b/i], ['thai', /\b(thai|thailandes[ei]|tailand[eé]s[a]?)\b/i], ['coreano', /\b(corean[oaie]|korean|coreano|bbq coreano)\b/i], ['messicano', /\b(messican[oaie]|mexican[oa]?|tacos?)\b/i], ['libanese', /\b(libanes[ei]|lebanese|liban[eé]s[a]?|mediorientale|middle eastern)\b/i], ['greco', /\b(grec[oaie]|greek|griego|griega)\b/i], ['spagnolo', /\b(spagnol[oaie]|spanish|espa[nñ]ol[a]?|tapas)\b/i], ['francese', /\b(frances[ei]|french|franc[eé]s[a]?|bistrot)\b/i], ['turco', /\b(turc[oaie]|turkish|kebab)\b/i], ['burger', /\b(burgers?|hamburger)\b/i], ['brunch', /\bbrunch\b/i], ['pesce', /\b(pesce|seafood|fish|pescado|marisco)\b/i], ['carne', /\b(steak|bistecca|carne|grill|bbq|barbecue)\b/i]];
+var TALK_MOOD = [['vista', /(con vista|vista sulla|with a view|rooftop|terrazza|con vistas|panoramic)/i], ['romantico', /\b(romantic[oaie]?|romantic|romántic[oa])\b/i], ['tranquillo', /\b(tranquill[oaie]|quiet|calm[oa]?|tranquil[oa]?)\b/i]];
+// per trovarli anche tra le proposte di Oggi (tipo e nome del posto scritti da Gemini)
+var TALK_CUC_RX = { italiano: /ital|pizz|trattoria|osteria|pasta/i, pizza: /pizz/i, giapponese: /giappon|japan|ramen|sushi/i, sushi: /sushi|giappon/i, indiano: /indian|curry/i, cinese: /cines|chinese|dim sum/i, thai: /thai|tailand/i, coreano: /corean|korean/i, messicano: /messican|mexican|taco/i, libanese: /libanes|lebanes|medio/i, greco: /grec|greek/i, spagnolo: /spagnol|spanish|tapas/i, francese: /frances|french|bistrot/i, turco: /turc|turkish|kebab/i, burger: /burger/i, brunch: /brunch/i, pesce: /pesce|fish|seafood|fish and chips/i, carne: /bbq|barbecue|steak|bistecc|carne|grill/i, vegano: /vegan/i, vegetariano: /vegetar|vegan/i, halal: /halal/i, kosher: /kosher/i, senzaglutine: /glutine|gluten/i };
+function talkCucParse(o, s, m) {
+  if (s.cuc == null) TALK_CUC.some(function (x) { var r = o.match(x[1]); if (r) { s.cuc = x[0]; m.cuc = r[0]; return true; } });
+  if (s.mood == null) TALK_MOOD.some(function (x) { var r = o.match(x[1]); if (r) { s.mood = x[0]; m.mood = r[0]; return true; } });
+}
+// se una cucina torna spesso, Tito la ricorda (solo sul telefono) e la propone già pronta, togliibile con un tocco
+function talkCucCount(k) { if (!k) return; var c = get('cucn', {}) || {}; c[k] = (+c[k] || 0) + 1; put('cucn', c); put('ogcuc', { k: k, t: Date.now() }); }
+function talkCucFav() { var c = get('cucn', {}) || {}, b = '', n = 1; Object.keys(c).forEach(function (k) { if (+c[k] > n) { n = +c[k]; b = k; } }); return b; }
 // --- le domande: una alla volta, la più importante che manca (null = si cerca) ---
 function talkQ(f, by, q, o, extra) { var n = { f: f, by: by, q: q, o: o }; if (extra) Object.keys(extra).forEach(function (k) { n[k] = extra[k]; }); return n; }
 function talkQWho() { return talkQ('who', 'tito', LXT('Con chi ci andate?'), [['💞 ' + LXT('In due'), { who: 'coppia' }], ['🧒 ' + LXT('Con i bimbi'), { who: 'bimbi' }], ['🍻 ' + LXT('Con gli amici'), { who: 'amici' }], ['👨‍👩‍👧 ' + LXT('In famiglia'), { who: 'famiglia' }]]); }
@@ -140,7 +155,7 @@ function talkNext(k, s, asked) {
   return null;
 }
 // --- etichette (si vedono e si toccano per correggere) ---
-var TALK_LB = { who: { coppia: '💞 In due', bimbi: '🧒 Con i bimbi', amici: '🍻 Con gli amici', famiglia: '👨‍👩‍👧 In famiglia', solo: '🙋 Da solo' }, per: { lei: '💁‍♀️ Per lei', lui: '🙋‍♂️ Per lui', noi: '💑 Per noi due', bimbi: '🧸 Per i bimbi', amici: '🤝 Per un amico', casa: '🏡 Per la casa', partner: '🎁 Per il partner', nipote: '🎁 Per un nipote' }, occ: { compleanno: '🎂 Compleanno', anniversario: '💍 Anniversario', natale: '🎄 Natale' }, io: { chiuso: '🏠 Al chiuso', aperto: '🌳 All’aperto' }, meal: { colazione: '☕ Colazione', brunch: '🥞 Brunch', pranzo: '🍝 Pranzo', aperitivo: '🍹 Aperitivo', cena: '🍷 Cena' }, when: { sera: '🌙 Stasera', oggi: '📅 Oggi', domani: '📅 Domani', weekend: '📅 Weekend' } };
+var TALK_LB = { cuc: { italiano: '🍝 Italiano', pizza: '🍕 Pizza', giapponese: '🍱 Giapponese', sushi: '🍣 Sushi', indiano: '🍛 Indiano', cinese: '🥡 Cinese', thai: '🍜 Thailandese', coreano: '🥢 Coreano', messicano: '🌮 Messicano', libanese: '🧆 Libanese', greco: '🥙 Greco', spagnolo: '🥘 Spagnolo', francese: '🥐 Francese', turco: '🥙 Turco', burger: '🍔 Burger', brunch: '🥞 Brunch', pesce: '🐟 Pesce', carne: '🥩 Carne', vegano: '🌱 Vegano', vegetariano: '🥗 Vegetariano', halal: '🍽️ Halal', kosher: '🍽️ Kosher', senzaglutine: '🌾 Senza glutine' }, mood: { vista: '🌆 Con vista', romantico: '🕯️ Romantico', tranquillo: '🤫 Tranquillo' }, who: { coppia: '💞 In due', bimbi: '🧒 Con i bimbi', amici: '🍻 Con gli amici', famiglia: '👨‍👩‍👧 In famiglia', solo: '🙋 Da solo' }, per: { lei: '💁‍♀️ Per lei', lui: '🙋‍♂️ Per lui', noi: '💑 Per noi due', bimbi: '🧸 Per i bimbi', amici: '🤝 Per un amico', casa: '🏡 Per la casa', partner: '🎁 Per il partner', nipote: '🎁 Per un nipote' }, occ: { compleanno: '🎂 Compleanno', anniversario: '💍 Anniversario', natale: '🎄 Natale' }, io: { chiuso: '🏠 Al chiuso', aperto: '🌳 All’aperto' }, meal: { colazione: '☕ Colazione', brunch: '🥞 Brunch', pranzo: '🍝 Pranzo', aperitivo: '🍹 Aperitivo', cena: '🍷 Cena' }, when: { sera: '🌙 Stasera', oggi: '📅 Oggi', domani: '📅 Domani', weekend: '📅 Weekend' } };
 function talkBudL(b) { if (!b) return ''; if (b.t) return '💷 ' + LXT(TALK_TIERL[TALK.k === 'regalo' ? 'regali' : 'oggi'][b.t] || b.t); if (b.w) return '💷 ' + new Array(b.w + 1).join(talkCur()); if (b.n === 0) return '💷 ' + LXT('Gratis'); return '💷 ' + LXT('fino a') + ' ' + b.c + b.n + (b.pp ? ' ' + LXT('a persona') : b.tot ? ' ' + LXT('in totale') : ''); }
 function talkLabel(f, v) {
   var s = TALK.s;
@@ -150,7 +165,7 @@ function talkLabel(f, v) {
   var t = TALK_LB[f] && TALK_LB[f][v]; return t ? LXT(t) : '✏️ ' + v;
 }
 var TALK_ZONE = { 'Central London': 'Centro', 'North London': 'Nord', 'South London': 'Sud', 'East London': 'Est', 'West London': 'Ovest', centre: 'Centro', around: 'Dintorni' };
-var TALK_ORDER = ['who', 'per', 'eta', 'occ', 'meal', 'bud', 'io', 'area', 'place', 'home', 'city', 'when'];
+var TALK_ORDER = ['who', 'per', 'eta', 'occ', 'meal', 'cuc', 'mood', 'bud', 'io', 'area', 'place', 'home', 'city', 'when'];
 // --- lo smistatore: quale motore, con quali parametri, e cosa non potrebbe applicare ---
 function talkRoute(k, s) {
   var miss = [], nope = function (f) { if (s[f] != null) miss.push(f); };
@@ -166,7 +181,7 @@ function talkRoute(k, s) {
   }
   if (k === 'fare' && s.when) {
     if (!/^(coppia|bimbi|amici)$/.test(s.who || '')) miss.push('who'); // «in famiglia» o «da solo»: Oggi non li ha (e non lo trasformo in «bimbi»)
-    ['io', 'meal', 'place', 'home'].forEach(nope); // luogo incerto o «vicino a casa» senza risposta: Oggi non indovina
+    ['io', 'meal', 'place', 'home', 'cuc', 'mood'].forEach(nope); // v352: cucina e desideri li applica la ricerca generale // luogo incerto o «vicino a casa» senza risposta: Oggi non indovina
     if (s.city && !talkSameCity(s.city, cityGet() || 'Londra')) miss.push('city'); // Oggi cerca solo nella città scelta nell'app
     var ot = talkTier('oggi', s.bud); if (ot.why) miss.push('bud');
     if (miss.length) return { eng: 'cerca', from: 'oggi', miss: miss, why: ot.why, min: ot.min };
@@ -180,6 +195,7 @@ function talkWord(f, v, s) {
   var W = { coppia: 'in coppia', bimbi: f === 'per' ? 'per bambini' : 'con bambini', amici: f === 'per' ? 'per un amico' : 'con amici', famiglia: 'in famiglia', solo: 'da solo', lei: 'per lei', lui: 'per lui', noi: 'per noi due', casa: 'per la casa', chiuso: 'al chiuso', aperto: 'all aperto', sera: 'stasera', compleanno: 'compleanno', anniversario: 'anniversario', natale: 'natale' };
   if (f === 'area' && TALK_ZONE[v]) return v; if (f === 'place') return v; if (f === 'home') return LXT('vicino a casa');
   if (f === 'bud') return v.t ? (v.t === 'any' ? '' : LXT(TALK_TIERL[TALK.k === 'regalo' ? 'regali' : 'oggi'][v.t])) : v.w ? new Array(v.w + 1).join(talkCur()) : v.n === 0 ? LXT('gratis') : LXT('max') + ' ' + v.n + v.c + (v.pp ? ' ' + LXT('a persona') : v.tot ? ' ' + LXT('in totale') : '');
+  if ((f === 'cuc' || f === 'mood') && TALK_LB[f][v]) return LXT(TALK_LB[f][v]).replace(/^\S+\s+/, '').toLowerCase(); // v352
   if (f === 'eta') return v === '17+' ? LXT('adulto') : v + ' ' + LXT('anni');
   if (f === 'when' && v === 'data') return s.date;
   if (typeof v === 'string' && v.indexOf('x:') === 0) return (f === 'per' ? LXT('per') + ' ' : '') + v.slice(2);
@@ -198,6 +214,7 @@ function talkGo(v, loc) {
   var k = talkKind(v), s = {}, m = {}; talkParse(v, s, m, k);
   if (!k && (s.when || s.who || s.io || s.area)) k = 'fare'; // «Sabato a Londra», «stasera con i bimbi»: è cosa fare
   var src = {}; Object.keys(s).forEach(function (f) { src[f] = 'text'; });
+  if (s.cuc) talkCucCount(s.cuc); else if (k === 'cibo') { var fv = talkCucFav(); if (fv) { s.cuc = fv; src.cuc = 'ans'; } } // v352: la cucina che chiedi spesso arriva già pronta (pillola togliibile)
   TALK = { q: v, loc: loc || k === 'cibo' || k === 'fare', s: s, m: m, src: src, drop: [], asked: 0, k: k, via: '' };
   if (!k) { talkHide(); inspLoad(v, loc); return; } // non si capisce il tipo: come prima (il server, se serve, fa lui la sua domanda)
   track('parla-' + k); talkStep();
@@ -243,7 +260,11 @@ function talkDraw(n) {
     if (n.f === 'area' && patch.area == null && patch.city == null) { patch.area = patch.place || clean(talkTitle(t.toLowerCase()), 30); delete patch.place; patch.near = null; }
     else if (n.f === 'city' && patch.city == null) patch.city = clean(talkTitle(t.toLowerCase()), 30);
     else if (!want.some(function (f) { return patch[f] != null; }) && /^(per|who|occ|meal|io)$/.test(n.f)) patch[n.f] = 'x:' + t;
-    if (!want.some(function (f) { return patch[f] != null; }) && !(n.f === 'area' && patch.city)) { i.value = ''; i.placeholder = LXT('Non ho capito: tocca una risposta qui sopra'); return; }
+    if (!want.some(function (f) { return patch[f] != null; }) && !(n.f === 'area' && patch.city)) {
+      // v351: non risponde alla domanda ma è un desiderio («Italian», «con vista», «vegano»): lo aggiungo alla ricerca invece di dire «non ho capito»
+      if (patch.cuc != null || patch.mood != null) { talkSet(patch); if (patch.cuc) talkCucCount(patch.cuc); track('parla-scritto-cucina'); TALK.asked = 9; talkRun(); return; } // v352: «Italian» capito davvero → pillola «🍝 Italiano»
+      if (/\p{L}{2,}/u.test(t) && (TALK.q + ', ' + t).length <= 80) { TALK.q = clean(TALK.q + ', ' + t, 80); talkSet(patch); track('parla-scritto-extra'); TALK.asked = 9; talkRun(); return; } // non rifà la stessa domanda: cerca subito con il desiderio
+      i.value = ''; i.placeholder = LXT('Non ho capito: tocca una risposta qui sopra'); return; }
     talkSet(patch); track('parla-scritto'); next();
   };
   b.onclick = say; i.onkeydown = function (e) { if (e.key === 'Enter') say(); }; r.appendChild(i); r.appendChild(b); c.appendChild(r);

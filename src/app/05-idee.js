@@ -429,7 +429,7 @@ function inspLoad(q, loc, qx) {
   var buy = !loc && (inspAct(qx || q, qq) || {}).k === 'compra' && !/recension|review|reseña|migliori|best|mejores/i.test(qq);
   var qe = qq; if (buy) qq = qq + ' ' + ({ it: 'recensione', es: 'reseña' }[window.LX_LANG] || 'review');
   var featP = featFor(qe);
-  var RG2 = ((navigator.language || '').split('-')[1] || '').slice(0, 2), ins = function () { return mbCall({ a: 'insp', q: qq, lang: window.LX_LANG || 'it', reg: RG2 }); };
+  var RG2 = (function () { try { var c0 = cityGet(); if (c0) { var r0 = cityRegion(c0); if (r0) return r0; } } catch (e) {} return ((navigator.language || '').split('-')[1] || '').slice(0, 2); })(), ins /* v355: i video del paese della città scelta (a Londra video britannici), non della lingua del telefono */ = function () { return mbCall({ a: 'insp', q: qq, lang: window.LX_LANG || 'it', reg: RG2 }); };
   // 🔍 dalla barra: l'AI capisce la richiesta (una domanda se serve), sceglie i video giusti e confronta; se non risponde, la ricerca di prima
   var call = xplAuto ? mbCall({ a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
   call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {

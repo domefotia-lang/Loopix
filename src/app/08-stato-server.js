@@ -124,9 +124,9 @@ function mbKey(sec) {
 }
 function mbSeal(sec, obj) { var iv = crypto.getRandomValues(new Uint8Array(12)); return mbKey(sec).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, te8.encode(JSON.stringify(obj))); }).then(function (ct) { return mbEnc(iv) + '.' + mbEnc(ct); }); }
 function mbOpen(sec, p) { var q = String(p).split('.'); return mbKey(sec).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: mbDec(q[0]) }, k, mbDec(q[1])); }).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }
-function mbRoute(b) { var a = b && b.a; return a === 'cerca' ? 'cerca' : (a === 'tito' || a === 'sapere' || a === 'spesa' || a === 'meteo') ? 'tito' : a === 'avvisa' ? 'avvisa' : (a === 'pool' || /^cura-/.test(a || '')) ? 'serbatoio' : a === 'ai' ? 'vedi' : 'relay'; } // ogni azione va alla sua funzione piccola
+function mbRoute(b) { var a = b && b.a; return (a === 'cerca' || a === 'insp' || a === 'pack') ? 'cerca' : /* v355: tutti i video passano dal controllo «solo i migliori» */ (a === 'tito' || a === 'sapere' || a === 'spesa' || a === 'meteo') ? 'tito' : a === 'avvisa' ? 'avvisa' : (a === 'pool' || /^cura-/.test(a || '')) ? 'serbatoio' : a === 'ai' ? 'vedi' : 'relay'; } // ogni azione va alla sua funzione piccola
 function mbCall(body, ms) { // con rete pessima la richiesta si ferma da sola invece di restare appesa per minuti
-  var ac = typeof AbortController === 'function' ? new AbortController() : null, tt = ac ? setTimeout(function () { ac.abort(); }, ms || (body && (body.a === 'ai' || body.a === 'pack' || body.a === 'mix' || body.a === 'oggi') ? 40000 : 15000)) : 0;
+  var ac = typeof AbortController === 'function' ? new AbortController() : null, tt = ac ? setTimeout(function () { ac.abort(); }, ms || (body && (body.a === 'ai' || body.a === 'pack' || body.a === 'mix' || body.a === 'oggi') ? 40000 : body && (body.a === 'insp' || body.a === 'cerca') ? 30000 : 15000)) : 0;
   return fetch(SRV.url + '/functions/v1/' + mbRoute(body), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SRV.key }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
     .then(function (r) { clearTimeout(tt); if (r.status === 429 || r.status === 503) return r.json().catch(function () { return { error: r.status === 429 ? 'limite' : 'srv' }; }); if (!r.ok) throw new Error('srv ' + r.status); return r.json(); }, function (e) { clearTimeout(tt); throw e; });
 }
@@ -146,7 +146,7 @@ function rxQuiet(m, to) { if (m.t !== 'react') return false; var r = find(m.id);
 function mbToGuests(m, except) {
   if (!srvOn() || !me || me.role !== 'host' || MBT[m.t] === undefined) return;
   var live = {}; conns.forEach(function (x) { if (x.ok && x.open && x.k) live[x.k] = 1; });
-  Object.keys(allowed).forEach(function (k) { if (!except || except.k !== k) mbPut(k, 'g', m, !!live[k] || rxQuiet(m, allowed[k])).catch(function () {}); });
+  Object.keys(allowed).forEach(function (k) { if (!except || except.k !== k) mbPut(k, 'g', m, !!live[k] || rxQuiet(m, allowed[k])).then(function (ok) { if (!ok && !live[k] && m.t !== 'react') hqAdd(k, m); }, function () { if (!live[k] && m.t !== 'react') hqAdd(k, m); }); });
 }
 // membro: al creatore, se non è collegato
 function mbToHost(m, fail, quiet) { if (!quiet && m.t === 'react') quiet = rxQuiet(m, get('hn', '') || (names[0] || '')); if (!quiet) cbPut(m); mbPut(me.tok, 'h', m, quiet).then(function (ok) { if (!ok && fail) fail(); }, function () { if (fail) fail(); }); }
@@ -297,7 +297,7 @@ function srvJoin() {
 }
 function gSend(m) {
   if (hostConn && hostConn.open) { hostConn.send(m); return; }
-  if (srvOn() && MBT[m.t] !== undefined) { mbToHost(m, function () { if (m.t === 'reel' || m.t === 'msg') { outbox.push(m); put('outbox', outbox); } }); }
+  if (srvOn() && MBT[m.t] !== undefined) { mbToHost(m, function () { if (m.t !== 'react' && outbox.length < 200) { outbox.push(m); put('outbox', outbox); } }); } // v353: anche i sì e i piani restano in coda se manca la rete
 }
 /* ---- casella del cerchio: nei Trio e nei Gruppi, se chi ha creato il cerchio è offline, Reel e messaggi arrivano lo stesso agli altri.
    È cifrata con una chiave che conoscono solo i membri; il server vede solo byte illeggibili. ---- */

@@ -1925,3 +1925,15 @@ html.rs:not(.light) .chip[aria-pressed="true"]{background:#FFD43B!important;colo
 html:not(.light) .talkq.bytity{background:#163326!important;color:#fff!important;border-color:#AFF5D2!important}
 html:not(.light) .talkq.bytity h3,html:not(.light) .talkq.bytity .askh{color:#16151A}
 html:not(.light) .talkq.bytity p,html:not(.light) .talkq.bytity small,html:not(.light) .talkq.bytity label{color:#E6FFF2!important}
+/* v349 · «⋯» sulle proposte: togli questa, meno di questo tipo, le tue proposte */
+.ogcb{position:relative}.ogcb .ogdots{position:absolute;right:8px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:22px;font-weight:900;line-height:1;opacity:.7}
+.ogcb .ogdots+.ogt{padding-right:40px}
+/* v353 · Samsung/Chrome «modalità notte»: il tema chiaro non va scurito dal browser (colori sporchi); il nostro tema scuro c'è già */
+html.light,html.rs.light{color-scheme:only light}
+@media (prefers-color-scheme:dark){html:not(.light){color-scheme:only dark}}
+/* v353 · i link in fondo non finiscono sotto il tasto Incolla */
+#xpl::after,#oggi::after,#ll::after,.list::after{content:"";display:block;height:40px;flex:none}
+#fbN{width:100%;margin:4px 0 6px}
+.bkt.ogun{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}.bkt.ogun button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;background:#fff;color:#16151A;min-height:36px}
+:root[data-theme="dark"] .bkt.ogun button,html.rs:not(.light) .bkt.ogun button{background:#16151A;color:#fff}
+.when.fbnt{font-style:italic}
