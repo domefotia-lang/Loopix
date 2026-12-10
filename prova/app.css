@@ -1829,12 +1829,12 @@ html.rs:not(.light) #xXmas.xmas,html.rs:not(.light) .card.idea.ex{background:var
 html.rs:not(.light) #ios.instb *,html.rs:not(.light) .tipb *,html.rs:not(.light) .ttb.in *,html.rs:not(.light) .tczrb>*:not(.chip),html.rs:not(.light) #xXmas.xmas *,html.rs:not(.light) .card.idea.ex *:not(.btn):not(.r-btn){color:inherit}
 html.rs:not(.light) #ios.instb .sub,html.rs:not(.light) #ios.instb small,html.rs:not(.light) #xXmas.xmas span{color:var(--m)!important}
 html.rs:not(.light) .xtk.on{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
-html.rs:not(.light) .chip:not(.on):not(.etisug),html.rs:not(.light) .btn-o,html.rs:not(.light) .r-btn:not(.plan),html.rs:not(.light) .etib,html.rs:not(.light) ol li,html.rs:not(.light) ul.how li{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.rs:not(.light) .chip:not(.on):not(.etisug):not([aria-pressed="true"]),html.rs:not(.light) .btn-o,html.rs:not(.light) .r-btn:not(.plan),html.rs:not(.light) .etib,html.rs:not(.light) ol li,html.rs:not(.light) ul.how li{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
 html.rs:not(.light) .r-btn.plan{background:var(--g)!important;color:var(--ink)!important;border-color:transparent!important}
 html.rs:not(.light) #ios.instb *:not(.btn):not(button),html.rs:not(.light) #xXmas.xmas b,html.rs:not(.light) #xXmas.xmas strong,html.rs:not(.light) .tipb *:not(.btn):not(button){color:var(--t)!important}
 html.rs:not(.light) #xXmas.xmas span:not(:first-child){color:var(--m)!important}
 html.rs:not(.light) #ios.instb button:not(.btn){background:var(--s2)!important;color:var(--t)!important}
-html.rs:not(.light) #xpl .xone .chip:not(.on),html.rs:not(.light) #xpl .xtk.on,html.rs:not(.light) #xpl .chip:not(.on){background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.rs:not(.light) #xpl .xone .chip:not(.on):not([aria-pressed="true"]),html.rs:not(.light) #xpl .xtk.on,html.rs:not(.light) #xpl .chip:not(.on):not([aria-pressed="true"]){background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important;box-shadow:none!important}
 html.rs:not(.light) #titoTip .ttb,html.rs:not(.light) .ttip .ttb{background:rgba(175,245,210,.13)!important;color:var(--t)!important;border:1.5px solid rgba(175,245,210,.5)!important;box-shadow:none!important;transform:none!important}
 html.rs:not(.light) .ttip.tczon .ttb{background:rgba(255,210,63,.16)!important;border-color:rgba(255,210,63,.55)!important}
 /* testi chiari dentro i riquadri resi neutri */
@@ -1907,3 +1907,10 @@ header #home{margin-right:auto!important}header #av,header #hdChat,header #bd{ma
 .cura .curk{display:flex;gap:6px;flex-wrap:wrap}#actM .cura .chip[aria-pressed="true"]{background:#FFD43B!important;color:#16151A!important;border:2px solid #16151A!important;box-shadow:2px 2px 0 #16151A}
 .cura .curwd{align-self:flex-start}#actM .cura .curwd[aria-pressed="true"]{background:#C9A2FF!important;color:#16151A!important;border:2px solid #16151A!important}
 .cura .curmsg{margin:0;font-weight:700}.cura .curgia{margin:0;color:#2E9E5B;font-weight:700}.curerr{margin:0;color:#D9452B;font-size:14px;min-height:0}
+/* v347 · nel lettore niente testo selezionato per sbaglio mentre si scorre */
+#ideaV{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* v347 · tema scuro: le scelte toccate (regali, filtri…) si vedono di nuovo accese — il restyle le spegneva tutte */
+html.rs:not(.light) .chip[aria-pressed="true"]{background:#FFD43B!important;color:#16151A!important;border:1.5px solid #16151A!important;box-shadow:2px 3px 0 #000}
+/* v347 · le righe di scelta dei regali usano la classe .ogc come le schede di Oggi: niente riquadro da scheda attorno alle scelte */
+.ogf .ogc{display:flex!important;flex-wrap:wrap!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important}
