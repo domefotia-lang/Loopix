@@ -302,7 +302,7 @@ function renderIdeas() {
       // 🙌 un sì già dato spinge a chiudere (Cialdini): diciamolo chiaro, con il nome
       var yes = voters.filter(function (n) { return n !== me.name; }); if (yes.length && !sk[i.id]) { c.classList.add('yourturn'); go.appendChild(el('div', 'iturn', '🙌 ' + yes.slice(0, 2).join(' e ') + ' ' + LXT(yes.length > 1 ? 'hanno detto sì: tocca a te!' : 'ha detto sì: tocca a te!'))); }
       if (sk[i.id]) { c.classList.add('passed'); go.appendChild(el('span', 'iwait', 'Hai detto “passo”.')); btn('btn-o', '👍 Ci ripenso', function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); }); }
-      else { btn('btn go', i.k === 'compra' ? '😍 Mi piace' : '👍 Mi va', function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); }); btn('btn-o', 'Passo', function () { var k = get('iskip', {}); k[i.id] = 1; put('iskip', k); renderIdeas(); }); }
+      else { btn('btn go', '👍 ' + LXT('Sì'), function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); }); btn('btn-o', 'Passo', function () { var k = get('iskip', {}); k[i.id] = 1; put('iskip', k); renderIdeas(); }); }
     } else if (!i.d && stg === 0) { var ot = others(i); go.appendChild(el('span', 'iwait', circleSize() < 2 ? '👍 A te va. Invita qualcuno per decidere insieme.' : ot.length ? '👍 A te va. ⏳ Manca la risposta di ' + ot.slice(0, 3).join(', ') : '👍 A te va. ⏳ Aspettiamo gli altri')); }
     else if (!i.d && stg === 1) btn('btn go', '📅 Scegliete la data', function () { pickDay(i); });
     else if (!i.d && i.w < today && !(i.f && i.f[me.name])) btn('btn go', '💭 Com’è andata?', function () { fbOpen(i); });
@@ -354,7 +354,7 @@ function circleSize() { return me.role === 'host' ? Object.keys(allowed).length 
 function isMatch(i) { var n = circleSize(); return n >= 2 && Object.keys(i.v || {}).length >= n; }
 function toDecide() { var sk = get('iskip', {}); return ideas.filter(function (i) { return !i.d && !i.v[me.name] && !sk[i.id]; }); }
 var decCur = null;
-function decOpen() { decMode = ''; $('decT').textContent = LXT('Decidete insieme'); $('decP').textContent = LXT('Scorri a destra se ti va, a sinistra se passi. Se piace anche all’altra persona, è un match!'); $('decM').classList.add('open'); decShow(); }
+function decOpen() { $('decM').classList.remove('fest'); decMode = ''; $('decT').textContent = LXT('Decidete insieme'); $('decP').textContent = LXT('Scorri a destra se ti va, a sinistra se passi. Se piace anche all’altra persona, è un match!'); $('decM').classList.add('open'); decShow(); }
 /* ---- 🗓 Il piano del weekend: i Reel della settimana, ognuno dice ❤️ o passo; se piace a tutti è un match ---- */
 var decMode = '';
 function LXT(x) { return (window.LX_T || String)(x); }
@@ -386,7 +386,7 @@ function packRitCard(c, it) {
   var a = document.createElement('a'); a.className = 'chip'; a.href = it.l; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (it.b === 'Biglietti' ? '🎟 ' : '📅 ') + LXT(it.b) + ' ↗'; a.onclick = function () { track('idea-link-rito-' + it.s); };
   var lk = el('div', 'ailinks'); lk.appendChild(a); c.appendChild(lk);
 }
-function ritOpen() { decMode = 'rit'; track('rituale-apri'); $('decT').textContent = '🗓 ' + LXT('Il piano del weekend'); $('decP').textContent = LXT('I Reel di questa settimana: quale fate? Se piace a tutti, è un match.'); $('decM').classList.add('open'); ritShow(); }
+function ritOpen() { $('decM').classList.remove('fest'); decMode = 'rit'; track('rituale-apri'); $('decT').textContent = '🗓 ' + LXT('Il piano del weekend'); $('decP').textContent = LXT('I Reel di questa settimana: quale fate? Se piace a tutti, è un match.'); $('decM').classList.add('open'); ritShow(); }
 /* ---- ✨ un'idea per il weekend: l'AI guarda le etichette dei Reel recenti (mai nomi, link o messaggi) e trova cosa vi piace ---- */
 var mixBusy = false;
 function mixItems() { var since = Date.now() - 30 * 864e5, used = {}; ideas.forEach(function (i) { if (i.r) used[i.r] = 1; });
@@ -463,6 +463,7 @@ function confetti() {
   document.body.appendChild(box); setTimeout(function () { box.remove(); }, 1900);
 }
 function ritMatchIn(r) {
+  if (OGGI_ON) return; // v329: una festa sola, quella dei piani (matchIn)
   var seen = get('rmatch', {}); if (seen[r.id]) { if (decMode === 'rit') ritShow(); return; } seen[r.id] = 1; put('rmatch', seen); track('rituale-match'); confetti();
   try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
   decMode = 'rit'; var c = $('decC'), m = $('decM'); $('decT').textContent = '🗓 ' + LXT('Il piano del weekend'); m.classList.add('open'); $('decB').hidden = true; decCur = null; c.className = ''; c.textContent = '';
@@ -492,13 +493,15 @@ function decAnswer(yes) {
 function matchIn(i) {
   var seen = get('imatch', {}); if (seen[i.id]) return; seen[i.id] = 1; put('imatch', seen); confetti();
   try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
-  var c = $('decC'), m = $('decM'); m.classList.add('open'); $('decB').hidden = true; decCur = null; c.className = ''; c.textContent = '';
+  var c = $('decC'), m = $('decM'); m.classList.add('open', 'fest'); $('decB').hidden = true; decCur = null; c.className = ''; c.textContent = '';
   if (titoOn()) { var duo = el('div', 'big tyduo'); var t1 = el('div', 'tyd'); t1.appendChild(titoSvg('tbig hop')); t1.appendChild(el('b', null, LXT('Evvai! 🎉'))); var t2 = el('div', 'tyd'); t2.appendChild(titySvg('tywrite')); t2.appendChild(el('b', null, LXT('Ora la data: la segno io ✏️'))); duo.appendChild(t1); duo.appendChild(t2); c.appendChild(duo); }
   else c.appendChild(el('div', 'big', '💞'));
   c.appendChild(el('h3', null, (circleSize() > 2 ? 'Siete tutti d’accordo!' : 'Siete d’accordo!')));
   c.appendChild(el('p', null, (circleSize() > 2 ? 'Lo volete tutti: ' : 'Lo volete entrambi: ') + i.p));
   if (i.u) { var bk = document.createElement('a'); bk.className = 'btn'; bk.href = i.u; bk.target = '_blank'; bk.rel = 'noopener'; bk.textContent = '🎟 ' + LXT('Prenota adesso') + ' ↗'; bk.style.cssText = 'display:block;text-align:center;text-decoration:none;margin-top:14px'; bk.onclick = function () { track('idea-match-prenota-' + (i.id.split('-').pop() || '')); }; c.appendChild(bk); track('idea-match-' + (i.id.split('-').pop() || '')); }
-  var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 Scegliamo quando'); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };
+  // 🗺️ v329: la festa unica porta anche la mappa (per posti, cene ed esperienze; non per le cose da comprare)
+  if (OGGI_ON && i.k !== 'compra') { var mp = document.createElement('a'); mp.className = 'ogmap'; mp.href = gmaps(i.p + ' ' + (cityGet() || '')); mp.target = '_blank'; mp.rel = 'noopener'; var mi = el('span', 'ogmapi'); mi.innerHTML = DW_MAP; mp.appendChild(mi); var mt = el('span'); mt.appendChild(el('b', null, LXT('Apri la mappa'))); mt.appendChild(el('small', null, i.p)); mp.appendChild(mt); mp.onclick = function () { track('festa-mappa'); }; c.appendChild(mp); }
+  var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 ' + LXT('Scegliamo quando')); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };
   c.appendChild(go);
 }
 $('decSi').addEventListener('click', function () { if (decMode === 'rit') ritAnswer(true); else decAnswer(true); });
@@ -553,7 +556,7 @@ function planNudge() {
   else if (dec.length) { t = '💘 ' + (dec.length === 1 ? '1 piano aspetta' : dec.length + ' piani aspettano') + ' il tuo sì'; b = 'Ci metti 10 secondi: sì o passo, e scoprite cosa vi piace a tutti e due.'; }
   else { t = '💡 ' + (old.length === 1 ? '1 piano è fermo' : old.length + ' piani sono fermi') + ' da un po’'; b = '“' + old[0].p + '” e gli altri: scegliete una data, così succede davvero.'; }
   if (document.querySelector('.mod.open')) { put('inudge', 0); return; }
-  ask(t, b, dec.length && !soon.length ? 'Decidiamo' : 'Vedi i piani').then(function (y) { if (!y) return; showPane('ideas'); if (dec.length && !soon.length) decOpen(); });
+  ask(t, b, dec.length && !soon.length ? 'Decidiamo' : 'Vedi i piani').then(function (y) { if (!y) return; if (OGGI_ON && dec.length && !soon.length) { showPane('oggi'); return; } showPane('ideas'); if (dec.length && !soon.length) decOpen(); });
 }
 // 💞 il primo piano in 60 secondi: 5 idee vere, 👍 o 👎 come in un gioco. Le idee hanno lo stesso codice sui due telefoni:
 // dove dite entrambi 👍 nasce subito il vostro primo piano (e si sceglie la data).
@@ -594,7 +597,7 @@ function starterOpen() {
   show();
 }
 // si apre da solo una volta, quando siete in due e non avete ancora piani
-function starterAuto() { try { if (window.LX_NOSTART) return; if (!get('starter', 0) && starterOn() && !document.querySelector('.mod.open') && !document.hidden) starterOpen(); } catch (e) {} }
+function starterAuto() { try { if (window.LX_NOSTART || OGGI_ON) return; if (!get('starter', 0) && starterOn() && !document.querySelector('.mod.open') && !document.hidden) starterOpen(); } catch (e) {} }
 // si apre solo quando entrate in Piani (vedi showPane), mai all’avvio
 function ideaGuide() {
   var g = el('div', 'iempty');

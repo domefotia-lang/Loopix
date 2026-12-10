@@ -368,7 +368,7 @@ function xplBuild() {
   var sv0 = el('div', 'ogf xsav'); sv0.id = 'xSav'; C.appendChild(sv0); xSavDraw();
   tp.hidden = true; C.appendChild(tp);
   try { C.appendChild(titoTips()); } catch (e) {} // Tito subito sotto le scorciatoie: niente vuoto in mezzo
-  try { C.appendChild(dayTicket()); } catch (e) {}
+  try { if (!OGGI_ON) C.appendChild(dayTicket()); } catch (e) {}
   var XT = el('div', 'xtalk'); XT.id = 'xTalk'; XT.hidden = true; C.appendChild(XT); /* 💬 Tito e Tity chiedono qui, sopra i risultati */
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
   var rf = el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'); rf.id = 'ytNote';
@@ -407,7 +407,7 @@ function inspLoad(q, loc, qx) {
   if (q === '§pack') { packLoad(); return; }
   if (q === '§regali') { var L1 = $('inspL'); L1.textContent = ''; L1.appendChild(rgForm()); rgSaved(L1); rgShared(L1); track('regali-apri'); return; }
   if (q === '§accordo') { var La = $('inspL'); La.textContent = ''; La.appendChild(accordoForm()); track('accordo-apri'); return; }
-  if (q === '§stasera') { seraOpen(); return; }
+  if (q === '§stasera') { if (OGGI_ON) showPane('oggi'); else seraOpen(); return; }
   if (q === '§gusti') { var Lg = $('inspL'); Lg.textContent = ''; Lg.appendChild(gustiForm()); return; }
   if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
   if (q.charAt(0) === '§') xplAuto = false;
@@ -539,15 +539,15 @@ function vidPop(v) { return Math.log10(1 + (+v.vw || 0)) + 0.8 * Math.log10(1 + 
 function vidStrong(v) { return (+v.vw || 0) >= 20000 || (+v.sub || 0) >= 50000; }
 function vidPick(a, n) { var s = a.filter(vidStrong); return (s.length >= n ? s : a.slice()).sort(function (x, y) { return vidPop(y) - vidPop(x); }); }
 function fmtViews(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : n ? String(n) : ''; }
-function tkLoad(cb) {
+function tkLoad(cb, fail) {
   var key = LSG + 'tkday', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (c && c.d === today && c.items) { cb(c); return; }
-  if (navigator.webdriver && !window.LX_TK) return;
+  if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
   var city = cityGet() || '', q = LXT(TK_Q[new Date().getDay() % TK_Q.length]) + (city ? ' ' + city : '');
   mbCall({ a: 'cerca', q: q, ans: '-', pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
-    if (!x || !x.items || !x.items.length) return; x.items = vidPick(x.items, 3); var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); all.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
-    var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
-  }).catch(function () {});
+    if (!x || !x.items || !x.items.length) { fail && fail(); return; } x.items = vidPick(x.items, 3); var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); all.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
+    var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it, res: all.slice(0, 8) }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
+  }).catch(function () { fail && fail(); });
 }
 function dayTicket() {
   var W = el('div', 'tkday'); W.id = 'tkDay'; W.hidden = true;

@@ -233,10 +233,10 @@ function showPane(id) {
   if (id !== 'pl' && $('pl').classList.contains('show')) { try { pzQuiet = Date.now(); } catch (e) {} pauseIn($('st')); }
   if (id !== 'chat') pauseIn($('chat'));
   if (id === 'style') try { trUI(); } catch (e) {}
-  if (id === 'ideas') setTimeout(function () { try { starterAuto(); } catch (e) {} }, 700);
+  if (id === 'ideas' && !OGGI_ON) setTimeout(function () { try { starterAuto(); } catch (e) {} }, 700);
   try { titoHelpMount(); } catch (e) {} // «primo piano in 60 secondi»: quando entri in Piani
   if (id !== 'main') stopFeed();
-  ['setup', 'main', 'pl', 'xpl', 'ideas', 'circle', 'style', 'prof', 'chat'].forEach(function (p) { $(p).classList.toggle('show', p === id); });
+  ['setup', 'oggi', 'main', 'pl', 'xpl', 'ideas', 'circle', 'style', 'prof', 'chat'].forEach(function (p) { $(p).classList.toggle('show', p === id); });
   var on = id !== 'setup' && id !== 'pl';
   document.querySelector('header').hidden = id === 'pl';
   $('tabs').hidden = !on;
@@ -246,6 +246,7 @@ function showPane(id) {
   if (id === 'ideas') { ideaSeen = 0; ideaTab(); renderIdeas(); }
   if (id === 'chat') { chatSeen = 0; put('chatAt', Date.now()); chatTab(); renderChat(); renderNov(); }
   if (id === 'circle') renderCircle();
+  if (id === 'oggi') { try { oggiShow(); } catch (e) {} }
   if (id === 'xpl') { xplBuild(); var q0 = xplQ; xplQ = ''; if (q0) inspLoad(q0); }
   if (id === 'style' || id === 'prof') renderStyle();
 }

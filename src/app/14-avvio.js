@@ -18,8 +18,9 @@ function begin() {
   if (me.role === 'guest' && !me.tok) { me.tok = uid(12); put('me', me); }
   showPane('main'); render(); status(); seqLabel();
   // si apre su 🔍 Cerca, tranne quando ci sono Reel nuovi da vedere insieme
-  if (!navigator.webdriver && !window.LX_NOSTART && srvOn() && !newCount()) showPane(scopoGet() === 'lib' ? 'main' : 'xpl');
-  if (me && me.role && !scopoGet()) setTimeout(function () { try { scopoAsk(); } catch (e) {} }, 1500);
+  if (OGGI_ON) { if (!navigator.webdriver && !window.LX_NOSTART || window.LX_OGGI) showPane('oggi'); }
+  else if (!navigator.webdriver && !window.LX_NOSTART && srvOn() && !newCount()) showPane(scopoGet() === 'lib' ? 'main' : 'xpl');
+  if (!OGGI_ON && me && me.role && !scopoGet()) setTimeout(function () { try { scopoAsk(); } catch (e) {} }, 1500);
   setTimeout(pplHint, 1500);
   if (pinRec && !window.__lxBootUnlocked) showLock(); else if (!pinRec) guide(false);
   if (me.role === 'host') startHost(); else startGuest();
@@ -612,7 +613,7 @@ function plusAsk() {
 function ritFromPush(src) {
   track('rituale-notifica');
   try { if (/[?&]q=rit/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-  setTimeout(function () { if (!me || !me.name) return; if (typeof ritOn === 'function' && ritOn()) ritOpen(); else { showPane('ideas'); } }, 900);
+  setTimeout(function () { if (!me || !me.name) return; if (OGGI_ON) showPane('oggi'); else if (typeof ritOn === 'function' && ritOn()) ritOpen(); else { showPane('ideas'); } }, 900);
 }
 if (window.__qrit) ritFromPush('url');
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.q === 'rit') ritFromPush('sw'); });

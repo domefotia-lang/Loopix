@@ -35,10 +35,11 @@ function dwOpen() {
   var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(typeof e === 'string' ? el('span', 'dwe', e) : e); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
   tile('👥', 'Persone e inviti', function () { dwGo('circle'); });
   tile(dwDuo(), 'I vostri gusti', function () { dwGo('xpl', null, function () { inspLoad('§gusti'); }); });
-  if (n.dec) tile('💘', 'Piani da decidere', function () { dwGo('ideas', null, decOpen); }, n.dec, 1);
+  if (n.dec && !OGGI_ON) tile('💘', 'Piani da decidere', function () { dwGo('ideas', null, decOpen); }, n.dec, 1);
+  if (OGGI_ON) { tile('🔍', 'Cerca con Tito', function () { dwGo('xpl'); }); tile('🎞️', 'Tutti i vostri Reel', function () { dwGo('main'); }, newCount ? newCount() : 0, 1); }
   if (n.keep) tile('🔖', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep);
   if (n.pin) tile('📌', 'Pinned', function () { dwGo('chat', null, pinOpen); }, n.pin);
-  if (srvOn()) tile(dwMap(), 'Idee per uscire', function () { dwClose(); inspOpen(); });
+  if (srvOn() && !OGGI_ON) tile(dwMap(), 'Idee per uscire', function () { dwClose(); inspOpen(); });
   if (typeof dropOk === 'function' && dropOk()) tile('📲', 'Condividi da Instagram', function () { dwClose(); dropOpen(); });
   if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) tile('🏠', 'Mettila sulla Home', function () { dwClose(); instGo(); });
   P.appendChild(G);

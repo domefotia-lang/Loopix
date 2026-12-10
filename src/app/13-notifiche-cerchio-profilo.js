@@ -379,7 +379,7 @@ function guide(force) {
   var host = me.role === 'host', ol = $('gdS'); ol.textContent = '';
   var alone = host && !Object.keys(allowed).length;
   (alone ? [
-    'Scegli un’idea in alto, oppure incolla un Reel che ti piace (Condividi → Copia link, poi qui “Incolla”).',
+    OGGI_ON ? 'Ogni giorno qui trovi 3 proposte vere: tocca 👍 Sì su quelle che ti piacciono, oppure incolla un Reel (Condividi → Copia link, poi qui “Incolla”).' : 'Scegli un’idea in alto, oppure incolla un Reel che ti piace (Condividi → Copia link, poi qui “Incolla”).',
     'Mandalo alla tua persona: le arriva su WhatsApp con il video ed entra con un tocco.'
   ] : host ? [
     'Invita la tua persona: le mandi il link su WhatsApp ed entra da sola, anche più tardi.',
@@ -388,8 +388,8 @@ function guide(force) {
     'Sei dentro! Quello che vi mandate resta solo tra voi.',
     'Vedi un Reel che vi piace? Condividi → Copia link, poi qui tocca “Incolla”. Lo vede subito.'
   ]).forEach(function (t, i) { var li = el('li'); li.appendChild(el('span', 'n', String(i + 1))); li.appendChild(el('span', null, t)); ol.appendChild(li); });
-  if (alone) withIco($('gdGo'), 'spark', LXT('Guarda le idee')); else if (host) withIco($('gdGo'), 'mail', LXT('Invita adesso')); else $('gdGo').textContent = LXT('Va bene'); $('gdGo').hidden = !host; // per chi è invitato basta «Ho capito» $('gdX').className = host ? 'btn-o wide' : 'btn';
-  $('gdGo').onclick = function () { $('gd').classList.remove('open'); if (alone) { lsSet(LSG + 'packSeen', '1'); track('benvenuto-idee'); IV.list = packList(); ideaView(0); } else if (host) invite(); };
+  if (alone) withIco($('gdGo'), 'spark', LXT(OGGI_ON ? 'Vedi le proposte di oggi' : 'Guarda le idee')); else if (host) withIco($('gdGo'), 'mail', LXT('Invita adesso')); else $('gdGo').textContent = LXT('Va bene'); $('gdGo').hidden = !host; // per chi è invitato basta «Ho capito» $('gdX').className = host ? 'btn-o wide' : 'btn';
+  $('gdGo').onclick = function () { $('gd').classList.remove('open'); if (alone && OGGI_ON) { lsSet(LSG + 'packSeen', '1'); track('benvenuto-oggi'); showPane('oggi'); } else if (alone) { lsSet(LSG + 'packSeen', '1'); track('benvenuto-idee'); IV.list = packList(); ideaView(0); } else if (host) invite(); };
   $('gd').classList.add('open');
 }
 function setBig(on) { document.documentElement.classList.toggle('big', on); put('big', on ? 1 : 0); }

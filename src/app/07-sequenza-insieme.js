@@ -54,12 +54,13 @@ function renderNov() {
   var rxn = (get('rxNew', []) || []).filter(function (x) { return Date.now() - x.ts < 3 * 864e5 && find(x.id); });
   if (rxn.length) { var lx = rxn[rxn.length - 1]; chip(lx.e + ' ' + (rxn.length === 1 ? lx.n + ' ' + (RXV[lx.e] || 'ha reagito al tuo Reel').replace(/ al tuo Reel| col tuo Reel/, '') : rxn.length + ' reazioni ai tuoi Reel'), function () { put('rxNew', []); goReel(lx.id); renderNov(); }); }
   if (feed.length >= 5 && srvOn() && !cloudOn() && !get('bkAsk', 0) && typeof cloudStart === 'function') chip('☁️ ' + LXT('Non perdere i vostri Reel: attiva la copia'), function () { put('bkAsk', 1); track('copia-da-chip'); cloudStart(); renderNov(); });
-  if (dec) chip('💘 ' + dec + ' da decidere', function () { showPane('ideas'); decOpen(); });
+  if (dec && !OGGI_ON) chip('💘 ' + dec + ' da decidere', function () { showPane('ideas'); decOpen(); });
   // da soli con qualche Reel già pronto: è il momento giusto per invitare
   var mineN = me.role === 'host' && !Object.keys(allowed).length ? feed.filter(function (r) { return r.n === me.name; }).length : 0;
   if (mineN >= 2) chip('💌 ' + (window.LX_T || String)('Hai ') + mineN + (window.LX_T || String)(' Reel pronti: invita qualcuno a vederli'), function () { track('invita-pronti'); invite(); });
   try { mixFetch(); } catch (e) {}
-  if (ritOn()) chip('🗓 ' + LXT('Il piano del weekend') + (mixCur() ? ' · ✨' : '') + (ritQueue().length ? ' · ' + ritQueue().length + ' Reel' : ''), function () { ritOpen(); });
+  if (OGGI_ON) {}
+  else if (ritOn()) chip('🗓 ' + LXT('Il piano del weekend') + (mixCur() ? ' · ✨' : '') + (ritQueue().length ? ' · ' + ritQueue().length + ' Reel' : ''), function () { ritOpen(); });
   else if (mixCur() && ritMembers().length >= 2) chip('✨ ' + LXT('Un’idea per voi: ') + clean(mixCur().s.p, 28), function () { ritOpen(); });
   var fbI = fbDue()[0]; if (fbI) chip('💭 Com’è andata: ' + fbI.p.slice(0, 22) + '?', function () { fbOpen(fbI); });
   if (soon) { var dd = Math.round((new Date(soon.w + 'T00:00:00') - today) / 864e5); chip('📅 ' + soon.p.slice(0, 24) + ' · ' + (dd === 0 ? 'oggi' : dd === 1 ? 'domani' : fmtDay(soon.w)), function () { showPane('ideas'); }); }

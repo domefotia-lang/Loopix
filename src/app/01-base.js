@@ -3,6 +3,8 @@ function safeReload() { setTimeout(function () { location.reload(); }, 600); }
 
 var $ = function (i) { return document.getElementById(i); };
 var LSG = 'loopix3:', REGK = 'loopixreg';
+// v329: la home è il mazzo «Oggi per voi» (21-oggi.js). false = torna tutto come prima (Cerca, Biglietto, Stasera, Primo piano, Rituale, Decidi)
+var OGGI_ON = true;
 function regGet() { try { var r = JSON.parse(localStorage.getItem(REGK)); if (r && Array.isArray(r.list)) return r; } catch (e) {} return null; }
 function regSet(r) { lsSet(REGK, JSON.stringify(r)); }
 var REG = regGet();
