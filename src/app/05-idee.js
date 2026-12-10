@@ -546,8 +546,8 @@ function tkLoad(cb, fail) {
   if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
   var city = cityGet() || '', q = LXT(TK_Q[new Date().getDay() % TK_Q.length]) + (city ? ' ' + city : '');
   mbCall({ a: 'cerca', q: q, ans: '-', pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
-    if (!x || !x.items || !x.items.length) { fail && fail(); return; } x.items = vidPick(x.items, 3); var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); all.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
-    var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it, res: all.slice(0, 8) }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
+    if (!x || !x.items || !x.items.length) { fail && fail(); return; } var raw = x.items.slice(); x.items = vidPick(x.items, 3); var all = x.items.filter(function (v) { return v.pl && v.pl.n; }).concat(x.items.filter(function (v) { return !(v.pl && v.pl.n); })); raw.forEach(function (v) { v.wd = ideaWild(v.t, v.wd) ? 1 : 0; }); var W1 = all.filter(function (v) { return v.wd; }), S2 = all.filter(function (v) { return !v.wd; }); var it = (W1.length && S2.length >= 2 ? S2.slice(0, 1).concat(W1.slice(0, 1), S2.slice(1, 2)) : all.slice(0, 3));
+    var v = { d: today, k: x.k || 'esperienza', city: x.city || city, items: it, res: all.concat(raw.filter(function (v) { return all.indexOf(v) < 0; })).slice(0, 12) }; /* v333: anche i video meno forti restano di riserva per «Proponi altro» */ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
   }).catch(function () { fail && fail(); });
 }
 function dayTicket() {
@@ -595,7 +595,7 @@ function seraLoad(cb, fail) {
   if (navigator.webdriver && !window.LX_TK) { fail && fail(); return; }
   var city = cityGet() || '', g = gustiGet(), q = LXT('ristoranti per cena stasera') + (city ? ' ' + city : '');
   mbCall({ a: 'cerca', q: q, ans: LXT('Cena') + ' ' + (g.b || '££'), pref: tkPref(), lang: window.LX_LANG || 'it', reg: ((navigator.language || '').split('-')[1] || '').slice(0, 2) || 'GB' }, 28000).then(function (x) {
-    var it = x && x.items ? x.items.filter(function (v) { return v.pl && v.pl.n; }).slice(0, 5) : [];
+    var it = x && x.items ? x.items.filter(function (v) { return v.pl && v.pl.n; }).slice(0, 10) : []; // v333: 5 nel mazzo + riserva
     if (!it.length) { fail && fail(); return; }
     var v = { d: today, city: x.city || city, items: it }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} cb(v);
   }).catch(function () { fail && fail(); });

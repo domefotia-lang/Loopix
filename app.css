@@ -1793,3 +1793,5 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .ogwr{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:#fff;border:2.5px solid #16151A;box-shadow:2px 3px 0 #16151A;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ogwr:active{transform:translate(2px,3px);box-shadow:0 0 0 #16151A}
 .chnz{padding:0 16px 10px}#chNudge{font-weight:800}
+/* v333: chi propone — Tity (le sicure) e Tito (le pazze) */
+.ogc.prop.safe .ogb{background:#FFD43B}.ogc.prop.wild .ogb{background:#C9A2FF;transform:rotate(2deg)}

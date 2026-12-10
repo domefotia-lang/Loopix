@@ -46,7 +46,10 @@ function oggiDeck() {
     props.push(v);
   });
   var wait = ogDuo() ? ideas.filter(function (i) { return !i.d && i.v[mine] && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 8) : [];
-  return { turn: turn, reels: reels, props: props.slice(0, 3), wait: wait };
+  // v333: 5 proposte alternate tra Tity (le sicure: posti veri, molto visti) e Tito (le pazze: idee insolite), Tity per prima
+  var safe = props.filter(function (v) { return !ideaWild(v.t, v.wd); }), wild = props.filter(function (v) { return ideaWild(v.t, v.wd); }), mix = [];
+  for (var k = 0; mix.length < 5 && (safe.length || wild.length); k++) { var q = (k % 2 === 0 ? safe : wild).length ? (k % 2 === 0 ? safe : wild) : (safe.length ? safe : wild); mix.push(q.shift()); }
+  return { turn: turn, reels: reels, props: mix, wait: wait };
 }
 // la copertina della scheda: la foto vera se c'è, altrimenti il fondo Reelta con il tipo e chi lo propone
 function ogCover(img, emo, who) {
@@ -126,8 +129,8 @@ function ogReelCard(r) {
 }
 function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
-  return ogCard({ key: 'p:' + id, cls: 'prop', title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
-    badge: D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi'), views: fmtViews(v.vw),
+  return ogCard({ key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
+    badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Tity consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
     meta: v.pl && v.pl.n ? '📍 ' + [v.pl.a, v.pl.p].filter(Boolean).join(' · ') : v.ch, sig: ideaSig(ideaWild(v.t, v.wd)),
     play: function () { ogView(list.map(function (x) { return ogLV(x, D.city); }), idx); track('oggi-guarda'); },
     yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: 'https://www.youtube.com/shorts/' + v.id, ts: Date.now(), v: vv, q: '' } }); ogSaid(ogDuo()); track('oggi-si'); },
