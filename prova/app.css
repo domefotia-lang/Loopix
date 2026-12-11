@@ -1955,3 +1955,4 @@ html.rs:not(.light) .dwref{background:color-mix(in srgb,#FF9BC4 18%,var(--s1))!i
 html.rs:not(.light) .dwref b,html.rs:not(.light) .dwref small,html.rs:not(.light) .dwplus{color:var(--t)!important}
 html.rs:not(.light) #fixB,html.rs:not(.light) #chat #fixB{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
 html.rs:not(.light) #prof #lgC>h2,html.rs:not(.light) #circle .card>h2{background:color-mix(in srgb,#7CF2B4 22%,var(--s2))!important;color:var(--t)!important}
+.xnores{margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:8px}
