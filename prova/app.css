@@ -1956,3 +1956,8 @@ html.rs:not(.light) .dwref b,html.rs:not(.light) .dwref small,html.rs:not(.light
 html.rs:not(.light) #fixB,html.rs:not(.light) #chat #fixB{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
 html.rs:not(.light) #prof #lgC>h2,html.rs:not(.light) #circle .card>h2{background:color-mix(in srgb,#7CF2B4 22%,var(--s2))!important;color:var(--t)!important}
 .xnores{margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:8px}
+/* v360 · iPhone: i nostri tasti sopra un video che sta andando devono stare su un livello loro, altrimenti il tocco finisce nel video (audio e schermo intero «non rispondono») */
+.sndp,.ovl,#ideaV .ivst>.ivfs,#ideaV .ivst>.ivgz,.swz,.ttsh,.ivsnd{-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform}
+.sndp{transform:translateX(-50%) translateZ(0)}
+#pl.imm .sndp{transform:translate(-50%,-50%) translateZ(0)}
+.mutb{transform:rotate(-4deg) translateZ(0);will-change:transform}.mutb:active{transform:rotate(0) scale(.9) translateZ(0)}
