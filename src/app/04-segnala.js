@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v355', errLog = [];
+var APP_VER = 'v359', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -222,7 +222,7 @@ function mediaRaw(r, pl) {
     vd.setAttribute('playsinline', ''); vd.title = 'Video di ' + r.n; return vd;
   }
   if (src) {
-    if (pl && /tiktok\.com\/player/.test(src)) src += '&autoplay=1';
+    if (pl && /tiktok\.com\/player/.test(src)) src += '&autoplay=1&loop=1' + (isIOSdev() ? '&muted=1' : ''); // v359: su iPhone parte muto (come YouTube) e gira in loop: niente pagina «More videos on TikTok» quando si ferma
     if (pl && /youtube\.com\/embed/.test(src)) src += '&autoplay=1' + (isIOSdev() ? '&mute=1&fs=0' : ''); // v345: su iPhone il tasto «schermo intero» di YouTube dentro l'app non funziona: lo togliamo (c'è il nostro)
     // nel lettore partono da soli dove la piattaforma lo permette (su iPhone senza audio: un tocco per sentirlo)
     if (pl && /player\.vimeo\.com/.test(src)) src += (src.indexOf('?') < 0 ? '?' : '&') + 'autoplay=1&muted=1';
@@ -261,10 +261,10 @@ function mediaRaw(r, pl) {
     if (/youtube\.com\/embed|tiktok\.com\/player|player\.vimeo\.com/.test(src)) {
       var mb = el('button', 'mutb'); mb.type = 'button'; muteLabel(mb); mb.onclick = function (e) { e.stopPropagation(); var sp0 = wrap.querySelector('.sndp:not(.bye)'); if (sp0) { sp0.click(); return; } muteAll(!vMuted); }; wrap.appendChild(mb);
       // su iPhone YouTube e Vimeo partono senza audio: serve un tocco. Dato una volta, vale per tutta la sessione (riaprendo l'app si richiede)
-      var sndS = sndSess(), needTap = pl && isIOSdev() && !vMuted && !/tiktok/.test(src) && !sndS; // v340: sndS ora è ricordato anche chiudendo l'app
+      var sndS = sndSess(), isTT = /tiktok/.test(src), needTap = pl && isIOSdev() && !vMuted && (!sndS || isTT); // v340: sndS ora è ricordato anche chiudendo l'app
       if (needTap) {
         muteSet(mb, true); var sp = sndPill();
-        sp.onclick = function (e) { e.stopPropagation(); sp.classList.add('bye'); setTimeout(function () { sp.remove(); }, 220); sndSess(1); muteLabel(mb); muteStamp(mb); muteFrame(fr); try { if (/youtube/.test(src)) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) {} };
+        sp.onclick = function (e) { e.stopPropagation(); sp.classList.add('bye'); setTimeout(function () { sp.remove(); }, 220); sndSess(1); muteLabel(mb); muteStamp(mb); muteFrame(fr); try { if (/youtube/.test(src)) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); if (isTT) fr.contentWindow.postMessage({ type: 'play', value: null, 'x-tiktok-player': true }, '*'); } catch (x) {} };
         wrap.appendChild(sp);
       } else fr.addEventListener('load', function () {
         setTimeout(function () { muteFrame(fr); }, 600); setTimeout(function () { muteFrame(fr); }, 1800);
@@ -404,7 +404,7 @@ function posterEl(r) {
 }
 function mediaIn(p) { var cv = coverFor(p._r), m = cv || media(p._r, false); p.appendChild(m); if (cv && cv.querySelector('.covq,.covc') && p._r.c) { var itm = p.closest && p.closest('.item'); if (itm) itm.classList.add('covd'); } if (!get('riserv', 0)) { var t = el('button', 'mtap'); t.type = 'button'; t.setAttribute('aria-label', 'Guarda a schermo intero'); var last = 0, tm = null; glTip(); t.onclick = function () { if (document.querySelector('.mod.open')) return; var now = Date.now(); if (now - last < 330) { clearTimeout(tm); last = 0; glHeart(p._r, m.classList && m.classList.contains('mwrap') ? m : p); return; } last = now; clearTimeout(tm); tm = setTimeout(function () { last = 0; if (!document.querySelector('.mod.open')) openSeqAt(p._r.id); }, 300); }; var o = !cv && m.querySelector && m.querySelector('.ovl'); if (cv) cv.appendChild(t); else if (o) { if (getComputedStyle(m).position === 'static') m.style.position = 'relative'; m.insertBefore(t, o); } else p.appendChild(t); } }
 function openSeqAt(id) {
-  var vis = feed.filter(function (r) { return !isMuted(r.n); }), q = vis.map(function (r) { return r.id; }), i = q.indexOf(id); if (i < 0) return;
+  var vis = feed.filter(function (r) { return !isMuted(r.n); }), q = vis.map(function (r) { return r.id; }).reverse(), i = q.indexOf(id); if (i < 0) return; // v359: come in Libreria, dall'alto in basso (dal più nuovo al più vecchio)
   track('reel-schermo-intero'); setTimeout(fsTip, 1200);
   seq = { q: q, i: i, cur: null }; showPane('pl'); showAt(i);
   if ('ontouchstart' in window && !navigator.webdriver) { seq.auto = true; immSet(true); setTimeout(swTip, 900); }

@@ -183,7 +183,7 @@ function renderRecap() {
 /* ---- stile ---- */
 // Stile: «reelta» (Notte scura / Giorno chiara, segue il telefono), «pop» (sempre chiaro, colorato), «classico» (il vecchio oro)
 var THEMES = { reelta: ['Reelta', '#FF6A4D', '#FF9A85', '#4F46E5', '#7C74F0', 'Reelta'], pop: ['Pop', '#C8175F', '#E0457F', '#C8175F', '#E0457F', 'Pop'], classico: ['Classico', '#DDB574', '#F6E2B4', '#B5683F', '#D08A63', 'Classico'] };
-function curTheme() { var t = get('theme', 'reelta'); return THEMES[t] ? t : 'reelta'; } // i vecchi colori (oro, rosa oro…) passano al nuovo stile
+function curTheme() { return 'reelta'; } // v356: un solo stile, Reelta, chiaro e scuro curati al millimetro (Pop e Classico ritirati: chi li aveva passa a Reelta) // i vecchi colori (oro, rosa oro…) passano al nuovo stile
 function isLight() { var m = get('mode', 'auto'); if (m === 'light') return true; if (m === 'dark') return false; try { if (matchMedia('(prefers-color-scheme: dark)').matches) return false; if (/SamsungBrowser/.test(navigator.userAgent)) return false; /* v354: Samsung Internet dice «chiaro» anche in modalità notte e poi scurisce la pagina da solo (colori sporchi): lì «Automatico» usa il nostro tema scuro */ return matchMedia('(prefers-color-scheme: light)').matches; } catch (e) { return false; } }
 function applyTheme(t) {
   if (!THEMES[t]) t = 'reelta';

@@ -42,7 +42,7 @@ function oggiLoad(force) {
     if (c && c.items && c.items.length) {
       var all = (c.items || []).concat(c.res || []), seen = {};
       all = all.filter(function (v) { if (!v || !v.id || seen[v.id]) return false; seen[v.id] = 1; return true; });
-      S.data = { eve: eve, city: c.city || cityGet() || '', k: eve ? 'cibo' : (KINDS[c.k] ? c.k : 'esperienza'), all: all, pool: !!c.pool, nIt: (c.items || []).length };
+      S.data = { eve: eve, city: c.city || cityGet() || '', k: eve ? 'cibo' : (KINDS[c.k] ? c.k : 'esperienza'), all: all, pool: !!c.pool, nIt: (c.items || []).length, full: c.full || [] };
     } else if (c && c.pool && c.fine) { S.data = { eve: eve, city: c.city || cityGet() || '', k: eve ? 'cibo' : 'esperienza', all: [], pool: true, fine: true };
     } else S.fail = true;
     oggiRender();
@@ -85,10 +85,11 @@ function ogTxt(v) { return ((v.pl && v.pl.t) || '') + ' ' + ((v.pl && v.pl.n) ||
 function ogOut(v) { return !!v && !ogFood(v) && OG_OUT.test(ogTxt(v)); }
 function ogWet(eve) { var w = typeof TITO_WX !== 'undefined' ? TITO_WX : null; if (!w) try { var o = JSON.parse(localStorage.getItem(LSG + 'wx') || 'null'); if (o && Date.now() - o.at < 3 * 36e5) w = o.w; } catch (e) {} if (!w) return false; var k = eve ? (w.ek || w.k) : w.k; return k === 'rain' || k === 'snow'; }
 function ogWeekday() { var d = new Date(window.LX_NOW || Date.now()).getDay(); return d >= 1 && d <= 4; } // lun–gio; il venerdì sera conta già come weekend
-function ogCtx(o, eve) {
-  if (ogWet(eve)) { var a = o.filter(function (v) { return !ogOut(v); }); if (a.length) o = a.concat(o.filter(ogOut)); }
-  if (ogWeekday()) { var b = o.filter(function (v) { return !OG_LONG.test(ogTxt(v)); }); if (b.length) o = b.concat(o.filter(function (v) { return OG_LONG.test(ogTxt(v)); })); }
-  return o;
+function ogCtx(o, eve) { // si riordinano solo le cose da fare: i posti per mangiare restano dove li ha messi il limite (1 ogni 3)
+  var N = o.filter(function (v) { return !ogFood(v); }), F = o.filter(ogFood);
+  if (ogWet(eve)) { var a = N.filter(function (v) { return !ogOut(v); }); if (a.length) N = a.concat(N.filter(ogOut)); }
+  if (ogWeekday()) { var b = N.filter(function (v) { return !OG_LONG.test(ogTxt(v)); }); if (b.length) N = b.concat(N.filter(function (v) { return OG_LONG.test(ogTxt(v)); })); }
+  var fi = 0, ni = 0; return o.map(function (v) { return ogFood(v) ? F[fi++] : N[ni++]; });
 }
 // ↩️ v353 · «Annulla» per 4 secondi dopo «Proponi altro»: la scheda torna dov'era
 function ogUndo(f) {
@@ -134,7 +135,7 @@ function poolLoad(eve, cb, fallback) {
     // v343: un ciclo di N giri + «le avete viste tutte»; da lì «Ricominciate» riparte dal primo (non si resta bloccati, anche se arrivano video nuovi)
     var nr = Math.max(1, Math.floor(it.length / 10) + (it.length % 10 >= 3 ? 1 : 0)), ix = ((eve ? 0 : ogSlot()) + ogGiro()) % (nr + 1), rest = it.slice(ix * 10);
     if (ix === nr) { cb({ pool: 1, fine: 1, city: city }); return; } // finite: lo diciamo, senza riproporre le stesse di nascosto
-    cb({ d: today, city: city, k: eve ? 'cibo' : 'esperienza', items: rest.slice(0, 10), res: rest.slice(10, 24), pool: 1 }); };
+    cb({ d: today, city: city, k: eve ? 'cibo' : 'esperienza', items: rest.slice(0, 10), res: rest.slice(10, 24), full: (x.items || []).filter(function (v) { return v && v.id && v.pl && v.pl.n && ogFood(v); }), pool: 1 }); }; // full: tutti i posti per mangiare del serbatoio (per la cucina detta a Tito)
   try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   if (c && c.d === today && c.s === ogSlot() && Date.now() - (+c.t || 0) < 30 * 6e4 && c.city === city && c.items) { use(c); return; } // v343: si richiede ogni mezz'ora (e a ogni giro della giornata): entrano i video controllati nel frattempo
   mbCall({ a: 'pool', city: 'london' }, 9000).then(function (x) {
@@ -170,6 +171,8 @@ function oggiDeck() {
   var cm = function (v) { return !!ck && ogFood(v) && TALK_CUC_RX[ck].test(((v.pl && v.pl.t) || '') + ' ' + ((v.pl && v.pl.n) || '') + ' ' + (v.t || '')); };
   var nIt = S.data && S.data.pool ? S.data.nIt : 1e9, ids = S.data ? S.data.all.map(function (v) { return v.id; }) : [];
   var head = props.filter(function (v) { return ids.indexOf(v.id) < nIt; }), tail = props.filter(function (v) { return ids.indexOf(v.id) >= nIt; });
+  // v358 · se nella riserva del giro non c'è la cucina detta a Tito, la si prende dal resto del serbatoio (es. «italiano» → pizzerie)
+  if (ck && S.data && S.data.full && !tail.some(cm)) { var have = {}; S.data.all.forEach(function (v) { have[v.id] = 1; }); S.data.full.forEach(function (v) { var id = ogId(v, S.data.eve); if (!have[v.id] && cm(v) && !ogBlocked(v, PF) && !sk[id] && !isk[id] && !S.gone[id] && tail.length < 40) { have[v.id] = 1; tail.push(v); } }); }
   if (ck) { var hf = head.filter(function (v) { return ogFood(v) && !cm(v); }), tm = tail.filter(cm); while (hf.length && tm.length) { var a0 = hf.pop(), b0 = tm.shift(); head[head.indexOf(a0)] = b0; tail[tail.indexOf(b0)] = a0; } }
   return { turn: turn, reels: reels, props: tw(head).concat(tw(tail)).slice(0, 10), wait: wait };
 }

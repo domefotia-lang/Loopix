@@ -1937,3 +1937,22 @@ html.light,html.rs.light{color-scheme:only light}
 .bkt.ogun{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}.bkt.ogun button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;background:#fff;color:#16151A;min-height:36px}
 :root[data-theme="dark"] .bkt.ogun button,html.rs:not(.light) .bkt.ogun button{background:#16151A;color:#fff}
 .when.fbnt{font-style:italic}
+/* v356 · tema scuro senza superfici chiare: il telefono (Samsung) non ha niente da «scurire» e i colori restano netti */
+html.rs:not(.light) .xsb,html.rs:not(.light) #xpl .xsc .xsb{background:var(--s2)!important;color:var(--t)!important;border-color:rgba(255,255,255,.18)!important}
+html.rs:not(.light) .xsc.new .xsb,html.rs:not(.light) #xpl .xsc.new .xsb{background:color-mix(in srgb,var(--g) 10%,var(--s2))!important;border-color:color-mix(in srgb,var(--g) 75%,transparent)!important}
+html.rs:not(.light) .xsr{border-bottom-color:rgba(255,255,255,.22)}
+html.rs:not(.light) .xsc{filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55));color:var(--t)}
+html.rs:not(.light) .xsl{color:var(--t)}
+html.rs:not(.light) .xsc:not(.new) .xsb::after{background:var(--m)}
+html.rs:not(.light) .dwt{background:color-mix(in srgb,#FFD23F 16%,var(--s1));color:var(--t);border-color:color-mix(in srgb,#FFD23F 45%,transparent);box-shadow:3px 4px 0 rgba(0,0,0,.55)}
+html.rs:not(.light) .dwt:nth-child(4n+2){background:color-mix(in srgb,#A6C1FF 18%,var(--s1));border-color:color-mix(in srgb,#A6C1FF 50%,transparent)}
+html.rs:not(.light) .dwt:nth-child(4n+3){background:color-mix(in srgb,#FF9BC4 18%,var(--s1));border-color:color-mix(in srgb,#FF9BC4 50%,transparent)}
+html.rs:not(.light) .dwt:nth-child(4n){background:color-mix(in srgb,#B8F0D8 16%,var(--s1));border-color:color-mix(in srgb,#B8F0D8 50%,transparent)}
+html.rs:not(.light) .dwt b{color:var(--t)}
+html.rs:not(.light) .dwt em{background:var(--s3);color:var(--t);border-color:rgba(255,255,255,.2)}
+html.rs:not(.light) .dwt em.hot{background:#FF5A3C;color:#fff}
+html.rs:not(.light) .dwref{background:color-mix(in srgb,#FF9BC4 18%,var(--s1))!important;border-color:color-mix(in srgb,#FF9BC4 50%,transparent)!important;box-shadow:3px 4px 0 rgba(0,0,0,.55)!important}
+html.rs:not(.light) .dwref b,html.rs:not(.light) .dwref small,html.rs:not(.light) .dwplus{color:var(--t)!important}
+html.rs:not(.light) #fixB,html.rs:not(.light) #chat #fixB{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
+html.rs:not(.light) #prof #lgC>h2,html.rs:not(.light) #circle .card>h2{background:color-mix(in srgb,#7CF2B4 22%,var(--s2))!important;color:var(--t)!important}
+.xnores{margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:8px}

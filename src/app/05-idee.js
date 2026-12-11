@@ -410,6 +410,13 @@ function elsewhere(q) {
 }
 function inspOpen(q) { xplQ = q || ''; track('insp-apri'); showPane('xpl'); }
 // loc: ricerche di posti (ristoranti, cose da fare, ricerca libera) → si aggiunge la città, così YouTube trova video del posto e non a caso
+// 🪂 v357 · mai una schermata vuota: tre scorciatoie di oggi (diverse dalla ricerca appena fatta), un tocco e si riparte
+function xNoRes(q0) {
+  var R = el('div', 'chips xnores'), n = 0, lq = String(q0 || '').toLowerCase();
+  storieOggi().forEach(function (t) { if (n >= 3) return; var q = LXT(t[3]); if (lq.indexOf(q.toLowerCase()) >= 0) return; n++;
+    var b = el('button', 'chip', t[1] + ' ' + LXT(t[2])); b.type = 'button'; b.onclick = function () { track('cerca-vuota-scorciatoia'); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(t[4] ? inspCity(q) : q, !!t[4]); }; R.appendChild(b); });
+  return R;
+}
 function inspCity(q) { var c = cityGet(); if (!c) return q; var cn = isLon(c) ? 'London' : c, l = q.toLowerCase(); return l.indexOf(cn.toLowerCase()) >= 0 || l.indexOf(c.toLowerCase()) >= 0 ? q : q + ' ' + cn; }
 function inspLoad(q, loc, qx) {
   if (typeof TALK !== 'undefined' && TALK.via !== q && TALK.q !== q) { TALK.q = ''; TALK.via = ''; talkHide(); } // un'altra ricerca (scorciatoie, storie): il riepilogo di Tito e Tity sparisce
@@ -431,14 +438,18 @@ function inspLoad(q, loc, qx) {
   var featP = featFor(qe);
   var RG2 = (function () { try { var c0 = cityGet(); if (c0) { var r0 = cityRegion(c0); if (r0) return r0; } } catch (e) {} return ((navigator.language || '').split('-')[1] || '').slice(0, 2); })(), ins /* v355: i video del paese della città scelta (a Londra video britannici), non della lingua del telefono */ = function () { return mbCall({ a: 'insp', q: qq, lang: window.LX_LANG || 'it', reg: RG2 }); };
   // 🔍 dalla barra: l'AI capisce la richiesta (una domanda se serve), sceglie i video giusti e confronta; se non risponde, la ricerca di prima
-  var call = xplAuto ? mbCall({ a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) { if (c && (c.ask || (c.items && c.items.length))) { c.via = 'cerca'; return c; } return ins(); }, ins) : ins();
+  var call = xplAuto ? mbCall({ a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) {
+    if (c && c.ask) { c.via = 'cerca'; return c; }
+    if (c && c.items && c.items.length >= 3) { c.via = 'cerca'; return c; }
+    if (c && c.items && c.items.length) { c.via = 'cerca'; return ins().then(function (y) { var ids = {}; c.items.forEach(function (v) { ids[v.id] = 1; }); ((y && y.items) || []).forEach(function (v) { if (!ids[v.id] && c.items.length < 6) { ids[v.id] = 1; c.items.push(v); } }); return c; }, function () { return c; }); } // v357: pochi video «solo i migliori»? si completa con le ispirazioni (stesso controllo)
+    return ins(); }, ins) : ins();
   call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {
     L.textContent = '';
     if (q.charAt(0) !== '§') L.appendChild(qBubble(qx || q, xplAns && xplAns !== '-' ? xplAns : ''));
     if (x && x.ask) { xplAuto = false; L.appendChild(askCard(x.ask, function (a) { xplAns = a; xplAuto = true; track('cerca-domanda'); inspLoad(q, loc, qx); })); return; }
     xplAnsShown = xplAns; xplAns = '';
     if (!x || x.error || !x.items) { L.appendChild(el('p', null, x && x.error === 'insp-off' ? 'L’ispirazione non è ancora attiva: arriva a breve.' : x && x.error === 'limite' ? 'Per oggi le nostre ricerche sono finite (domani si ricaricano): intanto guarda i video veri direttamente lì.' : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); if (!x || x.error !== 'insp-off') L.appendChild(elsewhere(qe)); return; }
-    if (!x.items.length) { L.appendChild(el('p', null, 'Niente su questo argomento: provane un altro.')); try { titoOnce('vuoto', LXT('Qui non ho trovato video giusti. Prova a dirlo con altre parole, per esempio «ristorante romantico Soho» invece di «cena».')); } catch (e) {} L.appendChild(elsewhere(qe)); return; }
+    if (!x.items.length) { L.appendChild(el('p', null, LXT('Qui non ho trovato video all’altezza. Intanto prova una di queste:'))); L.appendChild(xNoRes(q)); try { titoOnce('vuoto', LXT('Qui non ho trovato video giusti. Prova a dirlo con altre parole, per esempio «ristorante romantico Soho» invece di «cena».')); } catch (e) {} L.appendChild(elsewhere(qe)); track('cerca-vuota'); return; }
     // via i video fuori tema: tengo quelli che nel titolo o nel canale nominano qualcosa della ricerca (se ne restano almeno 4)
     var STOP = { best: 1, from: 1, tips: 1, ideas: 1, with: 1, easy: 1, quick: 1, london: 1, londra: 1, londres: 1 }, W = qq.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (w) { return w.length > 3 && !STOP[w]; });
     var keep = x.items.filter(function (v) { var t = (v.t + ' ' + v.ch).toLowerCase(); return !W.length || W.some(function (w) { return t.indexOf(w) >= 0 || t.indexOf(w.slice(0, -1)) >= 0; }); });

@@ -353,21 +353,22 @@ function render() {
     try { if (titoOn()) lrow.appendChild(titoHelpBtn('main')); } catch (e) {}
     box.appendChild(lrow);
   }
-  var lv = null; try { lv = libFilter(vis0, fview); } catch (e) {} if (lv) { if (!lv.length) box.appendChild(el('div', 'empty', LXT('Nessun Reel qui.'))); lv.forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = box.scrollHeight; return; }
-  if (fview.indexOf('c:') === 0) { var cf = fview.slice(2); vis0.filter(function (r) { return rcat(r) === cf; }).forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = box.scrollHeight; return; }
-  if (fview === 'keep') { var kl = feed.filter(function (r) { return keeps[r.id] && !isMuted(r.n); }); if (!kl.length) box.appendChild(el('div', 'empty', 'Nessun Reel tenuto.\n\nTocca ☆ accanto al nome su un Reel che vuoi conservare: resta qui anche quando gli altri si puliscono.')); kl.forEach(function (r) { box.appendChild(build(r)); }); return; }
+  var lv = null; try { lv = libFilter(vis0, fview); } catch (e) {} if (lv) { if (!lv.length) box.appendChild(el('div', 'empty', LXT('Nessun Reel qui.'))); lv.slice().reverse().forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = 0; return; } // v357: i più nuovi in cima
+  if (fview.indexOf('c:') === 0) { var cf = fview.slice(2); vis0.filter(function (r) { return rcat(r) === cf; }).reverse().forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = 0; return; }
+  if (fview === 'keep') { var kl = feed.filter(function (r) { return keeps[r.id] && !isMuted(r.n); }); if (!kl.length) box.appendChild(el('div', 'empty', 'Nessun Reel tenuto.\n\nTocca ☆ accanto al nome su un Reel che vuoi conservare: resta qui anche quando gli altri si puliscono.')); kl.slice().reverse().forEach(function (r) { box.appendChild(build(r)); }); return; }
   if (!feed.length) { box.appendChild(emptyFeed()); return; }
   // con tanti Reel si disegnano solo gli ultimi (il telefono resta veloce); quelli prima arrivano con un tocco
   var L = feed.filter(function (r) { return !isMuted(r.n); }), more = L.length - feedWin;
-  if (more > 0) { box.appendChild(olderBtn(more, 'Reel', function () { feedWin += FEED_STEP; render(); })); L = L.slice(-feedWin); }
-  L.forEach(function (r) { box.appendChild(build(r)); });
-  if (!keepPos) box.scrollTop = box.scrollHeight;
+  if (more > 0) L = L.slice(-feedWin);
+  L.slice().reverse().forEach(function (r) { box.appendChild(build(r)); }); // v357 (Marianna): i Reel più nuovi in cima, come in ogni libreria di video
+  if (more > 0) box.appendChild(olderBtn(more, 'Reel', function () { feedWin += FEED_STEP; render(); }, true));
+  if (!keepPos) box.scrollTop = 0;
 }
 var FEED_STEP = 60, feedWin = FEED_STEP, keepPos = false;
 // «Mostra i precedenti»: disegna un blocco in più in cima senza far saltare lo schermo
-function olderBtn(n, what, go) {
-  var b = el('button', 'btn-o wide older', LXT('↑ Mostra i precedenti') + ' (' + n + ')'); b.type = 'button';
-  b.onclick = function () { var box = b.parentNode, h0 = box.scrollHeight, t0 = box.scrollTop; keepPos = true; try { go(); } finally { keepPos = false; } box.scrollTop = box.scrollHeight - h0 + t0; track('precedenti-' + what); };
+function olderBtn(n, what, go, down) {
+  var b = el('button', 'btn-o wide older', LXT(down ? '↓ Mostra i precedenti' : '↑ Mostra i precedenti') + ' (' + n + ')'); b.type = 'button';
+  b.onclick = function () { var box = b.parentNode, h0 = box.scrollHeight, t0 = box.scrollTop; keepPos = true; try { go(); } finally { keepPos = false; } box.scrollTop = down ? t0 : box.scrollHeight - h0 + t0; track('precedenti-' + what); };
   return b;
 }
 // feed vuoto: non un muro di testo ma il prossimo passo, con i bottoni. Da soli si può già cominciare: chi entra dopo trova tutto.
@@ -409,9 +410,9 @@ function addReel(r, mine) {
   put('feed', feed); syncComp();
   var box = $('feed'); if (box.querySelector('.empty')) box.textContent = '';
   if (isMuted(n.n)) { seqLabel(); return true; }
-  var node = build(n); box.appendChild(node);
-  if (mine) node.scrollIntoView({ behavior: 'smooth' });
-  else { if (Date.now() - n.ts < 3 * 864e5) actLog('reel', n.n, n.c, n.id); noteIn('reel', n.n, n.c); if (node.offsetTop > box.scrollTop + box.clientHeight * 0.6 && !(typeof newCount === 'function' && newCount() >= 2)) { unseen++; $('nw').textContent = unseen + (unseen === 1 ? ' Reel nuovo' : ' Reel nuovi') + ' ↓'; $('nw').hidden = false; } }
+  var node = build(n), lr = box.querySelector(':scope > .lrow'), first = lr ? lr.nextSibling : box.firstChild; box.insertBefore(node, first); // v357: il nuovo arriva in cima
+  if (mine) box.scrollTo({ top: 0, behavior: 'smooth' });
+  else { if (Date.now() - n.ts < 3 * 864e5) actLog('reel', n.n, n.c, n.id); noteIn('reel', n.n, n.c); if (box.scrollTop > 200 && !(typeof newCount === 'function' && newCount() >= 2)) { unseen++; $('nw').textContent = '↑ ' + unseen + (unseen === 1 ? ' Reel nuovo' : ' Reel nuovi'); $('nw').hidden = false; } }
   seqLabel();
   return true;
 }
@@ -478,5 +479,5 @@ function applyEv(d, who) {
   }
   return null;
 }
-$('nw').addEventListener('click', function () { var b = $('feed'); b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }); unseen = 0; $('nw').hidden = true; });
-$('feed').addEventListener('scroll', function () { if (unseen && atEnd()) { unseen = 0; $('nw').hidden = true; } var sc = this.scrollTop > 40, M = $('main'); if (M.classList.contains('scr') !== sc) M.classList.toggle('scr', sc); }, { passive: true });
+$('nw').addEventListener('click', function () { var b = $('feed'); b.scrollTo({ top: 0, behavior: 'smooth' }); unseen = 0; $('nw').hidden = true; });
+$('feed').addEventListener('scroll', function () { if (unseen && this.scrollTop < 80) { unseen = 0; $('nw').hidden = true; } var sc = this.scrollTop > 40, M = $('main'); if (M.classList.contains('scr') !== sc) M.classList.toggle('scr', sc); }, { passive: true });

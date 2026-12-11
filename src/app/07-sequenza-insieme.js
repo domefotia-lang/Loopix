@@ -201,8 +201,8 @@ function showAt(i) {
 function openSeq() {
   setTimeout(fsTip, 1200);
   var vis = feed.filter(function (r) { return !isMuted(r.n); });
-  var q = vis.filter(function (r) { return !seen[r.id] && r.n !== me.name; }).map(function (r) { return r.id; });
-  if (!q.length) q = vis.map(function (r) { return r.id; });
+  var q = vis.filter(function (r) { return !seen[r.id] && r.n !== me.name; }).map(function (r) { return r.id; }).reverse(); // v359: dal più nuovo, come in Libreria
+  if (!q.length) q = vis.map(function (r) { return r.id; }).reverse();
   seq = { q: q, i: 0, cur: null };
   showPane('pl'); showAt(0);
   if ('ontouchstart' in window && !navigator.webdriver) { seq.auto = true; immSet(true); setTimeout(swTip, 900); }
