@@ -57,6 +57,16 @@ function ogRun(p, F) {
   L.querySelectorAll('.og').forEach(function (x) { x.remove(); });
   var anchor = F.nextSibling, put0 = function (n) { L.insertBefore(n, anchor); };
   var hd = el('p', 'og ogh', '✨ ' + LXT('Sto cercando idee vere vicino a voi…')); put0(hd);
+  // ⚡ v363 · subito, mentre l'AI cerca: 4 posti già scelti da Reelta (serbatoio di «Oggi», video top già controllati), con l'etichetta che lo dice
+  var fastH = el('p', 'og ogh', '⭐ ' + LXT('Intanto, scelti da Reelta'));
+  try { if (lon && typeof poolLoad === 'function') poolLoad(p.when === 'stasera', function (x) {
+    var its = (x.items || []).concat(x.res || []).filter(function (v) { return v && v.id && !v.u && !v.al && !v.au && v.pl && v.pl.n; }).slice(0, 4); if (!its.length || !hd.isConnected) return;
+    L.insertBefore(fastH, hd); its.forEach(function (v, i) {
+      var card = el('div', 'insc og ogfast'), th = el('button', 'inth'); th.type = 'button'; var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
+      th.onclick = function () { track('oggi-subito'); ogView(its.map(function (z) { return ogLV(z, city); }), i); };
+      card.appendChild(th); card.appendChild(el('div', 'intt', v.pl.n)); card.appendChild(el('div', 'inch', [v.pl.a, v.pl.t].filter(Boolean).join(' · ')));
+      L.insertBefore(card, hd); });
+  }, function () {}); } catch (e) {}
   for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel og'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); put0(sc); }
   hd.scrollIntoView({ behavior: 'smooth', block: 'start' });
   var where = p.where === 'centre' ? 'the centre' : p.where === 'around' ? 'the surroundings' : p.where;
@@ -384,7 +394,7 @@ function xplBuild() {
   var rf = el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'); rf.id = 'ytNote';
   // link sempre visibili: la nostra privacy, i Termini di YouTube e la privacy di Google (li chiede YouTube a chi usa le sue API)
   [['privacy.html', 'Privacy'], ['termini.html', 'Termini'], ['https://www.youtube.com/t/terms', 'Termini di YouTube'], ['https://policies.google.com/privacy', 'Privacy di Google']].forEach(function (x, i) { rf.appendChild(document.createTextNode(i ? ' · ' : ' ')); var a = document.createElement('a'); a.href = x[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(x[1]); rf.appendChild(a); });
-  C.appendChild(rf);
+  C.appendChild(xShareCard()); C.appendChild(rf);
   var T = INSP_T[window.LX_LANG] || INSP_T.it;
   var ob = el('button', 'chip', '🗓️ ' + (window.LX_T || String)(OGGI_ON ? 'Cosa fare oggi' : 'Oggi')); ob.type = 'button'; ob.dataset.q = '§oggi'; ob.onclick = function () { inspLoad('§oggi'); }; tp.appendChild(ob);
   var gb = el('button', 'chip', '🎁 ' + (window.LX_T || String)('Regali')); gb.type = 'button'; gb.dataset.q = '§regali'; gb.onclick = function () { inspLoad('§regali'); }; tp.appendChild(gb);

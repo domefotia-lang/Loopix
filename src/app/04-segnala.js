@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v359', errLog = [];
+var APP_VER = 'v364', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -264,7 +264,7 @@ function mediaRaw(r, pl) {
       var sndS = sndSess(), isTT = /tiktok/.test(src), needTap = pl && isIOSdev() && !vMuted && (!sndS || isTT); // v340: sndS ora è ricordato anche chiudendo l'app
       if (needTap) {
         muteSet(mb, true); var sp = sndPill();
-        sp.onclick = function (e) { e.stopPropagation(); sp.classList.add('bye'); setTimeout(function () { sp.remove(); }, 220); sndSess(1); muteLabel(mb); muteStamp(mb); muteFrame(fr); try { if (/youtube/.test(src)) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); if (isTT) fr.contentWindow.postMessage({ type: 'play', value: null, 'x-tiktok-player': true }, '*'); } catch (x) {} };
+        sp.onclick = function (e) { e.stopPropagation(); sp.classList.add('bye'); setTimeout(function () { sp.remove(); }, 220); sndSess(1); muteLabel(mb); muteStamp(mb); muteFrame(fr); [1000, 3000, 6000, 10000, 16000, 25000].forEach(function (t) { setTimeout(function () { if (fr.isConnected && !vMuted) muteFrame(fr); }, t); }); /* v360: durante la pubblicità di YouTube il comando dell'audio viene ignorato: lo ripetiamo finché parte il video */ try { if (/youtube/.test(src)) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); if (isTT) fr.contentWindow.postMessage({ type: 'play', value: null, 'x-tiktok-player': true }, '*'); } catch (x) {} };
         wrap.appendChild(sp);
       } else fr.addEventListener('load', function () {
         setTimeout(function () { muteFrame(fr); }, 600); setTimeout(function () { muteFrame(fr); }, 1800);

@@ -19,7 +19,7 @@ function begin() {
   showPane('main'); render(); status(); seqLabel();
   // si apre su 🔍 Cerca, tranne quando ci sono Reel nuovi da vedere insieme
   if (OGGI_ON) { if (!navigator.webdriver && !window.LX_NOSTART || window.LX_OGGI) showPane('oggi'); }
-  else if (!navigator.webdriver && !window.LX_NOSTART && srvOn() && !newCount()) showPane(scopoGet() === 'lib' ? 'main' : 'xpl');
+  else if (!navigator.webdriver && !window.LX_NOSTART && srvOn() && !newCount()) showPane(OGGI_ON ? 'oggi' : scopoGet() === 'lib' ? 'main' : 'xpl'); // v364: l'app si apre su «Cosa facciamo?»
   if (!OGGI_ON && me && me.role && !scopoGet()) setTimeout(function () { try { scopoAsk(); } catch (e) {} }, 1500);
   setTimeout(pplHint, 1500);
   if (pinRec && !window.__lxBootUnlocked) showLock(); else if (!pinRec) guide(false);

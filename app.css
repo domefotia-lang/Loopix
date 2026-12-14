@@ -1939,7 +1939,7 @@ html.light,html.rs.light{color-scheme:only light}
 .when.fbnt{font-style:italic}
 /* v356 · tema scuro senza superfici chiare: il telefono (Samsung) non ha niente da «scurire» e i colori restano netti */
 html.rs:not(.light) .xsb,html.rs:not(.light) #xpl .xsc .xsb{background:var(--s2)!important;color:var(--t)!important;border-color:rgba(255,255,255,.18)!important}
-html.rs:not(.light) .xsc.new .xsb,html.rs:not(.light) #xpl .xsc.new .xsb{background:color-mix(in srgb,var(--g) 10%,var(--s2))!important;border-color:color-mix(in srgb,var(--g) 75%,transparent)!important}
+html.rs:not(.light) .xsc.new .xsb,html.rs:not(.light) #xpl .xsc.new .xsb{background:var(--s2)!important;border-color:color-mix(in srgb,var(--g) 75%,transparent)!important}
 html.rs:not(.light) .xsr{border-bottom-color:rgba(255,255,255,.22)}
 html.rs:not(.light) .xsc{filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55));color:var(--t)}
 html.rs:not(.light) .xsl{color:var(--t)}
@@ -1956,3 +1956,25 @@ html.rs:not(.light) .dwref b,html.rs:not(.light) .dwref small,html.rs:not(.light
 html.rs:not(.light) #fixB,html.rs:not(.light) #chat #fixB{background:var(--s2)!important;color:var(--t)!important;border-color:var(--line)!important}
 html.rs:not(.light) #prof #lgC>h2,html.rs:not(.light) #circle .card>h2{background:color-mix(in srgb,#7CF2B4 22%,var(--s2))!important;color:var(--t)!important}
 .xnores{margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:8px}
+/* v360 · iPhone: i nostri tasti sopra un video che sta andando devono stare su un livello loro, altrimenti il tocco finisce nel video (audio e schermo intero «non rispondono») */
+.sndp,.ovl,#ideaV .ivst>.ivfs,#ideaV .ivst>.ivgz,.swz,.ttsh,.ivsnd{-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform}
+.sndp{transform:translateX(-50%) translateZ(0)}
+#pl.imm .sndp{transform:translate(-50%,-50%) translateZ(0)}
+.mutb{transform:rotate(-4deg) translateZ(0);will-change:transform}.mutb:active{transform:rotate(0) scale(.9) translateZ(0)}
+/* v362 · il menu si vede: il tasto ☰ torna a sinistra del logo (prima si apriva solo toccando la foto o scorrendo dal bordo) */
+header #hdSet{display:inline-flex!important;order:-1}
+.xshare{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 6px;padding:14px 16px;border-radius:18px;border:2px dashed color-mix(in srgb,var(--g) 60%,transparent);background:color-mix(in srgb,var(--g) 8%,var(--s1));color:var(--t);font:inherit;text-align:left;cursor:pointer}
+.xshare b{display:block;font-size:16px}.xshare small{display:block;opacity:.75;margin-top:2px}.xshare>span{font-size:26px}
+/* v362 · meno lavoro per il telefono mentre si scorre: niente sfocature dietro i pannelli, ombre semplici al posto dei filtri, liste disegnate solo quando si vedono */
+@media (max-width:820px){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+#feed>.item,#ll>*{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* v364 · «Cosa facciamo?»: la domanda grande, il contesto, la prima volta con Tito, le strade */
+#ogH .og2 h2.ogq{font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.8px;margin:0}
+#ogH .og2 small.ogcx{display:block;margin-top:6px;font-size:14px;opacity:.8;text-transform:none!important}
+.ogfirst{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px}.ogfirst .tito{flex:none;width:46px;height:46px}
+.ogfb{flex:1;background:var(--s1,#fff);border:2px solid var(--t,#16151A);border-radius:18px 18px 18px 4px;padding:11px 12px;box-shadow:3px 3px 0 var(--t,#16151A)}
+.ogfq{margin:0 0 9px;font-weight:700;font-size:15.5px;line-height:1.35}.ogfr{display:flex;flex-wrap:wrap;gap:7px}.ogfr .chip{font-weight:800}
+.ogstr{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 2px;padding:2px 16px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}.ogstr::-webkit-scrollbar{display:none}
+.ogst{flex:none;padding:9px 13px;border-radius:14px;background:var(--s1,#fff);border:1.5px solid var(--line,#E3E1EE);color:var(--t);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.ogst:first-child{background:var(--t,#16151A);color:var(--bg,#fff);border-color:var(--t,#16151A)}

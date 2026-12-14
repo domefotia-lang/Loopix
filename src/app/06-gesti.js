@@ -30,7 +30,7 @@ function dwOpen() {
   var mb = el('button', 'me'); mb.type = 'button'; mb.appendChild(avatar(me.name)); var tx = el('div'); tx.appendChild(el('b', null, me.name)); tx.appendChild(el('small', null, 'Il tuo profilo ›')); mb.appendChild(tx);
   mb.onclick = function () { dwGo('prof'); }; P.appendChild(mb);
   var rf = el('button', 'dwref'); rf.type = 'button'; rf.appendChild(el('b', null, '💌 Consiglia Reelta')); rf.appendChild(el('small', null, 'Mandala a chi vuoi: arriva con il link giusto'));
-  rf.onclick = function () { dwClose(); $('refGo').click(); }; if (feed.length >= 3) P.appendChild(rf); // consigliarla ha senso dopo averla usata un po'
+  rf.onclick = function () { dwClose(); track('consiglia-menu'); $('refGo').click(); }; P.insertBefore(rf, P.firstChild); // v362: sempre visibile e in cima (prima compariva solo dopo 3 Reel: chi era nuovo non poteva consigliarla)
   // 🎟️ adesivi: le cose che si usano davvero, con il contatore quando c'è qualcosa
   var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(typeof e === 'string' ? el('span', 'dwe', e) : e); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
   var nN = $('bellN').hidden ? 0 : (+$('bellN').textContent || 1); tile('🔔', 'Novità', function () { dwClose(); bellOpen(); }, nN, nN ? 1 : 0); // la campanella vive qui, con il suo numero

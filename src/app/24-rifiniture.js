@@ -25,3 +25,11 @@ setInterval(function () { if ((outbox && outbox.length) || (me && me.role === 'h
   try { Object.defineProperty(N, 'vibrate', { configurable: true, writable: true, value: function (p) { return on() ? orig.call(N, p) : false; } }); } catch (e) {}
   if (T) { T.checked = get('buzz', 1) !== 0; T.addEventListener('change', function () { put('buzz', T.checked ? 1 : 0); track('buzz-' + (T.checked ? 'on' : 'off')); }); }
 })();
+
+// 💌 v362 · «Consiglia Reelta» anche nella Home, sopra le note in fondo: chi vuole far provare l'app non deve cercarla nel menu
+function xShareCard() {
+  var b = el('button', 'xshare'); b.id = 'xShare'; b.type = 'button';
+  b.appendChild(el('span', null, '💌')); var t = el('div'); t.appendChild(el('b', null, LXT('Consiglia Reelta a un’altra coppia'))); t.appendChild(el('small', null, LXT('Un tocco: arriva con il link giusto'))); b.appendChild(t);
+  b.onclick = function () { track('consiglia-home'); $('refGo').click(); };
+  return b;
+}

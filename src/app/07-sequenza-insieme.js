@@ -185,17 +185,29 @@ function dragEnd(D) {
   }
 }
 function arm() { clearTimeout(timer); var sec = +$('ps').value; if (sec && seq && seq.cur) timer = setTimeout(function () { showAt(seq.i + 1); }, sec * 1000); }
+// ▶️ v361 · un solo lettore YouTube per tutta la visione a schermo intero (come nelle idee): dopo il primo video gli altri partono da soli
+// e l'audio, sbloccato una volta, resta acceso (su iPhone il permesso vale per il lettore, non per il singolo video)
+function seqKeep(st, r) {
+  var w = st.querySelector(':scope > .mwrap'), fr = w && w.querySelector('iframe'), yid = r && !get('riserv', 0) && typeof ivYid === 'function' ? ivYid(r.u) : '';
+  if (!fr || !yid || !/youtube(-nocookie)?\.com\/embed/.test(fr.src || '') || fr.__dead) return null;
+  w.remove(); w.classList.remove('sup', 'sdn'); w.style.transform = ''; w.style.transition = '';
+  try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'loadVideoById', args: [{ videoId: yid, startSeconds: 0 }] }), '*'); if (!vMuted && sndSess()) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*'); } catch (e) {}
+  fr.__pz = false; fr.title = 'Reel di ' + r.n; fr.dataset.vid = yid;
+  var ov = w.querySelector('.ovl'); if (ov) ov.href = r.u;
+  w.querySelectorAll('.swf, .vpost.peek').forEach(function (x) { x.remove(); });
+  track('audio-riuso-seq'); return w;
+}
 function showAt(i) {
-  clearTimeout(timer); var st = $('st'); st.textContent = ''; $('pr').textContent = ''; $('immR').textContent = '';
+  clearTimeout(timer); var st = $('st'), nx0 = i >= 0 && seq && i < seq.q.length ? find(seq.q[i]) : null, kept = seqKeep(st, nx0); st.textContent = ''; $('pr').textContent = ''; $('immR').textContent = '';
   if (i < 0) i = 0;
   if (i >= seq.q.length) { seq.cur = null; seq.i = seq.q.length; $('pc').textContent = 'Fine'; st.appendChild(el('div', 'empty', 'Hai visto tutto per ora ✓')); return; }
   var r = find(seq.q[i]); seq.i = i;
   if (!r) { showAt(i + 1); return; }
   seq.cur = r.id; seen[r.id] = 1; put('seen', seen); reelSeen(r);
   $('pc').textContent = (i + 1) + '/' + seq.q.length + ' · ' + r.n; $('pc').setAttribute('aria-label', (i + 1) + ' di ' + seq.q.length + ', da ' + r.n);
-  var m = media(r, true); if (seq.dir && !seq.slid) m.classList.add(seq.dir > 0 ? 'sup' : 'sdn'); seq.dir = 0; seq.slid = false; st.appendChild(m); swLayer(m); pbuild(r); arm(); setTimeout(fbFit, 30); setTimeout(fbFit, 350);
+  var m = kept && find(seq.q[i]) === nx0 ? kept : media(r, true); if (seq.dir && !seq.slid) m.classList.add(seq.dir > 0 ? 'sup' : 'sdn'); seq.dir = 0; seq.slid = false; st.appendChild(m); if (m !== kept) swLayer(m); pbuild(r); arm(); setTimeout(fbFit, 30); setTimeout(fbFit, 350);
   var yf = m.tagName === 'IFRAME' ? m : m.querySelector && m.querySelector('iframe');
-  if (yf && /youtube\.com\/embed/.test(yf.src)) yf.addEventListener('load', function () { try { yf.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} });
+  if (yf && m !== kept && /youtube\.com\/embed/.test(yf.src)) yf.addEventListener('load', function () { try { yf.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} });
   [i + 1, i - 1].forEach(function (k) { var nx = seq.q[k] && find(seq.q[k]), u = nx && posterImg(nx); if (u) { var im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = u; } }); // la copertina del prossimo è già pronta quando scorri
 }
 function openSeq() {

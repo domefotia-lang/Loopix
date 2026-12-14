@@ -162,8 +162,9 @@ function oggiDeck() {
     var AU = L.filter(function (v) { return v.au; }), LL = L.filter(function (v) { return !v.au; }); slots = ogBal(LL, S.data && S.data.eve).map(ogFood); F = LL.filter(ogFood); F = F.filter(cm).concat(F.filter(function (v) { return !cm(v); })); N = LL.filter(function (v) { return !ogFood(v); });
     var o = slots.map(function (f, k) { var Q = f ? F : N, wantW = k % 2 === 1, pick = Q.filter(function (v) { return !!ideaWild(v.t, v.wd) === wantW; })[0] || Q[0]; Q.splice(Q.indexOf(pick), 1); return pick; });
     if (o[0] && o[0].al) { for (var q = 1; q < o.length; q++) if (!o[q].al) { var t = o[0]; o[0] = o[q]; o[q] = t; break; } } // v349: mai per primo un posto dove si va per bere
-    var lessK = function (v) { var k = ogTyKey(v); return k && (PF.less[k] || 0) === 1; }; o = o.filter(function (v) { return !lessK(v); }).concat(o.filter(lessK)); // v349: «meno di questo tipo» una volta → in fondo
+    var lessK = function (v) { var k = ogTyKey(v); return k && (PF.less[k] || 0) === 1; };
     o = ogCtx(o, S.data && S.data.eve); // v353: con la pioggia le cose all'aperto in fondo; nei giorni feriali le gite lunghe in fondo
+    o = o.filter(function (v) { return !lessK(v); }).concat(o.filter(lessK)); // v349: «meno di questo tipo» una volta → in fondo (v362: dopo meteo e giorno, così resta davvero in fondo)
     return o.concat(AU.slice(0, 1)); }; // v349: al massimo un contenuto audace, sempre per ultimo
   // v340: prima le 10 del giro, poi la riserva (per «Proponi altro»): così un giro nuovo non ripesca quelle appena viste
   // 🍝 v352 · la cucina detta a Tito nelle ultime 12 ore: tra i posti per mangiare escono prima quelli di quella cucina (sempre nel limite del cibo)
@@ -297,11 +298,13 @@ function oggiRender() {
   var P = $('oggi'); if (!P || !P.classList.contains('show') || !me || !me.name) return;
   var S = ogS(), duo = ogDuo(), L = $('ogL'), H = $('ogH'), top = P.scrollTop;
   H.textContent = '';
-  var hd = el('div', 'ogh'), ht = el('div'); ht.appendChild(el('h2', null, LXT(duo ? 'Oggi per voi' : 'Oggi per te')));
-  var day = ''; try { day = new Date().toLocaleDateString(window.LX_LANG === 'en' ? 'en-GB' : window.LX_LANG === 'es' ? 'es-ES' : 'it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
-  ht.appendChild(el('small', null, [day, cityGet() ? LXT(cityGet()) : ''].filter(Boolean).join(' · '))); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
+  // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
+  var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
+  var cx = ogCtxLine(); if (cx) ht.appendChild(el('small', 'ogcx', cx)); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
+  if (!get('ogwho', '')) H.appendChild(ogFirst());
+  H.appendChild(ogStrade());
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
-  ask.appendChild(el('span', null, LXT('Chiedi altro a Tito…'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
+  ask.appendChild(el('span', null, LXT('Oppure dillo a Tito: «sushi, ma economico»'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
   var d = oggiDeck(), F = document.createDocumentFragment(), keys = {}, n = 0;
   var sec = function (t) { F.appendChild(el('h3', 'ogsec', LXT(t))); };
   var add = function (node) { var k = node.dataset.k; keys[k] = 1; if (!S.keys[k]) { node.classList.add('ogin'); node.style.animationDelay = (n++ * 90) + 'ms'; } F.appendChild(node); };
@@ -322,6 +325,44 @@ function oggiRender() {
   var mt = ideas.filter(function (i) { return isMatch(i) && !i.d; }).length;
   if (mt) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
   L.textContent = ''; L.appendChild(F); S.keys = keys; P.scrollTop = top;
+}
+// ✨ v364 · la domanda giusta per il momento: oggi, stasera o il weekend
+function ogQuestion() {
+  var d = new Date(window.LX_NOW || Date.now()), h = d.getHours(), g = d.getDay();
+  if (g === 5 && h >= 12 && h < 17) return LXT('Cosa facciamo nel weekend?');
+  return LXT(h >= 17 ? 'Cosa facciamo stasera?' : 'Cosa facciamo oggi?');
+}
+function ogCtxLine() { // «☔ 2° e pioggia a Eltham · prima le idee al chiuso»
+  var w = typeof TITO_WX !== 'undefined' && TITO_WX, c = cityGet() ? LXT(cityGet()) : '', eve = new Date(window.LX_NOW || Date.now()).getHours() >= 17, t = '';
+  if (w) { var k = eve ? (w.ek || w.k) : w.k, tt = eve && typeof w.et === 'number' ? w.et : w.t; if (typeof tt === 'number') t = ({ rain: '☔', snow: '❄️', sun: '☀️' }[k] || '⛅') + ' ' + Math.round(tt) + '° ' + LXT(k === 'rain' ? 'e pioggia' : k === 'snow' ? 'e neve' : k === 'sun' ? 'e sole' : 'e nuvole'); }
+  var s = [t, c ? (t ? LXT('a') + ' ' + c : '📍 ' + c) : ''].filter(Boolean).join(' ');
+  if (w && ogWet(eve)) s += ' · ' + LXT('prima le idee al chiuso');
+  return s;
+}
+// 🎟️ v364 · la prima volta Tito fa due domande (con chi uscite, cosa vi piace): poi non le rifà più, e il mazzo è già su misura
+function ogFirst() {
+  var C = el('div', 'ogfirst'); if (titoOn()) C.appendChild(titoSvg('tmini hop'));
+  var B = el('div', 'ogfb'), step = get('ogwho1', '') ? 2 : 1;
+  var q = el('p', 'ogfq', step === 1 ? LXT('Ciao! Di solito uscite in coppia, con i bimbi o con amici?') : LXT('Ultima cosa: cosa vi piace di più?'));
+  var R = el('div', 'ogfr'), opts = step === 1 ? [['coppia', '💑', 'In coppia'], ['bimbi', '🧸', 'Con i bimbi'], ['amici', '🍻', 'Con amici']] : [['mangiare', '🍝', 'Mangiare fuori'], ['uscire', '🎭', 'Spettacoli e mostre'], ['aperto', '🌳', 'All’aperto'], ['casa', '🏠', 'Stare a casa']];
+  opts.forEach(function (o) { var b = el('button', 'chip', o[1] + ' ' + LXT(o[2])); b.type = 'button'; b.onclick = function () {
+    if (step === 1) { put('ogwho1', o[0]); track('primo-chi-' + o[0]); if (o[0] === 'bimbi') { var P = ogTaste(); P.noal = true; P.noau = true; put('ogpref', P); } } // con i bimbi: niente alcol e niente cose «audaci» nel mazzo
+    else { put('ogwho', get('ogwho1', 'coppia')); put('oglike', o[0]); track('primo-gusto-' + o[0]); }
+    ogSoon(); }; R.appendChild(b); });
+  B.appendChild(q); B.appendChild(R); C.appendChild(B); return C;
+}
+// 🧭 v364 · le strade: si vede subito tutto quello che Reelta sa fare, un tocco e si parte
+function ogStrade() {
+  var who = get('ogwho', get('ogwho1', 'coppia')), like = get('oglike', ''), R = el('div', 'ogstr');
+  var S = [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa'], ['gita', '🚆', 'Gita', 'gite'], ['ricette', '🍳', 'Ricette', 'ricette'], ['regali', '🎁', 'Regali', 'regali']];
+  if (like) S.sort(function (a, b) { return (b[0] === like) - (a[0] === like); });
+  S.forEach(function (x) { var b = el('button', 'ogst', x[1] + ' ' + LXT(x[2])); b.type = 'button'; b.onclick = function () { track('strada-' + x[0]); ogStrada(x[3]); }; R.appendChild(b); });
+  return R;
+}
+function ogStrada(id) {
+  if (id === 'regali' && typeof giftXmas === 'function' && giftXmas() && typeof rgXmas === 'function') { showPane('xpl'); rgXmas(); return; }
+  var t = null; STORIE.forEach(function (x) { if (x[0] === id) t = x; }); if (!t) return;
+  showPane('xpl'); var q = LXT(t[3]); if (t[4]) q = inspCity(q); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(q, !!t[4]);
 }
 // agganci: ogni piano o Reel che cambia ridisegna il mazzo (se è aperto); le schede scorrono anche tra Oggi · Piani · Messaggi
 (function () {
