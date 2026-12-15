@@ -1975,6 +1975,8 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .ogfirst{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px}.ogfirst .tito{flex:none;width:46px;height:46px}
 .ogfb{flex:1;background:var(--s1,#fff);border:2px solid var(--t,#16151A);border-radius:18px 18px 18px 4px;padding:11px 12px;box-shadow:3px 3px 0 var(--t,#16151A)}
 .ogfq{margin:0 0 9px;font-weight:700;font-size:15.5px;line-height:1.35}.ogfr{display:flex;flex-wrap:wrap;gap:7px}.ogfr .chip{font-weight:800}
-.ogstr{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 2px;padding:2px 16px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}.ogstr::-webkit-scrollbar{display:none}
+.ogstr{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;margin:12px -14px 2px;padding:2px 14px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}.ogstr::-webkit-scrollbar{display:none}
 .ogst{flex:none;padding:9px 13px;border-radius:14px;background:var(--s1,#fff);border:1.5px solid var(--line,#E3E1EE);color:var(--t);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .ogst:first-child{background:var(--t,#16151A);color:var(--bg,#fff);border-color:var(--t,#16151A)}
+#oggi{overflow-x:hidden;overscroll-behavior-x:none} /* v365: la schermata non scorre più di lato (la riga delle strade sporgeva di 2 px e su iPhone tutta la pagina si spostava) */
+.pane{overflow-x:hidden}
