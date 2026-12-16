@@ -1980,3 +1980,9 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .ogst:first-child{background:var(--t,#16151A);color:var(--bg,#fff);border-color:var(--t,#16151A)}
 #oggi{overflow-x:hidden;overscroll-behavior-x:none} /* v365: la schermata non scorre più di lato (la riga delle strade sporgeva di 2 px e su iPhone tutta la pagina si spostava) */
 .pane{overflow-x:hidden}
+/* v366 · conferma dopo il Sì e risposta con tre scelte */
+.ogca.og3{gap:7px}.ogca.og3 button{font-size:14px;padding:11px 2px;white-space:nowrap}.ogca.og3 .ogsi{flex:.8!important}.ogca.og3 .ogld{flex:1.4}.ogca.og3 .ogal{flex:1.1}
+.ogld{background:#FFD43B;color:#16151A}
+.ogsent{text-align:center}.ogsent h2{margin:4px 0 6px}.ogse{font-size:46px;line-height:1}.ogst1{font-weight:800;margin:0 0 8px}.ogsent .hint{display:block}
+.ogc.nope .ogb{background:#3A3843;color:#fff}
+.ogday{font-weight:800;margin:10px 0 0;text-align:center}
