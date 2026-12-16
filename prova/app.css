@@ -2015,3 +2015,5 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .ogtip .btn{padding:9px 18px;font-size:15px}
 .ogpc.wa{background:#25D366;color:#0B3D20;border-color:#16151A}
 :root:not(.light) .ogpc.wa{background:#25D366;color:#0B3D20}
+.ogtipb{display:flex;gap:8px;flex-wrap:wrap}
+.ogtip .btn-o{padding:9px 16px;font-size:15px}
