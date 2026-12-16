@@ -501,6 +501,8 @@ function decAnswer(yes) {
 }
 function matchIn(i) {
   var seen = get('imatch', {}); if (seen[i.id]) return; seen[i.id] = 1; put('imatch', seen); confetti();
+  // 📊 v367 · i numeri che contano (solo conteggi, mai cosa o chi): quanto ci mette una proposta a diventare un «sì» di tutti e due, e le settimane con almeno un piano deciso
+  try { var hh = (Date.now() - (+i.ts || Date.now())) / 36e5; track('si-insieme-' + (hh < 1 ? 'entro-1h' : hh < 24 ? 'entro-24h' : hh < 72 ? 'entro-3g' : 'oltre-3g')); var wk = Math.floor((Date.now() / 864e5 + 3) / 7); if (get('mweek', '') !== wk) { put('mweek', wk); track('settimana-con-piano'); } } catch (e) {}
   if (OGGI_ON && !i.w && !(tab === 'ideas' && $('ideas').classList.contains('show'))) { ideaSeen++; ideaTab(); } // 🔴 Piani si accende solo per un piano appena deciso (manca la data)
   try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
   var c = $('decC'), m = $('decM'); m.classList.add('open', 'fest'); $('decB').hidden = true; decCur = null; c.className = ''; c.textContent = '';
@@ -531,7 +533,7 @@ function pickDay(i, cb) {
   var M = el('div', 'mod open'); M.id = 'dayM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
   var C = el('div', 'card'); M.appendChild(C); C.appendChild(el('h2', null, '📅 ' + LXT(cb ? 'Quale giorno ti va?' : 'Quando?'))); var pp = el('p', null, i.p); pp.style.marginTop = '0'; C.appendChild(pp);
   var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
-  var set = function (v) { M.remove(); if (cb) { if (v) cb(v); return; } if (v !== (i.w || '')) { ideaAct({ t: 'idea', a: 'when', id: i.id, w: v }); if (v) $('mh').textContent = '📅 ' + i.p + ': ' + fmtDay(v) + '. Lo vede tutto il cerchio.'; } };
+  var set = function (v) { M.remove(); if (cb) { if (v) cb(v); return; } if (v && !i.w) track('piano-giorno-scelto'); if (v !== (i.w || '')) { ideaAct({ t: 'idea', a: 'when', id: i.id, w: v }); if (v) $('mh').textContent = '📅 ' + i.p + ': ' + fmtDay(v) + '. Lo vede tutto il cerchio.'; } };
   var now = new Date(), plus = function (n) { return new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); }, toDow = function (w) { var n = (w - now.getDay() + 7) % 7; return plus(n || 7); };
   var row = el('div', 'backc');
   [['Oggi', plus(0)], ['Domani', plus(1)], ['Sabato', toDow(6)], ['Domenica', toDow(0)]].forEach(function (o) { var b = el('button', null, o[0] + ' · ' + fmtDay(iso(o[1]))); b.type = 'button'; b.onclick = function () { set(iso(o[1])); }; row.appendChild(b); });

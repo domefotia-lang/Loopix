@@ -946,7 +946,7 @@ function ideaView(i) {
   if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('div', 'ivtip', '👆 ' + LXT('Scorri per il video dopo') + ' · ' + LXT('doppio tocco = salva')); $('ivS').appendChild(tp); setTimeout(function () { tp.classList.add('off'); }, 3500); } // una volta sola
 }
 function ideaViewAt(i) {
-  var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); var keep = ivKeep(S);
+  var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); var keep = ivKeep(S); S.style.backgroundImage = '';
   var u = ideaVidOf(o); try { var sn = JSON.parse(localStorage.getItem(LSG + 'ivseen') || '{}'); if (!sn[o.k]) { sn[o.k] = 1; localStorage.setItem(LSG + 'ivseen', JSON.stringify(sn)); } } catch (e) {}
   if (u && /^\.\/v\//.test(u)) { // video del locale caricato da noi (con il loro permesso): parte da solo, in loop; un tocco per l'audio
     var vd = document.createElement('video'); vd.src = u; vd.autoplay = true; vd.muted = true; vd.loop = true; vd.playsInline = true; vd.setAttribute('playsinline', ''); vd.style.objectFit = 'cover';
@@ -959,6 +959,7 @@ function ideaViewAt(i) {
     var tip = el('div', 'ivtip', '▶ ' + LXT('Tocca il video per farlo partire')); S.appendChild(tip); setTimeout(function () { tip.classList.add('off'); }, 3500);
   } else if (u) {
     var yid = ivYid(u);
+    S.style.backgroundImage = yid ? 'url(https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg)' : ''; // v367: la copertina subito, mentre YouTube si prepara (prima: nero)
     if (yid && keep) { // v340: stesso lettore, video nuovo → su iPhone l'audio già concesso resta acceso (niente nuovo permesso)
       keep.style.display = ''; IV.yf.title = 'Reel di ' + LXT(it.t); IV.yf.__pz = false; IV.yf.dataset.vid = yid;
       ivCmd('loadVideoById', [{ videoId: yid, startSeconds: 0 }]); if (!vMuted && sndSess()) ivCmd('unMute');

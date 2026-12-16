@@ -180,7 +180,7 @@ function oggiDeck() {
 // la copertina della scheda: la foto vera se c'è, altrimenti il fondo Reelta con il tipo e chi lo propone
 function ogCover(img, emo, who, fb) {
   var c = el('span', 'ogimg');
-  if (img) { var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
+  if (img) { var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; // v367: le copertine fuori dallo schermo si caricano solo quando ci arrivi
     // v349: copertina in alta definizione (maxres); se YouTube non ce l'ha (dà un'immagine grigia di 120 px o un errore) si torna a quella normale
     im.onerror = function () { if (fb && im.src !== fb) { im.src = fb; return; } im.remove(); c.classList.add('noimg'); }; im.onload = function () { if (fb && im.naturalWidth && im.naturalWidth < 200 && im.src !== fb) im.src = fb; }; im.src = img; c.appendChild(im); }
   else c.classList.add('noimg');
@@ -337,6 +337,7 @@ function oggiRender() {
   var d = oggiDeck(), F = document.createDocumentFragment(), keys = {}, n = 0;
   var sec = function (t) { F.appendChild(el('h3', 'ogsec', LXT(t))); };
   var add = function (node) { var k = node.dataset.k; keys[k] = 1; if (!S.keys[k]) { node.classList.add('ogin'); node.style.animationDelay = (n++ * 90) + 'ms'; } F.appendChild(node); };
+  var pl = ogPlans(); if (pl.length) { sec('I vostri piani'); pl.slice(0, 2).forEach(function (i) { add(ogPlanCard(i)); }); }
   if (d.turn.length || d.reels.length) { sec('Tocca a te'); d.turn.forEach(function (i) { add(ogIdeaCard(i)); }); d.reels.forEach(function (r) { add(ogReelCard(r)); }); }
   if (d.wait.length) {
     sec('In attesa'); d.wait.slice(0, S.waitAll ? 8 : 2).forEach(function (i) { add(ogWaitCard(i)); });
@@ -352,8 +353,32 @@ function oggiRender() {
   }
   if (!d.turn.length && !d.reels.length && !d.props.length && !d.wait.length && !srvOn()) { var e0 = el('div', 'ogend'); e0.appendChild(el('p', null, LXT('Mandatevi un Reel con 📋 Incolla: arriva qui, e con un Sì diventa un piano.'))); F.appendChild(e0); }
   var mt = ideas.filter(function (i) { return isMatch(i) && !i.d; }).length;
-  if (mt) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
+  if (mt > Math.min(2, pl.length)) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
   L.textContent = ''; L.appendChild(F); S.keys = keys; P.scrollTop = top;
+}
+// 💞 v367 · I vostri piani: dopo il sì di tutti e due il piano resta in cima a Oggi, con tutto quello che serve per farlo davvero
+// (il giorno, la mappa, prenota, il calendario, scrivile). Prima finiva in Piani e lì si fermava. Dopo il giorno: «Com'è andata?» per 3 giorni.
+function ogIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function ogPlans() {
+  if (!ogDuo()) return []; var today = ogIso(new Date()), back = ogIso(new Date(Date.now() - 3 * 864e5)), mine = me.name;
+  return ideas.filter(function (i) { return isMatch(i) && !i.d && (!i.w || i.w >= back) && !(i.w && i.w < today && i.f && i.f[mine]); })
+    .sort(function (a, b) { var x = a.w || '9999', y = b.w || '9999'; return x < y ? -1 : x > y ? 1 : (+b.ts || 0) - (+a.ts || 0); });
+}
+function ogBook(i) { if (i.u) return i.u; var l = linksFor(i).filter(function (x) { return /Prenota|Sito ufficiale|Biglietti|Tickets|Book/i.test(x.t); })[0]; return l ? l.u : 'https://www.google.com/search?q=' + enc(i.p + ' ' + (cityGet() || '') + ' ' + ({ en: 'book', es: 'reservar' }[window.LX_LANG] || 'prenota')); }
+function ogPlanCard(i) {
+  var today = ogIso(new Date()), past = i.w && i.w < today, C = el('article', 'ogc ogplan'); C.dataset.k = 'm:' + i.id;
+  var T = el('div', 'ogpt'); T.appendChild(el('span', 'ogpe', (KINDS[i.k] || '🎟️').split(' ')[0])); var tx = el('div'); tx.appendChild(el('b', 'ogt', i.p));
+  tx.appendChild(el('small', 'ogm ' + (i.w ? 'ok' : 'todo'), i.w ? (i.w === today ? '📅 ' + LXT('Oggi!') : '📅 ' + fmtDay(i.w)) : '💞 ' + LXT('Lo volete tutti e due · manca il giorno'))); T.appendChild(tx); C.appendChild(T);
+  var R = el('div', 'ogpa'), chip = function (cls, t, f, href) { var b = href ? el('a', 'ogpc ' + cls, t) : el('button', 'ogpc ' + cls, t); if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener noreferrer'; b.onclick = f; } else { b.type = 'button'; b.onclick = f; } R.appendChild(b); return b; };
+  if (past) chip('go', '💭 ' + LXT('Com’è andata?'), function () { fbOpen(i); track('oggi-piano-com-e-andata'); });
+  else if (!i.w) chip('go', '📅 ' + LXT('Scegliete il giorno'), function () { pickDay(i); track('oggi-piano-giorno'); });
+  if (!past) {
+    if (i.k !== 'compra' && i.k !== 'ricetta') chip('', '📍 ' + LXT('Mappa'), function () { track('oggi-piano-mappa'); }, gmaps(i.p + ' ' + (cityGet() || '')));
+    chip('', '🎟️ ' + LXT('Prenota'), function () { track('oggi-piano-prenota'); }, ogBook(i));
+    if (i.w) { chip('', '🗓️ ' + LXT('Calendario'), function () { toCal(i); track('oggi-piano-calendario'); }); chip('', '📅 ' + LXT('Cambia'), function () { pickDay(i); }); }
+  }
+  chip('', '💬', function () { ogWrite(i.p); track('oggi-piano-scrivi'); }).setAttribute('aria-label', LXT('Scrivile'));
+  C.appendChild(R); return C;
 }
 // ✨ v364 · la domanda giusta per il momento: oggi, stasera o il weekend
 function ogQuestion() {
