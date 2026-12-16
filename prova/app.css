@@ -1986,3 +1986,13 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .ogsent{text-align:center}.ogsent h2{margin:4px 0 6px}.ogse{font-size:46px;line-height:1}.ogst1{font-weight:800;margin:0 0 8px}.ogsent .hint{display:block}
 .ogc.nope .ogb{background:#3A3843;color:#fff}
 .ogday{font-weight:800;margin:10px 0 0;text-align:center}
+/* v367 · I vostri piani in cima a Oggi; copertina sotto il video mentre YouTube si prepara */
+.ivst{background:#000 center/contain no-repeat}
+.ogc.ogplan{padding:14px 14px 12px;background:linear-gradient(135deg,#FFF1F5,#FFF8E1)}
+:root:not(.light) .ogc.ogplan{background:linear-gradient(135deg,#3A2433,#3A3320)}
+.ogpt{display:flex;gap:12px;align-items:center}.ogpe{font-size:30px;line-height:1;flex:none}.ogpt .ogt{display:block;font-size:18px}
+.ogpt .ogm{display:block;margin-top:2px;font-weight:700}.ogpt .ogm.todo{color:#C2185B}:root:not(.light) .ogpt .ogm.todo{color:#FF8FB8}
+.ogpa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ogpc{display:inline-flex;align-items:center;gap:4px;border:2px solid #16151A;border-radius:999px;background:#fff;color:#16151A;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ogpc.go{background:#4F7BFF;color:#fff}
+:root:not(.light) .ogpc{background:#2A2933;color:#fff;border-color:rgba(255,255,255,.2)}:root:not(.light) .ogpc.go{background:#4F7BFF}
