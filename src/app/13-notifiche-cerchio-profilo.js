@@ -1,6 +1,6 @@
 /* ---- 🔔 notifiche: cosa è successo nel cerchio (salvato solo sul telefono, per cerchio) ---- */
 var actQuiet = false;
-var ACT_TXT = { reel: 'ha mandato un Reel', rx: 'ha reagito al tuo Reel', cmt: 'ha commentato un Reel', sumq: 'chiede di cosa parla il tuo Reel', idea: 'ha proposto un piano', vote: 'vuole fare questo piano', when: 'ha scelto il giorno', match: 'Vi piace a tutti! 🎉', msg: 'ti ha scritto', join: 'è entrato nel cerchio' };
+var ACT_TXT = { reel: 'ha mandato un Reel', rx: 'ha reagito al tuo Reel', cmt: 'ha commentato un Reel', sumq: 'chiede di cosa parla il tuo Reel', idea: 'ha proposto un piano', vote: 'vuole fare questo piano', when: 'ha scelto il giorno', nope: 'ha detto: non questa volta', match: 'Vi piace a tutti! 🎉', msg: 'ti ha scritto', join: 'è entrato nel cerchio' };
 function actLog(k, n, t, id, e) {
   if (actQuiet || !me || (n && (n === me.name || isMuted(n)))) return;
   var L = get('acts', []), now = Date.now(), last = L[L.length - 1];
@@ -14,6 +14,7 @@ function actGo(a) {
   $('ntfM').classList.remove('open');
   if (a.k === 'msg') return showPane('chat');
   if (a.k === 'join') return showPane('circle');
+  if (a.k === 'nope') return showPane(OGGI_ON ? 'oggi' : 'ideas');
   if (a.k === 'idea' || a.k === 'vote' || a.k === 'when' || (a.k === 'match' && !find(a.id))) return showPane('ideas');
   if (a.id && find(a.id)) return goReel(a.id);
   showPane('main');

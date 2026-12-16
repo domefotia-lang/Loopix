@@ -106,14 +106,18 @@ function applyIdea(d, who) {
   if (d.a === 'add') {
     var i = normIdea(d.i, who); if (!i) return null;
     var old = findIdea(i.id);
-    if (old) { var was0 = isMatch(old); Object.keys(i.v).forEach(function (n) { old.v[n] = 1; }); if (i.u && !old.u) old.u = i.u; old.f = old.f || {}; Object.keys(i.f || {}).forEach(function (n) { if (!old.f[n]) old.f[n] = i.f[n]; }); if (i.d) old.d = true; if (i.w && !old.w) old.w = i.w; ideasChanged(old.r); if (!was0 && isMatch(old)) matchIn(old); return null; }
+    if (old) { var was0 = isMatch(old); Object.keys(i.v).forEach(function (n) { old.v[n] = 1; }); if (i.u && !old.u) old.u = i.u; old.f = old.f || {}; Object.keys(i.f || {}).forEach(function (n) { if (!old.f[n]) old.f[n] = i.f[n]; }); if (i.d) old.d = true; if (i.w && !old.w) old.w = i.w; ideasChanged(old.r); if (!was0 && isMatch(old)) matchIn(old); return who === me.name && i.v[me.name] ? { t: 'idea', a: 'vote', id: old.id, on: true, n: me.name } : null; } // v366: un sì ridato dopo averlo ritirato riarriva all'altra persona
     ideas.push(i); if (ideas.length > 200) ideas.shift();
     if (i.n !== me.name && Date.now() - (+i.ts || 0) < 3 * 864e5) actLog('idea', i.n, i.p, i.id);
     if (i.n !== me.name && !(tab === 'ideas' && $('ideas').classList.contains('show'))) { if (!OGGI_ON) { ideaSeen++; ideaTab(); } noteIn('idea', i.n, i.p); }
     ideasChanged(i.r); return { t: 'idea', a: 'add', i: i };
   }
   var x = findIdea(d.id); if (!x) return null;
-  if (d.a === 'vote') { var n = who || clean(d.n, 30); if (!n) return null; var was = isMatch(x); if (d.on) x.v[n] = 1; else delete x.v[n]; ideasChanged(); if (d.on && n !== me.name) actLog('vote', n, x.p, x.id); if (!was && isMatch(x)) { actLog('match', '', x.p, x.id); matchIn(x); } return { t: 'idea', a: 'vote', id: x.id, on: !!d.on, n: n }; }
+  // 🙅 v366 · «No, grazie» arriva a chi ha proposto (prima il no restava solo sul tuo telefono e l'altra persona aspettava per sempre)
+  if (d.a === 'nope' || d.a === 'unnope') { var nn = who || clean(d.n, 30); if (!nn) return null; x.no = x.no || {}; if (d.a === 'nope') { delete x.v[nn]; x.no[nn] = Date.now(); } else delete x.no[nn]; ideasChanged();
+    if (d.a === 'nope' && nn !== me.name) { actLog('nope', nn, x.p, x.id); noteIn('idea', nn, '🙅 ' + LXT('non questa volta:') + ' «' + x.p + '»'); try { ogSoon(); } catch (e) {} }
+    return { t: 'idea', a: d.a, id: x.id, n: nn }; }
+  if (d.a === 'vote') { var n = who || clean(d.n, 30); if (!n) return null; var was = isMatch(x); if (d.on) { x.v[n] = 1; if (x.no) delete x.no[n]; } else delete x.v[n]; ideasChanged(); if (d.on && n !== me.name) actLog('vote', n, x.p, x.id); if (!was && isMatch(x)) { actLog('match', '', x.p, x.id); matchIn(x); } return { t: 'idea', a: 'vote', id: x.id, on: !!d.on, n: n }; }
   // giorno e «fatto»: vince la modifica più recente, uguale su tutti i telefoni anche se arrivano in ordine diverso (es. due offline)
   var at = Math.min(+d.at || 0, Date.now() + 6e4); if (!at && who === me.name) at = Date.now();
   if (d.a === 'when') { if (at && (+x.wa || 0) > at) return null; who = who || clean(d.n, 30); x.w = /^\d{4}-\d{2}-\d{2}$/.test(d.w || '') ? d.w : ''; if (at) x.wa = at; if (x.w && who && who !== me.name && OGGI_ON && !(tab === 'ideas' && $('ideas').classList.contains('show'))) { ideaSeen++; ideaTab(); } if (x.w && who && who !== me.name) actLog('when', who, x.p + ' · ' + new Date(x.w + 'T12:00').toLocaleDateString(window.LX_LANG === 'en' ? 'en-GB' : window.LX_LANG === 'es' ? 'es-ES' : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' }), x.id); ideasChanged(); return { t: 'idea', a: 'when', id: x.id, w: x.w, at: at || undefined, n: who || undefined }; }
@@ -507,7 +511,8 @@ function matchIn(i) {
   if (i.u) { var bk = document.createElement('a'); bk.className = 'btn'; bk.href = i.u; bk.target = '_blank'; bk.rel = 'noopener'; bk.textContent = '🎟 ' + LXT('Prenota adesso') + ' ↗'; bk.style.cssText = 'display:block;text-align:center;text-decoration:none;margin-top:14px'; bk.onclick = function () { track('idea-match-prenota-' + (i.id.split('-').pop() || '')); }; c.appendChild(bk); track('idea-match-' + (i.id.split('-').pop() || '')); }
   // 🗺️ v329: la festa unica porta anche la mappa (per posti, cene ed esperienze; non per le cose da comprare)
   if (OGGI_ON && i.k !== 'compra') { var mp = document.createElement('a'); mp.className = 'ogmap'; mp.href = gmaps(i.p + ' ' + (cityGet() || '')); mp.target = '_blank'; mp.rel = 'noopener'; var mi = el('span', 'ogmapi'); mi.innerHTML = DW_MAP; mp.appendChild(mi); var mt = el('span'); mt.appendChild(el('b', null, LXT('Apri la mappa'))); mt.appendChild(el('small', null, i.p)); mp.appendChild(mt); mp.onclick = function () { track('festa-mappa'); }; c.appendChild(mp); }
-  var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 ' + LXT('Scegliamo quando')); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };
+  if (i.w) { var wd = el('p', 'ogday', '📅 ' + fmtDay(i.w)); c.appendChild(wd); }
+  var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 ' + LXT(i.w ? 'Cambia giorno' : 'Scegliamo quando')); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };
   c.appendChild(go);
   if (OGGI_ON) { var wq = el('button', 'btn-o wide', '💬 ' + LXT('Scrivile')); wq.style.marginTop = '8px'; wq.onclick = function () { m.classList.remove('open'); ogWrite(i.p); }; c.appendChild(wq); }
 }
@@ -520,13 +525,13 @@ $('decX').addEventListener('click', function () { $('decM').classList.remove('op
   c.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; c.style.transform = ''; if (decCur && Math.abs(dx) > 80) { if (decMode === 'rit') ritAnswer(dx > 0); else decAnswer(dx > 0); } });
 })();
 function fmtDay(w) { try { var d = new Date(w + 'T12:00:00'); return d.toLocaleDateString(window.LX_LANG === 'en' ? 'en-GB' : window.LX_LANG === 'es' ? 'es-ES' : 'it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return w; } }
-function pickDay(i) {
+function pickDay(i, cb) {
   // una finestra con i giorni più usati e il calendario del telefono ben visibile (il calendario «nascosto» su iPhone non si apriva)
   var old = $('dayM'); if (old) old.remove();
   var M = el('div', 'mod open'); M.id = 'dayM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
-  var C = el('div', 'card'); M.appendChild(C); C.appendChild(el('h2', null, '📅 Quando?')); var pp = el('p', null, i.p); pp.style.marginTop = '0'; C.appendChild(pp);
+  var C = el('div', 'card'); M.appendChild(C); C.appendChild(el('h2', null, '📅 ' + LXT(cb ? 'Quale giorno ti va?' : 'Quando?'))); var pp = el('p', null, i.p); pp.style.marginTop = '0'; C.appendChild(pp);
   var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
-  var set = function (v) { M.remove(); if (v !== (i.w || '')) { ideaAct({ t: 'idea', a: 'when', id: i.id, w: v }); if (v) $('mh').textContent = '📅 ' + i.p + ': ' + fmtDay(v) + '. Lo vede tutto il cerchio.'; } };
+  var set = function (v) { M.remove(); if (cb) { if (v) cb(v); return; } if (v !== (i.w || '')) { ideaAct({ t: 'idea', a: 'when', id: i.id, w: v }); if (v) $('mh').textContent = '📅 ' + i.p + ': ' + fmtDay(v) + '. Lo vede tutto il cerchio.'; } };
   var now = new Date(), plus = function (n) { return new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); }, toDow = function (w) { var n = (w - now.getDay() + 7) % 7; return plus(n || 7); };
   var row = el('div', 'backc');
   [['Oggi', plus(0)], ['Domani', plus(1)], ['Sabato', toDow(6)], ['Domenica', toDow(0)]].forEach(function (o) { var b = el('button', null, o[0] + ' · ' + fmtDay(iso(o[1]))); b.type = 'button'; b.onclick = function () { set(iso(o[1])); }; row.appendChild(b); });
@@ -534,7 +539,7 @@ function pickDay(i) {
   var lb = el('label', 'hint', 'Oppure scegli un altro giorno:'); lb.style.display = 'block'; lb.style.margin = '12px 0 6px'; C.appendChild(lb);
   var inp = el('input'); inp.type = 'date'; inp.id = 'dayIn'; inp.value = i.w || ''; inp.min = iso(now); inp.style.cssText = 'width:100%;min-height:52px;font-size:17px'; lb.htmlFor = 'dayIn'; C.appendChild(inp);
   var duo = el('div', 'duo'); duo.style.marginTop = '14px';
-  var x = el('button', 'btn-o', i.w ? 'Togli la data' : 'Annulla'); x.type = 'button'; x.onclick = function () { if (i.w) set(''); else M.remove(); }; duo.appendChild(x);
+  var x = el('button', 'btn-o', i.w && !cb ? 'Togli la data' : 'Annulla'); x.type = 'button'; x.onclick = function () { if (i.w && !cb) set(''); else M.remove(); }; duo.appendChild(x);
   var ok = el('button', 'btn go', 'Salva'); ok.type = 'button'; ok.onclick = function () { if (inp.value) set(inp.value); else inp.focus(); }; duo.appendChild(ok);
   C.appendChild(duo); M.addEventListener('click', function (e) { if (e.target === M) M.remove(); });
   document.body.appendChild(M);
