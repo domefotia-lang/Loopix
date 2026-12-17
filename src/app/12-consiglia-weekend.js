@@ -377,7 +377,7 @@ function ritOn() { var wd = new Date().getDay(); return (wd === 4 || wd === 5 ||
 function packWeekItem() {
   var c = cityGet(), L = (c && !isLon(c) ? packFor(c) : []).concat(packLon()); if (!L.length) return null;
   var p = ritWeek().split('-'), n = Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / (7 * 864e5));
-  if (xmasOn()) { var x = n % PACK_XMAS.length; return PACK_XMAS[x]; }
+  var se = seasonItems(); if (se.length) { var x = n % se.length; return se[x]; } // v371: in stagione, l'idea della settimana viene dalla stagione
   return L[((n % L.length) + L.length) % L.length];
 }
 function packIdeaId(it) { return ('pk-' + ritWeek().replace(/-/g, '') + '-' + it.s).slice(0, 40); }

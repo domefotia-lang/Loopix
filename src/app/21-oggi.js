@@ -338,6 +338,7 @@ function oggiRender() {
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) ht.appendChild(el('small', 'ogcx', cx)); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
   if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0)) H.appendChild(ogTip());
+  if (isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function') H.appendChild(ogDecBtn()); // v372
   H.appendChild(ogStrade());
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Oppure dillo a Tito: «sushi, ma economico»'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
@@ -438,10 +439,12 @@ function ogStrade() {
   var who = get('ogwho', get('ogwho1', 'coppia')), like = get('oglike', ''), R = el('div', 'ogstr');
   var S = [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa'], ['gita', '🚆', 'Gita', 'gite'], ['ricette', '🍳', 'Ricette', 'ricette'], ['regali', '🎁', 'Regali', 'regali']];
   if (like) S.sort(function (a, b) { return (b[0] === like) - (a[0] === like); });
+  var se = typeof seasonNow === 'function' && isLon(cityGet() || 'Londra') ? seasonNow() : null; if (se) S.unshift(['stagione', se.e, se.n, 'stagione']); // v371: la stagione (Natale, Capodanno…) per prima, cambia da sola con la data
   S.forEach(function (x) { var b = el('button', 'ogst', x[1] + ' ' + LXT(x[2])); b.type = 'button'; b.onclick = function () { track('strada-' + x[0]); ogStrada(x[3]); }; R.appendChild(b); });
   return R;
 }
 function ogStrada(id) {
+  if (id === 'stagione') { showPane('xpl'); inspLoad('§pack'); track('stagione-' + ((seasonNow() || {}).id || '')); return; }
   if (id === 'regali' && typeof giftXmas === 'function' && giftXmas() && typeof rgXmas === 'function') { showPane('xpl'); rgXmas(); return; }
   var t = null; STORIE.forEach(function (x) { if (x[0] === id) t = x; }); if (!t) return;
   showPane('xpl'); var q = LXT(t[3]); if (t[4]) q = inspCity(q); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(q, !!t[4]);

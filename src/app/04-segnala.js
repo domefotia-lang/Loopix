@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v369', errLog = [];
+var APP_VER = 'v372', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -248,6 +248,8 @@ function mediaRaw(r, pl) {
       inner.appendChild(sh);
     }
     var wrap = el('div', 'mwrap' + (fr.className === 'tt' ? ' ttw' : '')); wrap.appendChild(inner);
+    if (pl && fr.className === 'tt') ttWatch(fr, wrap, r); // v370: TikTok parte da solo; se si ferma da solo riparte; se dà errore, la nostra scheda
+    if (/facebook\.com\/plugins\/video/.test(src)) { wrap.classList.add('fbw'); var fo = el('a', 'vopen', '↗ ' + LXT('Apri su Facebook')); fo.href = r.u; fo.target = '_blank'; fo.rel = 'noopener noreferrer'; fo.onclick = function (e) { e.stopPropagation(); track('video-apri-facebook'); }; wrap.appendChild(fo); } // v370: Facebook non dice quando un video non si può vedere qui: la strada per aprirlo c'è sempre
     var ov = el('a', 'ovl'); ov.href = r.u; ov.target = '_blank'; ov.rel = 'noopener noreferrer'; ov.setAttribute('aria-label', 'Apri il video originale');
     ov.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
     ov.appendChild(document.createTextNode('Apri')); wrap.appendChild(ov);
@@ -389,6 +391,26 @@ function ttCover(u, cb) {
   }, function () { cb(''); });
 }
 // copertina del Reel per il lettore e per lo scorrimento: la foto vera (YouTube, TikTok già nota) o il fondo Reelta con chi l'ha mandato
+// 🎬 v370 · TikTok su iPhone: se il video resta fermo, TikTok mostra «More videos on TikTok» (altri video a caso). Appena il player è pronto
+// gli diciamo di partire; se si ferma senza che l'abbia fermato tu, riparte (al massimo 3 volte). Se TikTok dà errore, al posto della sua pagina in inglese la nostra scheda.
+function ttWatch(fr, wrap, r) {
+  var t0 = Date.now(), kicks = 0, T = function (t) { try { fr.contentWindow.postMessage({ type: t, value: null, 'x-tiktok-player': true }, '*'); } catch (e) {} };
+  var kick = function () { if (fr.__pz || kicks >= 3 || !fr.isConnected) return; kicks++; T('play'); };
+  var on = function (e) {
+    if (!fr.isConnected) { window.removeEventListener('message', on); return; }
+    if (e.source !== fr.contentWindow) return; var d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+    if (!d || !d['x-tiktok-player']) return;
+    if (d.type === 'onPlayerReady') { t0 = Date.now(); kick(); }
+    else if (d.type === 'onStateChange' && d.value === 2 && !fr.__pz && Date.now() - t0 < 20000) setTimeout(kick, 300);
+    else if (d.type === 'onError') { window.removeEventListener('message', on); vidFail(wrap, r, 'TikTok'); }
+  };
+  window.addEventListener('message', on);
+}
+function vidFail(wrap, r, plat) {
+  track('video-errore-' + String(plat).toLowerCase()); wrap.textContent = ''; wrap.classList.add('vfail');
+  var im = posterImg(r); if (im) { var i = document.createElement('img'); i.src = im; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = function () { i.remove(); }; wrap.appendChild(i); }
+  var b = el('div', 'vfb'); b.appendChild(el('p', null, LXT('Questo video non si apre qui dentro.'))); var a = el('a', 'btn go', '↗ ' + LXT('Apri su') + ' ' + plat); a.href = r.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = function (e) { e.stopPropagation(); }; b.appendChild(a); wrap.appendChild(b);
+}
 function posterImg(r) {
   var s = embedFor(r.u) || '', y = s.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/); if (y) return 'https://i.ytimg.com/vi/' + y[1] + '/hqdefault.jpg';
   var m = ttMem[r.u]; if (!m) { try { m = JSON.parse(localStorage.getItem(LSG + 'ttc') || '{}')[r.u]; } catch (e) {} }

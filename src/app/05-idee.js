@@ -281,7 +281,9 @@ function rgRun(p, F) {
 var xplQ = '', xplAuto = false, xplAns = '', xplStory = false;
 // 🟣 storie in evidenza: temi pronti che girano ogni giorno (quelli di stagione e del giorno davanti), con l'anello sui non visti questa settimana
 var STORIE = [
-  ['natale', '🎄', 'Natale in città', 'mercatini di Natale e luci', 1, function (m, g) { return (m === 10 && g >= 20) || m === 11; }],
+  ['natale', '🎄', 'Natale in città', 'mercatini di Natale e luci', 1, function (m, g) { return (m === 10 && g >= 20) || (m === 11 && g <= 26); }],
+  ['capodanno', '🎆', 'Capodanno', 'cose da fare a Capodanno', 1, function (m, g) { return (m === 11 && g >= 27) || (m === 0 && g <= 1); }],
+  ['gennaio', '☕', 'Al caldo, spendendo poco', 'cose da fare al chiuso spendendo poco', 1, function (m, g) { return m === 0 && g >= 2; }],
   ['vale', '💝', 'San Valentino', 'idee per San Valentino in coppia', 1, function (m, g) { return m === 1 && g <= 14; }],
   ['estate', '☀️', 'Fuori all’aperto', 'cose da fare all’aperto d’estate', 1, function (m) { return m >= 5 && m <= 7; }],
   ['domenica', '🍝', 'Pranzo della domenica', 'pranzo della domenica al ristorante', 1, null, 0],
@@ -427,6 +429,26 @@ function xNoRes(q0) {
     var b = el('button', 'chip', t[1] + ' ' + LXT(t[2])); b.type = 'button'; b.onclick = function () { track('cerca-vuota-scorciatoia'); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(t[4] ? inspCity(q) : q, !!t[4]); }; R.appendChild(b); });
   return R;
 }
+// ⚡ v370 · mentre il server cerca (una ricerca nuova ci mette 6–8 s), al posto dei riquadri grigi 4 posti già scelti da Reelta, con l'etichetta che lo dice.
+// Solo per posti e uscite a Londra (il serbatoio è di posti); quando arrivano i risultati veri, spariscono da soli.
+function xFast(L, q) {
+  try {
+    if (!isLon(cityGet() || 'Londra') || typeof poolLoad !== 'function') return;
+    var k = (inspAct(q, q) || {}).k; if (k === 'compra' || k === 'ricetta' || k === 'come') return;
+    poolLoad(false, function (x) {
+      if (!L.isConnected || !L.querySelector('.insc.skel')) return; // i risultati veri sono già arrivati
+      var its = (x.items || []).concat(x.res || []).filter(function (v) { return v && v.id && !v.u && !v.al && !v.au && v.pl && v.pl.n && (k !== 'cibo' || (typeof ogFood === 'function' && ogFood(v))); }).slice(0, 4); if (!its.length) return;
+      var first = L.querySelector('.insc.skel'), H = el('p', 'xfh', '⭐ ' + LXT('Intanto, scelti da Reelta')); L.insertBefore(H, first);
+      its.forEach(function (v, i) {
+        var card = el('div', 'insc ogfast xfast'), th = el('button', 'inth'); th.type = 'button'; var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
+        th.onclick = function () { track('cerca-subito'); ogView(its.map(function (z) { return ogLV(z, 'London'); }), i); };
+        card.appendChild(th); card.appendChild(el('div', 'intt', v.pl.n)); card.appendChild(el('div', 'inch', [v.pl.a, v.pl.t].filter(Boolean).join(' · '))); L.insertBefore(card, first);
+      });
+      var sk = L.querySelectorAll('.insc.skel'); for (var j = 2; j < sk.length; j++) sk[j].remove(); // restano 2 riquadri grigi: i risultati veri stanno arrivando
+      track('cerca-subito-mostrati');
+    }, function () {});
+  } catch (e) {}
+}
 function inspCity(q) { var c = cityGet(); if (!c) return q; var cn = isLon(c) ? 'London' : c, l = q.toLowerCase(); return l.indexOf(cn.toLowerCase()) >= 0 || l.indexOf(c.toLowerCase()) >= 0 ? q : q + ' ' + cn; }
 function inspLoad(q, loc, qx) {
   if (typeof TALK !== 'undefined' && TALK.via !== q && TALK.q !== q) { TALK.q = ''; TALK.via = ''; talkHide(); } // un'altra ricerca (scorciatoie, storie): il riepilogo di Tito e Tity sparisce
@@ -441,6 +463,7 @@ function inspLoad(q, loc, qx) {
   var L = $('inspL'); L.textContent = ''; var tTip = $('titoTip'); if (tTip) tTip.hidden = true; /* un Tito solo alla volta: mentre ci sono le risposte parla lui lì */
   if (q.charAt(0) !== '§') { L.appendChild(qBubble(qx || q, xplAns)); L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true, titoMood(qx || q))); }
   for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
+  if (q.charAt(0) !== '§') xFast(L, qx || q);
   var qq = loc ? inspCity(qx || q) : (qx || q);
   // un oggetto da comprare: cerco recensioni e confronti, non video qualsiasi dove compare per caso
   var buy = !loc && (inspAct(qx || q, qq) || {}).k === 'compra' && !/recension|review|reseña|migliori|best|mejores/i.test(qq);
@@ -804,15 +827,56 @@ var PACK_LON = [
   { s: 'borough', o: ['borough market'], e: '🥙', t: 'Borough Market', d: 'Street food da dividere', q: 'Borough Market food London', l: gmaps('Borough Market London'), b: 'Portami lì' },
   { s: 'primrose', o: ['royal parks'], e: '🌅', t: 'Primrose Hill al tramonto', d: 'Gratis · la vista più romantica', q: 'Primrose Hill sunset London', l: gmaps('Primrose Hill London'), b: 'Portami lì' }
 ];
-var PACK_XMAS = [
-  { s: 'winterwonderland', o: ['winter wonderland'], e: '🎡', t: 'Winter Wonderland a Hyde Park', d: 'Luci, giostre e vin brulé', q: 'Hyde Park Winter Wonderland', l: 'https://hydeparkwinterwonderland.com/', b: 'Biglietti' },
-  { s: 'skate', o: ['somerset house', 'skate'], e: '⛸️', t: 'Pattinaggio a Somerset House', d: 'Sotto l’albero più bello di Londra', q: 'Skate at Somerset House', l: gmaps('Skate at Somerset House London'), b: 'Biglietti' },
-  { s: 'kew', o: ['kew'], e: '✨', t: 'Christmas at Kew', d: 'Un sentiero di luci nei giardini', q: 'Christmas at Kew Gardens trail', l: gmaps('Kew Gardens London'), b: 'Biglietti' }
+// 📅 v371 · calendario delle stagioni: l'app guarda la data e mostra la stagione giusta, da sola (Natale → Capodanno → gennaio → San Valentino…).
+// I posti li sceglie Reelta e li verifica a mano (niente liste inventate dall'AI); i video li trova il server, solo con il filtro «solo i migliori».
+// end: [mese, giorno] per le cose che chiudono prima della fine della stagione (es. un pop-up). Mesi da 0 (gennaio) a 11 (dicembre).
+var SEASONS = [
+  { id: 'natale', from: [10, 20], to: [11, 26], e: '🎄', n: 'Natale a Londra', items: [
+    { s: 'winterwonderland', o: ['winter wonderland'], e: '🎡', t: 'Winter Wonderland a Hyde Park', d: 'Luci, giostre e vin brulé', q: 'Hyde Park Winter Wonderland', l: 'https://hydeparkwinterwonderland.com/', b: 'Biglietti' },
+    { s: 'miracle', o: ['miracle'], end: [11, 30], e: '🍸', t: 'Miracle on Russell Street', d: 'Covent Garden · il bar di Natale più kitsch (fino al 30 dicembre)', q: 'Miracle on Russell Street London Christmas bar', l: gmaps('Miracle on Russell Street 9 Russell Street London'), b: 'Prenota' },
+    { s: 'balthazar', o: ['balthazar'], e: '🗽', t: 'Balthazar: il Natale di New York', d: 'Covent Garden · skyline di Manhattan e musica dal vivo', q: 'Balthazar London Christmas New York', l: gmaps('Balthazar London Covent Garden'), b: 'Prenota' },
+    { s: 'skate', o: ['somerset house', 'skate'], e: '⛸️', t: 'Pattinaggio a Somerset House', d: 'Sotto l’albero più bello di Londra', q: 'Skate at Somerset House', l: gmaps('Skate at Somerset House London'), b: 'Biglietti' },
+    { s: 'kew', o: ['kew'], e: '✨', t: 'Christmas at Kew', d: 'Un sentiero di luci nei giardini', q: 'Christmas at Kew Gardens trail', l: gmaps('Kew Gardens London'), b: 'Biglietti' },
+    { s: 'southbank-winter', o: ['southbank centre'], e: '🎪', t: 'Mercatino d’inverno al Southbank', d: 'Lungo il Tamigi · vin brulé e bancarelle', q: 'Southbank Centre Winter Market London', l: gmaps('Southbank Centre London'), b: 'Portami lì' },
+    { s: 'battersea-xmas', o: ['battersea power station'], e: '🏭', t: 'Natale a Battersea Power Station', d: 'Battersea · bancarelle sotto le ciminiere', q: 'Battersea Power Station Christmas market', l: gmaps('Battersea Power Station London'), b: 'Portami lì' },
+    { s: 'leicester-xmas', e: '🎠', t: 'Natale a Leicester Square', d: 'West End · un mercatino piccolo, per una sera veloce', q: 'Christmas in Leicester Square London market', l: gmaps('Leicester Square London'), b: 'Portami lì' },
+    { s: 'clos-maggiore', e: '🌸', t: 'Clos Maggiore', d: 'Covent Garden · la sala sotto i fiori, tra le più romantiche di Londra', q: 'Clos Maggiore London conservatory', l: gmaps('Clos Maggiore Covent Garden London'), b: 'Prenota' }
+  ] },
+  { id: 'capodanno', from: [11, 27], to: [0, 1], e: '🎆', n: 'Capodanno a Londra', items: [
+    { s: 'nye-fireworks', e: '🎆', t: 'I fuochi di Capodanno sul Tamigi', d: 'Westminster · controllate i biglietti prima di andare', q: 'London New Year fireworks Thames', l: gmaps('London Eye'), b: 'Portami lì' },
+    { s: 'miracle', o: ['miracle'], end: [11, 30], e: '🍸', t: 'Miracle on Russell Street', d: 'Covent Garden · il bar di Natale più kitsch (fino al 30 dicembre)', q: 'Miracle on Russell Street London Christmas bar', l: gmaps('Miracle on Russell Street 9 Russell Street London'), b: 'Prenota' },
+    { s: 'clos-maggiore', e: '🌸', t: 'Clos Maggiore', d: 'Covent Garden · la sala sotto i fiori, tra le più romantiche di Londra', q: 'Clos Maggiore London conservatory', l: gmaps('Clos Maggiore Covent Garden London'), b: 'Prenota' }
+  ] },
+  { id: 'gennaio', from: [0, 2], to: [0, 31], e: '☕', n: 'Gennaio al caldo', items: [
+    { s: 'british-museum', o: ['british museum'], e: '🏛️', t: 'British Museum', d: 'Bloomsbury · un pomeriggio al caldo tra mummie e statue', q: 'British Museum London highlights', l: 'https://www.britishmuseum.org/', b: 'Prenota' },
+    { s: 'nhm', o: ['natural history museum'], e: '🦕', t: 'Natural History Museum', d: 'South Kensington · dinosauri e la balena blu', q: 'Natural History Museum London Hintze Hall', l: 'https://www.nhm.ac.uk/', b: 'Prenota' },
+    { s: 'tate-modern', o: ['tate'], e: '🖼️', t: 'Tate Modern', d: 'Bankside · arte moderna sul Tamigi', q: 'Tate Modern London', l: 'https://www.tate.org.uk/visit/tate-modern', b: 'Portami lì' }
+  ] },
+  { id: 'vale', from: [1, 1], to: [1, 14], e: '💝', n: 'San Valentino', items: [
+    { s: 'clos-maggiore', e: '🌸', t: 'Clos Maggiore', d: 'Covent Garden · la sala sotto i fiori, tra le più romantiche di Londra', q: 'Clos Maggiore London conservatory', l: gmaps('Clos Maggiore Covent Garden London'), b: 'Prenota' },
+    { s: 'peggy-porschen', e: '🧁', t: 'Peggy Porschen', d: 'Belgravia · il café rosa dei cupcake', q: 'Peggy Porschen Belgravia', l: gmaps('Peggy Porschen Belgravia London'), b: 'Portami lì' }
+  ] }
 ];
-function xmasOn() { var d = new Date(), m = d.getMonth(), g = d.getDate(); return (m === 10 && g >= 15) || m === 11 || (m === 0 && g <= 6); }
+function seasonNow() {
+  var d = new Date(window.LX_NOW || Date.now()), k = d.getMonth() * 100 + d.getDate(), hit = null;
+  SEASONS.forEach(function (x) { var a = x.from[0] * 100 + x.from[1], b = x.to[0] * 100 + x.to[1]; if (!hit && (a <= b ? k >= a && k <= b : k >= a || k <= b)) hit = x; });
+  return hit;
+}
+function seasonItems() {
+  var x = seasonNow(); if (!x) return []; var d = new Date(window.LX_NOW || Date.now()), k = d.getMonth() * 100 + d.getDate(), a = x.from[0] * 100 + x.from[1];
+  return x.items.filter(function (it) { if (!it.end) return true; var e = it.end[0] * 100 + it.end[1]; return a <= e ? k <= e && k >= a : k <= e || k >= a; }); // chiuso prima della fine della stagione: sparisce da solo
+}
+var PACK_XMAS = SEASONS[0].items; // compatibilità: le prove e il vecchio codice la cercano ancora con questo nome
+function xmasOn() { var x = seasonNow(); return !!x && x.id === 'natale'; }
+// al server al massimo 16 ricerche per chiamata: con le stagioni la lista è più lunga, quindi la mandiamo a pezzi e rimettiamo insieme le risposte
+function packCall(L, lang, reg) {
+  var parts = []; for (var i = 0; i < L.length; i += 16) parts.push(L.slice(i, i + 16));
+  return Promise.all(parts.map(function (P) { return mbCall({ a: 'pack', qs: P.map(packQ), lang: lang, reg: reg }).then(function (x) { return x && x.items ? x.items : P.map(function () { return null; }); }, function () { return P.map(function () { return null; }); }); }))
+    .then(function (R) { var it = []; R.forEach(function (r) { it = it.concat(r); }); return { items: it }; });
+}
 // Stafford nascosta finché l'HR non dà il consenso scritto: per rimetterla basta STAFFORD_OK = true
 var STAFFORD_OK = !!window.LX_STAFFORD; // i test la riaccendono per controllarla
-function packLon() { return (xmasOn() ? PACK_XMAS : []).concat(PACK_LON).filter(function (x) { return STAFFORD_OK || !/^stafford-/.test(x.s); }); }
+function packLon() { var se = seasonItems(), has = {}; se.forEach(function (x) { has[x.s] = 1; }); return se.concat(PACK_LON.filter(function (x) { return !has[x.s]; })).filter(function (x) { return STAFFORD_OK || !/^stafford-/.test(x.s); }); }
 // al server: la ricerca e i nomi dei canali ufficiali (vincono su tutti gli altri)
 function packQ(x) { return x.o ? { q: x.q, o: x.o } : x.q; }
 function isLon(c) { return /^(Londra|London|Londres)$/.test(c); }
@@ -888,7 +952,7 @@ function packLoad(keep) {
     IV.list = cards.filter(function (o) { return !o.nov; });
   };
   var settle = function (pr) { return pr.then(function (x) { return x; }, function () { return null; }); };
-  Promise.all([loc.length ? settle(mbCall({ a: 'pack', qs: loc.map(packQ), lang: window.LX_LANG || 'it', reg: cityRegion(c) })).then(fill(0)) : null, settle(mbCall({ a: 'pack', qs: packLon().map(packQ), lang: 'en', reg: 'GB' })).then(fill(loc.length))]).then(done);
+  Promise.all([loc.length ? settle(mbCall({ a: 'pack', qs: loc.map(packQ), lang: window.LX_LANG || 'it', reg: cityRegion(c) })).then(fill(0)) : null, settle(packCall(packLon(), 'en', 'GB')).then(fill(loc.length))]).then(done);
 }
 /* ---- icone disegnate (stesso tratto della barra in basso) al posto delle emoji nei tasti ---- */
 var ICO = {
@@ -1024,7 +1088,7 @@ function ideaWhat(o) {
   ]);
 }
 /* ---- 📍 le idee come «storie» in cima al feed: sempre a portata di dito, prima quelle con il video ufficiale del locale ---- */
-var PK_SHORT = { 'stafford-bar': 'American Bar', 'stafford-tea': 'Afternoon tea', 'stafford-caines': 'Michael Caines', 'stafford-terrace': 'Terrazza', winterwonderland: 'Winter Wonderland', skate: 'Pattinaggio', kew: 'Kew', candlelight: 'Candlelight', o2: 'O2', stadio: 'Tottenham', everyman: 'Cinema', bobbob: 'Bob Bob Ricard', oxo: 'OXO Tower', skygarden: 'Sky Garden', borough: 'Borough', primrose: 'Primrose Hill', concerti: 'Concerti', partita: 'Partita', esperienze: 'Esperienze' };
+var PK_SHORT = { 'stafford-bar': 'American Bar', 'stafford-tea': 'Afternoon tea', 'stafford-caines': 'Michael Caines', 'stafford-terrace': 'Terrazza', winterwonderland: 'Winter Wonderland', skate: 'Pattinaggio', kew: 'Kew', miracle: 'Miracle', balthazar: 'Balthazar', 'southbank-winter': 'Southbank', 'battersea-xmas': 'Battersea', 'leicester-xmas': 'Leicester Sq', 'clos-maggiore': 'Clos Maggiore', 'nye-fireworks': 'Fuochi', 'british-museum': 'British Museum', nhm: 'Dinosauri', 'tate-modern': 'Tate Modern', 'peggy-porschen': 'Peggy Porschen', candlelight: 'Candlelight', o2: 'O2', stadio: 'Tottenham', everyman: 'Cinema', bobbob: 'Bob Bob Ricard', oxo: 'OXO Tower', skygarden: 'Sky Garden', borough: 'Borough', primrose: 'Primrose Hill', concerti: 'Concerti', partita: 'Partita', esperienze: 'Esperienze' };
 var PKV = {}, pkvBusy = 0;
 function packList() {
   var c = cityGet(), loc = c && !isLon(c) ? packFor(c) : [], slug = (c || '').toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 16);
@@ -1035,7 +1099,7 @@ function packList() {
 function packPrefetch() {
   if (pkvBusy || !srvOn()) return; pkvBusy = 1; var c = cityGet(), loc = c && !isLon(c) ? packFor(c) : [];
   var got = function (qs) { return function (x) { if (x && x.items) x.items.forEach(function (v, i) { if (v && v.id) PKV[qs[i]] = v.id; }); try { storiesRender(); } catch (e) {} }; };
-  var q1 = packLon().map(function (x) { return x.q; }); mbCall({ a: 'pack', qs: packLon().map(packQ), lang: 'en', reg: 'GB' }).then(got(q1), function () {});
+  var q1 = packLon().map(function (x) { return x.q; }); packCall(packLon(), 'en', 'GB').then(got(q1), function () {});
   if (loc.length) { var q2 = loc.map(function (x) { return x.q; }); mbCall({ a: 'pack', qs: loc.map(packQ), lang: window.LX_LANG || 'it', reg: cityRegion(c) }).then(got(q2), function () {}); }
 }
 function storiesEl() {
