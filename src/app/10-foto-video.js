@@ -163,7 +163,9 @@ function renderChat(keep) {
   if (!msgs.length) { b.appendChild(el('div', 'empty', 'Nessun messaggio ancora.\n\nScrivetevi qui: lo legge solo chi è nel cerchio.')); return; }
   var L = msgs.filter(function (m) { return !isMuted(m.n) && !undoHid[m.id]; }), more = L.length - chatWin;
   if (more > 0) { b.appendChild(olderBtn(more, 'chat', function () { chatWin += CHAT_STEP; renderChat(true); })); L = L.slice(-chatWin); }
-  L.forEach(function (m) { b.appendChild(msgNode(m)); }); if (!keepPos) b.scrollTop = keep && !atBottom ? st : b.scrollHeight;
+  L.forEach(function (m) { b.appendChild(msgNode(m)); });
+  if (msgs.length < 4 && typeof OGGI_ON !== 'undefined' && OGGI_ON) { var th = el('div', 'chtip'); th.appendChild(el('p', null, '💡 ' + LXT('Qui vi scrivete voi due. Il modo più veloce per iniziare: proponete un piano da «Oggi», e ne parlate qui.'))); var tg = el('button', 'chip', '📅 ' + LXT('Vai a Oggi')); tg.type = 'button'; tg.onclick = function () { showPane('oggi'); }; th.appendChild(tg); b.insertBefore(th, b.firstChild); } // v375: con pochi messaggi la chat non sembra vuota
+  if (!keepPos) b.scrollTop = keep && !atBottom ? st : b.scrollHeight;
   if ($('chat').classList.contains('show')) markSeen();
 }
 function addMsg(m, who) {

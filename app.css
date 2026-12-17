@@ -2058,3 +2058,28 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .casasp{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;font-weight:800}
 .democ{text-align:center}.democ .tmini{width:72px;height:72px;margin:6px auto 0;display:block}.democ h2{margin:6px 0}
 .demob{display:inline-block;background:#FFD43B;color:#16151A;border:2px solid #16151A;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13.5px}
+/* v374 · per dopo, serata a casa la sera, limite */
+.ogsave{position:absolute;right:12px;bottom:8px;background:none;border:0;color:inherit;font:inherit;font-size:13.5px;font-weight:700;opacity:.75;cursor:pointer;padding:4px 6px}
+#ogL .ogc.info1 .ogcb{position:relative}
+.oglater{display:block;width:100%;margin:8px 0 4px;padding:10px 14px;border:2px dashed rgba(127,127,127,.5);border-radius:16px;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.oglater.sat{border-style:solid;border-color:#16151A;background:#FFF1F5;color:#16151A;box-shadow:3px 4px 0 #16151A}
+.ogcasa{display:flex;align-items:center;gap:6px;margin:8px 0 6px;padding:12px 14px;border:2.5px solid #16151A;border-radius:20px;background:#FFF8E1;color:#16151A;box-shadow:3px 4px 0 #16151A}
+.ogcasago{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.ogcasago b{font-size:17px}
+.ogsave{position:static;display:inline-block;margin-top:6px;padding:2px 0}
+/* v375 · la domanda del giorno */
+.qdc{position:relative;margin:6px 0 12px;padding:14px 16px;border:2.5px solid #16151A;border-radius:20px;background:#EEF0FF;color:#16151A;box-shadow:3px 4px 0 #16151A}
+:root:not(.light) .qdc{background:#262746;color:#fff;border-color:rgba(255,255,255,.25)}
+.qdh{display:block;font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;opacity:.75;padding-right:30px}
+.qdq{margin:6px 0 10px;font-size:19px;font-weight:800;line-height:1.3}
+.qdin{width:100%;box-sizing:border-box;border:2px solid #16151A;border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;resize:vertical;background:#fff;color:#16151A}
+.qdgo{width:100%;margin-top:8px}
+.qdhint{display:block;margin-top:8px;opacity:.75;font-size:13px}.qdhint.hot{opacity:1;font-weight:800;margin:0 0 8px}
+.qdmine{margin:0;font-weight:700}
+.qdans{display:flex;flex-direction:column;gap:8px}.qda{background:rgba(255,255,255,.7);border-radius:14px;padding:8px 12px}.qda p{margin:2px 0 0}
+:root:not(.light) .qda{background:rgba(255,255,255,.08)}
+.qdsv{margin-top:10px;width:100%}
+.qdx{position:absolute;top:6px;right:6px}
+/* v375 · ritocchi dalla recensione */
+.stor-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:78px;font-size:10.5px;line-height:1.15;text-overflow:clip}
+.libnote{font-size:14px!important;opacity:1!important;color:inherit!important;font-weight:600}
+.chtip{margin:16px 8px 8px;padding:12px 14px;border:2px dashed rgba(127,127,127,.5);border-radius:16px;text-align:center}.chtip p{margin:0 0 8px;opacity:.85}

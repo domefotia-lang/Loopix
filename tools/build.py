@@ -24,6 +24,11 @@ for p in parts:
     out.append(open(p, encoding='utf-8').read())
 full = ''.join(out)
 open('/tmp/reelta-app.full.js', 'w', encoding='utf-8').write(full)  # versione leggibile, per controlli
+# v374 · controllo della sintassi prima di tutto: un errore (es. un commento // a metà riga) non deve mai arrivare al telefono
+import subprocess
+_chk = subprocess.run(['node', '--check', '/tmp/reelta-app.full.js'], capture_output=True, text=True)
+if _chk.returncode != 0:
+    sys.exit('ERRORE di sintassi in app.js, build fermata:\n' + (_chk.stderr or '')[:600])
 
 # 🚀 file più leggeri: spazi e nomi interni accorciati (i nomi globali restano uguali). Se esbuild non c'è, resta leggibile.
 import shutil, subprocess

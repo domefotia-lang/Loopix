@@ -1,7 +1,7 @@
 // 🔒 v373 · «La privacy in breve»: tre blocchi che si capiscono in 10 secondi, presi da privacy.html (che resta il testo completo).
 // Solo cose vere: se un giorno cambia cosa mandiamo a qualcuno, va cambiato qui E in privacy.html, insieme.
 var PRIV = [
-  ['🔒', 'Resta solo tra voi, cifrato', ['I Reel che vi mandate, i piani, la chat e i vostri Sì e No.', 'Il server vede solo caselle cifrate e le cancella appena arrivano (al massimo dopo 14 giorni).', 'Niente account: niente email, numero di telefono o posizione.']],
+  ['🔒', 'Resta solo tra voi, cifrato', ['I Reel che vi mandate, i piani, la chat e i vostri Sì e No.', 'Le risposte alla domanda del giorno viaggiano cifrate come la chat.', 'Il server vede solo caselle cifrate e le cancella appena arrivano (al massimo dopo 14 giorni).', 'Niente account: niente email, numero di telefono o posizione.']],
   ['✨', 'Cosa vede l’AI (Google Gemini)', ['Per capire un Reel: il link, il titolo e la descrizione pubblici, e il commento che scrivi quando lo mandi.', 'Per Cerca: quello che scrivi nella ricerca.', 'Mai i vostri nomi né la chat. Durante la prova usiamo il piano gratuito di Google, che può usare questi testi per migliorare i suoi servizi.']],
   ['🚫', 'Cosa non facciamo mai', ['Non vendiamo dati e non mostriamo pubblicità.', 'Le notifiche dicono solo «Hai qualcosa di nuovo su Reelta»: mai chi, mai cosa.', 'I video restano su YouTube, TikTok e Instagram: noi salviamo solo i link.']]
 ];

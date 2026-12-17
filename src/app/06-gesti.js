@@ -46,7 +46,7 @@ function dwOpen() {
   if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) tile('🏠', 'Mettila sulla Home', function () { dwClose(); instGo(); });
   P.appendChild(G);
   if (typeof wrapOn === 'function' && wrapOn() && feed.length >= 3) { var wb = el('button', 'dwplus dwwrap'); wb.type = 'button'; wb.appendChild(el('span', 'wre0', '🎁')); var wx = el('div'); wx.appendChild(el('b', null, LXT('Il vostro anno con Reelta'))); wx.appendChild(el('small', null, LXT('Tito ha fatto i conti: guardate!'))); wb.appendChild(wx); wb.onclick = function () { dwClose(); wrapOpen(); }; P.appendChild(wb); }
-  var plusShown = srvOn() && smartPlus();
+  var plusShown = false && srvOn() && smartPlus(); /* v375: niente annunci di un Plus prima del consenso scritto dell'HR */
   if (plusShown) { var tp = el('button', 'dwplus'); tp.type = 'button'; if (titoOn()) tp.appendChild(titoSvg('tmini')); var tpx = el('div'); tpx.appendChild(el('b', null, '✨ Tito Plus')); tpx.appendChild(el('small', null, LXT('In arrivo · scopri cosa farà'))); tp.appendChild(tpx); tp.onclick = function () { dwClose(); plusOpen('menu'); }; P.appendChild(tp); }
   // ⚙️ impostazioni e aiuto: pillole, niente lista lunga
   var pills = function (t, rows) { var s = el('div', 'sec dwps'); s.appendChild(el('h4', null, LXT(t))); var w = el('div', 'dwpw'); rows.forEach(function (r) { var b = el('button', 'dwpl'); b.type = 'button'; b.textContent = r[0] + ' ' + LXT(r[1]); b.onclick = r[2]; w.appendChild(b); }); s.appendChild(w); P.appendChild(s); };

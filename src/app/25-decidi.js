@@ -9,8 +9,12 @@ function dcCheap(v) { var p = String((v.pl && v.pl.p) || ''); return /gratis|fre
 function dcRomantic(v) { return /romant|rooftop|terrazz|terrace|vista|view|cocktail|wine|vino|candle|candel|jazz|tramonto|sunset|luci|lights/i.test(dcText(v)) || /£££/.test(String((v.pl && v.pl.p) || '')); }
 // le tappe: quali tipi, in che ordine. 2 ore = una cosa sola fatta bene + un dolce/drink; la sera = drink → cena → dopo; la giornata = fuori → pranzo → drink
 function dcShape(t) { return t === '2h' ? ['cibo', 'drink'] : t === 'giorno' ? ['fare', 'cibo', 'drink'] : ['drink', 'cibo', 'fare']; }
-function dcPick(t, m) {
-  var P = dcPool(), PF = typeof ogTaste === 'function' ? ogTaste() : null, wet = typeof ogWet === 'function' && ogWet(t !== 'giorno');
+// v374 · memoria: i posti proposti con «Facciamolo» non tornano per 30 giorni, e nemmeno quelli già nei vostri piani
+function dcMem() { var o = get('dcmem', {}), now = Date.now(), n = {}; Object.keys(o).forEach(function (k) { if (now - o[k] < 30 * 864e5) n[k] = o[k]; }); return n; }
+function dcInPlans(v) { var n = String(v.pl.n || '').toLowerCase(); return !!n && ideas.some(function (i) { return !i.d && String(i.p || '').toLowerCase().indexOf(n) >= 0; }); }
+function dcPick(t, m, loose) {
+  var mem = loose ? {} : dcMem();
+  var P = dcPool().filter(function (v) { return loose || (!mem[v.id] && !dcInPlans(v)); }), PF = typeof ogTaste === 'function' ? ogTaste() : null, wet = typeof ogWet === 'function' && ogWet(t !== 'giorno');
   P = P.filter(function (v) { return !(PF && ogBlocked(v, PF)) && !v.au; });
   if (wet) P = P.filter(function (v) { return !DC_OUT.test(dcText(v)); }); // con la pioggia niente all'aperto
   if (t !== 'giorno') P = P.filter(function (v) { return v.k !== 'fare' || ogNight(v); }); // la sera: niente parchi o mercati
@@ -23,6 +27,7 @@ function dcPick(t, m) {
     var v = L[0]; out.push(v); if (!area) area = v.pl.a || '';
   });
   out.forEach(function (v) { DC.seen[v.id] = 1; });
+  if (out.length < 2 && !loose) { var p2 = dcPick(t, m, true); if (p2) p2.loose = 1; return p2; } // mai una schermata vuota: se avete già provato tutto, ripropongo anche posti già visti, e lo dico
   return out.length >= 2 ? out : null;
 }
 function dcDefT() { var h = new Date().getHours(), wd = new Date().getDay(); return (wd === 0 || wd === 6) && h < 13 ? 'giorno' : h >= 17 ? 'sera' : '2h'; }
@@ -42,6 +47,7 @@ function decidiOpen() {
     if (!p) { B.appendChild(el('p', 'hint', LXT('Con queste scelte non trovo abbastanza posti verificati. Provate un’altra combinazione.'))); return; }
     var wet = typeof ogWet === 'function' && ogWet(DC.t !== 'giorno');
     B.appendChild(el('p', 'dcl', '✨ ' + LXT('Il vostro piano') + (wet ? ' · ☔ ' + LXT('tutto al chiuso') : '')));
+    if (p.loose) B.appendChild(el('p', 'hint', LXT('Avete già provato quasi tutto qui: ripropongo anche qualche posto già visto.')));
     p.forEach(function (v, i) {
       var S = el('div', 'dcs'); S.appendChild(el('span', 'dcn', String(i + 1)));
       var tx = el('div'); tx.appendChild(el('b', null, v.pl.n)); tx.appendChild(el('small', null, ['📍 ' + (v.pl.a || 'London'), v.pl.t, v.pl.p].filter(Boolean).join(' · '))); S.appendChild(tx);
@@ -50,7 +56,7 @@ function decidiOpen() {
     });
     var A = el('div', 'dca'), go = el('button', 'btn go', '👍 ' + LXT(ogDuo() ? 'Facciamolo' : 'Lo voglio')), re = el('button', 'btn-o', '🔀 ' + LXT('Un’altra idea'));
     go.type = re.type = 'button'; re.onclick = function () { track('decidi-altra'); draw(); };
-    go.onclick = function () { dcGo(p); M.remove(); };
+    go.onclick = function () { if (typeof ogFull === 'function' && ogFull()) { ogFullMsg(); return; } dcGo(p); M.remove(); };
     A.appendChild(go); A.appendChild(re); B.appendChild(A);
   };
   var ft = el('button', 'lnk dcx', LXT('Chiudi')); ft.type = 'button'; ft.onclick = function () { M.remove(); };
@@ -61,6 +67,7 @@ function dcGo(p) {
   var names0 = p.map(function (v) { return v.pl.n; }), title = clean(names0.join(' → '), 90), v = {}; v[me.name] = 1;
   var id = 'dc' + p.map(function (x) { return String(x.id).slice(-4); }).join('').replace(/[^\w]/g, '').slice(0, 24);
   ideaAct({ t: 'idea', a: 'add', i: { id: id, k: p[0].k === 'fare' ? 'esperienza' : 'cibo', p: title, o: 'https://www.youtube.com/shorts/' + p[0].id, ts: Date.now(), v: v, q: '' } });
+  var mem = dcMem(); p.forEach(function (x) { mem[x.id] = Date.now(); }); put('dcmem', mem); // non tornano per 30 giorni
   track('decidi-facciamolo'); try { ogSaid(ogDuo(), title); } catch (e) {}
 }
 function ogDecBtn() { var b = el('button', 'ogdec', '🎲 ' + LXT('Decidi per noi')); b.type = 'button'; b.appendChild(el('small', null, LXT('un piano solo, in due tocchi'))); b.onclick = decidiOpen; return b; }

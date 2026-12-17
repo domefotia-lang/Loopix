@@ -26,7 +26,7 @@ function renderSteps() {
   var L = stepsList(), done = L.filter(function (x) { return x.ok; }).length, all = done === L.length;
   if (!get('stepsSeen', 0) && feed.length >= 10) put('steps', 1); // chi usa già Reelta da un po' non la vede
   var st = get('steps', 0); // 0 = in corso, 1 = chiusa, 2 = completata e festeggiata
-  if (st || (all && !get('stepsSeen', 0))) { if (all && !st) { put('steps', 2); $('mh').textContent = '🎉 Primi passi fatti: ora Reelta è tutta vostra!'; } B.hidden = true; return; }
+  if (st || all) { /* v375: 5/5 = finiti, il riquadro non resta */ if (all && !st) { put('steps', 2); $('mh').textContent = '🎉 Primi passi fatti: ora Reelta è tutta vostra!'; } B.hidden = true; return; }
   if (!feed.length || !$('ios').hidden || newCount() > 0) { B.hidden = true; return; } // una cosa alla volta: prima la scheda vuota o l'avviso «Mettila sulla Home»
   put('stepsSeen', 1); B.textContent = ''; B.hidden = false;
   var nx = L.filter(function (x) { return !x.ok; })[0], open = B.dataset.open === '1';

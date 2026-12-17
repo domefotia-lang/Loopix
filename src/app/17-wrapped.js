@@ -1,6 +1,6 @@
 /* ---- 🎁 «Il vostro anno con Reelta» (idea presa da Spotify Wrapped): poche schede, tutto calcolato sul telefono,
    e un'immagine da condividere nelle storie. Niente esce dal telefono finché non sei tu a condividerla. ---- */
-function wrapOn() { var d = new Date(window.LX_NOW || Date.now()), m = d.getMonth(), g = d.getDate(); return (m === 11) || (m === 0 && g <= 15); }
+function wrapOn() { var d = new Date(window.LX_NOW || Date.now()), m = d.getMonth(), g = d.getDate(); if (window.LX_WRAP !== 1 && (typeof ideas === 'undefined' || ideas.filter(function (i) { return i.d; }).length < 10)) return false; /* v375: con pochi piani fatti sembrerebbe vuoto */ return (m === 11) || (m === 0 && g <= 15); }
 function wrapData() {
   var Y = new Date(window.LX_NOW || Date.now()); var yr = Y.getMonth() === 0 ? Y.getFullYear() - 1 : Y.getFullYear();
   var t0 = new Date(yr, 0, 1).getTime(), t1 = new Date(yr + 1, 0, 1).getTime();

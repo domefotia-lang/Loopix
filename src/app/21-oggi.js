@@ -210,9 +210,10 @@ function ogCard(o) {
   // la scheda vola via (a destra il sì, a sinistra l'altro), poi lo spazio si chiude piano: niente salti
   var go = function (k, f) { if (C.classList.contains('bye')) return; C.style.height = C.offsetHeight + 'px'; C.classList.add('bye', k); try { navigator.vibrate && navigator.vibrate(k === 'yes' ? 14 : 6); } catch (e) {}
     setTimeout(function () { C.classList.add('shut'); }, RMO ? 0 : 300); setTimeout(function () { f(); ogSoon(); if (k === 'no' && o.undo) ogUndo(o.undo); }, RMO ? 0 : 540); };
-  si.onclick = function () { go('yes', o.yes); };
+  si.onclick = function () { if (o.limit && ogFull()) { ogFullMsg(); return; } go('yes', o.yes); };
   al.onclick = function () { go('no', o.no); };
   A.appendChild(si);
+  if (o.save) { var sv = el('button', 'ogsave', '🤍 ' + LXT('Per dopo')); sv.type = 'button'; sv.onclick = function () { ogSaveLater(o.save); go('no', o.no); }; /* esce dal mazzo come «Proponi altro», ma resta salvata */ B.appendChild(sv); }
   if (o.later) { var lt = el('button', 'ogld', '📅 ' + LXT('Altro giorno')); lt.type = 'button'; lt.onclick = function () { if (C.classList.contains('bye')) return; o.later(function () { go('yes', function () {}); }); }; A.appendChild(lt); }
   A.appendChild(al); C.appendChild(A);
   return C;
@@ -300,7 +301,7 @@ function ogReelName(r) {
 function ogReelCard(r) {
   var title = ogReelName(r), k = (r.aiX && KINDS[r.aiX.k] && r.aiX.k !== 'altro' ? r.aiX.k : '') || guessKind(r.c) || 'esperienza', my = r.n === me.name;
   var show = my && title === ogReelName({ c: '', u: r.u, n: r.n }) && !r.aiX ? LXT('Il tuo Reel') + ' · ' + (ogPlat(r.u) || 'Reel') : title; // v369: sul tuo telefono «Il tuo Reel», all'altra persona arriva «Il Reel di …»
-  return ogCard({ key: 'r:' + r.id, cls: 'reel' + (my ? ' mine' : ''), title: show, write: my ? '' : title, who: my ? '' : r.n, emo: (KINDS[k] || '🎟️').split(' ')[0], img: posterImg(r),
+  return ogCard({ limit: 1, key: 'r:' + r.id, cls: 'reel' + (my ? ' mine' : ''), title: show, write: my ? '' : title, who: my ? '' : r.n, emo: (KINDS[k] || '🎟️').split(' ')[0], img: posterImg(r),
     badge: my ? '📋 ' + LXT('L’hai incollato tu') : '📩 ' + LXT('Da') + ' ' + r.n, meta: (my ? LXT(ogDuo() ? 'Lo proponi?' : 'Lo mettiamo nei piani?') : LXT('Vi va?')) + ' · ' + ogAgo(r.ts),
     play: function () { openSeqAt(r.id); },
     yes: function () { var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: 'rl' + String(r.id).replace(/[^\w]/g, '').slice(0, 30), r: r.id, k: k, p: title, o: r.u, ts: Date.now(), v: v, q: '' } }); ogSaid(ogDuo(), title); track('oggi-si-reel'); },
@@ -311,7 +312,7 @@ function ogReelCard(r) {
 }
 function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
-  return ogCard({ key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg', imgFb: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
+  return ogCard({ limit: 1, save: v, key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg', imgFb: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
     badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Tity consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
     where: v.pl && (v.pl.a || v.pl.p) ? '📍 ' + [v.pl.a || D.city || '', v.pl.p ? v.pl.p + (/[£€$\d]/.test(v.pl.p) ? ' · ' + LXT('indicativo') : '') : ''].filter(Boolean).join(' · ') : '', // v368: zona e prezzo solo se li abbiamo davvero, mai inventati
     meta: v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : '', // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
@@ -356,8 +357,11 @@ function oggiRender() {
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) ht.appendChild(el('small', 'ogcx', cx)); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
-  if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0)) H.appendChild(ogTip()); else if (!get('privok', 0) && typeof privNote === 'function') H.appendChild(privNote()); // v373: la privacy in breve, una volta
+  if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) H.appendChild(ogTip()); /* v375: chi ha già detto sì l'ha capito */ else if (!get('privok', 0) && typeof privNote === 'function') H.appendChild(privNote()); // v373: la privacy in breve, una volta
+  var qd = typeof qdCard === 'function' ? qdCard() : null; if (qd) H.appendChild(qd); // v375: la domanda del giorno
+  var cn = ogCasaNote(); if (cn) H.appendChild(cn); // v374: la sera dei feriali, la serata a casa per prima
   if (isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function') H.appendChild(ogDecBtn()); // v372
+  var ln = ogLaterNote(); if (ln) H.appendChild(ln); // v374: «Per dopo» (il sabato mattina in evidenza)
   H.appendChild(ogStrade());
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Oppure dillo a Tito: «sushi, ma economico»'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
@@ -383,6 +387,51 @@ function oggiRender() {
   var mt = ideas.filter(function (i) { return isMatch(i) && !i.d; }).length;
   if (mt > Math.min(2, pl.length)) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
   L.textContent = ''; L.appendChild(F); S.keys = keys; P.scrollTop = top;
+}
+// 🚦 v374 · al massimo 3 proposte in attesa alla volta: così l'altra persona non ne trova dieci e non risponde a nessuna
+function ogPending() { var mine = me.name, isk = get('iskip', {}), now = Date.now(); return ideas.filter(function (i) { return !i.d && i.v && i.v[mine] && !isk[i.id] && !isMatch(i) && !(i.no && Object.keys(i.no).length) && now - (+i.ts || 0) < 21 * 864e5; }); }
+function ogFull() { return ogDuo() && ogPending().length >= 3; }
+function ogFullMsg() {
+  track('oggi-limite-3'); var o = ogOthers(), who = o.length === 1 ? o[0] : LXT('gli altri');
+  var M = $('fullM'); if (M) M.remove(); M = el('div', 'mod open'); M.id = 'fullM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
+  var C = el('div', 'card ogsent'); M.appendChild(C); M.addEventListener('click', function (e) { if (e.target === M) M.remove(); });
+  if (titoOn()) { var t = titoSvg('tmini'); t.style.cssText = 'width:64px;height:64px;display:block;margin:0 auto'; C.appendChild(t); }
+  C.appendChild(el('h2', null, '⏳ ' + LXT('Aspettiamo') + ' ' + who));
+  C.appendChild(el('p', null, LXT('Avete già 3 proposte in attesa. Quando') + ' ' + who + ' ' + LXT('risponde, ne mandiamo altre: così nessuna si perde.')));
+  var D = el('div', 'duo'); D.style.marginTop = '14px';
+  var w = el('button', 'btn-o', LXT('Vedi le 3 in attesa')); w.type = 'button'; w.onclick = function () { M.remove(); var h = [].slice.call(document.querySelectorAll('#ogL .ogsec')).filter(function (x) { return x.textContent === LXT('In attesa'); })[0]; if (h) h.scrollIntoView({ behavior: RMO ? 'auto' : 'smooth', block: 'start' }); };
+  var k = el('button', 'btn go', LXT('Ok')); k.type = 'button'; k.onclick = function () { M.remove(); };
+  D.appendChild(w); D.appendChild(k); C.appendChild(D); document.body.appendChild(M);
+}
+// 🤍 v374 · «Per dopo»: un posto che vi piace ma non per oggi non si perde. Resta sul telefono (non va a nessuno) e il sabato mattina torna in cima
+function ogLaterList() { var o = get('perdopo', {}), now = Date.now(), L = []; Object.keys(o).forEach(function (k) { if (o[k] && o[k].v && now - (+o[k].ts || 0) < 60 * 864e5) L.push(o[k]); }); return L.sort(function (a, b) { return b.ts - a.ts; }); }
+function ogSaveLater(v) { var o = get('perdopo', {}); o[v.id] = { v: v, ts: Date.now() }; put('perdopo', o); track('oggi-per-dopo'); try { bkToast('🤍 ' + LXT('Salvato per dopo: sabato ve lo ricordo')); } catch (e) {} }
+function ogLaterDrop(id) { var o = get('perdopo', {}); delete o[id]; put('perdopo', o); }
+function ogLaterOpen() {
+  var L = ogLaterList(); if (!L.length) return; track('oggi-per-dopo-apri');
+  var D = ogS().data || {}, city = D.city || 'London';
+  sheet('🤍 ' + LXT('Salvati per dopo'), L.length > 1 ? LXT('Ne scegliamo uno? Con un Sì diventa una proposta.') : LXT('Lo avevate salvato: lo proponiamo?'), L.slice(0, 6).map(function (x) {
+    var v = x.v; return { t: '👍 ' + (v.pl && v.pl.n ? v.pl.n : v.t), f: function () {
+      if (ogFull()) { ogFullMsg(); return; }
+      var id = ogId(v, D.eve), vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, k: D.eve ? 'cibo' : (D.k || 'esperienza'), p: v.pl && v.pl.n ? v.pl.n : clean(v.t, 60), o: ogVu(v), ts: Date.now(), v: vv, q: '' } });
+      ogLaterDrop(v.id); ogSaid(ogDuo(), v.pl && v.pl.n ? v.pl.n : v.t); } };
+  }));
+}
+function ogLaterNote() {
+  var L = ogLaterList(), d = new Date(); if (!L.length) return null;
+  var sat = d.getDay() === 6 && d.getHours() < 14;
+  var b = el('button', 'oglater' + (sat ? ' sat' : ''), sat ? (L.length > 1 ? '🤍 ' + LXT('Avete') + ' ' + L.length + ' ' + LXT('posti salvati per dopo: ne scegliamo uno?') : '🤍 ' + LXT('Lo avevate salvato per dopo:') + ' ' + (L[0].v.pl && L[0].v.pl.n ? L[0].v.pl.n : L[0].v.t)) : '🤍 ' + LXT('Per dopo') + ' (' + L.length + ')');
+  b.type = 'button'; b.onclick = ogLaterOpen; return b;
+}
+// 🏠 v374 · nei giorni feriali dopo le 18, se stasera non c'è già un piano: la serata a casa in cima, un tocco solo
+function ogCasaNote() {
+  var d = new Date(), wd = d.getDay(), today = ogIso(d); if (wd === 0 || wd === 6 || d.getHours() < 18 || typeof casaOpen !== 'function') return null;
+  if (get('casano', '') === today) return null;
+  if (ogPlans().some(function (i) { return i.w === today; }) || ogPending().some(function (i) { return ogIso(new Date(+i.ts || 0)) === today; })) return null; // c'è già qualcosa per stasera
+  var B = el('div', 'ogcasa'), g = el('button', 'ogcasago'); g.type = 'button'; g.appendChild(el('b', null, '🏠 ' + LXT('Stasera a casa?'))); g.appendChild(el('small', null, LXT('Una ricetta per due, un gioco e la musica: decido io.')));
+  g.onclick = function () { track('oggi-casa-sera'); casaOpen(); };
+  var x = el('button', 'privx', '×'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = function () { put('casano', today); B.remove(); };
+  B.appendChild(g); B.appendChild(x); return B;
 }
 // 💞 v367 · I vostri piani: dopo il sì di tutti e due il piano resta in cima a Oggi, con tutto quello che serve per farlo davvero
 // (il giorno, la mappa, prenota, il calendario, scrivile). Prima finiva in Piani e lì si fermava. Dopo il giorno: «Com'è andata?» per 3 giorni.
@@ -456,7 +505,9 @@ function ogFirst() {
 // 🧭 v364 · le strade: si vede subito tutto quello che Reelta sa fare, un tocco e si parte
 function ogStrade() {
   var who = get('ogwho', get('ogwho1', 'coppia')), like = get('oglike', ''), R = el('div', 'ogstr');
-  var S = [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa'], ['gita', '🚆', 'Gita', 'gite'], ['ricette', '🍳', 'Ricette', 'ricette'], ['regali', '🎁', 'Regali', 'regali']];
+  var S = [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa'], ['gita', '🚆', 'Gita', 'gite']];
+  // v374: «Ricette» vive dentro la serata a casa («Solo la ricetta»); «Regali» solo nei periodi dei regali (Natale, San Valentino), il resto dell'anno da Cerca
+  var se0 = typeof seasonNow === 'function' ? seasonNow() : null; if ((typeof giftXmas === 'function' && giftXmas()) || (se0 && se0.id === 'vale')) S.push(['regali', '🎁', 'Regali', 'regali']);
   if (like) S.sort(function (a, b) { return (b[0] === like) - (a[0] === like); });
   var se = typeof seasonNow === 'function' && isLon(cityGet() || 'Londra') ? seasonNow() : null; if (se) S.unshift(['stagione', se.e, se.n, 'stagione']); // v371: la stagione (Natale, Capodanno…) per prima, cambia da sola con la data
   S.forEach(function (x) { var b = el('button', 'ogst', x[1] + ' ' + LXT(x[2])); b.type = 'button'; b.onclick = function () { track('strada-' + x[0]); ogStrada(x[3]); }; R.appendChild(b); });
@@ -480,7 +531,7 @@ function ogStrada(id) {
   // 💬 i Messaggi in alto a destra, con il numero dei nuovi; dentro la chat c'è «👋 Avvisa»
   var hc = $('hdChat'); if (hc) hc.addEventListener('click', function () { showPane('chat'); });
   var ct = chatTab; chatTab = function () { var r = ct.apply(this, arguments); var n = $('hdChatN'); if (n) { n.hidden = !chatSeen; n.textContent = chatSeen > 9 ? '9+' : chatSeen ? String(chatSeen) : ''; } return r; };
-  var chh = document.querySelector('#chat .chint'); if (chh && OGGI_ON && !$('chNudge')) { var nb = el('button', 'chip', '👋 ' + LXT('Avvisa che stai aspettando')); nb.id = 'chNudge'; nb.type = 'button'; nb.onclick = function () { $('bd').click(); }; var nw = el('div', 'chnz'); nw.appendChild(nb); chh.parentNode.insertBefore(nw, chh); }
+  var chh = document.querySelector('#chat .chint'); if (chh && OGGI_ON && !$('chNudge')) { var nb = el('button', 'chip', '👋 ' + (ogOthers().length === 1 ? ogAd('Ricorda a', ogOthers()[0]) + ' ' + LXT('che aspetti una risposta') : LXT('Avvisa che stai aspettando'))); nb.id = 'chNudge'; nb.type = 'button'; nb.onclick = function () { $('bd').click(); }; var nw = el('div', 'chnz'); nw.appendChild(nb); chh.parentNode.insertBefore(nw, chh); }
   // a mezzanotte e alle 17 le proposte cambiano: quando si torna sull'app si ricaricano se serve
   document.addEventListener('visibilitychange', function () { if (!document.hidden && curPane() === 'oggi') { var S = ogS(); if (S.data && (S.eve !== ogEve() || S.slot !== ogSlot())) oggiLoad(true); else oggiRender(); } });
 })();

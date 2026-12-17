@@ -47,9 +47,10 @@ function casaOpen() {
     B.appendChild(s1); B.appendChild(s2); B.appendChild(s3);
     var A = el('div', 'dca'), go = el('button', 'btn go', '👍 ' + LXT(ogDuo() ? 'Stasera questa' : 'Lo voglio')), re = el('button', 'btn-o', '🔀 ' + LXT('Un’altra serata'));
     go.type = re.type = 'button'; re.onclick = function () { track('casa-altra'); draw(); };
-    go.onclick = function () { casaGo(r); M.remove(); };
+    go.onclick = function () { if (typeof ogFull === 'function' && ogFull()) { ogFullMsg(); return; } casaGo(r); M.remove(); };
     A.appendChild(go); A.appendChild(re); B.appendChild(A);
   };
+  var only = el('button', 'lnk dcx', '🍳 ' + LXT('Solo la ricetta')); only.type = 'button'; only.onclick = function () { M.remove(); track('casa-solo-ricetta'); ogStrada('ricette'); }; C.appendChild(only); // v374: la strada «Ricette» ora vive qui
   var ft = el('button', 'lnk dcx', LXT('Chiudi')); ft.type = 'button'; ft.onclick = function () { M.remove(); }; C.appendChild(ft);
   document.body.appendChild(M);
   casaRecipes(function () { if (M.isConnected) draw(); });
