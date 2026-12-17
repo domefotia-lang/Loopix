@@ -2017,3 +2017,10 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 :root:not(.light) .ogpc.wa{background:#25D366;color:#0B3D20}
 .ogtipb{display:flex;gap:8px;flex-wrap:wrap}
 .ogtip .btn-o{padding:9px 16px;font-size:15px}
+/* v370 · video che non si aprono: la nostra scheda; Facebook con l'uscita sempre visibile; ricerca con le scelte di Reelta subito */
+.mwrap.vfail{position:relative;display:flex;align-items:center;justify-content:center;min-height:320px;background:#16151A;border-radius:18px;overflow:hidden}
+.mwrap.vfail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;filter:blur(2px)}
+.vfb{position:relative;text-align:center;padding:20px;color:#fff}.vfb p{margin:0 0 12px;font-weight:800;font-size:17px}
+.mwrap.fbw{background:#000}
+.vopen{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateZ(0);z-index:6;background:#fff;color:#16151A;border:2.5px solid #16151A;border-radius:999px;padding:9px 16px;font-weight:800;font-size:15px;text-decoration:none;box-shadow:2px 3px 0 #16151A;white-space:nowrap}
+.xfh{margin:6px 2px 8px;font-weight:800;font-size:15px;grid-column:1/-1}
