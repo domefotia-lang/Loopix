@@ -1996,3 +1996,24 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .ogpc{display:inline-flex;align-items:center;gap:4px;border:2px solid #16151A;border-radius:999px;background:#fff;color:#16151A;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ogpc.go{background:#4F7BFF;color:#fff}
 :root:not(.light) .ogpc{background:#2A2933;color:#fff;border-color:rgba(255,255,255,.2)}:root:not(.light) .ogpc.go{background:#4F7BFF}
+/* v368 · prima le informazioni, poi il video; Tito spiega il sì; WhatsApp nel piano */
+#ogL .ogc.info1{display:flex;flex-direction:column}
+#ogL .ogc.info1 .ogcb{order:-1;padding:14px 16px 8px}
+#ogL .ogc.info1.hasw .ogcb{padding-right:66px}
+#ogL .ogc.info1 .ogt{font-size:22px;line-height:1.15}
+#ogL .ogc.info1 .ogcv{aspect-ratio:16/8.5;border-bottom:0;border-top:2.5px solid #16151A}
+#ogL .ogc.info1 .ogca{order:3}
+.ogwh{display:block;margin-top:4px;font-size:15.5px;font-weight:800}
+#ogL .ogc.info1 .ogm{font-size:12.5px;opacity:.6}
+#ogL .ogc.info1 .ogpl{width:auto;height:40px;border-radius:999px;padding:0 14px 0 10px;gap:6px;font-weight:800;font-size:14.5px}
+#ogL .ogc.info1 .ogpl svg{width:18px;height:18px;flex:none}
+.ogplt{white-space:nowrap}
+.ogtip{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;padding:14px;border:2.5px solid #16151A;border-radius:20px;background:#FFF8E1;color:#16151A;box-shadow:3px 4px 0 #16151A}
+:root:not(.light) .ogtip{background:#2E2A1C;color:#fff;border-color:rgba(255,255,255,.25)}
+.ogtip .tmini{width:44px;height:44px;flex:none}
+.ogtip p{margin:0 0 10px;font-size:15.5px;line-height:1.4;font-weight:700}
+.ogtip .btn{padding:9px 18px;font-size:15px}
+.ogpc.wa{background:#25D366;color:#0B3D20;border-color:#16151A}
+:root:not(.light) .ogpc.wa{background:#25D366;color:#0B3D20}
+.ogtipb{display:flex;gap:8px;flex-wrap:wrap}
+.ogtip .btn-o{padding:9px 16px;font-size:15px}

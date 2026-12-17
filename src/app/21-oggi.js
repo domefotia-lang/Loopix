@@ -147,6 +147,9 @@ function oggiDeck() {
   var S = ogS(), sk = get('oskip', {}), isk = get('iskip', {}), mine = me.name, now = Date.now(), byTs = function (a, b) { return (+b.ts || 0) - (+a.ts || 0); };
   var turn = ideas.filter(function (i) { return !i.d && !i.v[mine] && !isk[i.id] && !S.gone[i.id] && Object.keys(i.v || {}).length && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 6);
   var reels = (feed || []).filter(function (r) { return r.n !== mine && !isMuted(r.n) && ogPlanable(r) && now - (+r.ts || 0) < 7 * 864e5 && !sk['r:' + r.id] && !S.gone['r:' + r.id] && !ideas.some(function (i) { return i.r === r.id; }); }).sort(byTs).slice(0, 5);
+  // 📋 v369 · un mazzo solo: anche i Reel che hai incollato tu (ultimi 30 giorni) entrano qui, prima delle proposte di Reelta.
+  // Con un Sì diventano una proposta per l'altra persona: la libreria smette di essere un archivio a parte.
+  var mineR = (feed || []).filter(function (r) { return r.n === mine && ogPlanable(r) && now - (+r.ts || 0) < 30 * 864e5 && !sk['r:' + r.id] && !S.gone['r:' + r.id] && !ideas.some(function (i) { return i.r === r.id; }); }).sort(byTs).slice(0, 4);
   var props = [];
   var PF = ogTaste();
   if (S.data) S.data.all.forEach(function (v) {
@@ -175,7 +178,7 @@ function oggiDeck() {
   // v358 · se nella riserva del giro non c'è la cucina detta a Tito, la si prende dal resto del serbatoio (es. «italiano» → pizzerie)
   if (ck && S.data && S.data.full && !tail.some(cm)) { var have = {}; S.data.all.forEach(function (v) { have[v.id] = 1; }); S.data.full.forEach(function (v) { var id = ogId(v, S.data.eve); if (!have[v.id] && cm(v) && !ogBlocked(v, PF) && !sk[id] && !isk[id] && !S.gone[id] && tail.length < 40) { have[v.id] = 1; tail.push(v); } }); }
   if (ck) { var hf = head.filter(function (v) { return ogFood(v) && !cm(v); }), tm = tail.filter(cm); while (hf.length && tm.length) { var a0 = hf.pop(), b0 = tm.shift(); head[head.indexOf(a0)] = b0; tail[tail.indexOf(b0)] = a0; } }
-  return { turn: turn, reels: reels, props: tw(head).concat(tw(tail)).slice(0, 10), wait: wait };
+  return { turn: turn, reels: reels, mine: mineR, props: tw(head).concat(tw(tail)).slice(0, 10), wait: wait };
 }
 // la copertina della scheda: la foto vera se c'è, altrimenti il fondo Reelta con il tipo e chi lo propone
 function ogCover(img, emo, who, fb) {
@@ -189,18 +192,19 @@ function ogCover(img, emo, who, fb) {
 }
 var OG_PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
 function ogCard(o) {
-  var C = el('article', 'ogc ' + (o.cls || '')); C.dataset.k = o.key;
+  // 📋 v368 · prima le informazioni (nome, zona, prezzo), poi la copertina con «▶ Guarda il video»: il video è la prova, non il protagonista
+  var C = el('article', 'ogc info1 ' + (o.cls || '') + (o.write && ogDuo() ? ' hasw' : '')); C.dataset.k = o.key;
   var cv = el('button', 'ogcv'); cv.type = 'button'; cv.setAttribute('aria-label', LXT('Guarda') + ': ' + o.title);
   cv.appendChild(ogCover(o.img, o.emo, o.who, o.imgFb));
   if (o.badge) { var bg = el('span', 'ogb', o.badge); // v344: sul bollino la faccina vera di Tity (sicure) o di Tito (pazze), non l'emoji
     var who2 = /\bsafe\b/.test(o.cls || '') ? 'tity' : /\bwild\b/.test(o.cls || '') ? 'tito' : '';
     if (who2 && titoOn()) { try { bg.textContent = o.badge.replace(/^\S+\s/, ''); bg.insertBefore(who2 === 'tity' ? titySvg('ogbf') : titoSvg('ogbf'), bg.firstChild); bg.classList.add('hasf'); } catch (e) {} }
     cv.appendChild(bg); }
-  var pl = el('span', 'ogpl'); pl.innerHTML = OG_PLAY; cv.appendChild(pl);
+  var pl = el('span', 'ogpl'); pl.innerHTML = OG_PLAY; pl.appendChild(el('span', 'ogplt', LXT('Guarda il video'))); cv.appendChild(pl);
   if (o.views) cv.appendChild(el('span', 'ogvw', '👁 ' + o.views));
   cv.onclick = o.play; C.appendChild(cv);
-  if (o.write && ogDuo()) { var wr = el('button', 'ogwr', '💬'); wr.type = 'button'; wr.setAttribute('aria-label', LXT('Scrivile')); wr.onclick = function (e) { e.stopPropagation(); ogWrite(o.write); track('oggi-scrivi'); }; C.appendChild(wr); }
-  var B = el('div', 'ogcb'); if (o.more) { var md = el('button', 'ogdots', '⋯'); md.type = 'button'; md.setAttribute('aria-label', LXT('Altre scelte')); md.onclick = function (e) { e.stopPropagation(); o.more(); }; B.appendChild(md); } B.appendChild(el('b', 'ogt', o.title)); if (o.meta) B.appendChild(el('small', 'ogm', o.meta)); if (o.sig) B.appendChild(o.sig); C.appendChild(B);
+  if (o.write && ogDuo()) { var wr = el('button', 'ogwr', '💬'); wr.type = 'button'; wr.setAttribute('aria-label', ogWriteLbl(o.who)); wr.onclick = function (e) { e.stopPropagation(); ogWrite(o.write); track('oggi-scrivi'); }; C.appendChild(wr); }
+  var B = el('div', 'ogcb'); if (o.more) { var md = el('button', 'ogdots', '⋯'); md.type = 'button'; md.setAttribute('aria-label', LXT('Altre scelte')); md.onclick = function (e) { e.stopPropagation(); o.more(); }; B.appendChild(md); } B.appendChild(el('b', 'ogt', o.title)); if (o.where) B.appendChild(el('span', 'ogwh', o.where)); if (o.meta) B.appendChild(el('small', 'ogm', o.meta)); if (o.sig) B.appendChild(o.sig); C.appendChild(B);
   var A = el('div', 'ogca' + (o.later ? ' og3' : '')), si = el('button', 'ogsi', '👍 ' + LXT('Sì')), al = el('button', 'ogal', LXT(o.noT || 'Proponi altro'));
   si.type = al.type = 'button';
   // la scheda vola via (a destra il sì, a sinistra l'altro), poi lo spazio si chiude piano: niente salti
@@ -226,7 +230,7 @@ function ogSent(t) {
   var M = el('div', 'mod open ogsentm'); M.id = 'ogSentM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
   var C = el('div', 'card ogsent'); M.appendChild(C);
   C.appendChild(el('div', 'ogse', '💌'));
-  C.appendChild(el('h2', null, LXT('Mandato a') + ' ' + who));
+  C.appendChild(el('h2', null, o.length === 1 ? ogAd('Mandato a', who) : LXT('Mandato a') + ' ' + who));
   if (t) C.appendChild(el('p', 'ogst1', '«' + clean(t, 60) + '»'));
   C.appendChild(el('p', null, who + ' ' + LXT('riceve un avviso e può rispondere Sì, Un altro giorno o No. Appena risponde, te lo dico io.')));
   C.appendChild(el('small', 'hint', '⏳ ' + LXT('Intanto la trovi in alto, in «In attesa».')));
@@ -248,7 +252,7 @@ function ogIdeaCard(i, why) {
     yes: function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: true }); track('oggi-si-turno'); },
     later: function (then) { ogLater(i, then); },
     noT: 'No, grazie',
-    no: function () { var k = get('iskip', {}); k[i.id] = Date.now(); put('iskip', k); ideaAct({ t: 'idea', a: 'nope', id: i.id }); try { bkToast('✓ ' + LXT('Risposta mandata a') + ' ' + (who || '')); } catch (e) {} track('oggi-no-turno'); },
+    no: function () { var k = get('iskip', {}); k[i.id] = Date.now(); put('iskip', k); ideaAct({ t: 'idea', a: 'nope', id: i.id }); try { bkToast('✓ ' + (who ? ogAd('Risposta mandata a', who) : LXT('Risposta mandata'))); } catch (e) {} track('oggi-no-turno'); },
     undo: function () { var k = get('iskip', {}); delete k[i.id]; put('iskip', k); ideaAct({ t: 'idea', a: 'unnope', id: i.id }); }
   });
 }
@@ -276,11 +280,13 @@ function ogReelName(r) {
   return L === 'en' ? r.n + '’s ' + w : L === 'es' ? 'El ' + w + ' de ' + r.n : 'Il ' + w + ' di ' + r.n;
 }
 function ogReelCard(r) {
-  var title = ogReelName(r), k = (r.aiX && KINDS[r.aiX.k] && r.aiX.k !== 'altro' ? r.aiX.k : '') || guessKind(r.c) || 'esperienza';
-  return ogCard({ key: 'r:' + r.id, cls: 'reel', title: title, write: title, who: r.n, emo: (KINDS[k] || '🎟️').split(' ')[0], img: posterImg(r),
-    badge: '📩 ' + LXT('Da') + ' ' + r.n, meta: LXT('Vi va?') + ' · ' + ogAgo(r.ts),
+  var title = ogReelName(r), k = (r.aiX && KINDS[r.aiX.k] && r.aiX.k !== 'altro' ? r.aiX.k : '') || guessKind(r.c) || 'esperienza', my = r.n === me.name;
+  var show = my && title === ogReelName({ c: '', u: r.u, n: r.n }) && !r.aiX ? LXT('Il tuo Reel') + ' · ' + (ogPlat(r.u) || 'Reel') : title; // v369: sul tuo telefono «Il tuo Reel», all'altra persona arriva «Il Reel di …»
+  return ogCard({ key: 'r:' + r.id, cls: 'reel' + (my ? ' mine' : ''), title: show, write: my ? '' : title, who: my ? '' : r.n, emo: (KINDS[k] || '🎟️').split(' ')[0], img: posterImg(r),
+    badge: my ? '📋 ' + LXT('L’hai incollato tu') : '📩 ' + LXT('Da') + ' ' + r.n, meta: (my ? LXT(ogDuo() ? 'Lo proponi?' : 'Lo mettiamo nei piani?') : LXT('Vi va?')) + ' · ' + ogAgo(r.ts),
     play: function () { openSeqAt(r.id); },
     yes: function () { var v = {}; v[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: 'rl' + String(r.id).replace(/[^\w]/g, '').slice(0, 30), r: r.id, k: k, p: title, o: r.u, ts: Date.now(), v: v, q: '' } }); ogSaid(ogDuo(), title); track('oggi-si-reel'); },
+    noT: my ? 'Non ora' : '',
     no: function () { var s = get('oskip', {}); s['r:' + r.id] = Date.now(); put('oskip', s); track('oggi-altro-reel'); },
     undo: function () { var s = get('oskip', {}); delete s['r:' + r.id]; put('oskip', s); }
   });
@@ -289,7 +295,8 @@ function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
   return ogCard({ key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg', imgFb: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
     badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Tity consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
-    meta: v.pl && v.pl.n ? '📍 ' + [v.pl.a, v.pl.p, v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : ''].filter(Boolean).join(' · ') : v.ch, // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
+    where: v.pl && (v.pl.a || v.pl.p) ? '📍 ' + [v.pl.a || D.city || '', v.pl.p ? v.pl.p + (/[£€$\d]/.test(v.pl.p) ? ' · ' + LXT('indicativo') : '') : ''].filter(Boolean).join(' · ') : '', // v368: zona e prezzo solo se li abbiamo davvero, mai inventati
+    meta: v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : '', // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
     play: function () { ogView(list.map(function (x) { return ogLV(x, D.city); }), idx); track('oggi-guarda'); },
     more: function () { ogMore(v); },
     yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: ogVu(v), ts: Date.now(), v: vv, q: '' } }); ogSaid(ogDuo(), name); track('oggi-si'); },
@@ -309,14 +316,14 @@ function ogWaitCard(i) {
   if (!nope) { var av = el('span', 'ogwa'); av.appendChild(avatar(who)); av.appendChild(el('i', 'ogdots')).innerHTML = '<i></i><i></i><i></i>'; cv.appendChild(av); }
   cv.onclick = function () { if (y) ogView([{ k: 'yt-' + y, it: { s: 'yt-' + y, e: '▶', t: i.p, d: '', l: gmaps(i.p + ' ' + (cityGet() || '')), b: 'Mappa' }, st: { u: 'https://www.youtube.com/shorts/' + y } }], 0); else if (r) openSeqAt(r.id); else showPane('ideas'); };
   C.appendChild(cv);
-  var wr = el('button', 'ogwr', '💬'); wr.type = 'button'; wr.setAttribute('aria-label', LXT('Scrivile')); wr.onclick = function () { ogWrite(i.p); track('oggi-scrivi-attesa'); }; C.appendChild(wr);
+  var wr = el('button', 'ogwr', '💬'); wr.type = 'button'; wr.setAttribute('aria-label', ogWriteLbl(miss.length === 1 ? who : '')); wr.onclick = function () { ogWrite(i.p); track('oggi-scrivi-attesa'); }; C.appendChild(wr);
   var B = el('div', 'ogcb'); B.appendChild(el('b', 'ogt', i.p)); B.appendChild(el('small', 'ogm', nope ? LXT('Ha risposto di no. Scrivetevi o proponete un’altra cosa.') : LXT('Hai detto sì') + ' ' + ogAgo(i.ts) + ' · ' + LXT('manca solo') + ' ' + who)); C.appendChild(B);
-  if (nope) { var A0 = el('div', 'ogca'), kb = el('button', 'ogrm', '💬 ' + LXT('Scrivile')); kb.type = 'button'; kb.onclick = function () { ogWrite(i.p); track('oggi-scrivi-no'); };
+  if (nope) { var A0 = el('div', 'ogca'), kb = el('button', 'ogrm', '💬 ' + ogWriteLbl(miss.length === 1 ? who : '')); kb.type = 'button'; kb.onclick = function () { ogWrite(i.p); track('oggi-scrivi-no'); };
     var ob = el('button', 'ogal', LXT('Ok, togli')); ob.type = 'button'; ob.onclick = function () { if (C.classList.contains('bye')) return; C.style.height = C.offsetHeight + 'px'; C.classList.add('bye', 'no'); setTimeout(function () { C.classList.add('shut'); }, RMO ? 0 : 300); setTimeout(function () { var k = get('iskip', {}); k[i.id] = Date.now(); put('iskip', k); ideaAct({ t: 'idea', a: 'vote', id: i.id, on: false }); track('oggi-no-ok'); ogSoon(); }, RMO ? 0 : 540); };
     A0.appendChild(kb); A0.appendChild(ob); C.appendChild(A0); return C; }
   var A = el('div', 'ogca'), nz = get('onudge', {}), last = +nz[i.id] || 0, can = Date.now() - last > 12 * 36e5;
   var rb = el('button', 'ogrm', can ? '🔔 ' + LXT('Ricordaglielo') : '✓ ' + LXT('Ricordato')); rb.type = 'button'; rb.disabled = !can;
-  rb.onclick = function () { if (rb.disabled) return; nz[i.id] = Date.now(); put('onudge', nz); ideaAct({ t: 'idea', a: 'nudge', id: i.id }); rb.textContent = '✓ ' + LXT('Ricordato'); rb.disabled = true; try { bkToast('🔔 ' + LXT('Fatto: le arriva un promemoria gentile')); } catch (e) {} track('oggi-ricorda'); };
+  rb.onclick = function () { if (rb.disabled) return; nz[i.id] = Date.now(); put('onudge', nz); ideaAct({ t: 'idea', a: 'nudge', id: i.id }); rb.textContent = '✓ ' + LXT('Ricordato'); rb.disabled = true; try { bkToast('🔔 ' + LXT('Fatto:') + ' ' + who + ' ' + LXT('riceve un promemoria gentile')); } catch (e) {} track('oggi-ricorda'); };
   var wb = el('button', 'ogal', LXT('Ritira il sì')); wb.type = 'button';
   wb.onclick = function () { if (C.classList.contains('bye')) return; C.style.height = C.offsetHeight + 'px'; C.classList.add('bye', 'no'); setTimeout(function () { C.classList.add('shut'); }, RMO ? 0 : 300); setTimeout(function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: false }); track('oggi-ritira'); ogSoon(); }, RMO ? 0 : 540); };
   A.appendChild(rb); A.appendChild(wb); C.appendChild(A);
@@ -330,7 +337,7 @@ function oggiRender() {
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) ht.appendChild(el('small', 'ogcx', cx)); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
-  if (!get('ogwho', '')) H.appendChild(ogFirst());
+  if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0)) H.appendChild(ogTip());
   H.appendChild(ogStrade());
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Oppure dillo a Tito: «sushi, ma economico»'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
@@ -339,6 +346,7 @@ function oggiRender() {
   var add = function (node) { var k = node.dataset.k; keys[k] = 1; if (!S.keys[k]) { node.classList.add('ogin'); node.style.animationDelay = (n++ * 90) + 'ms'; } F.appendChild(node); };
   var pl = ogPlans(); if (pl.length) { sec('I vostri piani'); pl.slice(0, 2).forEach(function (i) { add(ogPlanCard(i)); }); }
   if (d.turn.length || d.reels.length) { sec('Tocca a te'); d.turn.forEach(function (i) { add(ogIdeaCard(i)); }); d.reels.forEach(function (r) { add(ogReelCard(r)); }); }
+  if (d.mine && d.mine.length) { sec('I vostri Reel'); d.mine.forEach(function (r) { add(ogReelCard(r)); }); } // v369: prima i vostri, poi le proposte di Reelta
   if (d.wait.length) {
     sec('In attesa'); d.wait.slice(0, S.waitAll ? 8 : 2).forEach(function (i) { add(ogWaitCard(i)); });
     if (d.wait.length > 2 && !S.waitAll) { var mw = el('button', 'ogmore', '+ ' + (d.wait.length - 2) + ' ' + LXT('in attesa')); mw.type = 'button'; mw.onclick = function () { S.waitAll = true; oggiRender(); }; F.appendChild(mw); }
@@ -351,7 +359,7 @@ function oggiRender() {
     else if (S.fail) { var fb = el('div', 'ogend'); fb.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: le proposte tornano con la rete.') : LXT('Le proposte non sono arrivate adesso.'))); var rt = el('button', 'btn-o', '↻ ' + LXT('Riprova')); rt.type = 'button'; rt.onclick = function () { oggiLoad(true); }; fb.appendChild(rt); F.appendChild(fb); }
     else if (S.data) { var en = el('div', 'ogend'); if (titoOn()) en.appendChild(titoSvg('tmini hop')); en.appendChild(el('p', null, LXT('Per oggi Tito ha finito le proposte. Chiedigli qualcosa di preciso:'))); var a2 = el('button', 'btn-o', '🔍 ' + LXT('Chiedi a Tito')); a2.type = 'button'; a2.onclick = ask.onclick; en.appendChild(a2); F.appendChild(en); }
   }
-  if (!d.turn.length && !d.reels.length && !d.props.length && !d.wait.length && !srvOn()) { var e0 = el('div', 'ogend'); e0.appendChild(el('p', null, LXT('Mandatevi un Reel con 📋 Incolla: arriva qui, e con un Sì diventa un piano.'))); F.appendChild(e0); }
+  if (!d.turn.length && !d.reels.length && !(d.mine || []).length && !d.props.length && !d.wait.length && !srvOn()) { var e0 = el('div', 'ogend'); e0.appendChild(el('p', null, LXT('Mandatevi un Reel con 📋 Incolla: arriva qui, e con un Sì diventa un piano.'))); F.appendChild(e0); }
   var mt = ideas.filter(function (i) { return isMatch(i) && !i.d; }).length;
   if (mt > Math.min(2, pl.length)) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
   L.textContent = ''; L.appendChild(F); S.keys = keys; P.scrollTop = top;
@@ -377,9 +385,29 @@ function ogPlanCard(i) {
     chip('', '🎟️ ' + LXT('Prenota'), function () { track('oggi-piano-prenota'); }, ogBook(i));
     if (i.w) { chip('', '🗓️ ' + LXT('Calendario'), function () { toCal(i); track('oggi-piano-calendario'); }); chip('', '📅 ' + LXT('Cambia'), function () { pickDay(i); }); }
   }
-  chip('', '💬', function () { ogWrite(i.p); track('oggi-piano-scrivi'); }).setAttribute('aria-label', LXT('Scrivile'));
+  chip('wa', '💬 WhatsApp', function () { track('oggi-piano-whatsapp'); }, ogWa(i)).setAttribute('aria-label', LXT('Scrivi su WhatsApp'));
   C.appendChild(R); return C;
 }
+// 🐥 v368 · Tito spiega Reelta in una frase, una volta sola (poi resta in «Aiuto»): come funziona il sì, senza istruzioni
+// v368 · «a Marianna», ma «ad Anna» (in italiano, davanti alla a); in inglese e spagnolo il dizionario fa il resto
+function ogAd(base, who) { var t = LXT(base); if ((window.LX_LANG || 'it') === 'it' && /^[aA]/.test(who || '')) t = t.replace(/ (a|A)$/, function (m, x) { return ' ' + x + 'd'; }); return t + ' ' + who; }
+// «Scrivi a Marianna» (mai «Scrivile»: dall'altra parte può esserci chiunque); in un gruppo o senza nome, solo «Scrivi»
+function ogWriteLbl(who) { if (!who) { var o = ogOthers(); who = o.length === 1 ? o[0] : ''; } return who ? ogAd('Scrivi a', who) : LXT('Scrivi'); }
+// tre casi: ancora da solo (spiega perché invitare), coppia (con il nome), gruppo
+function ogTipText() {
+  var o = ogOthers();
+  if (!o.length) return LXT('Tieni le idee che ti piacciono. Quando inviti la persona con cui decidete, le arriveranno solo quelle a cui dici Sì.');
+  if (o.length > 1) return LXT('Tu tieni le idee che ti piacciono. Agli altri del cerchio arrivano solo quelle a cui dici Sì. Quando piace a tutti, diventa il vostro piano.') + ' ❤️';
+  return ogAd('Tu tieni le idee che ti piacciono. A', o[0]) + ' ' + LXT('arrivano solo quelle a cui dici Sì. Quando piace a tutti e due, diventa il vostro piano.') + ' ❤️';
+}
+function ogTip() {
+  var B = el('div', 'ogtip'); if (titoOn()) B.appendChild(titoSvg('tmini')); var t = el('div'); t.appendChild(el('p', null, ogTipText()));
+  var R = el('div', 'ogtipb'), k = el('button', 'btn go', LXT('Ho capito')); k.type = 'button'; k.onclick = function () { put('ogtip', 1); B.remove(); track('oggi-tito-capito'); }; R.appendChild(k);
+  if (!ogOthers().length) { var iv = el('button', 'btn-o', '💌 ' + LXT('Invita')); iv.type = 'button'; iv.onclick = function () { track('oggi-tito-invita'); invite(); }; R.appendChild(iv); }
+  t.appendChild(R); B.appendChild(t); return B;
+}
+// 💬 v368 · «Scrivi» nel piano apre WhatsApp con il messaggio già scritto (lo mandi tu): le conversazioni di coppia vivono lì
+function ogWa(i) { var L = [LXT('Abbiamo deciso') + ': ' + i.p]; if (i.w) L.push('📅 ' + fmtDay(i.w)); if (i.k !== 'compra' && i.k !== 'ricetta') L.push('📍 ' + gmaps(i.p + ' ' + (cityGet() || ''))); return 'https://wa.me/?text=' + enc(L.join('\n')); }
 // ✨ v364 · la domanda giusta per il momento: oggi, stasera o il weekend
 function ogQuestion() {
   var d = new Date(window.LX_NOW || Date.now()), h = d.getHours(), g = d.getDay();

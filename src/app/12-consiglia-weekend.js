@@ -352,7 +352,7 @@ function ideaMenu(i, links) {
   (links || []).forEach(function (l) { o.push({ t: l.t + (l.p ? ' (partner)' : ''), f: function () { window.open(l.u, '_blank', 'noopener'); } }); });
   if (i.r && find(i.r)) o.push({ t: '▶ Rivedi il Reel', f: function () { goReel(i.r); } });
   if (!i.d) o.push({ t: i.w ? '📅 Cambia data' : '📅 Scegli una data', f: function () { pickDay(i); } });
-  if (OGGI_ON && circleSize() > 1) o.push({ t: '💬 ' + LXT('Scrivile'), f: function () { ogWrite(i.p); } });
+  if (OGGI_ON && circleSize() > 1) o.push({ t: '💬 ' + ogWriteLbl(), f: function () { ogWrite(i.p); } });
   if (!i.d && i.w) o.push({ t: '🗓️ Metti in calendario', f: function () { toCal(i); } });
   if (!i.d) o.push({ t: mine ? '👎 Non mi va più' : '👍 Mi va', f: function () { ideaAct({ t: 'idea', a: 'vote', id: i.id, on: !mine }); } });
   o.push({ t: i.d ? '↺ Rimetti tra quelli da fare' : '✓ Segna come fatto', f: function () { ideaAct({ t: 'idea', a: 'done', id: i.id, on: !i.d }); } });
@@ -516,7 +516,7 @@ function matchIn(i) {
   if (i.w) { var wd = el('p', 'ogday', '📅 ' + fmtDay(i.w)); c.appendChild(wd); }
   var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 ' + LXT(i.w ? 'Cambia giorno' : 'Scegliamo quando')); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };
   c.appendChild(go);
-  if (OGGI_ON) { var wq = el('button', 'btn-o wide', '💬 ' + LXT('Scrivile')); wq.style.marginTop = '8px'; wq.onclick = function () { m.classList.remove('open'); ogWrite(i.p); }; c.appendChild(wq); }
+  if (OGGI_ON) { var wq = el('button', 'btn-o wide', '💬 ' + ogWriteLbl()); wq.style.marginTop = '8px'; wq.onclick = function () { m.classList.remove('open'); ogWrite(i.p); }; c.appendChild(wq); }
 }
 $('decSi').addEventListener('click', function () { if (decMode === 'rit') ritAnswer(true); else decAnswer(true); });
 $('decNo').addEventListener('click', function () { if (decMode === 'rit') ritAnswer(false); else decAnswer(false); });

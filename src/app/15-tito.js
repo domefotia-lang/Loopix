@@ -212,7 +212,7 @@ function titoHelpData(p) {
     tips: [LXT('Scrivi come lo diresti a un amico: «regalo per un bimbo di 10 anni», «cena romantica a Soho».'), LXT(OGGI_ON ? 'Le 3 proposte del giorno le trovi in Oggi: qui cerchi qualcosa di preciso.' : 'I biglietti in alto cambiano ogni giorno: toccane uno per partire.'), LXT('Dopo i risultati puoi affinare («più economico») o fare «📅 Facciamolo».')],
     act: (OGGI_ON ? [] : [['💞 ' + LXT('Mettetevi d’accordo'), function () { inspLoad('§accordo'); }]]).concat([['❤️ ' + LXT('Cosa conta per voi'), function () { inspLoad('§gusti'); }]]) };
   if (p === 'oggi') { var nt = 0; try { nt = ogTurnCount(); } catch (e) {}
-    return { t: LXT('Oggi'), w: LXT('Qui c’è tutto quello da decidere oggi: le proposte vere del giorno, i Reel che vi mandate e quello che aspetta un sì.'),
+    return { t: LXT('Oggi'), w: (typeof ogTipText === 'function' ? ogTipText() + ' ' : '') + LXT('Qui c’è tutto quello da decidere oggi: le proposte vere del giorno, i Reel che vi mandate e quello che aspetta un sì.'),
       tips: [LXT('Tocca 👍 Sì su quello che ti piace: è già una proposta, l’altra persona la trova in cima al suo mazzo.'), LXT('Non ti convince? «Proponi altro» e ne arriva un’altra.'), LXT('Quando dite sì tutti e due: festa, mappa e data. Lo ritrovate in Piani.')],
       act: [['🔍 ' + LXT('Chiedi qualcosa a Tito'), function () { inspOpen(); }], ['📋 ' + LXT('Incolla un Reel'), function () { var b = $('paste'); if (b) b.click(); }]], dot: nt > 0 }; }
   if (p === 'main') { var n0 = (typeof feed !== 'undefined' ? feed : []).length, td = 0; try { td = libTodo(feed).length; } catch (e) {}
