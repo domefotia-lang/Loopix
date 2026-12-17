@@ -2058,3 +2058,11 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .casasp{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;font-weight:800}
 .democ{text-align:center}.democ .tmini{width:72px;height:72px;margin:6px auto 0;display:block}.democ h2{margin:6px 0}
 .demob{display:inline-block;background:#FFD43B;color:#16151A;border:2px solid #16151A;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13.5px}
+/* v374 · per dopo, serata a casa la sera, limite */
+.ogsave{position:absolute;right:12px;bottom:8px;background:none;border:0;color:inherit;font:inherit;font-size:13.5px;font-weight:700;opacity:.75;cursor:pointer;padding:4px 6px}
+#ogL .ogc.info1 .ogcb{position:relative}
+.oglater{display:block;width:100%;margin:8px 0 4px;padding:10px 14px;border:2px dashed rgba(127,127,127,.5);border-radius:16px;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.oglater.sat{border-style:solid;border-color:#16151A;background:#FFF1F5;color:#16151A;box-shadow:3px 4px 0 #16151A}
+.ogcasa{display:flex;align-items:center;gap:6px;margin:8px 0 6px;padding:12px 14px;border:2.5px solid #16151A;border-radius:20px;background:#FFF8E1;color:#16151A;box-shadow:3px 4px 0 #16151A}
+.ogcasago{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.ogcasago b{font-size:17px}
+.ogsave{position:static;display:inline-block;margin-top:6px;padding:2px 0}
