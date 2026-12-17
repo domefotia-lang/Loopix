@@ -201,7 +201,7 @@ function storyImg(o) {
       var y = PY + PH + 110 + n * 88 + 10; font('500', 42); x.fillStyle = '#4a4752'; (o.lines || []).slice(0, 2).forEach(function (l) { if (y < NY - 40) x.fillText(l, PX, y); y += 58; });
       x.setLineDash([22, 22]); x.lineWidth = 8; x.strokeStyle = K; x.beginPath(); x.moveTo(TX + 80, NY); x.lineTo(TX + TW - 80, NY); x.stroke(); x.setLineDash([]);
       var ic = new Image(); ic.onload = function () { x.save(); rr(PX, NY + 90, 150, 150, 34); x.clip(); x.drawImage(ic, PX, NY + 90, 150, 150); x.restore(); x.lineWidth = 6; rr(PX, NY + 90, 150, 150, 34); x.stroke(); draw(); }; ic.onerror = draw; ic.src = 'icon-192.png?p3';
-      function draw() { x.fillStyle = K; font('800', 72); x.fillText('Reelta', PX + 190, NY + 170); font('600', 40); x.fillStyle = '#4a4752'; x.fillText(LXT('Meno scroll, più uscite.'), PX + 190, NY + 226); c.toBlob(function (b) { res(b); }, 'image/jpeg', 0.9); }
+      function draw() { x.fillStyle = K; font('800', 72); x.fillText('Reelta', PX + 190, NY + 170); font('600', 40); x.fillStyle = '#4a4752'; x.fillText(LXT(o.tag || 'Meno scroll, più uscite.'), PX + 190, NY + 226); c.toBlob(function (b) { res(b); }, 'image/jpeg', 0.9); }
     };
     x.save(); rr(PX, PY, PW, PH, 28); x.clip();
     if (o.photo) { var im = new Image(); im.onload = function () { var sc = Math.max(PW / im.width, PH / im.height), w = im.width * sc, h = im.height * sc; x.drawImage(im, PX + (PW - w) / 2, PY + (PH - h) / 2, w, h); x.restore(); rest(); }; im.onerror = function () { x.fillStyle = YE; x.fillRect(PX, PY, PW, PH); x.restore(); rest(); }; im.src = o.photo; }
@@ -219,7 +219,7 @@ function memShare(i) {
   var r = i.r && find(i.r), sv = r ? r.ts : i.ts, dn = i.w ? new Date(i.w + 'T12:00').getTime() : (i.da || 0);
   var fk = Object.keys(i.f || {}).filter(function (n) { return i.f[n] !== 'no'; }).map(function (n) { return i.f[n]; }).join(' ');
   var lines = [(sv ? LXT('Salvato il') + ' ' + memDate(sv) : '') + (dn ? ' → ' + LXT('fatto il') + ' ' + memDate(dn) : '')]; if (fk) lines.push(fk);
-  var go = function (photo) { storyImg({ title: i.p, lines: lines, photo: photo, emoji: (KINDS[i.k] || '✨').split(' ')[0], c: String(i.id).charCodeAt(0) % 4 }).then(function (b) { track('ricordo-condividi'); storyShare(b, 'reelta-' + i.id); }); };
+  var go = function (photo) { storyImg({ title: i.p, lines: lines, photo: photo, emoji: (KINDS[i.k] || '✨').split(' ')[0], c: String(i.id).charCodeAt(0) % 4, tag: 'L’abbiamo deciso insieme.' }).then(function (b) { track('ricordo-condividi'); storyShare(b, 'reelta-' + i.id); }); };
   if (i.ph) mediaBlob(i.ph, false).then(function (b) { go(murl(i.ph.id, b)); }, function () { go(''); }); else go('');
 }
 // ✨ il riepilogo: quanti piani, il tipo preferito, quello più amato, il primo e l'ultimo
@@ -501,6 +501,7 @@ function decAnswer(yes) {
 }
 function matchIn(i) {
   var seen = get('imatch', {}); if (seen[i.id]) return; seen[i.id] = 1; put('imatch', seen); confetti();
+  try { if (me && me.role && me.role !== 'host' && !get('p2fest', 0)) { put('p2fest', 1); track('invitato-prima-festa'); } } catch (e) {} // v376: invitati arrivati alla festa ÷ invitati entrati
   // 📊 v367 · i numeri che contano (solo conteggi, mai cosa o chi): quanto ci mette una proposta a diventare un «sì» di tutti e due, e le settimane con almeno un piano deciso
   try { var hh = (Date.now() - (+i.ts || Date.now())) / 36e5; track('si-insieme-' + (hh < 1 ? 'entro-1h' : hh < 24 ? 'entro-24h' : hh < 72 ? 'entro-3g' : 'oltre-3g')); var wk = Math.floor((Date.now() / 864e5 + 3) / 7); if (get('mweek', '') !== wk) { put('mweek', wk); track('settimana-con-piano'); } } catch (e) {}
   if (OGGI_ON && !i.w && !(tab === 'ideas' && $('ideas').classList.contains('show'))) { ideaSeen++; ideaTab(); } // 🔴 Piani si accende solo per un piano appena deciso (manca la data)

@@ -35,6 +35,7 @@ function dwOpen() {
   var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(typeof e === 'string' ? el('span', 'dwe', e) : e); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
   var nN = $('bellN').hidden ? 0 : (+$('bellN').textContent || 1); tile('🔔', 'Novità', function () { dwClose(); bellOpen(); }, nN, nN ? 1 : 0); // la campanella vive qui, con il suo numero
   tile('👥', 'Persone e inviti', function () { dwGo('circle'); });
+  tile('🔒', 'Privacy in breve', function () { dwClose(); privOpen('menu'); }); // v373
   tile(dwDuo(), 'I vostri gusti', function () { dwGo('xpl', null, function () { inspLoad('§gusti'); }); });
   if (n.dec && !OGGI_ON) tile('💘', 'Piani da decidere', function () { dwGo('ideas', null, decOpen); }, n.dec, 1);
   if (OGGI_ON) { tile('🔍', 'Cerca con Tito', function () { dwGo('xpl'); }); tile('🎞️', 'Tutti i vostri Reel', function () { dwGo('main'); }, newCount ? newCount() : 0, 1); }

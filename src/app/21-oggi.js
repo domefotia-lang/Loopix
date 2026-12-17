@@ -223,7 +223,25 @@ function ogView(list, i) { IV.list = list; ideaView(i); }
 function ogLV(v, city) { var u = ogVu(v), p = v.pl && v.pl.n; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: p ? v.pl.n : v.t, d: p ? '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · ') : v.ch, pr: p ? v.pl.p || '' : '', l: p ? gmaps([v.pl.n, v.pl.a, city].filter(Boolean).join(' ')) : u, b: p ? 'Mappa' : (v.u ? 'Apri' : 'YouTube') }, st: { u: u } }; }
 // 💌 v366 · dopo il Sì una conferma che non si perde (Marianna: «ho toccato ok e non sapevo se era successo»):
 // a chi è andata, cosa succede adesso (riceve un avviso e risponde Sì, Un altro giorno o No) e dove la ritrovi.
-function ogSaid(duo, t) { if (!duo) { try { bkToast('✓ ' + LXT('Nei Piani')); } catch (e) {} return; } ogSent(t); }
+function ogSaid(duo, t) { if (!duo) { if (!ogOthers().length && !get('demoDone', 0)) { ogDemo(t); return; } try { bkToast('✓ ' + LXT('Nei Piani')); } catch (e) {} return; } ogSent(t); }
+// 📊 v376 · la soglia del 40%: quanti di chi entra con un invito arrivano al primo «sì» insieme (solo conteggi anonimi)
+function ogGuestSeen() { try { if (me && me.name && me.role && me.role !== 'host' && !get('p2in', 0)) { put('p2in', 1); track('invitato-entrato'); } } catch (e) {} }
+// 🎮 v375 · la prova con Tito, per chi è ancora da solo: al primo Sì Tito «gioca» con te e vedi la festa vera, dichiarata PROVA, mai finta.
+// Così si capisce Reelta in 30 secondi; poi l'invito. Una volta sola.
+function ogDemo(t) {
+  put('demoDone', 1); track('prova-tito'); try { confetti(); } catch (e) {}
+  var M = $('demoM'); if (M) M.remove(); M = el('div', 'mod open demom'); M.id = 'demoM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
+  var C = el('div', 'card democ'); M.appendChild(C); M.addEventListener('click', function (e) { if (e.target === M) M.remove(); });
+  C.appendChild(el('span', 'demob', '🎮 ' + LXT('PROVA · Tito gioca con te')));
+  if (titoOn()) C.appendChild(titoSvg('tmini'));
+  C.appendChild(el('h2', null, '🎉 ' + LXT('Siete d’accordo!')));
+  C.appendChild(el('p', 'ogst1', '«' + clean(t || '', 60) + '»'));
+  C.appendChild(el('p', null, LXT('Tito ha detto sì anche lui. Con la tua persona succede così: tu dici Sì, a lei arriva la proposta, e quando dice Sì anche lei diventa il vostro piano, con mappa, giorno e prenotazione.')));
+  var D = el('div', 'duo'); D.style.marginTop = '14px';
+  var inv = el('button', 'btn go', '💌 ' + LXT('Invita la tua persona')); inv.type = 'button'; inv.onclick = function () { M.remove(); track('prova-tito-invita'); invite(); };
+  var later = el('button', 'btn-o', LXT('Più tardi')); later.type = 'button'; later.onclick = function () { M.remove(); try { bkToast('✓ ' + LXT('Nei Piani')); } catch (e) {} };
+  D.appendChild(later); D.appendChild(inv); C.appendChild(D); document.body.appendChild(M);
+}
 function ogSent(t) {
   var old = $('ogSentM'); if (old) old.remove();
   var o = ogOthers(), who = o.length === 1 ? o[0] : LXT('il cerchio');
@@ -331,13 +349,14 @@ function ogWaitCard(i) {
 }
 function ogSkel(n) { var F = document.createDocumentFragment(); for (var k = 0; k < n; k++) { var C = el('div', 'ogc ogsk'); C.appendChild(el('div', 'ogcv')); var B = el('div', 'ogcb'); B.appendChild(el('i', 'skl')); B.appendChild(el('i', 'skl s2')); C.appendChild(B); F.appendChild(C); } return F; }
 function oggiRender() {
+  ogGuestSeen();
   var P = $('oggi'); if (!P || !P.classList.contains('show') || !me || !me.name) return;
   var S = ogS(), duo = ogDuo(), L = $('ogL'), H = $('ogH'), top = P.scrollTop;
   H.textContent = '';
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) ht.appendChild(el('small', 'ogcx', cx)); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
-  if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0)) H.appendChild(ogTip());
+  if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0)) H.appendChild(ogTip()); else if (!get('privok', 0) && typeof privNote === 'function') H.appendChild(privNote()); // v373: la privacy in breve, una volta
   if (isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function') H.appendChild(ogDecBtn()); // v372
   H.appendChild(ogStrade());
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
@@ -444,6 +463,7 @@ function ogStrade() {
   return R;
 }
 function ogStrada(id) {
+  if (id === 'casa' && typeof casaOpen === 'function') { casaOpen(); return; } // v374: la serata completa, non una ricerca
   if (id === 'stagione') { showPane('xpl'); inspLoad('§pack'); track('stagione-' + ((seasonNow() || {}).id || '')); return; }
   if (id === 'regali' && typeof giftXmas === 'function' && giftXmas() && typeof rgXmas === 'function') { showPane('xpl'); rgXmas(); return; }
   var t = null; STORIE.forEach(function (x) { if (x[0] === id) t = x; }); if (!t) return;

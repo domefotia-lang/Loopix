@@ -433,11 +433,19 @@ function fbDue() {
   return ideas.filter(function (i) { if (!i.w || (i.f && i.f[me.name]) || sk[i.id]) return false; var t = new Date(i.w + 'T23:59:00').getTime(); return now > t && now - t < 14 * 864e5; }).sort(function (a, b) { return a.w < b.w ? 1 : -1; });
 }
 var fbCur = null;
+// 💌 v376 · subito dopo un ❤️ o un 😊 (il momento in cui vi è piaciuto davvero): la cartolina per le storie e il passaparola, una volta per piano
+function fbAfter(i) {
+  var a = get('fbAfter', {}); if (a[i.id]) return; a[i.id] = 1; put('fbAfter', a); track('cartolina-proposta');
+  sheet('🎉 ' + LXT('Che bello!'), LXT('Volete la cartolina del ricordo da mettere nelle storie?'), [
+    { t: '📸 ' + LXT('Crea la cartolina'), f: function () { track('cartolina-crea'); memShare(i); } },
+    { t: '💌 ' + LXT('Consiglia Reelta a un’altra coppia'), f: function () { track('cartolina-consiglia'); try { $('refGo').click(); } catch (e) {} } }
+  ]);
+}
 function fbOpen(i) {
   fbCur = i; $('fbP').textContent = i.p + ' · ' + fmtDay(i.w); if ($('fbN')) $('fbN').value = ''; var C = $('fbC'); C.textContent = '';
   [['❤️', '❤️ Bellissimo'], ['😊', '😊 Bello'], ['😐', '😐 Così così'], ['no', 'Non ci siamo andati']].forEach(function (o) {
     var b = el('button', null, o[1]); b.type = 'button';
-    b.onclick = function () { var nt = o[0] !== 'no' && $('fbN') ? clean($('fbN').value, 120) : ''; ideaAct({ t: 'idea', a: 'feel', id: i.id, e: o[0], nt: nt }); track('feel-' + ({ '❤️': 'cuore', '😊': 'bello', '😐': 'cosi' }[o[0]] || 'no')); /* v353: ai conteggi arriva solo la reazione, anonima; la frase resta cifrata tra voi */ $('fbM').classList.remove('open'); renderNov(); $('mh').textContent = o[0] === 'no' ? 'Nessun problema: scegliete un’altra data quando volete 📅' : o[0] === '❤️' ? 'Salvato tra i vostri ricordi ❤️' : 'Grazie, salvato ✓'; };
+    b.onclick = function () { var nt = o[0] !== 'no' && $('fbN') ? clean($('fbN').value, 120) : ''; ideaAct({ t: 'idea', a: 'feel', id: i.id, e: o[0], nt: nt }); track('feel-' + ({ '❤️': 'cuore', '😊': 'bello', '😐': 'cosi' }[o[0]] || 'no')); /* v353: ai conteggi arriva solo la reazione, anonima; la frase resta cifrata tra voi */ $('fbM').classList.remove('open'); renderNov(); $('mh').textContent = o[0] === 'no' ? 'Nessun problema: scegliete un’altra data quando volete 📅' : o[0] === '❤️' ? 'Salvato tra i vostri ricordi ❤️' : 'Grazie, salvato ✓'; if (o[0] === '❤️' || o[0] === '😊') setTimeout(function () { fbAfter(i); }, 450); };
     C.appendChild(b);
   });
   $('fbM').classList.add('open');

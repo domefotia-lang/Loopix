@@ -2042,3 +2042,19 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .dcx{display:block;margin:12px auto 0}
 .dca .btn,.dca .btn-o{white-space:nowrap;font-size:16px;padding-left:10px;padding-right:10px}
 .dcx{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;opacity:.7;padding:8px 14px;cursor:pointer}
+/* v373 · privacy in breve */
+.privc{max-height:88vh;overflow:auto}.privc h2{margin:0 0 10px}
+.privs{margin:0 0 12px;padding:12px 14px;border:2px solid #16151A;border-radius:16px;background:#FAFAFF}
+:root:not(.light) .privs{background:#24232B;border-color:rgba(255,255,255,.2)}
+.privs h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16.5px}.prive{font-size:20px}
+.privs ul{margin:0;padding-left:20px}.privs li{margin:4px 0;font-size:14.5px;line-height:1.4}
+.privb{display:flex;align-items:center;gap:14px;margin-top:6px}.privb .btn{flex:1}
+.privn{display:flex;align-items:center;gap:6px;margin:4px 0 12px;padding:10px 12px;border:2px dashed rgba(127,127,127,.5);border-radius:16px}
+.privgo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.privgo b{font-size:15px}.privgo small{opacity:.7}
+.privx{background:none;border:0;color:inherit;font-size:22px;line-height:1;padding:4px 8px;opacity:.6;cursor:pointer}
+/* v374–v376 · serata a casa, prova con Tito */
+.casac{max-height:88vh;overflow:auto}.casag{white-space:normal;line-height:1.4;opacity:.9!important}
+.casasp{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;font-weight:800}
+.democ{text-align:center}.democ .tmini{width:72px;height:72px;margin:6px auto 0;display:block}.democ h2{margin:6px 0}
+.demob{display:inline-block;background:#FFD43B;color:#16151A;border:2px solid #16151A;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13.5px}
