@@ -42,7 +42,10 @@ function eraseAll() {
       try { localStorage.clear(); Storage.prototype.setItem = function () {}; } catch (e) {} try { sessionStorage.clear(); } catch (e) {} /* da qui in poi l'app non riscrive più niente prima di ricaricare */
       try { indexedDB.deleteDatabase('reelta-media'); } catch (e) {}
       try { if (window.caches) caches.keys().then(function (k) { k.forEach(function (n) { if (!/^loopix-v/.test(n)) caches.delete(n); }); }); } catch (e) {}
-      window.__erased = 1; if (!window.__noReload) setTimeout(function () { location.replace(location.pathname); }, 300);
+      window.__erased = 1;
+      // v380 · si vede che è fatto, poi l'app riparte pulita
+      try { document.querySelectorAll('.mod.open').forEach(function (m) { m.classList.remove('open'); }); var F = el('div', 'mod open'); F.id = 'eraOk'; F.setAttribute('role', 'alertdialog'); var FC = el('div', 'card eraok'); FC.appendChild(el('div', 'big', '✅')); FC.appendChild(el('h2', null, LXT('Fatto: questo telefono è pulito'))); FC.appendChild(el('p', null, LXT('Abbiamo cancellato i cerchi, i Reel, i piani e i messaggi da qui, e quello che il server teneva per te.'))); F.appendChild(FC); document.body.appendChild(F); } catch (e) {}
+      if (!window.__noReload) setTimeout(function () { location.replace(location.pathname); }, 2600);
     };
     var t = setTimeout(fine, 6000); /* senza rete non aspettiamo per sempre: sul server il resto scade da solo */
     Promise.all(jobs.map(function (j) { return Promise.resolve(j).catch(function () {}); })).then(function () { clearTimeout(t); fine(); });

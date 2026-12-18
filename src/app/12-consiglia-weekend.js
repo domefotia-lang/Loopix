@@ -132,7 +132,7 @@ function applyIdea(d, who) {
   if (d.a === 'del') { ideas = ideas.filter(function (y) { return y !== x; }); ideasChanged(x.r); return { t: 'idea', a: 'del', id: x.id }; }
   return null;
 }
-function ideaAct(m) { var out = applyIdea(m, me.name); if (out) sendEv(out); }
+function ideaAct(m) { var out = applyIdea(m, me.name); if (out) sendEv(out); if (out && navigator.onLine === false && /^(add|vote|nope|when)$/.test(m.a || '')) try { bkToast('📶 ' + LXT('Salvato. Lo mando da solo appena torna la rete.')); } catch (e) {} } /* v380: senza rete niente si perde, e la coppia lo sa */
 function enc(t) { return encodeURIComponent(t); }
 function amzDom() { var g = ((navigator.language || '').split('-')[1] || '').toUpperCase(), l = window.LX_LANG || 'it'; return { GB: 'co.uk', IT: 'it', ES: 'es', DE: 'de', FR: 'fr', US: 'com' }[g] || { it: 'it', es: 'es', en: 'co.uk' }[l] || 'co.uk'; }
 function linksFor(i) { var L0 = linksFor0(i); if (i.u) L0.unshift({ t: '📅 ' + LXT('Prenota'), u: i.u }); return L0; }
@@ -271,7 +271,7 @@ function renderIdeas() {
   // due viste sole: i piani da fare (divisi per «a che punto siamo») e quelli fatti
   if (ifilter !== 'fatte') ifilter = 'tutte';
   var nDone = ideas.filter(function (i) { return i.d; }).length, ch = $('ichips'); ch.textContent = '';
-  [['tutte', 'Da fare'], ['fatte', '📸 Ricordi' + (nDone ? ' · ' + nDone : '')]].forEach(function (f) {
+  [['tutte', 'Da fare'], ['fatte', '📸 ' + LXT('Ricordi') + (nDone ? ' · ' + nDone : '')]].forEach(function (f) {
     var b = el('button', 'chip', f[1]); b.setAttribute('aria-pressed', String(ifilter === f[0])); b.onclick = function () { ifilter = f[0]; renderIdeas(); }; ch.appendChild(b);
   });
   ch.hidden = !ideas.length;
@@ -299,7 +299,7 @@ function renderIdeas() {
   var card = function (i) {
     var c = el('div', 'card idea' + (i.d ? ' done' : '')), stg = stage(i), mine = !!i.v[me.name], voters = Object.keys(i.v);
     if (!i.d && stg >= 1 && isMatch(i)) c.appendChild(el('div', 'match', '💞 Lo volete ' + all));
-    c.appendChild(el('div', 'k', (window.LX_T ? LX_T(KINDS[i.k]) : KINDS[i.k]) + ', proposto da ' + i.n));
+    c.appendChild(el('div', 'k', (window.LX_T ? LX_T(KINDS[i.k]) : KINDS[i.k]) + (i.n ? ', proposto da ' + i.n : '')));
     if (!i.d && stg < 1) { var sg = ideaSig(ideaWild(i.p, i.wd)); if (sg) c.appendChild(sg); }
     c.appendChild(el('h3', null, i.p));
     if (i.o) c.appendChild(el('p', null, i.o));

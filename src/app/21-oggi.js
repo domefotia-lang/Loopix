@@ -373,7 +373,7 @@ function ogWelcome() {
   C.appendChild(el('p', 'wels', LXT('Qui si decide insieme cosa fare, in due tocchi.')));
   var S = [['👀', LXT('Guardate le proposte'), LXT('Ogni giorno qualche idea vera, con il video del posto.')],
     ['👍', LXT('Dite Sì'), LXT('A quella che vi piace. Se non vi convince, passate alla prossima.')],
-    ['💞', LXT('Sì tutti e due? È deciso'), who ? LXT('Quando anche') + ' ' + who + ' ' + LXT('dice Sì, il piano è fatto.') : LXT('Invita la tua persona: quando dite Sì tutti e due, il piano è fatto.')]];
+    ['💞', LXT('Sì tutti e due? È deciso'), who ? LXT('Quando anche {n} dice Sì, il piano è fatto.').replace('{n}', who) : LXT('Invita la tua persona: quando dite Sì tutti e due, il piano è fatto.')]];
   var L = el('ol', 'welst');
   S.forEach(function (x, i) { var li = el('li'); li.appendChild(el('span', 'weln', String(i + 1))); var t = el('div'); t.appendChild(el('b', null, x[0] + ' ' + x[1])); t.appendChild(el('small', null, x[2])); li.appendChild(t); L.appendChild(li); });
   C.appendChild(L);

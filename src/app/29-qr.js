@@ -112,6 +112,7 @@ function qrInvite(force) {
   C.appendChild(el('h2', null, LXT('Solo per la tua persona')));
   C.appendChild(el('p', 'qrs', LXT('Lo inquadra con la fotocamera, scrive il nome ed entra con te.')));
   C.appendChild(qrTicket('priv', u));
+  var exp = new Date(Date.now() + 864e5); C.appendChild(el('p', 'qrexp', '⏱️ ' + LXT('Vale fino a domani alle') + ' ' + ('0' + exp.getHours()).slice(-2) + ':' + ('0' + exp.getMinutes()).slice(-2)));
   C.appendChild(el('p', 'qrwarn', '🔒 ' + LXT('Fallo vedere solo a chi vuoi con te: chi lo inquadra entra nel vostro cerchio.')));
   var H = el('div', 'qrh'); H.appendChild(el('b', null, LXT('Poi, per averla come app:')));
   H.appendChild(el('p', null, ' iPhone: ' + LXT('Condividi → Aggiungi alla schermata Home')));
