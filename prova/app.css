@@ -2131,3 +2131,5 @@ body:has(.mod.open) .plfab{display:none} /* v376: il bottone Pilot non copre le 
 #decM.fest #decC h3+p{font-size:19px;font-weight:800;line-height:1.25}
 .democ h2{font-size:30px}.democ .ogst1{font-size:19px;font-weight:800}
 .ogt{font-size:20px}
+.qrexp{margin:-2px 0 6px;font-weight:800;font-size:14px;opacity:.85}
+.eraok{max-width:340px;text-align:center}.eraok .big{font-size:48px}
