@@ -2117,3 +2117,17 @@ html.dark .qrwarn,[data-theme=dark] .qrwarn{color:#FF8A80}
 .qrtk-priv .qrtkb{color:#fff;border-top-color:rgba(22,21,26,.7)}
 .qrswap{display:block;width:100%;margin:8px 0 0;padding:10px 12px;border-radius:14px;border:2px solid #16151A;background:#AFF5D2;color:#16151A;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:2px 3px 0 #16151A}
 body:has(.mod.open) .plfab{display:none} /* v376: il bottone Pilot non copre le finestre */
+/* v378 · primo ingresso */
+.welc{max-width:380px;width:100%;text-align:center}.welc .welt{width:64px;height:64px;display:block;margin:0 auto 4px}
+.wels{margin:0 0 12px;opacity:.85}
+.welst{list-style:none;padding:0;margin:0 0 16px;text-align:left;display:grid;gap:10px}
+.welst li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:2px solid #16151A;border-radius:16px;background:var(--s2,#F2F1F8)}
+.welst b{display:block;font-size:16px}.welst small{display:block;font-size:13.5px;opacity:.85;margin-top:2px}
+.weln{flex:none;width:30px;height:30px;border-radius:50%;background:#FFD23F;color:#16151A;border:2px solid #16151A;display:grid;place-items:center;font-weight:900}
+.plmemo{margin:4px 0 12px;padding:12px 14px;border-radius:16px;border:2px solid #16151A;background:#FFE3EC;color:#16151A}.plmemo b{display:block;font-size:16px}.plmemo small{display:block;font-size:13.5px;margin-top:2px}
+.plempty{text-align:center;padding:24px 12px}.plempty p{font-size:16px;margin:0 0 14px}.plempty .lnk{display:block;margin:12px auto 0}
+/* v378 · si legge al tavolo: «Siete d'accordo!» e il nome del posto più grandi */
+#decM.fest #decC h3{font-size:32px;line-height:1.1;margin:6px 0 6px}
+#decM.fest #decC h3+p{font-size:19px;font-weight:800;line-height:1.25}
+.democ h2{font-size:30px}.democ .ogst1{font-size:19px;font-weight:800}
+.ogt{font-size:20px}
