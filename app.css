@@ -2133,3 +2133,4 @@ body:has(.mod.open) .plfab{display:none} /* v376: il bottone Pilot non copre le 
 .ogt{font-size:20px}
 .qrexp{margin:-2px 0 6px;font-weight:800;font-size:14px;opacity:.85}
 .eraok{max-width:340px;text-align:center}.eraok .big{font-size:48px}
+.bkask{margin:12px 0 4px;padding:10px 12px;border-radius:14px;border:2px dashed rgba(127,127,127,.5);text-align:left}.bkask b{display:block}.bkask small{display:block;margin:2px 0 8px;opacity:.85}
