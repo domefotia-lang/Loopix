@@ -2083,3 +2083,18 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .stor-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:78px;font-size:10.5px;line-height:1.15;text-overflow:clip}
 .libnote{font-size:14px!important;opacity:1!important;color:inherit!important;font-weight:600}
 .chtip{margin:16px 8px 8px;padding:12px 14px;border:2px dashed rgba(127,127,127,.5);border-radius:16px;text-align:center}.chtip p{margin:0 0 8px;opacity:.85}
+/* v376 · Oggi più semplice: Decidi per noi grande, tre strade, la stagione piccola */
+.ogdec{font-size:22px;padding:18px 20px;margin:12px 0 6px}
+.ogstrw{margin:6px 0 2px}.ogstrl{display:block;font-weight:700;opacity:.7;margin:4px 0 -6px}
+.ogstrw .ogstr{-webkit-mask-image:none;overflow:visible;flex-wrap:nowrap;margin:10px 0 2px;padding:2px 0 4px}.ogstrw .ogst{flex:1 1 0;text-align:center;padding:11px 6px;font-size:13.5px}
+.ogseas{display:block;width:100%;margin:8px 0 2px;padding:8px 12px;border-radius:12px;border:1.5px dashed var(--line,#E3E1EE);background:transparent;color:var(--t);font:inherit;font-weight:700;font-size:13.5px;text-align:left;cursor:pointer}
+.ogqr{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 4px;padding:12px 14px;border:2.5px solid #16151A;border-radius:18px;background:#FFD23F;color:#16151A;font:inherit;text-align:left;box-shadow:3px 4px 0 #16151A;cursor:pointer}
+.ogqr b{display:block;font-size:16px}.ogqr small{display:block;font-size:13px;font-weight:600;opacity:.8}.ogqri{font-size:30px;line-height:1}
+.qrcard{max-width:360px;width:100%;text-align:center;max-height:90dvh;overflow-y:auto}.qrcard .qrc{display:block;margin:6px auto 10px;width:min(264px,72vw);height:auto;image-rendering:pixelated;border-radius:10px}
+.qrs{margin-top:0}.qrh{text-align:left;background:var(--s2,rgba(127,127,127,.1));border-radius:12px;padding:10px 12px;margin:4px 0 8px}.qrh p{margin:4px 0 0}
+.xtwo{display:flex;gap:10px;margin:10px 0 4px}.xtw{flex:1 1 0;display:flex;align-items:center;gap:8px;padding:12px;border-radius:16px;border:2px solid #16151A;background:var(--s1,#fff);color:var(--t);font:inherit;font-size:15px;box-shadow:2px 3px 0 #16151A;cursor:pointer;text-align:left}.xtw span{font-size:22px}
+.libwhy{margin:-4px 0 10px;font-size:14px;line-height:1.35;opacity:.85}
+.chplan{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:16px;border:2px solid #16151A;background:var(--s1,#fff);box-shadow:2px 3px 0 #16151A}
+.chplan>div{flex:1;min-width:0}.chplan b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chplan small{display:block;font-size:12px;opacity:.7}.chplan .chpd{opacity:.9;font-weight:700}
+.chpx{border:0;background:none;font-size:22px;color:var(--t);cursor:pointer;padding:0 4px}
+.privera{display:block;margin:12px auto 0;font-size:13.5px;opacity:.8}
