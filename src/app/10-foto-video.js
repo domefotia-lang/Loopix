@@ -13,8 +13,10 @@ function mdD(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length %
 var idbP = null;
 function idb() { if (!idbP) idbP = new Promise(function (res, rej) { try { var r = indexedDB.open('reelta-media', 1); r.onupgradeneeded = function () { r.result.createObjectStore('m'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); return idbP; }
 function idbKey(id) { return lsOf(REG.active) + id; }
-function idbGet(id) { return idb().then(function (db) { return new Promise(function (res) { var q = db.transaction('m').objectStore('m').get(idbKey(id)); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
-function idbPut(id, blob) { return idb().then(function (db) { return new Promise(function (res) { var t = db.transaction('m', 'readwrite'); t.objectStore('m').put(blob, idbKey(id)); t.oncomplete = function () { res(true); }; t.onerror = function () { res(false); }; }); }).catch(function () { return false; }); }
+function idbGet(id) { return idb().then(function (db) { return new Promise(function (res) { var q = db.transaction('m').objectStore('m').get(idbKey(id)); q.onsuccess = function () { var v = q.result || null; res(v && v.ab ? new Blob([v.ab], { type: v.t || '' }) : v); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+// v386: Safari in navigazione privata non salva i Blob in IndexedDB (errore senza messaggio): allora salvo i byte e il tipo, e idbGet rifà il Blob
+function idbPut1(id, v) { return idb().then(function (db) { return new Promise(function (res) { try { var t = db.transaction('m', 'readwrite'); t.objectStore('m').put(v, idbKey(id)); t.oncomplete = function () { res(true); }; t.onerror = function () { res(false); }; } catch (e) { res(false); } }); }).catch(function () { return false; }); }
+function idbPut(id, blob) { return idbPut1(id, blob).then(function (ok) { if (ok || !blob || !blob.arrayBuffer) return ok; return blob.arrayBuffer().then(function (ab) { return idbPut1(id, { ab: ab, t: blob.type || '' }); }).catch(function () { return false; }); }); }
 function idbDel(id) { return idb().then(function (db) { db.transaction('m', 'readwrite').objectStore('m').delete(idbKey(id)); }).catch(function () {}); }
 function mediaBlob(a, mine) {
   if (MCACHE[a.id]) return Promise.resolve(MCACHE[a.id]);

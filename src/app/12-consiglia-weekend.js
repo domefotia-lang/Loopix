@@ -664,9 +664,10 @@ function planAgain(i) {
 function plansEmpty() {
   var g = el('div', 'iempty plempty');
   g.appendChild(el('p', null, LXT('Nessun piano ancora. Qui arrivano le cose che decidete insieme.')));
-  var b = el('button', 'btn go', '🎲 ' + LXT('Decidi per noi')); b.type = 'button';
-  b.onclick = function () { track('piani-vuoti-decidi'); if (typeof decidiOpen === 'function' && isLon(cityGet() || 'Londra')) decidiOpen(); else showPane('oggi'); };
+  var lon = typeof decidiOpen === 'function' && isLon(cityGet() || 'Londra'); /* v385: «Decidi per noi» esiste solo a Londra: altrove il bottone porta alle proposte di oggi */
+  var b = el('button', 'btn go', lon ? '🎲 ' + LXT('Decidi per noi') : '👀 ' + LXT('Guardate le proposte di oggi')); b.type = 'button';
+  b.onclick = function () { track('piani-vuoti-decidi'); if (lon) decidiOpen(); else showPane('oggi'); };
   g.appendChild(b);
-  var o = el('button', 'lnk', LXT('Oppure guardate le proposte di oggi') + ' →'); o.type = 'button'; o.onclick = function () { showPane('oggi'); }; g.appendChild(o);
+  if (lon) { var o = el('button', 'plalt', LXT('Oppure guardate le proposte di oggi') + ' →'); o.type = 'button'; o.onclick = function () { showPane('oggi'); }; g.appendChild(o); }
   return g;
 }
