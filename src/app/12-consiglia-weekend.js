@@ -284,10 +284,11 @@ function renderIdeas() {
   var todo = toDecide();
   if (typeof wrapOn === 'function' && wrapOn() && (feed.length >= 3 || ideas.length >= 2) && !get('wrapSeen', 0)) { var wr = el('button', 'wrapban'); wr.type = 'button'; wr.appendChild(el('span', null, '🎁')); var wt = el('div'); wt.appendChild(el('b', null, LXT('Il vostro anno con Reelta'))); wt.appendChild(el('small', null, LXT('Reel, piani, uscite: guardate il vostro riassunto'))); wr.appendChild(wt); wr.onclick = function () { put('wrapSeen', 1); wrapOpen(); renderIdeas(); }; box.appendChild(wr); }
   if (todo.length > 1 && ifilter !== 'fatte') { var db0 = el('button', 'aibtn love'); db0.appendChild(el('b', null, '💘 ' + LXT('Decidete con lo swipe'))); db0.appendChild(el('span', null, todo.length + ' ' + LXT('piani: a destra sì, a sinistra passo'))); db0.onclick = decOpen; box.appendChild(db0); }
+  try { var pm = plansMemo(); if (pm) box.appendChild(pm); } catch (e) {} /* v378 */
   var list = ideas.filter(function (i) { return !undoHid[i.id] && (ifilter === 'fatte' ? i.d : !i.d && (!ikind || i.k === ikind)); });
   if (!list.length) {
     if (ifilter === 'fatte') box.appendChild(el('div', 'empty', 'Qui arrivano i vostri ricordi.\nIl giorno dopo un piano, Reelta vi chiede «Com’è andata?»: con un tocco diventa un ricordo, anche con una vostra foto.'));
-    else box.appendChild(ideaGuide());
+    else if (OGGI_ON) box.appendChild(plansEmpty()); else box.appendChild(ideaGuide());
     return;
   }
   var sk = get('iskip', {}), today = new Date().toISOString().slice(0, 10), all = circleSize() > 2 ? 'tutti' : 'entrambi';
@@ -316,6 +317,7 @@ function renderIdeas() {
     else if (!i.d && stg === 1) btn('btn go', '📅 Scegliete la data', function () { pickDay(i); });
     else if (!i.d && i.w < today && !(i.f && i.f[me.name])) btn('btn go', '💭 Com’è andata?', function () { fbOpen(i); });
     else if (!i.d) btn('btn go', '🗓️ Metti in calendario', function () { toCal(i); });
+    else if (i.d && OGGI_ON) btn('btn-o', '🔁 ' + LXT('Rifacciamolo'), function () { planAgain(i); }); /* v378: un piano fatto si ripropone con un tocco */
     if (go.children.length) c.appendChild(go);
     // sotto: al massimo due link utili (mappa, prezzo…) e ⋯ per tutto il resto
     var rr = i.r && find(i.r), acts = el('div', 'acts'), L = linksFor(rr && rr.aiX && rr.aiX.go && rr.aiX.p === i.p ? Object.assign({ g: rr.aiX.go }, i) : i); L = L.filter(function (l) { return l.p; }).concat(L.filter(function (l) { return !l.p; }));
@@ -639,3 +641,30 @@ function ideaGuide() {
   var end = function () { if (!on) return; on = false; C.style.transition = ''; C.style.transform = ''; var s = C.querySelector('.dstamp'); if (s) s.remove(); if (Math.abs(dx) > 90) { track('swipe-' + (dx > 0 ? 'si' : 'passo')); $(dx > 0 ? 'decSi' : 'decNo').click(); } dx = 0; };
   C.addEventListener('pointerup', end); C.addEventListener('pointercancel', end);
 })();
+
+// 💞 v378 · la memoria della coppia: «Avete deciso insieme 7 volte. L'ultima: …»
+function plansMemo() {
+  if (!OGGI_ON || circleSize() < 2) return null;
+  var ok = ideas.filter(function (i) { return isMatch(i); }); if (ok.length < 2) return null;
+  ok.sort(function (a, b) { return String(b.w || '').localeCompare(String(a.w || '')) || (b.ts || 0) - (a.ts || 0); });
+  var last = ok[0], d = el('div', 'plmemo');
+  d.appendChild(el('b', null, '💞 ' + LXT('Avete deciso insieme') + ' ' + ok.length + ' ' + LXT('volte')));
+  d.appendChild(el('small', null, LXT('L’ultima:') + ' ' + last.p + (last.w ? ' · ' + fmtDay(last.w) : '')));
+  return d;
+}
+// 🔁 rifare un piano già fatto: torna una proposta, con il vostro Sì già messo
+function planAgain(i) {
+  var v = {}; v[me.name] = 1;
+  ideaAct({ t: 'idea', a: 'add', i: { id: 'rf' + Date.now().toString(36), k: i.k, p: i.p, o: i.o || '', u: i.u || '', ts: Date.now(), v: v, q: i.q || '' } });
+  track('piano-rifatto'); bkToast('🔁 ' + LXT('Riproposto! Quando dice Sì anche l’altro, scegliete il giorno.'));
+}
+// Piani vuoti: niente pagina bianca, una frase e il bottone giusto
+function plansEmpty() {
+  var g = el('div', 'iempty plempty');
+  g.appendChild(el('p', null, LXT('Nessun piano ancora. Qui arrivano le cose che decidete insieme.')));
+  var b = el('button', 'btn go', '🎲 ' + LXT('Decidi per noi')); b.type = 'button';
+  b.onclick = function () { track('piani-vuoti-decidi'); if (typeof decidiOpen === 'function' && isLon(cityGet() || 'Londra')) decidiOpen(); else showPane('oggi'); };
+  g.appendChild(b);
+  var o = el('button', 'lnk', LXT('Oppure guardate le proposte di oggi') + ' →'); o.type = 'button'; o.onclick = function () { showPane('oggi'); }; g.appendChild(o);
+  return g;
+}

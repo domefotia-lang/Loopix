@@ -360,10 +360,31 @@ function ogWaitCard(i) {
   return C;
 }
 function ogSkel(n) { var F = document.createDocumentFragment(); for (var k = 0; k < n; k++) { var C = el('div', 'ogc ogsk'); C.appendChild(el('div', 'ogcv')); var B = el('div', 'ogcb'); B.appendChild(el('i', 'skl')); B.appendChild(el('i', 'skl s2')); C.appendChild(B); F.appendChild(C); } return F; }
+// 👋 v378 · il primo ingresso: una schermata sola, tre passi, si vede una volta e poi sparisce
+function ogWelcome() {
+  if (get('ogwel', 0) || $('welM') || (navigator.webdriver && !window.LX_WEL)) return; /* nelle prove automatiche solo quando la chiedo */
+  if (!window.LX_WEL && (ideas.length || get('ogtip', 0) || get('demoDone', 0))) { put('ogwel', 1); return; } /* chi usa già Reelta non la vede */
+  put('ogwel', 1); track('benvenuto');
+  var o = ogOthers(), who = o.length === 1 ? o[0] : '';
+  var M = el('div', 'mod open'); M.id = 'welM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
+  var C = el('div', 'card welc'); M.appendChild(C);
+  try { C.appendChild(titoSvg('tmini welt')); } catch (e) {}
+  C.appendChild(el('h2', null, LXT('Benvenuti su Reelta')));
+  C.appendChild(el('p', 'wels', LXT('Qui si decide insieme cosa fare, in due tocchi.')));
+  var S = [['👀', LXT('Guardate le proposte'), LXT('Ogni giorno qualche idea vera, con il video del posto.')],
+    ['👍', LXT('Dite Sì'), LXT('A quella che vi piace. Se non vi convince, passate alla prossima.')],
+    ['💞', LXT('Sì tutti e due? È deciso'), who ? LXT('Quando anche') + ' ' + who + ' ' + LXT('dice Sì, il piano è fatto.') : LXT('Invita la tua persona: quando dite Sì tutti e due, il piano è fatto.')]];
+  var L = el('ol', 'welst');
+  S.forEach(function (x, i) { var li = el('li'); li.appendChild(el('span', 'weln', String(i + 1))); var t = el('div'); t.appendChild(el('b', null, x[0] + ' ' + x[1])); t.appendChild(el('small', null, x[2])); li.appendChild(t); L.appendChild(li); });
+  C.appendChild(L);
+  var b = el('button', 'btn go wide', LXT('Iniziamo')); b.type = 'button'; b.onclick = function () { M.remove(); track('benvenuto-ok'); }; C.appendChild(b);
+  document.body.appendChild(M); try { b.focus(); } catch (e) {}
+}
 function oggiRender() {
   ogGuestSeen();
   var P = $('oggi'); if (!P || !P.classList.contains('show') || !me || !me.name) return;
   var S = ogS(), duo = ogDuo(), L = $('ogL'), H = $('ogH'), top = P.scrollTop;
+  setTimeout(ogWelcome, 400);
   H.textContent = '';
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));

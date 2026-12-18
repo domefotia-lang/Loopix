@@ -463,7 +463,9 @@ function inspLoad(q, loc, qx) {
   if (q === '§oggi') { var L0 = $('inspL'); L0.textContent = ''; L0.appendChild(ogForm()); packLoad(true); return; }
   if (q.charAt(0) === '§') xplAuto = false;
   var L = $('inspL'); L.textContent = ''; var tTip = $('titoTip'); if (tTip) tTip.hidden = true; /* un Tito solo alla volta: mentre ci sono le risposte parla lui lì */
-  if (q.charAt(0) !== '§') { L.appendChild(qBubble(qx || q, xplAns)); L.appendChild(titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true, titoMood(qx || q))); }
+  if (q.charAt(0) !== '§') { L.appendChild(qBubble(qx || q, xplAns)); var tl0 = titoLine(xplAns ? LXT('Ok! Cerco i video migliori per te…') : LXT('Ci penso: cerco i video migliori…'), true, titoMood(qx || q)); L.appendChild(tl0);
+    // v378 · mentre il server lavora, Tito dice cosa sta facendo (a tempo: frasi generiche e vere, nessun finto progresso)
+    [[1600, 'Guardo quali video sono fatti bene…'], [3400, 'Scelgo i migliori per voi…'], [6500, 'Ci siamo quasi…']].forEach(function (s) { setTimeout(function () { if (!tl0.isConnected) return; var p0 = tl0.querySelector('p'); if (p0) p0.textContent = LXT(s[1]); }, s[0]); }); }
   for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); L.appendChild(sc); }
   if (q.charAt(0) !== '§') xFast(L, qx || q);
   var qq = loc ? inspCity(qx || q) : (qx || q);
