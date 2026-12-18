@@ -2098,3 +2098,6 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .chplan>div{flex:1;min-width:0}.chplan b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chplan small{display:block;font-size:12px;opacity:.7}.chplan .chpd{opacity:.9;font-weight:700}
 .chpx{border:0;background:none;font-size:22px;color:var(--t);cursor:pointer;padding:0 4px}
 .privera{display:block;margin:12px auto 0;font-size:13.5px;opacity:.8}
+.qrwarn{margin:6px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(226,59,59,.12);color:#C42B2B;font-weight:800;font-size:14px}
+html.dark .qrwarn,[data-theme=dark] .qrwarn{color:#FF8A80}
+.qrpub h2{color:inherit}
