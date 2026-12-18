@@ -18,7 +18,8 @@ function begin() {
   if (me.role === 'guest' && !me.tok) { me.tok = uid(12); put('me', me); }
   showPane('main'); render(); status(); seqLabel();
   // si apre su 🔍 Cerca, tranne quando ci sono Reel nuovi da vedere insieme
-  if (OGGI_ON) { if (!navigator.webdriver && !window.LX_NOSTART || window.LX_OGGI) showPane('oggi'); }
+  // v387: «Oggi» si disegna solo dopo che tutti i pezzi dell'app sono caricati (prima la domanda del giorno non era ancora pronta e la pagina restava vuota fino al cambio di pagina)
+  if (OGGI_ON) { if (!navigator.webdriver && !window.LX_NOSTART || window.LX_OGGI) setTimeout(function () { showPane('oggi'); }, 0); }
   else if (!navigator.webdriver && !window.LX_NOSTART && srvOn() && !newCount()) showPane(OGGI_ON ? 'oggi' : scopoGet() === 'lib' ? 'main' : 'xpl'); // v364: l'app si apre su «Cosa facciamo?»
   if (!OGGI_ON && me && me.role && !scopoGet()) setTimeout(function () { try { scopoAsk(); } catch (e) {} }, 1500);
   setTimeout(pplHint, 1500);

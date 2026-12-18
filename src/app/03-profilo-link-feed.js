@@ -86,7 +86,7 @@ function embedFor(u) {
   // TikTok
   // i caroselli di foto non funzionano nel lettore video di TikTok: usano l'incorporamento classico
   if (h === 'tiktok.com' && (m = /\/photo\/(\d{8,})/.exec(p))) return 'https://www.tiktok.com/embed/v2/' + m[1];
-  if (h === 'tiktok.com' && (m = /\/video\/(\d{8,})/.exec(p))) return 'https://www.tiktok.com/player/v1/' + m[1] + '?rel=0&native_context_menu=0&closed_caption=0';
+  if (h === 'tiktok.com' && (m = /\/video\/(\d{8,})/.exec(p))) return 'https://www.tiktok.com/player/v1/' + m[1] + '?rel=0&loop=1&native_context_menu=0&closed_caption=0' /* v387: in loop come un Reel, così TikTok non mostra mai la schermata finale «Altri video su TikTok» */;
   // YouTube
   if (h === 'youtube.com' || h === 'music.youtube.com') {
     if ((m = /^\/(?:shorts|live|embed)\/([\w-]{6,})/.exec(p))) return yt(m[1]);

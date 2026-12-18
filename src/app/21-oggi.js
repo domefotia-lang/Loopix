@@ -389,16 +389,19 @@ function oggiRender() {
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) { var cxe = el('button', 'ogcx', cx + ' · ' + LXT('cambia')); cxe.type = 'button'; cxe.onclick = function () { track('citta-cambia-oggi'); cityPick(function () { oggiRender(); }); }; ht.appendChild(cxe); } /* v383: la città si cambia toccandola (prima restava Milano anche a Reggio Calabria) */ hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
-  if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) H.appendChild(ogTip()); /* v375: chi ha già detto sì l'ha capito */ else if (!get('privok', 0) && typeof privNote === 'function') H.appendChild(privNote()); // v373: la privacy in breve, una volta
-  var qb = typeof qrOggiBtn === 'function' ? qrOggiBtn() : null; if (qb) H.appendChild(qb); /* v376: finché non hai invitato */
-  var qd = typeof qdCard === 'function' ? qdCard() : null; if (qd) H.appendChild(qd); // v375: la domanda del giorno
-  var cn = ogCasaNote(); if (cn) H.appendChild(cn); // v374: la sera dei feriali, la serata a casa per prima
-  if (isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function') H.appendChild(ogDecBtn()); // v372
-  var ln = ogLaterNote(); if (ln) H.appendChild(ln); // v374: «Per dopo» (il sabato mattina in evidenza)
-  H.appendChild(ogStrade());
+  // v387 · ogni pezzo per conto suo: se uno si rompe (dati non ancora pronti all'avvio) la pagina non resta vuota, e l'errore ci arriva
+  var sf = function (n, f) { try { var x = f(); if (x) H.appendChild(x); } catch (e) { try { errAuto('oggi ' + n + ': ' + (e && e.message), 'oggiRender'); } catch (e2) {} } };
+  sf('primo', function () { if (!get('ogwho', '')) return ogFirst(); if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) return ogTip(); /* v375: chi ha già detto sì l'ha capito */ if (!get('privok', 0) && typeof privNote === 'function') return privNote(); return null; }); // v373: la privacy in breve, una volta
+  sf('qr', function () { return typeof qrOggiBtn === 'function' ? qrOggiBtn() : null; }); /* v376: finché non hai invitato */
+  sf('domanda', function () { return typeof qdCard === 'function' ? qdCard() : null; }); // v375: la domanda del giorno
+  sf('casa', ogCasaNote); // v374: la sera dei feriali, la serata a casa per prima
+  sf('decidi', function () { return isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function' ? ogDecBtn() : null; }); // v372
+  sf('dopo', ogLaterNote); // v374: «Per dopo» (il sabato mattina in evidenza)
+  sf('strade', ogStrade);
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Oppure dillo a Tito: «sushi, ma economico»'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
-  var d = oggiDeck(), F = document.createDocumentFragment(), keys = {}, n = 0;
+  var F = document.createDocumentFragment(), keys = {}, n = 0; try { // v387: se il mazzo si rompe, le strade sopra restano
+  var d = oggiDeck();
   var sec = function (t) { F.appendChild(el('h3', 'ogsec', LXT(t))); };
   var add = function (node) { var k = node.dataset.k; keys[k] = 1; if (!S.keys[k]) { node.classList.add('ogin'); node.style.animationDelay = (n++ * 90) + 'ms'; } F.appendChild(node); };
   var pl = ogPlans(); if (pl.length) { sec('I vostri piani'); pl.slice(0, 2).forEach(function (i) { add(ogPlanCard(i)); }); }
@@ -419,6 +422,7 @@ function oggiRender() {
   if (!d.turn.length && !d.reels.length && !(d.mine || []).length && !d.props.length && !d.wait.length && !srvOn()) { var e0 = el('div', 'ogend'); e0.appendChild(el('p', null, LXT('Mandatevi un Reel con 📋 Incolla: arriva qui, e con un Sì diventa un piano.'))); F.appendChild(e0); }
   var mt = ideas.filter(function (i) { return isMatch(i) && !i.d; }).length;
   if (mt > Math.min(2, pl.length)) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
+  } catch (e) { try { errAuto('oggi mazzo: ' + (e && e.message), 'oggiRender'); } catch (e2) {} }
   L.textContent = ''; L.appendChild(F); S.keys = keys; P.scrollTop = top;
 }
 // 🚦 v374 · al massimo 3 proposte in attesa alla volta: così l'altra persona non ne trova dieci e non risponde a nessuna

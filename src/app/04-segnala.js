@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v386', errLog = [];
+var APP_VER = 'v387', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -395,13 +395,17 @@ function ttCover(u, cb) {
 // gli diciamo di partire; se si ferma senza che l'abbia fermato tu, riparte (al massimo 3 volte). Se TikTok dà errore, al posto della sua pagina in inglese la nostra scheda.
 function ttWatch(fr, wrap, r) {
   var t0 = Date.now(), kicks = 0, T = function (t) { try { fr.contentWindow.postMessage({ type: t, value: null, 'x-tiktok-player': true }, '*'); } catch (e) {} };
-  var kick = function () { if (fr.__pz || kicks >= 3 || !fr.isConnected) return; kicks++; T('play'); };
+  // v387: l'iPhone non fa partire un video con l'audio da solo → TikTok resta fermo e mostra «More videos». Dal secondo tentativo partiamo SENZA audio
+  // (come i Reel su Instagram): il video gira subito e l'audio si accende con il nostro pulsante 🔊
+  var kick = function () { if (fr.__pz || kicks >= 3 || !fr.isConnected) return; kicks++; if (kicks > 1 || fr.__mut) { T('mute'); fr.__mut = 1; } T('play'); };
   var on = function (e) {
     if (!fr.isConnected) { window.removeEventListener('message', on); return; }
     if (e.source !== fr.contentWindow) return; var d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
     if (!d || !d['x-tiktok-player']) return;
     if (d.type === 'onPlayerReady') { t0 = Date.now(); kick(); }
     else if (d.type === 'onStateChange' && d.value === 2 && !fr.__pz && Date.now() - t0 < 20000) setTimeout(kick, 300);
+    else if (d.type === 'onPlayerError' && d.value && +d.value.errorCode === 3002) { fr.__mut = 1; kicks = Math.min(kicks, 2); setTimeout(kick, 100); } // l'iPhone ha bloccato la partenza con l'audio: riparto muto
+    else if (d.type === 'onStateChange' && d.value === 1) { kicks = 0; }
     else if (d.type === 'onError') { window.removeEventListener('message', on); vidFail(wrap, r, 'TikTok'); }
   };
   window.addEventListener('message', on);
