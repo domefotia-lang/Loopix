@@ -438,14 +438,23 @@ function fbAfter(i) {
   var a = get('fbAfter', {}); if (a[i.id]) return; a[i.id] = 1; put('fbAfter', a); track('cartolina-proposta');
   sheet('🎉 ' + LXT('Che bello!'), LXT('Volete la cartolina del ricordo da mettere nelle storie?'), [
     { t: '📸 ' + LXT('Crea la cartolina'), f: function () { track('cartolina-crea'); memShare(i); } },
+    { t: '🎲 ' + LXT('Un altro piano per sabato prossimo'), f: fbNextGo },
     { t: '💌 ' + LXT('Consiglia Reelta a un’altra coppia'), f: function () { track('cartolina-consiglia'); try { $('refGo').click(); } catch (e) {} } }
+  ]);
+}
+// 🔁 v376 · finito un piano, il prossimo ritorno: «Vuoi un altro piano per sabato prossimo?»
+function fbNextGo() { track('dopo-piano-altro'); if (typeof decidiOpen === 'function' && isLon(cityGet() || 'Londra')) { DC.t = 'sera'; decidiOpen(); } else showPane(OGGI_ON ? 'oggi' : 'xpl'); }
+function fbNext() {
+  sheet('🔁 ' + LXT('Vuoi un altro piano per sabato prossimo?'), LXT('Se questo non vi ha convinto del tutto, il prossimo lo scegliamo meglio.'), [
+    { t: '🎲 ' + LXT('Sì, proponimene uno'), f: fbNextGo },
+    { t: LXT('Più tardi'), f: function () { track('dopo-piano-piu-tardi'); } }
   ]);
 }
 function fbOpen(i) {
   fbCur = i; $('fbP').textContent = i.p + ' · ' + fmtDay(i.w); if ($('fbN')) $('fbN').value = ''; var C = $('fbC'); C.textContent = '';
   [['❤️', '❤️ Bellissimo'], ['😊', '😊 Bello'], ['😐', '😐 Così così'], ['no', 'Non ci siamo andati']].forEach(function (o) {
     var b = el('button', null, o[1]); b.type = 'button';
-    b.onclick = function () { var nt = o[0] !== 'no' && $('fbN') ? clean($('fbN').value, 120) : ''; ideaAct({ t: 'idea', a: 'feel', id: i.id, e: o[0], nt: nt }); track('feel-' + ({ '❤️': 'cuore', '😊': 'bello', '😐': 'cosi' }[o[0]] || 'no')); /* v353: ai conteggi arriva solo la reazione, anonima; la frase resta cifrata tra voi */ $('fbM').classList.remove('open'); renderNov(); $('mh').textContent = o[0] === 'no' ? 'Nessun problema: scegliete un’altra data quando volete 📅' : o[0] === '❤️' ? 'Salvato tra i vostri ricordi ❤️' : 'Grazie, salvato ✓'; if (o[0] === '❤️' || o[0] === '😊') setTimeout(function () { fbAfter(i); }, 450); };
+    b.onclick = function () { var nt = o[0] !== 'no' && $('fbN') ? clean($('fbN').value, 120) : ''; ideaAct({ t: 'idea', a: 'feel', id: i.id, e: o[0], nt: nt }); track('feel-' + ({ '❤️': 'cuore', '😊': 'bello', '😐': 'cosi' }[o[0]] || 'no')); /* v353: ai conteggi arriva solo la reazione, anonima; la frase resta cifrata tra voi */ $('fbM').classList.remove('open'); renderNov(); $('mh').textContent = o[0] === 'no' ? 'Nessun problema: scegliete un’altra data quando volete 📅' : o[0] === '❤️' ? 'Salvato tra i vostri ricordi ❤️' : 'Grazie, salvato ✓'; if (o[0] === '❤️' || o[0] === '😊') setTimeout(function () { fbAfter(i); }, 450); else if (o[0] === '😐') setTimeout(fbNext, 450); };
     C.appendChild(b);
   });
   $('fbM').classList.add('open');

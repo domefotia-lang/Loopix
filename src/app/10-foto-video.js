@@ -160,11 +160,12 @@ function copyMsg(m) { try { navigator.clipboard.writeText(m.t).then(function () 
 var CHAT_STEP = 150, chatWin = CHAT_STEP;
 function renderChat(keep) {
   pruneMsgs(); ttlNote(); var b = $('clog'), st = b.scrollTop, atBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 60; b.textContent = '';
-  if (!msgs.length) { b.appendChild(el('div', 'empty', 'Nessun messaggio ancora.\n\nScrivetevi qui: lo legge solo chi è nel cerchio.')); return; }
+  if (!msgs.length) { try { var cp0 = typeof chatPlanBar === 'function' ? chatPlanBar() : null; if (cp0) b.appendChild(cp0); } catch (e) {} b.appendChild(el('div', 'empty', 'Nessun messaggio ancora.\n\nScrivetevi qui: lo legge solo chi è nel cerchio.')); return; }
   var L = msgs.filter(function (m) { return !isMuted(m.n) && !undoHid[m.id]; }), more = L.length - chatWin;
   if (more > 0) { b.appendChild(olderBtn(more, 'chat', function () { chatWin += CHAT_STEP; renderChat(true); })); L = L.slice(-chatWin); }
   L.forEach(function (m) { b.appendChild(msgNode(m)); });
   if (msgs.length < 4 && typeof OGGI_ON !== 'undefined' && OGGI_ON) { var th = el('div', 'chtip'); th.appendChild(el('p', null, '💡 ' + LXT('Qui vi scrivete voi due. Il modo più veloce per iniziare: proponete un piano da «Oggi», e ne parlate qui.'))); var tg = el('button', 'chip', '📅 ' + LXT('Vai a Oggi')); tg.type = 'button'; tg.onclick = function () { showPane('oggi'); }; th.appendChild(tg); b.insertBefore(th, b.firstChild); } // v375: con pochi messaggi la chat non sembra vuota
+  try { var cpb = typeof chatPlanBar === 'function' ? chatPlanBar() : null; if (cpb) b.insertBefore(cpb, b.firstChild); } catch (e) {} /* v376 */
   if (!keepPos) b.scrollTop = keep && !atBottom ? st : b.scrollHeight;
   if ($('chat').classList.contains('show')) markSeen();
 }

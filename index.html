@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="app.css">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="preload" href="app.js?v375" as="script">
+<link rel="preload" href="app.js?v377" as="script">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".5" stop-color="#F6E2B4"/><stop offset="1" stop-color="#3BE8D8"/></linearGradient><linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".35" stop-color="#9A6BFF"/><stop offset=".65" stop-color="#3BE8D8"/><stop offset="1" stop-color="#F6E2B4"/></linearGradient></defs></svg>
@@ -195,6 +195,7 @@
   <div class="card" id="supC" hidden><h2>❤️ Sostieni Reelta</h2><p>Reelta è gratis e senza pubblicità. Se ti piace, puoi offrire un contributo libero, una volta sola. Non sblocca niente e non è un abbonamento.</p><a class="btn" id="supA" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">Offri un contributo</a></div>
   <div class="card" id="bkC"><h2 data-e="💾">Copia di sicurezza</h2><div id="bkCl" hidden><h3 style="margin:0 0 6px">☁️ Copia automatica</h3><p class="hint" id="bkCp" style="margin-top:0"></p><button class="btn" id="bkCo">☁️ Attiva la copia automatica</button><button class="btn-o wide danger" id="bkCx" hidden>Disattiva la copia automatica</button></div><h3 style="margin:16px 0 6px">📄 Oppure un file</h3><p style="margin-top:0">Salva tutti i tuoi cerchi in un file protetto da password. Se cambi telefono o reinstalli Reelta, lo ricarichi e ritrovi tutto, senza nuovi inviti.</p><button class="btn-o wide" id="bkS">💾 Salva una copia</button><button class="btn-o wide" id="bkR">📂 Ripristina da una copia</button><div class="hint" id="bkH" aria-live="polite"></div></div>
   <div class="card"><button class="btn-o wide danger" style="margin-top:0" id="out">Esci da questo cerchio e cancellalo dal telefono</button></div>
+  <div class="card" id="eraC"><h2 data-e="🗑️">Elimina i miei dati</h2><p class="hint" style="margin-top:0">Cancella tutto Reelta da questo telefono e quello che il server tiene per te.</p><button class="btn-o wide danger" id="eraGo">🗑️ Elimina i miei dati</button></div>
 </div></section>
 
 <nav class="tabs" id="tabs" hidden aria-label="Sezioni">
@@ -237,6 +238,7 @@
   <button class="btn" id="invWA">💬 Invia su WhatsApp</button>
   <button class="btn-o wide" id="invSh" style="margin-top:8px">📤 Altre app…</button>
   <button class="btn-o wide" id="invCp" style="margin-top:8px">📋 Copia invito</button>
+  <button class="btn-o wide" id="invQr" style="margin-top:8px">🔳 Mostra il QR (è qui con te)</button>
   <div class="hint" id="invH" aria-live="polite" style="white-space:pre-wrap;word-break:break-all"></div>
   <button class="btn-o wide" id="refGo2" style="margin-top:10px;font-size:14px">💌 Vuoi solo consigliare Reelta? Manda l’app ad altre persone</button>
   <button class="btn-o wide" id="invX" style="margin-top:8px">Chiudi</button>
@@ -332,7 +334,7 @@
   </ol>
   <p class="refn"><b>🏅 Traguardi da pioniere:</b> chi entra adesso li tiene così per sempre; per chi arriverà più avanti serviranno più cerchi. Ogni anno i traguardi ripartono e potete vincerli di nuovo.</p>
   <p class="refn">Anche il cerchio che arriva riceve 1 mese di Stile. I premi si attivano con l’arrivo di Reelta Plus: i cerchi che consigli da oggi contano già.</p>
-  <button class="btn" id="refSend">💌 Manda l’app</button><button class="btn-o wide" id="refNo">Chiudi</button>
+  <button class="btn" id="refSend">💌 Manda l’app</button><button class="btn-o wide" id="refQr" style="margin-top:8px">🔳 Mostra il QR (sicuro per tutti)</button><button class="btn-o wide" id="refNo">Chiudi</button>
 </div></div>
 
 <div class="mod" id="svM" role="dialog" aria-modal="true" aria-labelledby="svT"><div class="card" style="max-width:360px;width:100%;max-height:calc(var(--apph,100dvh) - 32px);overflow-y:auto">

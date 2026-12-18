@@ -17,6 +17,7 @@ function privOpen(src) {
   var A = el('div', 'privb'), ok = el('button', 'btn go', LXT('Ho capito')), all = el('a', 'lnk', LXT('Leggi tutto') + ' ↗');
   ok.type = 'button'; ok.onclick = function () { M.remove(); }; all.href = 'privacy.html'; all.target = '_blank'; all.rel = 'noopener'; all.onclick = function () { track('privacy-tutto'); };
   A.appendChild(ok); A.appendChild(all); C.appendChild(A);
+  var er = el('button', 'lnk privera', '🗑️ ' + LXT('Elimina i miei dati')); er.type = 'button'; er.onclick = function () { M.remove(); eraseAll(); }; C.appendChild(er); /* v376 */
   document.body.appendChild(M); try { ok.focus(); } catch (e) {}
 }
 // in «Oggi», una volta sola (dopo che Tito ha spiegato il sì): una riga che apre la schermata; sparisce appena aperta o chiusa con la ×
@@ -26,3 +27,25 @@ function privNote() {
   var x = el('button', 'privx', '×'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = function () { put('privok', 1); B.remove(); track('privacy-chiudi'); };
   B.appendChild(g); B.appendChild(x); return B;
 }
+
+// 🗑️ v376 · «Elimina i miei dati»: un tocco (con conferma) e Reelta sparisce da questo telefono e dal server
+function eraseAll() {
+  ask('🗑️ ' + LXT('Eliminare tutti i tuoi dati?'), LXT('Cancello da questo telefono tutti i cerchi, i Reel, i piani e i messaggi, e dal server la copia di sicurezza, gli avvisi e quello che aspettava di arrivarti. Non si può tornare indietro.') + '\n\n' + LXT('Quello che hai già mandato agli altri resta sui loro telefoni.'), LXT('Elimina tutto'), true).then(function (y) {
+    if (!y) return; track('elimina-dati');
+    var jobs = [], c = lsGet(LSG + 'bkc');
+    try { if (srvOn()) {
+      if (bkNorm(c)) jobs.push(bkIds(c).then(function (x) { return mbCall({ a: 'bkdel', id: x.id }); }));
+      if (me) jobs.push(pushBoxes().then(function (bs) { return Promise.all(bs.map(function (b) { return Promise.all([mbCall({ a: 'unsub', box: b }), mbCall({ a: 'unsub', box: b, fan: 1, ep: myEp() }), mbCall({ a: 'ack', box: b, upto: 9e15 })]); })); }));
+    } } catch (e) {}
+    try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.ready.then(function (r) { return r.pushManager && r.pushManager.getSubscription(); }).then(function (s) { return s && s.unsubscribe(); })); } catch (e) {}
+    var fine = function () {
+      try { localStorage.clear(); Storage.prototype.setItem = function () {}; } catch (e) {} try { sessionStorage.clear(); } catch (e) {} /* da qui in poi l'app non riscrive più niente prima di ricaricare */
+      try { indexedDB.deleteDatabase('reelta-media'); } catch (e) {}
+      try { if (window.caches) caches.keys().then(function (k) { k.forEach(function (n) { if (!/^loopix-v/.test(n)) caches.delete(n); }); }); } catch (e) {}
+      window.__erased = 1; if (!window.__noReload) setTimeout(function () { location.replace(location.pathname); }, 300);
+    };
+    var t = setTimeout(fine, 6000); /* senza rete non aspettiamo per sempre: sul server il resto scade da solo */
+    Promise.all(jobs.map(function (j) { return Promise.resolve(j).catch(function () {}); })).then(function () { clearTimeout(t); fine(); });
+  });
+}
+(function () { var b = $('eraGo'); if (b) b.onclick = eraseAll; })();

@@ -50,6 +50,7 @@ function qdIn(d, who) {
   return { t: 'idea', a: 'qd', day: day, tx: tx, n: n };
 }
 function qdDone(day) { var r = qdGet(day), o = ogOthers(); return !!r.a[me.name] && o.length > 0 && o.every(function (x) { return !!r.a[x]; }); }
+var QD_DRAFT = {};
 function qdCard() {
   if (!ogDuo()) return null; var day = qdDay(), r = qdGet(day), q = LXT(QD_LIST[qdIdx(day)]), o = ogOthers(), who = o.length === 1 ? o[0] : LXT('gli altri');
   if (get('qdhide', '') === day) return null;
@@ -57,10 +58,11 @@ function qdCard() {
   C.appendChild(el('b', 'qdh', '💬 ' + LXT('La domanda di oggi'))); C.appendChild(el('p', 'qdq', q));
   if (!mine) {
     if (theirs.length) C.appendChild(el('small', 'qdhint hot', '👀 ' + (o.length === 1 ? who + ' ' + LXT('ha già risposto: tocca a te') : LXT('Qualcuno ha già risposto: tocca a te'))));
-    var ta = el('textarea', 'qdin'); ta.maxLength = 300; ta.rows = 2; ta.placeholder = LXT('La tua risposta…'); ta.setAttribute('aria-label', LXT('La tua risposta'));
+    var ta = el('textarea', 'qdin'); ta.maxLength = 300; ta.rows = 2; ta.value = QD_DRAFT[day] || ''; ta.addEventListener('input', function () { QD_DRAFT[day] = ta.value; }); /* v377: se la schermata si ridisegna mentre scrivi, il testo resta */ ta.placeholder = LXT('La tua risposta…'); ta.setAttribute('aria-label', LXT('La tua risposta'));
     var go = el('button', 'btn go qdgo', LXT('Rispondi')); go.type = 'button';
-    go.onclick = function () { var v = String(ta.value || '').trim(); if (v.length < 1) { ta.focus(); return; } ideaAct({ t: 'idea', a: 'qd', day: day, tx: v }); track('domanda-risposta'); oggiRender(); };
-    C.appendChild(ta); C.appendChild(go);
+    go.onclick = function () { var v = String(ta.value || '').trim(); if (v.length < 1) { ta.focus(); return; } delete QD_DRAFT[day]; ideaAct({ t: 'idea', a: 'qd', day: day, tx: v }); track('domanda-risposta'); oggiRender(); };
+    C.appendChild(ta); C.appendChild(go); if (QD_DRAFT.f === day) setTimeout(function () { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }, 0);
+    ta.addEventListener('focus', function () { QD_DRAFT.f = day; }); ta.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== ta && ta.isConnected) QD_DRAFT.f = ''; }, 0); });
     C.appendChild(el('small', 'qdhint', '🤫 ' + LXT('La risposta di') + ' ' + who + ' ' + LXT('si vede solo quando avete risposto tutti e due.')));
   } else if (!qdDone(day)) {
     C.appendChild(el('p', 'qdmine', '✓ ' + LXT('Hai risposto. Aspettiamo') + ' ' + who + ' 🤫'));

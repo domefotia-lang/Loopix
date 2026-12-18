@@ -219,7 +219,18 @@ function ogCard(o) {
   return C;
 }
 // 💬 i messaggi nascono da una cosa precisa: la chat si apre con il nome della proposta già scritto
-function ogWrite(t) { showPane('chat'); setTimeout(function () { var c = $('cin'); if (!c) return; c.value = '📍 ' + clean(t, 60) + ': '; try { c.focus(); c.setSelectionRange(c.value.length, c.value.length); } catch (e) {} }, 120); }
+// v376 · la chat aperta da un piano mostra in alto la scheda di quel piano: si parla di quello, non di «ciao»
+var CHAT_PLAN = null;
+function chatPlanBar() {
+  if (!CHAT_PLAN || Date.now() - CHAT_PLAN.at > 3 * 36e5) return null;
+  var i = ideas.filter(function (x) { return x.id === CHAT_PLAN.id; })[0]; if (!i) return null;
+  var B = el('div', 'chplan'); B.appendChild(el('span', 'ogpe', (KINDS[i.k] || '🎟️').split(' ')[0]));
+  var tx = el('div'); tx.appendChild(el('small', null, LXT('Parliamo di questo piano'))); tx.appendChild(el('b', null, i.p));
+  tx.appendChild(el('small', 'chpd', i.w ? '📅 ' + fmtDay(i.w) : (isMatch(i) ? '💞 ' + LXT('manca il giorno') : '⏳ ' + LXT('in attesa di risposta')))); B.appendChild(tx);
+  var x = el('button', 'chpx', '×'); x.type = 'button'; x.setAttribute('aria-label', LXT('Chiudi')); x.onclick = function () { CHAT_PLAN = null; B.remove(); }; B.appendChild(x);
+  return B;
+}
+function ogWrite(t) { var pi = ideas.filter(function (x) { return x.p === t; }).pop(); CHAT_PLAN = pi ? { id: pi.id, at: Date.now() } : null; track('chat-da-piano'); showPane('chat'); try { renderChat(); } catch (e) {} setTimeout(function () { var c = $('cin'); if (!c) return; c.value = '📍 ' + clean(t, 60) + ': '; try { c.focus(); c.setSelectionRange(c.value.length, c.value.length); } catch (e) {} }, 120); }
 function ogView(list, i) { IV.list = list; ideaView(i); }
 function ogLV(v, city) { var u = ogVu(v), p = v.pl && v.pl.n; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: p ? v.pl.n : v.t, d: p ? '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · ') : v.ch, pr: p ? v.pl.p || '' : '', l: p ? gmaps([v.pl.n, v.pl.a, city].filter(Boolean).join(' ')) : u, b: p ? 'Mappa' : (v.u ? 'Apri' : 'YouTube') }, st: { u: u } }; }
 // 💌 v366 · dopo il Sì una conferma che non si perde (Marianna: «ho toccato ok e non sapevo se era successo»):
@@ -358,6 +369,7 @@ function oggiRender() {
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) ht.appendChild(el('small', 'ogcx', cx)); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
   if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) H.appendChild(ogTip()); /* v375: chi ha già detto sì l'ha capito */ else if (!get('privok', 0) && typeof privNote === 'function') H.appendChild(privNote()); // v373: la privacy in breve, una volta
+  var qb = typeof qrOggiBtn === 'function' ? qrOggiBtn() : null; if (qb) H.appendChild(qb); /* v376: finché non hai invitato */
   var qd = typeof qdCard === 'function' ? qdCard() : null; if (qd) H.appendChild(qd); // v375: la domanda del giorno
   var cn = ogCasaNote(); if (cn) H.appendChild(cn); // v374: la sera dei feriali, la serata a casa per prima
   if (isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function') H.appendChild(ogDecBtn()); // v372
@@ -504,14 +516,16 @@ function ogFirst() {
 }
 // 🧭 v364 · le strade: si vede subito tutto quello che Reelta sa fare, un tocco e si parte
 function ogStrade() {
-  var who = get('ogwho', get('ogwho1', 'coppia')), like = get('oglike', ''), R = el('div', 'ogstr');
-  var S = [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa'], ['gita', '🚆', 'Gita', 'gite']];
-  // v374: «Ricette» vive dentro la serata a casa («Solo la ricetta»); «Regali» solo nei periodi dei regali (Natale, San Valentino), il resto dell'anno da Cerca
-  var se0 = typeof seasonNow === 'function' ? seasonNow() : null; if ((typeof giftXmas === 'function' && giftXmas()) || (se0 && se0.id === 'vale')) S.push(['regali', '🎁', 'Regali', 'regali']);
+  // v376: «Decidi per noi» sopra, qui solo tre strade. Gita e Regali vivono in Cerca; la stagione (Natale…) è una striscia piccola
+  var who = get('ogwho', get('ogwho1', 'coppia')), like = get('oglike', ''), W = el('div', 'ogstrw'), R = el('div', 'ogstr');
+  var S = [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa']];
   if (like) S.sort(function (a, b) { return (b[0] === like) - (a[0] === like); });
-  var se = typeof seasonNow === 'function' && isLon(cityGet() || 'Londra') ? seasonNow() : null; if (se) S.unshift(['stagione', se.e, se.n, 'stagione']); // v371: la stagione (Natale, Capodanno…) per prima, cambia da sola con la data
+  if (isLon(cityGet() || 'Londra')) W.appendChild(el('small', 'ogstrl', LXT('Oppure scegli tu:')));
   S.forEach(function (x) { var b = el('button', 'ogst', x[1] + ' ' + LXT(x[2])); b.type = 'button'; b.onclick = function () { track('strada-' + x[0]); ogStrada(x[3]); }; R.appendChild(b); });
-  return R;
+  W.appendChild(R);
+  var se = typeof seasonNow === 'function' && isLon(cityGet() || 'Londra') ? seasonNow() : null;
+  if (se) { var sb = el('button', 'ogseas', se.e + ' ' + LXT(se.n) + ' →'); sb.type = 'button'; sb.onclick = function () { track('strada-stagione'); ogStrada('stagione'); }; W.appendChild(sb); }
+  return W;
 }
 function ogStrada(id) {
   if (id === 'casa' && typeof casaOpen === 'function') { casaOpen(); return; } // v374: la serata completa, non una ricerca

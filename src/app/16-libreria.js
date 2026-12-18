@@ -135,6 +135,7 @@ function libOpen(vis, go) {
   var M = el('div', 'etim'); M.id = 'libM'; var box = el('div', 'etibx'); M.appendChild(box);
   var close = function () { M.remove(); }; M.onclick = function (e) { if (e.target === M) close(); };
   var lh = el('h3', null, '📚 ' + LXT('La tua libreria') + ' '); try { lh.appendChild(soloVoi()); } catch (e) {} box.appendChild(lh);
+  box.appendChild(el('p', 'libwhy', LXT('Tutti i video che vi mandate, da TikTok, Instagram, Facebook, YouTube e WhatsApp, in un solo posto. Di solito non serve avere tutte le app.'))); // v376: il perché della Libreria, in una riga
   if (!get('libHint', 0) && typeof titoOn === 'function' && titoOn()) { put('libHint', 1); var th = el('div', 'libtito'); th.appendChild(titoSvg('tmini')); th.appendChild(el('p', null, LXT('Qui ci sono i vostri Reel in ordine. Tocca uno scaffale per aprirlo, cerca per parola, o tocca «Sistema» per metterli a posto in un attimo.'))); box.appendChild(th); } // la prima volta Tito spiega in una riga
   // 🎟️ stile Reelta: ricerca a pillola, «Sistema» è un biglietto giallo con Tito, gli scaffali sono adesivi colorati in griglia
   var r = el('div', 'libs2'), i = el('input'); i.type = 'search'; i.id = 'libQ'; i.maxLength = 40; i.placeholder = '🔎 ' + LXT('Cerca nei tuoi Reel'); i.value = libQ; i.setAttribute('aria-label', LXT('Cerca nei tuoi Reel'));
