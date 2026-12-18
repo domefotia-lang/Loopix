@@ -388,7 +388,7 @@ function oggiRender() {
   H.textContent = '';
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
-  var cx = ogCtxLine(); if (cx) ht.appendChild(el('small', 'ogcx', cx)); hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
+  var cx = ogCtxLine(); if (cx) { var cxe = el('button', 'ogcx', cx + ' · ' + LXT('cambia')); cxe.type = 'button'; cxe.onclick = function () { track('citta-cambia-oggi'); cityPick(function () { oggiRender(); }); }; ht.appendChild(cxe); } /* v383: la città si cambia toccandola (prima restava Milano anche a Reggio Calabria) */ hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
   if (!get('ogwho', '')) H.appendChild(ogFirst()); else if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) H.appendChild(ogTip()); /* v375: chi ha già detto sì l'ha capito */ else if (!get('privok', 0) && typeof privNote === 'function') H.appendChild(privNote()); // v373: la privacy in breve, una volta
   var qb = typeof qrOggiBtn === 'function' ? qrOggiBtn() : null; if (qb) H.appendChild(qb); /* v376: finché non hai invitato */
   var qd = typeof qdCard === 'function' ? qdCard() : null; if (qd) H.appendChild(qd); // v375: la domanda del giorno
@@ -553,7 +553,7 @@ function ogStrada(id) {
   if (id === 'stagione') { showPane('xpl'); inspLoad('§pack'); track('stagione-' + ((seasonNow() || {}).id || '')); return; }
   if (id === 'regali' && typeof giftXmas === 'function' && giftXmas() && typeof rgXmas === 'function') { showPane('xpl'); rgXmas(); return; }
   var t = null; STORIE.forEach(function (x) { if (x[0] === id) t = x; }); if (!t) return;
-  showPane('xpl'); var q = LXT(t[3]); if (t[4]) q = inspCity(q); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(q, !!t[4]);
+  withCity(!!t[4], function () { showPane('xpl'); var q = LXT(t[3]); if (t[4]) q = inspCity(q); xplStory = true; xplAuto = true; xplAns = '-'; inspLoad(q, !!t[4]); });
 }
 // agganci: ogni piano o Reel che cambia ridisegna il mazzo (se è aperto); le schede scorrono anche tra Oggi · Piani · Messaggi
 (function () {
