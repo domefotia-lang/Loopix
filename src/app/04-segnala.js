@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v387', errLog = [];
+var APP_VER = 'v388', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -179,9 +179,10 @@ function find(id) { // indice per id: prima scorreva tutto il feed a ogni chiama
 function igFit() {
   document.querySelectorAll('.stage .igfit, .ivst .igfit').forEach(function (c) {
     var bx = c.firstChild, fr = bx && bx.firstChild; if (!fr) return;
-    var W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
-    var HD = 60, HM = W * 1.24, sc = Math.max(1, Math.min(H / HM, 1.4));
-    bx.style.width = W + 'px'; bx.style.height = Math.round(HM * sc) + 'px';
+    // v387: sotto l'ora e la tacca dell'iPhone resta uno spazio (il video stava troppo in alto); 1.25 = formato di Instagram, così sotto non spunta la riga bianca
+    var pt = parseFloat(getComputedStyle(c).paddingTop) || 0, W = c.clientWidth, H = c.clientHeight - pt; if (!W || H <= 0) return;
+    var HD = 60, HM = W * 1.25, sc = Math.max(1, Math.min(H / HM, 1.4));
+    bx.style.width = W + 'px'; bx.style.height = (Math.floor(HM * sc) - 2) + 'px';
     fr.style.width = W + 'px'; fr.style.height = Math.round(HD + HM + 420) + 'px';
     fr.style.left = Math.round((W - W * sc) / 2) + 'px'; fr.style.top = Math.round(-HD * sc) + 'px';
     fr.style.transform = 'scale(' + sc.toFixed(4) + ')';
@@ -406,7 +407,10 @@ function ttWatch(fr, wrap, r) {
     else if (d.type === 'onStateChange' && d.value === 2 && !fr.__pz && Date.now() - t0 < 20000) setTimeout(kick, 300);
     else if (d.type === 'onPlayerError' && d.value && +d.value.errorCode === 3002) { fr.__mut = 1; kicks = Math.min(kicks, 2); setTimeout(kick, 100); } // l'iPhone ha bloccato la partenza con l'audio: riparto muto
     else if (d.type === 'onStateChange' && d.value === 1) { kicks = 0; }
-    else if (d.type === 'onError') { window.removeEventListener('message', on); vidFail(wrap, r, 'TikTok'); }
+    // v387: «non si può vedere qui» solo se TikTok dice davvero che il video non c'è (1001) o che i suoi server non rispondono (2001).
+    // Il vecchio «onError» arriva anche quando l'iPhone blocca solo la partenza: allora riproviamo senza audio, invece di arrenderci
+    else if (d.type === 'onPlayerError' && d.value && (+d.value.errorCode === 1001 || +d.value.errorCode === 2001)) { window.removeEventListener('message', on); vidFail(wrap, r, 'TikTok'); }
+    else if (d.type === 'onPlayerError' || d.type === 'onError') { if (kicks < 3) { fr.__mut = 1; setTimeout(kick, 200); } else { window.removeEventListener('message', on); vidFail(wrap, r, 'TikTok'); } }
   };
   window.addEventListener('message', on);
 }
