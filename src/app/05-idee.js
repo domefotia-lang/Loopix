@@ -477,7 +477,7 @@ function inspLoad(q, loc, qx) {
   // 🔍 dalla barra: l'AI capisce la richiesta (una domanda se serve), sceglie i video giusti e confronta; se non risponde, la ricerca di prima
   var call = xplAuto ? mbCall({ a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) {
     if (c && c.ask) { c.via = 'cerca'; return c; }
-    if (c && c.items && c.items.length >= 3) { c.via = 'cerca'; return c; }
+    if (c && c.items && (c.items.length >= 3 || (c.np && c.np.length))) { c.via = 'cerca'; return c; } // v391: posti veri senza video (np) contano: niente riempitivi da altre ricerche
     if (c && c.items && c.items.length) { c.via = 'cerca'; return ins().then(function (y) { var ids = {}; c.items.forEach(function (v) { ids[v.id] = 1; }); ((y && y.items) || []).forEach(function (v) { if (!ids[v.id] && c.items.length < 6) { ids[v.id] = 1; c.items.push(v); } }); return c; }, function () { return c; }); } // v357: pochi video «solo i migliori»? si completa con le ispirazioni (stesso controllo)
     return ins(); }, ins) : ins();
   call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {
@@ -486,7 +486,7 @@ function inspLoad(q, loc, qx) {
     if (x && x.ask) { xplAuto = false; L.appendChild(askCard(x.ask, function (a) { xplAns = a; xplAuto = true; track('cerca-domanda'); inspLoad(q, loc, qx); })); return; }
     xplAnsShown = xplAns; xplAns = '';
     if (!x || x.error || !x.items) { L.appendChild(el('p', null, x && x.error === 'insp-off' ? 'L’ispirazione non è ancora attiva: arriva a breve.' : x && x.error === 'limite' ? 'Per oggi le nostre ricerche sono finite (domani si ricaricano): intanto guarda i video veri direttamente lì.' : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); if (!x || x.error !== 'insp-off') L.appendChild(elsewhere(qe)); return; }
-    if (!x.items.length) { L.appendChild(el('p', null, LXT('Qui non ho trovato video all’altezza. Intanto prova una di queste:'))); L.appendChild(xNoRes(q)); try { titoOnce('vuoto', LXT('Qui non ho trovato video giusti. Prova a dirlo con altre parole, per esempio «ristorante romantico Soho» invece di «cena».')); } catch (e) {} L.appendChild(elsewhere(qe)); track('cerca-vuota'); return; }
+    if (!x.items.length && !(x.np && x.np.length)) { L.appendChild(el('p', null, LXT('Qui non ho trovato video all’altezza. Intanto prova una di queste:'))); L.appendChild(xNoRes(q)); try { titoOnce('vuoto', LXT('Qui non ho trovato video giusti. Prova a dirlo con altre parole, per esempio «ristorante romantico Soho» invece di «cena».')); } catch (e) {} L.appendChild(elsewhere(qe)); track('cerca-vuota'); return; }
     // via i video fuori tema: tengo quelli che nel titolo o nel canale nominano qualcosa della ricerca (se ne restano almeno 4)
     var STOP = { best: 1, from: 1, tips: 1, ideas: 1, with: 1, easy: 1, quick: 1, london: 1, londra: 1, londres: 1 }, W = qq.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (w) { return w.length > 3 && !STOP[w]; });
     var keep = x.items.filter(function (v) { var t = (v.t + ' ' + v.ch).toLowerCase(); return !W.length || W.some(function (w) { return t.indexOf(w) >= 0 || t.indexOf(w.slice(0, -1)) >= 0; }); });
@@ -503,6 +503,7 @@ function inspLoad(q, loc, qx) {
     var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id, pp = plOf(v); return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: pp ? v.pl.n : v.t, d: pp ? pp.d.replace(/^📍 $/, '📍 ' + (city || v.ch)) : v.ch, pr: pp ? pp.pr : '', l: pp ? pp.u : act ? act.u : loc ? gmaps(qq) : u, b: pp ? 'Mappa' : act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
     var FT = (x.feat || []).map(function (f) { return { k: 'ft-' + f.id, it: { s: 'ft-' + f.id, e: '⭐', t: f.name, d: '⭐ ' + LXT('In evidenza'), l: f.action_url, b: f.action_label || 'Prenota' }, st: { u: f.video_url } }; });
     if (FT.length) { LV = FT.concat(LV); FT.forEach(function (o2, fi) { var c = el('div', 'insc feat'), th = el('button', 'inth'); th.type = 'button'; th.appendChild(el('span', 'inpl', '▶')); th.onclick = function () { IV.list = LV; ideaView(fi); track('feat-guarda'); }; c.appendChild(th); c.appendChild(el('div', 'ftag', '⭐ ' + LXT('In evidenza'))); c.appendChild(el('div', 'intt', o2.it.t)); var ab = el('a', 'btn wide inact', LXT(o2.it.b) + ' ↗'); ab.href = o2.it.l; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('feat-azione'); }; c.appendChild(ab); L.appendChild(c); }); }
+    if (xplAuto && !LV.length) xplAuto = false; // v391: solo schede dei posti, nessun video da aprire
     if (xplAuto) { xplAuto = false; IV.list = LV; setTimeout(function () { ideaView(0); }, 60); track(xplStory ? 'storia-video' : 'cerca-video'); }
     xplStory = false;
     items.forEach(function (v, vi) {
@@ -517,8 +518,17 @@ function inspLoad(q, loc, qx) {
       go.onclick = function () { postAll(u, ''); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.disabled = true; track('insp-manda'); };
       var AR = el('div', 'inacts'); c.appendChild(AR); c.appendChild(go); if (pp) { var mp = el('a', 'btn-o inact', '📍 ' + LXT('Mappa e prezzi')); mp.href = pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-locale-mappa'); }; AR.appendChild(mp); AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: v.pl.n, o: [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '), q: [v.pl.n, v.pl.a, city].filter(Boolean).join(' ') })); } else if (act) { var ab = el('a', 'btn inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; AR.appendChild(ab); } if (!AR.childNodes.length) AR.remove(); L.appendChild(c);
     });
+    // 📊 v390 · contatore anonimo del pilot: quanti posti veri ha dato la ricerca (0–3) e se è passata dalla ricerca nuova
+    if (x.via === 'cerca' && /^(cibo|esperienza)$/.test(x.k || '')) { var nP = Math.min(3, (items || []).filter(function (v) { return v.pl && v.pl.n; }).length + ((x.np && x.np.length) || 0)); track('cerca-posti-' + nP + (x.np ? '-nuova' : '')); }
+    // v391 · ricerca universale: i posti veri (verificati su Google Maps) senza un video buono restano come scheda, con mappa e voto. Il posto conta più del video
+    if (x.via === 'cerca' && x.np && x.np.length) x.np.slice(0, 3).forEach(function (p) {
+      if (!p || !p.n) return; var c = el('div', 'insc inpos'), pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + p.n)); var mt = [p.a, p.t].filter(Boolean).join(' · '); if (mt) pc.appendChild(el('div', 'plm', mt)); c.appendChild(pc);
+      c.appendChild(el('div', 'inch', LXT('Posto verificato su Google Maps · ancora nessun video buono')));
+      var AR = el('div', 'inacts'), mp = el('a', 'btn-o inact', '📍 ' + LXT('Mappa e prezzi')); mp.href = gmaps([p.n, p.a, city].filter(Boolean).join(' ')); mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-posto-mappa'); }; AR.appendChild(mp);
+      AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: p.n, o: [p.a, p.t].filter(Boolean).join(' · '), q: [p.n, p.a, city].filter(Boolean).join(' ') })); c.appendChild(AR); L.appendChild(c);
+    });
     // v386 · pochi video per un posto (es. Reggio Calabria: ne esiste 1 buono): completo con la mappa, invece di lasciare la pagina quasi vuota. Solo un link: niente dati salvati
-    if (x.via === 'cerca' && /^(cibo|esperienza|viaggio)$/.test(x.k || '') && items.length < 3 && (city || x.shop)) { var mc = el('div', 'insc inmap'), ma = el('a', 'btn wide', '📍 ' + (x.k === 'cibo' ? LXT('Altri ristoranti su Google Maps') : LXT('Altri posti su Google Maps'))); ma.href = gmaps(x.shop || (qq + ' ' + city)); ma.target = '_blank'; ma.rel = 'noopener'; ma.onclick = function () { track('cerca-mappa-piu'); }; mc.appendChild(el('p', 'refn', items.length ? LXT('Qui ho trovato pochi video davvero buoni. Sulla mappa ne vedi altri, con foto e recensioni:') : LXT('Sulla mappa vedi i posti con foto e recensioni:'))); mc.appendChild(ma); L.appendChild(mc); }
+    if (x.via === 'cerca' && /^(cibo|esperienza|viaggio)$/.test(x.k || '') && items.length + ((x.np && x.np.length) || 0) < 3 && (city || x.shop)) { var mc = el('div', 'insc inmap'), ma = el('a', 'btn wide', '📍 ' + (x.k === 'cibo' ? LXT('Altri ristoranti su Google Maps') : LXT('Altri posti su Google Maps'))); ma.href = gmaps(x.shop || (qq + ' ' + city)); ma.target = '_blank'; ma.rel = 'noopener'; ma.onclick = function () { track('cerca-mappa-piu'); }; mc.appendChild(el('p', 'refn', items.length ? LXT('Qui ho trovato pochi video davvero buoni. Sulla mappa ne vedi altri, con foto e recensioni:') : LXT('Sulla mappa vedi i posti con foto e recensioni:'))); mc.appendChild(ma); L.appendChild(mc); }
     try { titoCrazySearch(L, q); } catch (e) {}
   }, function () { L.textContent = ''; L.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: la ricerca torna con la rete.') : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); L.appendChild(elsewhere(qe)); });
 }
@@ -561,7 +571,7 @@ function askCard(a, cb) {
 // ⚖️ confronto rapido scritto dall'AI dai video trovati: pro, contro, prezzo indicativo, e il link per cercarlo
 // 📅 dal risultato al piano: entra in Piani (con data, calendario, «com'è andata?» e il ricordo); vote = il mio sì già dato
 function xPlan(o) { var v = {}; if (o.vote) v[me.name] = 1; var k = KINDS[o.k] ? o.k : 'altro', id = uid(8); ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: k, p: cleanT(o.p, 60), o: clean(o.o || '', 200), ts: Date.now(), v: v, q: clean(o.q || '', 60) } }); track(o.vote ? 'cerca-facciamolo' : 'cerca-votate'); return id; }
-function planBtn(o) { var duo = typeof circleSize === 'function' && circleSize() >= 2 && typeof names !== 'undefined' && names.length > 1; var b = el('button', duo ? 'btn xpb xpv' : 'btn-o sm xpb', duo ? '🗳️ ' + LXT('Fatela votare') : '📅 ' + LXT('Facciamolo')); b.type = 'button'; b.onclick = function () { if (b.dataset.done) { showPane('ideas'); return; } xPlan({ k: o.k, p: o.p, o: o.o, q: o.q, vote: true }); b.dataset.done = '1'; b.textContent = duo ? '✓ ' + LXT('Mandata a votare · apri') : '✓ ' + LXT('Nei Piani · apri'); try { titoOnce('piano', duo ? LXT('Fatto! Il tuo sì c’è già: appena dice sì anche l’altra persona, è deciso.') : LXT('Bella scelta! L’ho messo nei Piani: scegliete il giorno e ve lo ricordo io.'), [{ t: LXT('Vai ai Piani'), f: function () { titoHide(); showPane('ideas'); } }, { t: LXT('Dopo'), f: titoHide }]); } catch (e) {} }; return b; }
+function planBtn(o) { var duo = typeof circleSize === 'function' && circleSize() >= 2 && typeof names !== 'undefined' && names.length > 1; var b = el('button', duo ? 'btn xpb xpv' : 'btn-o sm xpb', duo ? '🗳️ ' + LXT('Fatela votare') : '📅 ' + LXT('Facciamolo')); b.type = 'button'; b.onclick = function () { if (b.dataset.done) { showPane('ideas'); return; } xPlan({ k: o.k, p: o.p, o: o.o, q: o.q, vote: true }); b.dataset.done = '1'; track(duo ? 'cerca-voto' : 'cerca-piano'); b.textContent = duo ? '✓ ' + LXT('Mandata a votare · apri') : '✓ ' + LXT('Nei Piani · apri'); try { titoOnce('piano', duo ? LXT('Fatto! Il tuo sì c’è già: appena dice sì anche l’altra persona, è deciso.') : LXT('Bella scelta! L’ho messo nei Piani: scegliete il giorno e ve lo ricordo io.'), [{ t: LXT('Vai ai Piani'), f: function () { titoHide(); showPane('ideas'); } }, { t: LXT('Dopo'), f: titoHide }]); } catch (e) {} }; return b; }
 // 🎛️ «affina parlando»: più economico, più vicino… rifà la scelta sugli stessi video cercati, senza ricominciare
 function refineCard(q, loc, qx, k) {
   var c = el('div', 'ogf afn'); c.appendChild(el('h3', null, '🎛️ ' + LXT('Affina i risultati')));
@@ -903,7 +913,21 @@ function tzName() { try { return Intl.DateTimeFormat().resolvedOptions().timeZon
 var CITY_N = { londra: 'Londra', london: 'Londra', londres: 'Londra', roma: 'Roma', rome: 'Roma', milano: 'Milano', milan: 'Milano', 'milán': 'Milano', parigi: 'Parigi', paris: 'Parigi', napoli: 'Napoli', naples: 'Napoli', 'nápoles': 'Napoli', firenze: 'Firenze', florence: 'Firenze', florencia: 'Firenze', venezia: 'Venezia', venice: 'Venezia', venecia: 'Venezia', torino: 'Torino', turin: 'Torino', 'turín': 'Torino' };
 function cityShow(c) { var k = CITY_N[String(c || '').trim().toLowerCase()]; return k ? LXT(k) : c; }
 function cityGet() { var c = ''; try { c = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} return c || CITY_TZ[tzName()] || ''; }
-function citySet(c) { lsSet(LSG + 'city', c); pkvBusy = 0; setTimeout(function () { try { storiesRender(); packPrefetch(); } catch (e) {} }, 0); track('citta-' + c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 24)); }
+function citySet(c, auto) { lsSet(LSG + 'cityman', auto ? '' : '1'); lsSet(LSG + 'city', c); pkvBusy = 0; setTimeout(function () { try { storiesRender(); packPrefetch(); } catch (e) {} }, 0); track('citta-' + c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 24)); }
+// 📍 v390 · città automatica, senza disturbare: mai una richiesta di posizione all'apertura. Solo se il permesso è GIÀ dato,
+// e mai sopra una città scelta a mano. Resta sul telefono solo il nome della città (il server non la salva). Al massimo ogni 6 ore
+function cityAuto(force, done) {
+  done = done || function () {};
+  try {
+    if ((navigator.webdriver && !force) || lsGet(LSG + 'cityman') === '1' || !navigator.permissions || !navigator.permissions.query || !navigator.geolocation) { done(''); return; }
+    var at = +(lsGet(LSG + 'cityat') || 0); if (!force && Date.now() - at < 216e5) { done(''); return; }
+    navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+      if (!st || st.state !== 'granted') { done(''); return; }
+      lsSet(LSG + 'cityat', String(Date.now()));
+      cityNear(function (c) { var old = ''; try { old = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} if (c && c !== old && lsGet(LSG + 'cityman') !== '1') { citySet(c, 1); try { bkToast('📍 ' + cityShow(c)); } catch (e) {} track('citta-auto'); done(c); } else done(''); });
+    }, function () { done(''); });
+  } catch (e) { done(''); }
+}
 function cityRegion(c) { return isLon(c) ? 'GB' : CITY_IT.indexOf(c) >= 0 || tzName() === 'Europe/Rome' ? 'IT' : tzName().indexOf('America/') === 0 ? 'US' : ((navigator.language || '').split('-')[1] || 'GB').slice(0, 2); }
 // 📍 v383 · «Usa la mia posizione»: il telefono trova la città più vicina da questa lista e usa solo il nome (la posizione non esce dal telefono)
 var CITY_LL = [['Londra',51.507,-0.128],['Manchester',53.48,-2.24],['Birmingham',52.48,-1.9],['Liverpool',53.41,-2.98],['Leeds',53.8,-1.55],['Glasgow',55.86,-4.25],['Edimburgo',55.95,-3.19],['Bristol',51.45,-2.59],['Brighton',50.82,-0.14],['Oxford',51.75,-1.26],['Cambridge',52.2,0.12],['Cardiff',51.48,-3.18],['Belfast',54.6,-5.93],['Dublino',53.35,-6.26],
@@ -921,7 +945,7 @@ function cityNear(cb) {
 function withCity(need, fn) { if (!need || cityGet()) { fn(); return; } track('citta-chiesta'); cityPick(function () { fn(); }); }
 function cityPick(then) {
   var opts = (tzName() === 'Europe/Rome' ? CITY_IT : ['Londra', 'Milano', 'Roma', 'New York', 'Parigi', 'Madrid']).map(function (c) { return { t: '📍 ' + c, f: function () { citySet(c); then(c); } }; });
-  opts.unshift({ t: '🛰️ ' + (window.LX_T || String)('Usa la mia posizione'), f: function () { track('citta-posizione'); cityNear(function (c) { if (c) { citySet(c); try { bkToast('📍 ' + c); } catch (e) {} then(c); } else { var v = clean(prompt((window.LX_T || String)('Non ho trovato la città: scrivila tu') + ':') || '', 40).trim(); if (v.length >= 2) { citySet(v); then(v); } } }); } });
+  opts.unshift({ t: '🛰️ ' + (window.LX_T || String)('Usa la mia posizione'), f: function () { track('citta-posizione'); cityNear(function (c) { if (c) { citySet(c, 1); try { bkToast('📍 ' + c); } catch (e) {} then(c); } else { var v = clean(prompt((window.LX_T || String)('Non ho trovato la città: scrivila tu') + ':') || '', 40).trim(); if (v.length >= 2) { citySet(v); then(v); } } }); } });
   opts.push({ t: '✏️ ' + (window.LX_T || String)('Un’altra città'), f: function () { var v = clean(prompt((window.LX_T || String)('Scrivi la tua città') + ':') || '', 40).trim(); if (v.length >= 2) { citySet(v); then(v); } } });
   sheet('📍 ' + (window.LX_T || String)('Dove siete?'), (window.LX_T || String)('Vi mostro idee per uscire nella vostra città.'), opts);
 }
@@ -1029,7 +1053,7 @@ function ideaView(i) {
   $('ivSv').onclick = function () { var o = IV.list[IV.i]; if (!o || !o.it) return; var on = savToggle(o); $('ivSv').setAttribute('aria-pressed', String(on)); $('ivSv').textContent = ''; $('ivSv').appendChild(icoEl('mark')); $('mh').textContent = on ? LXT(OGGI_ON ? '🔖 Salvato · lo ritrovi in ☰ → Cerca con Tito' : '🔖 Salvato · lo trovi in Cerca') : ''; track(on ? 'cerca-salva' : 'cerca-salva-togli'); };
   withIco($('ivGo'), 'heart', LXT('Fatelo insieme')); $('ivGo').onclick = function () { ideaWhat(IV.list[IV.i]); };
   V.classList.add('open'); track('idee-video-apri'); ideaViewAt(i || 0);
-  if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('div', 'ivtip', '👆 ' + LXT('Scorri per il video dopo') + ' · ' + LXT('doppio tocco = salva')); $('ivS').appendChild(tp); setTimeout(function () { tp.classList.add('off'); }, 3500); } // una volta sola
+  if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('p', 'ivtipi', '👆 ' + LXT('Scorri di lato fuori dal video, o tocca › per il video dopo')); $('ivP').insertBefore(tp, $('ivP').firstChild); /* v389: nel testo sotto, fuori dal riquadro di YouTube */ setTimeout(function () { tp.remove(); }, 7000); } // una volta sola
 }
 function ideaViewAt(i) {
   var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); var keep = ivKeep(S); S.style.backgroundImage = '';
@@ -1075,6 +1099,7 @@ function ideaViewAt(i) {
 // Il riquadro di YouTube «mangia» i tocchi, quindi ci mettiamo sopra uno strato trasparente e comandiamo il video noi.
 function ivGestures(S, m, o) {
   var fr = m.querySelector ? m.querySelector('iframe') : null; if (!fr || !/youtube/.test(fr.src || '')) return;
+  return; // v389: regole di YouTube → niente strato per i tocchi né pulsanti sopra il suo lettore. Pausa, audio e schermo intero sono i suoi; ⏭ e 🔖 stanno fuori dal video
   var gz = el('div', 'ivgz'), tm = null, last = 0;
   var flash = function (t) { var f = el('div', 'ivfl', t); S.appendChild(f); setTimeout(function () { f.remove(); }, 700); };
   var cmd = function (fn) { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); } catch (e) {} };

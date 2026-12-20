@@ -126,7 +126,7 @@ function fsTip() {
 // con Instagram e simili restano liberi il centro (per toccare il video) e si scorre dai due bordi.
 function swCtl(fr) { return !!fr && /youtube(-nocookie)?\.com\/embed|tiktok\.com\/player|player\.vimeo\.com/.test(fr.src || ''); }
 function swLayer(m) {
-  if (!m || !m.classList || !m.classList.contains('mwrap')) return; var fr = m.querySelector('iframe'); if (!fr) return;
+  if (!m || !m.classList || !m.classList.contains('mwrap')) return; var fr = m.querySelector('iframe'); if (!fr) return; if (/youtube(-nocookie)?\.com\/embed/.test(fr.src || '')) return; // v389: regole di YouTube, niente strati sopra il suo lettore (si scorre fuori dal video o con ⏭)
   if (swCtl(fr)) { var a = el('div', 'swz'); a.dataset.tap = '1'; m.appendChild(a); }
   else { var z = el('div', 'swz'); z.dataset.tap = 'pass'; m.appendChild(z); } // Instagram & co.: si scorre su TUTTO il video; un tocco apre il video per 2,5 s (poi il tocco va al suo ▶)
 }

@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v388', errLog = [];
+var APP_VER = 'v390', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -248,12 +248,14 @@ function mediaRaw(r, pl) {
       sh.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fr.__pz = !fr.__pz; try { fr.contentWindow.postMessage({ type: fr.__pz ? 'pause' : 'play', value: null, 'x-tiktok-player': true }, '*'); } catch (x) {} };
       inner.appendChild(sh);
     }
-    var wrap = el('div', 'mwrap' + (fr.className === 'tt' ? ' ttw' : '')); wrap.appendChild(inner);
+    // v389 · regole di YouTube: niente di nostro SOPRA il lettore di YouTube (pulsanti, strati per i tocchi, copertine). Si vedono il suo lettore, i suoi comandi, il suo marchio
+    var isYT = /youtube(-nocookie)?\.com\/embed/.test(src);
+    var wrap = el('div', 'mwrap' + (fr.className === 'tt' ? ' ttw' : '') + (isYT ? ' ytw' : '')); wrap.appendChild(inner);
     if (pl && fr.className === 'tt') ttWatch(fr, wrap, r); // v370: TikTok parte da solo; se si ferma da solo riparte; se dà errore, la nostra scheda
     if (/facebook\.com\/plugins\/video/.test(src)) { wrap.classList.add('fbw'); var fo = el('a', 'vopen', '↗ ' + LXT('Apri su Facebook')); fo.href = r.u; fo.target = '_blank'; fo.rel = 'noopener noreferrer'; fo.onclick = function (e) { e.stopPropagation(); track('video-apri-facebook'); }; wrap.appendChild(fo); } // v370: Facebook non dice quando un video non si può vedere qui: la strada per aprirlo c'è sempre
     var ov = el('a', 'ovl'); ov.href = r.u; ov.target = '_blank'; ov.rel = 'noopener noreferrer'; ov.setAttribute('aria-label', 'Apri il video originale');
     ov.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-    ov.appendChild(document.createTextNode('Apri')); wrap.appendChild(ov);
+    ov.appendChild(document.createTextNode('Apri')); if (!isYT) wrap.appendChild(ov); /* YouTube ha già il suo «Guarda su YouTube» */
     // TikTok, la prima volta su un telefono, chiede il permesso dei cookie dentro il video (in UK ed Europa è obbligatorio, noi non possiamo toglierlo): diciamo cosa toccare
     var ttk = false; try { ttk = localStorage.getItem('loopix3:ttck') !== '1'; } catch (e) {}
     if (pl && fr.className === 'tt' && ttk) { var th = el('div', 'tthint'); var tsp = el('span', null, LXT('TikTok chiede una volta il permesso per i cookie: tocca «Decline optional cookies» (rifiuta i facoltativi) e il video parte.')); var tgo = el('a', 'ttgo', '▶ ' + LXT('Non si tocca? Guardalo su TikTok')); tgo.href = r.u; tgo.target = '_blank'; tgo.rel = 'noopener noreferrer'; tgo.onclick = function () { track('tiktok-cookie-apri'); }; tsp.appendChild(el('br')); tsp.appendChild(tgo); th.appendChild(tsp); var tx = el('button', null, '✕'); tx.type = 'button'; tx.setAttribute('aria-label', LXT('Chiudi')); tx.onclick = function (e) { e.stopPropagation(); try { localStorage.setItem('loopix3:ttck', '1'); } catch (x) {} th.remove(); }; th.appendChild(tx); wrap.appendChild(th); }
@@ -261,7 +263,7 @@ function mediaRaw(r, pl) {
     if (/instagram\.com\/p\//.test(src)) {
       wrap.classList.add('igw');
     }
-    if (/youtube\.com\/embed|tiktok\.com\/player|player\.vimeo\.com/.test(src)) {
+    if (/tiktok\.com\/player|player\.vimeo\.com/.test(src)) { // v389: su YouTube audio e partenza si comandano con il suo lettore
       var mb = el('button', 'mutb'); mb.type = 'button'; muteLabel(mb); mb.onclick = function (e) { e.stopPropagation(); var sp0 = wrap.querySelector('.sndp:not(.bye)'); if (sp0) { sp0.click(); return; } muteAll(!vMuted); }; wrap.appendChild(mb);
       // su iPhone YouTube e Vimeo partono senza audio: serve un tocco. Dato una volta, vale per tutta la sessione (riaprendo l'app si richiede)
       var sndS = sndSess(), isTT = /tiktok/.test(src), needTap = pl && isIOSdev() && !vMuted && (!sndS || isTT); // v340: sndS ora è ricordato anche chiudendo l'app
@@ -285,7 +287,7 @@ function mediaRaw(r, pl) {
       });
     }
     // nel lettore: la copertina resta sopra finché il video non è pronto, poi sfuma (niente nero, niente rotelline del sito)
-    if (pl) {
+    if (pl && !isYT) {
       var pst = posterEl(r), pdone = false; wrap.appendChild(pst);
       var rev = function (now) { if (now === true) { pdone = true; pst.remove(); return; } if (pdone) return; pdone = true; pst.classList.add('out'); setTimeout(function () { pst.remove(); }, 470); }; // now: via subito, senza dissolvenza
       fr.__rev = rev; fr.addEventListener('load', function () { setTimeout(rev, /instagram/.test(src) ? 400 : /tiktok/.test(src) ? 300 : 250); }); setTimeout(rev, 2000); wrap.addEventListener('pointerdown', function () { rev(true); }, true); // limite: la dissolvenza parte a 2,0 s e finisce entro 2,5 s // v326: attese più corte; un tocco la toglie subito
@@ -410,7 +412,8 @@ function ttWatch(fr, wrap, r) {
     // v387: «non si può vedere qui» solo se TikTok dice davvero che il video non c'è (1001) o che i suoi server non rispondono (2001).
     // Il vecchio «onError» arriva anche quando l'iPhone blocca solo la partenza: allora riproviamo senza audio, invece di arrenderci
     else if (d.type === 'onPlayerError' && d.value && (+d.value.errorCode === 1001 || +d.value.errorCode === 2001)) { window.removeEventListener('message', on); vidFail(wrap, r, 'TikTok'); }
-    else if (d.type === 'onPlayerError' || d.type === 'onError') { if (kicks < 3) { fr.__mut = 1; setTimeout(kick, 200); } else { window.removeEventListener('message', on); vidFail(wrap, r, 'TikTok'); } }
+    // v389: per gli altri errori il lettore di TikTok resta lì (spesso basta un tocco su ▶): riproviamo senza audio, ma non lo sostituiamo mai con la nostra scheda
+    else if (d.type === 'onPlayerError' || d.type === 'onError') { if (kicks < 3) { fr.__mut = 1; setTimeout(kick, 200); } }
   };
   window.addEventListener('message', on);
 }

@@ -389,6 +389,9 @@ function oggiRender() {
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) { var cxe = el('button', 'ogcx', cx + ' · ' + LXT('cambia')); cxe.type = 'button'; cxe.onclick = function () { track('citta-cambia-oggi'); cityPick(function () { oggiRender(); }); }; ht.appendChild(cxe); } /* v383: la città si cambia toccandola (prima restava Milano anche a Reggio Calabria) */ hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
+  // v389 · la ricerca in cima, impossibile da non vedere: Reelta è uno strumento a cui chiedere, non solo 3 consigli al giorno
+  var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
+  ask.appendChild(el('span', null, LXT('Cosa vi va? Cena, brunch, una gita… scrivilo qui'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
   // v387 · ogni pezzo per conto suo: se uno si rompe (dati non ancora pronti all'avvio) la pagina non resta vuota, e l'errore ci arriva
   var sf = function (n, f) { try { var x = f(); if (x) H.appendChild(x); } catch (e) { try { errAuto('oggi ' + n + ': ' + (e && e.message), 'oggiRender'); } catch (e2) {} } };
   sf('primo', function () { if (!get('ogwho', '')) return ogFirst(); if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) return ogTip(); /* v375: chi ha già detto sì l'ha capito */ if (!get('privok', 0) && typeof privNote === 'function') return privNote(); return null; }); // v373: la privacy in breve, una volta
@@ -398,8 +401,6 @@ function oggiRender() {
   sf('decidi', function () { return isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function' ? ogDecBtn() : null; }); // v372
   sf('dopo', ogLaterNote); // v374: «Per dopo» (il sabato mattina in evidenza)
   sf('strade', ogStrade);
-  var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
-  ask.appendChild(el('span', null, LXT('Oppure dillo a Tito: «sushi, ma economico»'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
   var F = document.createDocumentFragment(), keys = {}, n = 0; try { // v387: se il mazzo si rompe, le strade sopra restano
   var d = oggiDeck();
   var sec = function (t) { F.appendChild(el('h3', 'ogsec', LXT(t))); };
