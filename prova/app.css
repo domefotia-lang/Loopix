@@ -118,7 +118,7 @@ body.kb .tabs,body.kb #pb,body.kb .chint{display:none!important}body.kb .cbar{pa
 .ovl{position:absolute;top:12px;right:12px;z-index:4;display:inline-flex;align-items:center;gap:6px;background:rgba(20,14,10,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 13px;min-height:36px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .igcrop{flex:1;min-height:74dvh;width:calc(100% + 28px);margin:0 -14px;overflow:hidden;position:relative;background:#fff}
 .igcrop iframe{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 60px);min-height:0;margin:0;border:0;border-radius:0;background:#fff}
-.stage .igfit{display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}.igbox{position:relative;overflow:hidden;flex:none;background:#000}.igbox iframe{position:absolute;transform-origin:0 0;min-height:0;margin:0;border:0;border-radius:0;background:#000}
+.stage .igfit{display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}.igbox{position:relative;overflow:hidden;flex:none;background:#000}.igbox iframe{position:absolute;transform-origin:0 0;min-height:0;margin:0;border:0;border-radius:0;background:#000}
 .stage .igcrop{min-height:0;width:100%;margin:0}
 .link{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:var(--s1);border:1px solid var(--line);border-radius:26px;padding:24px;text-align:center;overflow-wrap:anywhere;color:var(--m);font-size:15px}
 .stage .link{background:#14100d;border:0;border-radius:0;color:#cbbfb2}.stage .link>div:first-child{color:#f3e7d6;font-size:20px;font-weight:800}
@@ -402,7 +402,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .item .bar::-webkit-scrollbar,#pr::-webkit-scrollbar{display:none}
 .item .bar .r-btn,#pr .r-btn{flex:none;padding:6px 8px;min-width:40px;min-height:42px;font-size:15px;justify-content:center}
 .item .bar .r-btn.plan,#pr .r-btn.plan{flex:1 0 auto;justify-content:center;font-size:15px}
-.item .cpanel{flex:none;max-height:40dvh;overflow:hidden}.cpanel>.cl{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}.cpanel>.r{flex:none}
+.item .cpanel{flex:0 1 auto;min-height:118px;max-height:40dvh;overflow:hidden}.cpanel>.cl{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}.cpanel>.r{flex:none}
 body.kb .item .cpanel{max-height:30dvh}
 .light .r-btn.plan{background:var(--gold);color:#fff;border:0}
 @media (max-width:370px){
@@ -2139,3 +2139,12 @@ button.ogcx{background:none;border:0;padding:0;font:inherit;color:inherit;cursor
 .rgtb{position:absolute;right:-10px;bottom:-4px;font-size:40px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 .plalt{display:block;margin:14px auto 0;background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--t);text-decoration:underline;opacity:.8;cursor:pointer}
 button.lnk{background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--t);text-decoration:underline;cursor:pointer} /* v385: i bottoni-link non sembrano più bottoni grezzi */
+/* v389 · consiglio nel testo sotto il video, fuori dal riquadro di YouTube */
+#ideaV .ivtipi{margin:0 0 8px;font-size:14px;font-weight:700;color:#FFD43B;line-height:1.3}
+
+/* v391 · copertina di riserva quando il video non parte: niente nero, niente «non disponibile» */
+.ivko{position:relative;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111 center/cover no-repeat;color:#fff;text-decoration:none;text-align:center;padding:16px}
+.ivko::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))}
+.ivkob{position:relative;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.72);border-radius:999px;padding:12px 20px;font-weight:700;font-size:17px}
+.ivkob b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font-size:15px}
+.ivko small{position:relative;font-size:13px;opacity:.92;max-width:260px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
