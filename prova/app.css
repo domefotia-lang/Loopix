@@ -2227,3 +2227,35 @@ body.calmo .tabs .fab .ring{width:44px;height:44px;margin-top:-10px}body.calmo .
 
 /* v402 · copertine di Cerca a tutto riquadro */
 #inspL .insc .inth img{object-fit:cover;object-position:50% 38%}
+
+/* v403 · «Oggi» è un mazzo: una proposta grande alla volta */
+#oggi.maz{overflow-x:hidden}
+.mzt{display:flex;align-items:center;gap:12px;margin:2px 0 8px}.mzt>div{flex:1;min-width:0}.mzt .ogq{margin:0;font-size:clamp(23px,6.6vw,29px);line-height:1.08;text-wrap:balance}.mzt .ogcx{margin-top:4px}
+.mzq{flex:none;width:50px;height:50px;border-radius:50%;border:2.5px solid #16151A;background:var(--s1,#fff);color:var(--t);display:grid;place-items:center;box-shadow:0 4px 0 #16151A;cursor:pointer}.mzq .ico{width:22px;height:22px;margin:0}
+.mzp{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:0 0 8px;padding:8px 14px;border-radius:16px;border:2px solid #16151A;background:#AFF5D2;color:#16151A;font:inherit;text-align:left;cursor:pointer}.mzp b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}.mzp span{flex:none;font-size:14px;font-weight:700}
+.mz{display:flex;flex-direction:column;height:var(--mh,64vh);margin:0 0 20px}
+.mzh{display:flex;align-items:center;gap:6px;height:22px;margin:0 2px 18px;font-size:14px;font-weight:700}.mzh i{width:26px;height:6px;border-radius:9px;background:color-mix(in srgb,var(--t) 16%,transparent)}.mzh i.on{background:#4F46E5}.mzh i.ok{background:color-mix(in srgb,var(--t) 45%,transparent)}.mzh span{margin-left:4px;opacity:.75}
+.mzk{position:relative;flex:1;min-height:0}
+.mzc{position:absolute;inset:0;border:3px solid #16151A;border-radius:28px;overflow:hidden;background:#1D1C24;color:#fff;box-shadow:0 7px 0 #16151A;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;will-change:transform;-webkit-tap-highlight-color:transparent}
+.mzc:focus-visible{outline:4px solid #4F46E5;outline-offset:3px}.mzc .ogimg img{pointer-events:none;object-position:50% 40%}
+.mzsh{position:absolute;inset:42% 0 0;background:linear-gradient(transparent,rgba(10,8,24,.88))}
+.mzi{position:absolute;left:20px;right:20px;bottom:18px;pointer-events:none}.mzi b{display:block;font-size:clamp(28px,8.4vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balance;overflow-wrap:anywhere}.mzi span{display:block;margin-top:7px;font-size:16px;font-weight:650}.mzi em{display:inline-block;margin-top:11px;padding:7px 12px;border-radius:99px;background:#FFD23F;color:#16151A;font-style:normal;font-size:14.5px;font-weight:800}
+.mzb{position:absolute;left:16px;top:16px;max-width:calc(100% - 90px);padding:8px 13px;border-radius:99px;border:2.5px solid #16151A;background:#AFF5D2;color:#16151A;font-size:14.5px;font-weight:800}
+.mzv{position:absolute;right:16px;top:16px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.94);color:#16151A;border:2.5px solid #16151A}
+.mzl{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(var(--sx,-110%))}
+.mzs{position:absolute;top:76px;padding:6px 14px;border:5px solid;border-radius:14px;background:rgba(255,255,255,.95);font-size:30px;font-weight:800;opacity:0;pointer-events:none}.mzs.si{left:20px;color:#12915A;transform:rotate(-13deg)}.mzs.no{right:20px;color:#D93A1D;transform:rotate(11deg)}
+.mza{display:flex;gap:12px;margin-top:20px;flex:none}.mzno,.mzsi,.mzlt{min-height:56px;border:3px solid #16151A;border-radius:99px;box-shadow:0 5px 0 #16151A;font:inherit;font-size:18px;font-weight:800;cursor:pointer;transition:transform .1s,box-shadow .1s}.mzno,.mzsi{flex:1 1 0;min-width:0;padding:0 10px}.mzlt{flex:none;width:60px;background:var(--s1,#fff)}.mzno{background:var(--s1,#fff);color:var(--t)}.mzsi{background:#4F46E5;color:#fff}.mzno:active,.mzsi:active,.mzlt:active{transform:translateY(4px);box-shadow:0 1px 0 #16151A}
+.mzfin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;border:3px dashed color-mix(in srgb,var(--t) 35%,transparent);border-radius:28px;text-align:center}.mzfin h2{margin:0 0 8px;font-size:27px;line-height:1.1;text-wrap:balance}.mzfin .tmini{width:92px;height:92px}.mzfin button{flex:none;width:min(100%,280px)}
+.mzd{position:fixed;inset:0;z-index:1200;background:var(--s1,#fff);color:var(--t);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+.mzdf{position:relative;flex:none;height:46vh;background:#1D1C24}.mzdf .ogimg img{object-position:50% 40%}
+.mzdx{position:absolute;z-index:3;right:16px;top:calc(env(safe-area-inset-top) + 12px);width:48px;height:48px;border-radius:50%;border:2.5px solid #16151A;background:#fff;color:#16151A;font:inherit;font-size:19px;font-weight:800;cursor:pointer}
+.mzdt{position:relative;flex:1;margin-top:-26px;padding:24px 20px 6px;border-radius:28px 28px 0 0;background:inherit}.mzdt h2{margin:0;font-size:clamp(30px,9vw,40px);letter-spacing:-.04em;line-height:1.02;text-wrap:balance}.mzdt p{margin:8px 0 0;font-size:16.5px;font-weight:600}.mzdt .mzdy{display:inline-block;padding:7px 12px;border-radius:99px;background:#FFD23F;color:#16151A;font-weight:800;font-size:15px}.mzdt .mzdm{opacity:.7;font-size:15px}
+.mzdg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.mzdb{display:flex;align-items:center;gap:9px;min-height:54px;padding:8px 12px;border:2px solid #16151A;border-radius:16px;background:var(--s1,#fff);color:var(--t);font:inherit;font-size:15px;text-align:left;text-decoration:none;cursor:pointer}.mzdb span{font-size:20px;line-height:1}.mzdb:last-child:nth-child(odd){grid-column:1/-1}
+.mzd>.mza{padding:0 20px;margin-top:16px}
+html:not(.light) .mzc,html:not(.light) .mzno,html:not(.light) .mzlt,html:not(.light) .mzq,html:not(.light) .mzdb{border-color:rgba(255,255,255,.28)}
+body:has(#oggi.show.maz) .plfab,body:has(#mzD) .plfab{display:none}
+#oggi.maz .ogtip{margin-top:4px}
+.mzu{margin-left:auto;min-height:36px;padding:0 13px;border-radius:99px;border:2px solid currentColor;background:none;color:var(--t);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+button.mzv{padding:0;cursor:pointer}
+.mzd>.mza{position:sticky;bottom:0;z-index:2;background:inherit;padding-top:10px;padding-bottom:8px}
+@media (max-height:640px){.mzdf{height:34vh}}
