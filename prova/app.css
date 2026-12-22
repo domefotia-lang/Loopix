@@ -2259,3 +2259,4 @@ body:has(#oggi.show.maz) .plfab,body:has(#mzD) .plfab{display:none}
 button.mzv{padding:0;cursor:pointer}
 .mzd>.mza{position:sticky;bottom:0;z-index:2;background:inherit;padding-top:10px;padding-bottom:8px}
 @media (max-height:640px){.mzdf{height:34vh}}
+.sapyt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}.sapyt small{flex-basis:100%}.sapyt a{min-height:36px;display:inline-flex;align-items:center;font-weight:700}
