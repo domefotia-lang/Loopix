@@ -2209,3 +2209,10 @@ body:has(#ideaV.open) .plfab{display:none}
 .qdwr{display:block;min-height:44px;padding:8px 4px;margin:2px 0 0;font-size:14px}
 .qdmine{font-size:18px}.qdug{margin:12px 0 0;font-weight:900;font-size:18px}
 .ogc.prop .ogimg img{object-position:50% 38%}
+
+/* v400 · Cerca a tocchi */
+.xpkg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 2px}
+.xpkg .xtw{min-height:56px}.xpkg .xtw.on{background:#FFD43B;color:#16151A}
+.xpka{display:block;min-height:44px;padding:8px 4px;font-size:14.5px;text-align:left}
+.pkh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px}.pkb{min-height:44px;padding:8px 10px 8px 0;font-size:15px;text-decoration:none}.pks{padding:5px 10px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:700}
+.pkc h3{margin:0 0 10px}.pkt{display:block;min-height:44px;padding:10px 4px 4px;font-size:14px}
