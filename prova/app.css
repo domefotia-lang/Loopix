@@ -2148,3 +2148,19 @@ button.lnk{background:none;border:0;padding:6px 8px;font:inherit;font-weight:700
 .ivkob{position:relative;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.72);border-radius:999px;padding:12px 20px;font-weight:700;font-size:17px}
 .ivkob b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font-size:15px}
 .ivko small{position:relative;font-size:13px;opacity:.92;max-width:260px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+
+/* v392 · «Oggi»: la prima proposta con il suo «Sì» si vede senza scorrere */
+#ogH .og2{align-items:center;padding:2px 2px 8px}
+#ogH .og2>div{min-width:0;flex:1}
+#ogH .og2 h2.ogq{font-size:clamp(20px,6vw,25px);letter-spacing:-.6px}
+#ogH .og2 .ogcx{margin-top:3px;font-size:13px}
+#ogH .ogask{padding:4px 14px 4px 6px;min-height:46px;margin-bottom:0}
+#ogH .ogask .tito{width:32px;height:32px}
+#ogH .ogask>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ogL>.ogsec:first-child{margin:12px 4px 7px}
+#ogX:not(:empty){margin:18px 0}
+#xTalk{scroll-margin-top:10px}
+#ogL>.ogsec:first-child+.ogc.info1 .ogcv{aspect-ratio:16/7.2}
+#ogL .ogc.prop .ogca button{white-space:nowrap;font-size:clamp(13.5px,3.9vw,16px)}
+/* telefoni bassi (iPhone SE in Safari): nella prima scheda i pulsanti stanno sopra la foto, così il «Sì» si vede comunque */
+@media (max-height:620px){#ogL>.ogsec:first-child+.ogc.info1 .ogca{order:0}#ogL>.ogsec:first-child+.ogc.info1 .ogcv{order:4}}
