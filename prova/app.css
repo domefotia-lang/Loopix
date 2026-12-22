@@ -2164,3 +2164,19 @@ button.lnk{background:none;border:0;padding:6px 8px;font:inherit;font-weight:700
 #ogL .ogc.prop .ogca button{white-space:nowrap;font-size:clamp(13.5px,3.9vw,16px)}
 /* telefoni bassi (iPhone SE in Safari): nella prima scheda i pulsanti stanno sopra la foto, così il «Sì» si vede comunque */
 @media (max-height:620px){#ogL>.ogsec:first-child+.ogc.info1 .ogca{order:0}#ogL>.ogsec:first-child+.ogc.info1 .ogcv{order:4}}
+
+/* v395 · copertina grande nel lettore: si scorre col dito ovunque, il video parte solo al tocco */
+#ideaV .ivst>.ivcop{position:relative;cursor:pointer;border-radius:14px;overflow:hidden;background:#111;-webkit-tap-highlight-color:transparent}
+#ideaV .ivcop img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#ideaV .ivcopb{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#16151A;border:2.5px solid #16151A;border-radius:999px;box-shadow:3px 4px 0 #16151A;padding:12px 20px;font-weight:800;font-size:17px;white-space:nowrap}
+#ideaV .ivnav .ivnx{width:auto;padding:0 20px;min-height:46px;font-size:17px;border-radius:999px}
+#inspL{scroll-margin-top:10px}
+body:has(#ideaV.open) .plfab{display:none}
+
+/* v395 · 3 posti trovati: schede larghe, uno sotto l'altro */
+#inspL.posti>.insc{grid-column:1/-1;width:100%;max-width:none}
+#inspL.posti>.insc .inth{aspect-ratio:16/9;width:100%}
+#inspL.posti>.insc .plc b{font-size:20px}
+#inspL.posti>.insc>.intt,#inspL.posti>.insc>.inch{font-size:13.5px;opacity:.75;font-weight:500}
+#inspL.posti>.insc .inacts{display:flex;gap:10px}
+#inspL.posti>.insc .inacts>*{flex:1;white-space:nowrap;min-height:48px;display:flex;align-items:center;justify-content:center}
