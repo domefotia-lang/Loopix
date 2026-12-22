@@ -2224,3 +2224,6 @@ body:has(#ideaV.open) .plfab{display:none}
 .plvid{margin:4px 0 8px}
 .democ .demob{width:auto;margin:0 auto 8px}
 body.calmo .tabs .fab .ring{width:44px;height:44px;margin-top:-10px}body.calmo .tabs .fab .ring svg{width:22px;height:22px}
+
+/* v402 · copertine di Cerca a tutto riquadro */
+#inspL .insc .inth img{object-fit:cover;object-position:50% 38%}

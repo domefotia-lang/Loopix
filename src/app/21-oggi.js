@@ -501,8 +501,9 @@ function ogPlanCard(i) {
   if (past) chip('go', '💭 ' + LXT('Com’è andata?'), function () { fbOpen(i); track('oggi-piano-com-e-andata'); });
   else if (!i.w) chip('go', '📅 ' + LXT('Scegliete il giorno'), function () { pickDay(i); track('oggi-piano-giorno'); });
   if (!past) {
-    if (i.k !== 'compra' && i.k !== 'ricetta') chip('', '📍 ' + LXT('Mappa'), function () { track('oggi-piano-mappa'); }, gmaps(i.p + ' ' + (cityGet() || '')));
-    chip('', '🎟️ ' + LXT('Prenota'), function () { track('oggi-piano-prenota'); }, ogBook(i));
+    var gt = gitaDi(i); if (gt) chip('', '🚆 ' + LXT('Come arrivare'), function () { track('gita-come-arrivare'); }, gitaUrl(gt));
+    else if (i.k !== 'compra' && i.k !== 'ricetta') chip('', '📍 ' + LXT('Mappa'), function () { track('oggi-piano-mappa'); }, gmaps(i.p + ' ' + (cityGet() || '')));
+    if (!gt) chip('', '🎟️ ' + LXT('Prenota'), function () { track('oggi-piano-prenota'); }, ogBook(i));
     if (i.w) { chip('', '🗓️ ' + LXT('Calendario'), function () { toCal(i); track('oggi-piano-calendario'); }); chip('', '📅 ' + LXT('Cambia'), function () { pickDay(i); }); }
   }
   chip('wa', '💬 WhatsApp', function () { track('oggi-piano-whatsapp'); }, ogWa(i)).setAttribute('aria-label', LXT('Scrivi su WhatsApp'));

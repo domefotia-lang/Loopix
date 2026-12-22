@@ -52,3 +52,10 @@ function accDue(P, k, a) {
     track('cerca-accordo'); withCity(true, function () { pickVai(a === b ? LXT(a[2]) : LXT(k[1]) + ': ' + LXT(a[1]) + ' & ' + LXT(b[1]) + ' ' + LXT('insieme')); }); });
 }
 function accordoForm() { var P = el('div', 'xpick'); setTimeout(function () { accKind(P); }, 0); return P; }
+
+// 🚆 v402 · le gite: «Come arrivare» apre Google Maps con treni e orari veri (qui non scriviamo durate né prezzi: cambiano). La meta viaggia nel piano dentro «q» («gita: Rye, East Sussex»)
+function gitaUrl(meta) { var c = cityGet() || 'Londra'; return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(isLon(c) ? 'London' : c) + '&destination=' + encodeURIComponent(meta); }
+function gitaV(v) { return v && v.pl && v.pl.n && /^wiki:/.test(v.ref || '') ? [v.pl.n, v.pl.a].filter(Boolean).join(', ') : ''; } // un risultato di Cerca è una gita?
+function gitaDi(i) { var m = i && i.k === 'viaggio' && /^gita: (.+)$/.exec(i.q || ''); return m ? m[1] : ''; } // e un piano?
+// 🖼️ copertina che riempie il riquadro: prima il fotogramma verticale, poi quella larga, poi la normale
+function copV(im, id) { var F = ['maxresdefault', 'hqdefault'], poi = function () { if (!F.length) return; im.src = 'https://i.ytimg.com/vi/' + id + '/' + F.shift() + '.jpg'; }; im.onerror = poi; im.onload = function () { if (im.naturalWidth && im.naturalWidth < 200) poi(); }; im.src = 'https://i.ytimg.com/vi/' + id + '/oar2.jpg'; }
