@@ -2141,3 +2141,86 @@ button.ogcx{background:none;border:0;padding:0;font:inherit;color:inherit;cursor
 button.lnk{background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--t);text-decoration:underline;cursor:pointer} /* v385: i bottoni-link non sembrano più bottoni grezzi */
 /* v389 · consiglio nel testo sotto il video, fuori dal riquadro di YouTube */
 #ideaV .ivtipi{margin:0 0 8px;font-size:14px;font-weight:700;color:#FFD43B;line-height:1.3}
+
+/* v391 · copertina di riserva quando il video non parte: niente nero, niente «non disponibile» */
+.ivko{position:relative;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111 center/cover no-repeat;color:#fff;text-decoration:none;text-align:center;padding:16px}
+.ivko::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))}
+.ivkob{position:relative;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.72);border-radius:999px;padding:12px 20px;font-weight:700;font-size:17px}
+.ivkob b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font-size:15px}
+.ivko small{position:relative;font-size:13px;opacity:.92;max-width:260px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+
+/* v392 · «Oggi»: la prima proposta con il suo «Sì» si vede senza scorrere */
+#ogH .og2{align-items:center;padding:2px 2px 8px}
+#ogH .og2>div{min-width:0;flex:1}
+#ogH .og2 h2.ogq{font-size:clamp(20px,6vw,25px);letter-spacing:-.6px}
+#ogH .og2 .ogcx{margin-top:3px;font-size:13px}
+#ogH .ogask{padding:4px 14px 4px 6px;min-height:46px;margin-bottom:0}
+#ogH .ogask .tito{width:32px;height:32px}
+#ogH .ogask>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ogL>.ogsec:first-child{margin:12px 4px 7px}
+#ogX:not(:empty){margin:18px 0}
+#xTalk{scroll-margin-top:10px}
+#ogL>.ogsec:first-child+.ogc.info1 .ogcv{aspect-ratio:16/7.2}
+#ogL .ogc.prop .ogca button{white-space:nowrap;font-size:clamp(13.5px,3.9vw,16px)}
+/* telefoni bassi (iPhone SE in Safari): nella prima scheda i pulsanti stanno sopra la foto, così il «Sì» si vede comunque */
+@media (max-height:620px){#ogL>.ogsec:first-child+.ogc.info1 .ogca{order:0}#ogL>.ogsec:first-child+.ogc.info1 .ogcv{order:4}}
+
+/* v395 · copertina grande nel lettore: si scorre col dito ovunque, il video parte solo al tocco */
+#ideaV .ivst>.ivcop{position:relative;cursor:pointer;border-radius:14px;overflow:hidden;background:#111;-webkit-tap-highlight-color:transparent}
+#ideaV .ivcop img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#ideaV .ivcopb{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#16151A;border:2.5px solid #16151A;border-radius:999px;box-shadow:3px 4px 0 #16151A;padding:12px 20px;font-weight:800;font-size:17px;white-space:nowrap}
+#ideaV .ivnav .ivnx{width:auto;padding:0 20px;min-height:46px;font-size:17px;border-radius:999px}
+#inspL{scroll-margin-top:10px}
+body:has(#ideaV.open) .plfab{display:none}
+
+/* v395 · 3 posti trovati: schede larghe, uno sotto l'altro */
+#inspL.posti>.insc{grid-column:1/-1;width:100%;max-width:none}
+#inspL.posti>.insc .inth{aspect-ratio:16/9;width:100%}
+#inspL.posti>.insc .plc b{font-size:20px}
+#inspL.posti>.insc>.intt,#inspL.posti>.insc>.inch{font-size:13.5px;opacity:.75;font-weight:500}
+#inspL.posti>.insc .inacts{display:flex;gap:10px}
+#inspL.posti>.insc .inacts>*{flex:1;white-space:nowrap;min-height:48px;display:flex;align-items:center;justify-content:center}
+
+/* v396 · difetti piccoli */
+.xbridge.xbridge{display:flex!important;align-items:center;gap:8px;width:auto;min-height:46px!important;padding:10px 16px!important;border:1.5px solid var(--line,rgba(127,127,127,.35))!important;border-radius:999px;background:var(--s1)!important;text-decoration:none!important;font-size:14.5px!important;font-weight:700;line-height:1.3;text-align:left;margin:10px 0}
+.casac .dca{flex-wrap:wrap}.casac .dca>*{flex:1 1 140px;min-width:0;white-space:normal}
+/* Cerca: la fila di scorciatoie ripeteva «Prenota», «Regalo», Oggi e il menu */
+#xOne{display:none}
+/* si toccano meglio: l'area è più grande della scritta */
+.ogsave,button.ogcx{position:relative}
+.ogsave::after,button.ogcx::after{content:'';position:absolute;inset:-11px -10px}
+
+/* v397 · prima i posti, poi i video: lo spazio del video è già lì, così la pagina non salta */
+.incerca .inth{background:var(--s2);border-radius:12px;cursor:default}
+@media (prefers-reduced-motion:no-preference){.incerca .inth{animation:skp 1.2s ease-in-out infinite}}
+/* v397 · menu corto e «Trasforma in piano» semplice */
+.dwpw[hidden]{display:none}.dwalt{margin-top:12px}.dwpl{min-height:40px}
+.dwg .dwt:last-child:nth-child(odd){grid-column:1/-1}
+#idm.sem #iFoc,#idm.sem #iAi,#idm.sem #inote,#idm.sem #iok2{display:none!important}
+#iPiu{border:0;background:none;font-size:14.5px;min-height:44px;padding:8px}#iPiu[hidden]{display:none}
+
+/* v399 · la domanda di oggi si risponde con un tocco */
+.qdopt{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.qdo{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:2px solid #16151A;border-radius:16px;background:#fff;color:#16151A;box-shadow:2px 3px 0 #16151A;font:inherit;text-align:left;cursor:pointer}
+.qdo span{font-size:22px;line-height:1;flex:none}.qdo b{font-size:15px;font-weight:800;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.qdo:active{transform:translate(1px,2px);box-shadow:1px 1px 0 #16151A}
+.qdo:last-child:nth-child(odd){grid-column:1/-1}
+:root:not(.light) .qdo{background:#24222C;color:#fff;border-color:rgba(255,255,255,.25);box-shadow:none}
+.qdwr{display:block;min-height:44px;padding:8px 4px;margin:2px 0 0;font-size:14px}
+.qdmine{font-size:18px}.qdug{margin:12px 0 0;font-weight:900;font-size:18px}
+.ogc.prop .ogimg img{object-position:50% 38%}
+
+/* v400 · Cerca a tocchi */
+.xpkg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 2px}
+.xpkg .xtw{min-height:56px}.xpkg .xtw.on{background:#FFD43B;color:#16151A}
+.xpka{display:block;min-height:44px;padding:8px 4px;font-size:14.5px;text-align:left}
+.pkh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px}.pkb{min-height:44px;padding:8px 10px 8px 0;font-size:15px;text-decoration:none}.pks{padding:5px 10px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:700}
+.pkc h3{margin:0 0 10px}.pkt{display:block;min-height:44px;padding:10px 4px 4px;font-size:14px}
+
+/* v401 · i primi due minuti */
+.fid{margin:12px 0 4px;font-size:13.5px;font-weight:700;text-align:center;opacity:.8}
+#setup:not(.inv) #bkR2,#setup #inf2{display:block;width:100%;min-height:44px;text-align:center;font-size:14px}
+.invc{margin:0 0 12px;font-size:16px}#invMo{margin-top:6px}#invMo summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
+.plvid{margin:4px 0 8px}
+.democ .demob{width:auto;margin:0 auto 8px}
+body.calmo .tabs .fab .ring{width:44px;height:44px;margin-top:-10px}body.calmo .tabs .fab .ring svg{width:22px;height:22px}

@@ -64,7 +64,7 @@ function ogRun(p, F) {
     L.insertBefore(fastH, hd); its.forEach(function (v, i) {
       var card = el('div', 'insc og ogfast'), th = el('button', 'inth'); th.type = 'button'; var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
       th.onclick = function () { track('oggi-subito'); ogView(its.map(function (z) { return ogLV(z, city); }), i); };
-      card.appendChild(th); card.appendChild(el('div', 'intt', v.pl.n)); card.appendChild(el('div', 'inch', [v.pl.a, v.pl.t].filter(Boolean).join(' · ')));
+      card.appendChild(th); card.appendChild(el('div', 'intt', v.pl.n)); card.appendChild(el('div', 'inch', [v.pl.a, ogTipo(v.pl)].filter(Boolean).join(' · ')));
       L.insertBefore(card, hd); });
   }, function () {}); } catch (e) {}
   for (var sk = 0; sk < 4; sk++) { var sc = el('div', 'insc skel og'); sc.appendChild(el('div', 'inth')); sc.appendChild(el('div', 'skl')); sc.appendChild(el('div', 'skl s2')); put0(sc); }
@@ -366,14 +366,13 @@ function xplBuild() {
   var tp = el('div', 'fview'); tp.id = 'inspT';
   var qi = document.createElement('input'); qi.id = 'inspQ'; qi.maxLength = 100; qi.type = 'search'; qi.enterKeyHint = 'search'; qi.placeholder = LXT('Cosa cerchi?'); qi.setAttribute('aria-label', LXT('Cosa cerchi?'));
   var qb = el('button', 'btn', ''); qb.type = 'button'; qb.setAttribute('aria-label', LXT('Cerca')); qb.appendChild(icoEl('search'));
-  var go = function (v) { v = clean(v, 100); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; xRecAdd(v, go); track('cerca'); talkGo(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
+  var go = function (v) { v = clean(v, 100); if (v.length < 3) { qi.focus(); return; } qi.value = v; qi.blur(); xplAuto = true; xplAns = ''; pickHide(); xRecAdd(v, go); track('cerca'); talkGo(v, /ristorant|cena|pranzo|brunch|colazion|\bbar\b|pub|caff|cosa fare|parc|muse|mercat|event|concert|mostr|teatr|bimbi|famiglia|serata|appuntament|weekend|gita|restaurant|dinner|lunch|cafe|coffee|things to do|park|museum|market|kids|date|night out|show|comer|cenar|restaurante|parque|museo|plan/i.test(v)); };
   qb.onclick = function () { go(qi.value); }; qi.onkeydown = function (e) { if (e.key === 'Enter') go(qi.value); };
   var rr = el('div', 'xbar'); rr.appendChild(icoEl('search')); rr.appendChild(qi); rr.appendChild(qb); C.appendChild(rr);
-  // v376 · Cerca serve a decidere e poi prenotare o comprare: lo dicono subito due bottoni grandi
-  var x2 = el('div', 'xtwo'); [['📍', 'Prenota un posto', function () { go(LXT('Dove mangiare')); }], ['🎁', 'Compra un regalo', function () { inspLoad('§regali'); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }]].forEach(function (o, ix) { var b = el('button', 'xtw'); b.type = 'button'; b.id = ix ? 'xBuy' : 'xBook'; b.appendChild(el('span', null, o[0])); b.appendChild(el('b', null, LXT(o[1]))); b.onclick = function () { track(ix ? 'cerca-compra' : 'cerca-prenota'); o[2](); }; x2.appendChild(b); }); C.appendChild(x2);
+  C.appendChild(pickTiles()); // v400: si sceglie con i tocchi (30-scelte.js); Tito nella barra per le richieste precise
   var sg = el('div', 'xex xsug'); sg.id = 'xSug'; sg.hidden = true; C.appendChild(sg); qi.addEventListener('input', function () { xSugDraw(qi, go); });
   // 🌉 ponte: chi è entrato da «Devo decidere» vede che c'è anche la Libreria
-  var nR = (typeof feed !== 'undefined' ? feed.length : 0), br = el('button', 'lnk xbridge', '📚 ' + (nR >= 3 ? LXT('Hai') + ' ' + nR + ' ' + LXT('Reel salvati: ritrovali nella Libreria') : LXT('Hai Reel salvati? Mettili in ordine')) + ' →'); br.hidden = !smartLibBridge(); br.type = 'button'; br.onclick = function () { track('ponte-libreria'); showPane('main'); setTimeout(function () { var l = $('libOpen'); if (l) l.click(); else try { titoOnce('lib', LXT('Su Instagram o TikTok tocca Condividi → Copia link, poi qui 📋 Incolla: lo metto io sullo scaffale giusto e lo ritrovi quando ti serve.')); } catch (e) {} }, 350); }; C.appendChild(br);
+  var nR = (typeof feed !== 'undefined' ? feed.length : 0), br = el('button', 'lnk xbridge', '📚 ' + (nR >= 3 ? LXT('Hai') + ' ' + nR + ' ' + LXT('Reel salvati: ritrovali nella Libreria') : LXT('Hai Reel salvati? Mettili in ordine')) + ' →'); br.hidden = !smartLibBridge(); br.type = 'button'; br.onclick = function () { track('ponte-libreria'); showPane('main'); setTimeout(function () { var l = $('libOpen'); if (l) l.click(); else try { titoOnce('lib', LXT('Su Instagram o TikTok tocca Condividi → Copia link, poi qui 📋 Incolla: lo metto io sullo scaffale giusto e lo ritrovi quando ti serve.')); } catch (e) {} }, 350); }; /* v396: il ponte verso la Libreria sta sotto i risultati */
   setTimeout(function () { try { titoBar(); } catch (e) {} }, 0); setTimeout(function () { try { if (curPane() === 'xpl') titoWelcome(); } catch (e) {} }, 1200);
   C.appendChild(storieBar());
   if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Una lista per tutta la famiglia: basta doppioni!'))); xb.appendChild(el('i', 'xchev', '›')); xb.onclick = rgXmas; C.appendChild(xb); }
@@ -398,7 +397,7 @@ function xplBuild() {
   var rf = el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'); rf.id = 'ytNote';
   // link sempre visibili: la nostra privacy, i Termini di YouTube e la privacy di Google (li chiede YouTube a chi usa le sue API)
   [['privacy.html', 'Privacy'], ['termini.html', 'Termini'], ['https://www.youtube.com/t/terms', 'Termini di YouTube'], ['https://policies.google.com/privacy', 'Privacy di Google']].forEach(function (x, i) { rf.appendChild(document.createTextNode(i ? ' · ' : ' ')); var a = document.createElement('a'); a.href = x[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = LXT(x[1]); rf.appendChild(a); });
-  C.appendChild(xShareCard()); C.appendChild(rf);
+  C.appendChild(br); C.appendChild(xShareCard()); C.appendChild(rf);
   var T = INSP_T[window.LX_LANG] || INSP_T.it;
   var ob = el('button', 'chip', '🗓️ ' + (window.LX_T || String)(OGGI_ON ? 'Cosa fare oggi' : 'Oggi')); ob.type = 'button'; ob.dataset.q = '§oggi'; ob.onclick = function () { inspLoad('§oggi'); }; tp.appendChild(ob);
   var gb = el('button', 'chip', '🎁 ' + (window.LX_T || String)('Regali')); gb.type = 'button'; gb.dataset.q = '§regali'; gb.onclick = function () { inspLoad('§regali'); }; tp.appendChild(gb);
@@ -444,15 +443,25 @@ function xFast(L, q) {
       its.forEach(function (v, i) {
         var card = el('div', 'insc ogfast xfast'), th = el('button', 'inth'); th.type = 'button'; var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'; th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
         th.onclick = function () { track('cerca-subito'); ogView(its.map(function (z) { return ogLV(z, 'London'); }), i); };
-        card.appendChild(th); card.appendChild(el('div', 'intt', v.pl.n)); card.appendChild(el('div', 'inch', [v.pl.a, v.pl.t].filter(Boolean).join(' · '))); L.insertBefore(card, first);
+        card.appendChild(th); card.appendChild(el('div', 'intt', v.pl.n)); card.appendChild(el('div', 'inch', [v.pl.a, ogTipo(v.pl)].filter(Boolean).join(' · '))); L.insertBefore(card, first);
       });
       var sk = L.querySelectorAll('.insc.skel'); for (var j = 2; j < sk.length; j++) sk[j].remove(); // restano 2 riquadri grigi: i risultati veri stanno arrivando
       track('cerca-subito-mostrati');
     }, function () {});
   } catch (e) {}
 }
+// ⚡ v397 · i posti ci sono già: ogni 2 secondi chiedo se i video sono pronti (nessuna quota). Dopo ~25 s resto con i posti
+function piuVideo(RQ, L, x, mostra) {
+  var n = 0, prima = L.querySelector('.insc.inpos'), rq = JSON.parse(JSON.stringify(RQ)); rq.att = 1;
+  var fine = function (y) { if (!prima || !prima.isConnected) return; // intanto ha cercato altro
+    y = y || { k: x.k, items: [], np: x.np, city: x.city, label: x.label, shop: x.shop }; y.via = 'cerca'; y.due = 1; y.feat = x.feat; y.ord = {}; x.np.forEach(function (p, i) { y.ord[p.ref] = i; }); track(y.items.length ? 'cerca-video-dopo' : 'cerca-video-no'); mostra(y); };
+  var giro = function () { if (!prima || !prima.isConnected) return; if (++n > 11) return fine(null);
+    mbCall(rq, 8000).then(function (y) { if (y && y.items && !y.piu) fine(y); else setTimeout(giro, 2000); }, function () { setTimeout(giro, 2500); }); };
+  setTimeout(giro, 2500);
+}
 function inspCity(q) { var c = cityGet(); if (!c) return q; var cn = isLon(c) ? 'London' : c, l = q.toLowerCase(); return l.indexOf(cn.toLowerCase()) >= 0 || l.indexOf(c.toLowerCase()) >= 0 ? q : q + ' ' + cn; }
 function inspLoad(q, loc, qx) {
+  pickHide();
   if (typeof TALK !== 'undefined' && TALK.via !== q && TALK.q !== q) { TALK.q = ''; TALK.via = ''; talkHide(); } // un'altra ricerca (scorciatoie, storie): il riepilogo di Tito e Tity sparisce
   document.querySelectorAll('#inspT .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q === q)); });
   if (q === '§pack') { packLoad(); return; }
@@ -475,16 +484,20 @@ function inspLoad(q, loc, qx) {
   var featP = featFor(qe);
   var RG2 = (function () { try { var c0 = cityGet(); if (c0) { var r0 = cityRegion(c0); if (r0) return r0; } } catch (e) {} return ((navigator.language || '').split('-')[1] || '').slice(0, 2); })(), ins /* v355: i video del paese della città scelta (a Londra video britannici), non della lingua del telefono */ = function () { return mbCall({ a: 'insp', q: qq, lang: window.LX_LANG || 'it', reg: RG2 }); };
   // 🔍 dalla barra: l'AI capisce la richiesta (una domanda se serve), sceglie i video giusti e confronta; se non risponde, la ricerca di prima
-  var call = xplAuto ? mbCall({ a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB' }, 28000).then(function (c) {
+  // v397: «fast» = il server manda subito i 3 posti veri (~3 s) e cerca i video in sottofondo; poi li chiediamo (piuVideo)
+  var RQ = { a: 'cerca', q: clean(q, 80), ans: xplAns, pref: gustiPref(), lang: window.LX_LANG || 'it', reg: RG2 || 'GB', fast: 1 };
+  var call = xplAuto ? mbCall(RQ, 28000).then(function (c) {
     if (c && c.ask) { c.via = 'cerca'; return c; }
     if (c && c.items && (c.items.length >= 3 || (c.np && c.np.length))) { c.via = 'cerca'; return c; } // v391: posti veri senza video (np) contano: niente riempitivi da altre ricerche
     if (c && c.items && c.items.length) { c.via = 'cerca'; return ins().then(function (y) { var ids = {}; c.items.forEach(function (v) { ids[v.id] = 1; }); ((y && y.items) || []).forEach(function (v) { if (!ids[v.id] && c.items.length < 6) { ids[v.id] = 1; c.items.push(v); } }); return c; }, function () { return c; }); } // v357: pochi video «solo i migliori»? si completa con le ispirazioni (stesso controllo)
     return ins(); }, ins) : ins();
-  call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(function (x) {
+  var mostra = function (x) {
+    var fatti = {}; if (x && x.due) L.querySelectorAll('.insc[data-ref]').forEach(function (c) { var b = c.querySelector('.xpb'); if (b && b.dataset.done) fatti[c.dataset.ref] = b; }); // chi l'ha già mandato a votare lo ritrova così
+    if (x && x.due) { L.style.minHeight = L.offsetHeight + 'px'; setTimeout(function () { L.style.minHeight = ''; }, 400); } // la pagina non salta quando arrivano i video
     L.textContent = '';
     if (q.charAt(0) !== '§') L.appendChild(qBubble(qx || q, xplAns && xplAns !== '-' ? xplAns : ''));
     if (x && x.ask) { xplAuto = false; L.appendChild(askCard(x.ask, function (a) { xplAns = a; xplAuto = true; track('cerca-domanda'); inspLoad(q, loc, qx); })); return; }
-    xplAnsShown = xplAns; xplAns = '';
+    if (!x || !x.due) { xplAnsShown = xplAns; xplAns = ''; }
     if (!x || x.error || !x.items) { L.appendChild(el('p', null, x && x.error === 'insp-off' ? 'L’ispirazione non è ancora attiva: arriva a breve.' : x && x.error === 'limite' ? 'Per oggi le nostre ricerche sono finite (domani si ricaricano): intanto guarda i video veri direttamente lì.' : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); if (!x || x.error !== 'insp-off') L.appendChild(elsewhere(qe)); return; }
     if (!x.items.length && !(x.np && x.np.length)) { L.appendChild(el('p', null, LXT('Qui non ho trovato video all’altezza. Intanto prova una di queste:'))); L.appendChild(xNoRes(q)); try { titoOnce('vuoto', LXT('Qui non ho trovato video giusti. Prova a dirlo con altre parole, per esempio «ristorante romantico Soho» invece di «cena».')); } catch (e) {} L.appendChild(elsewhere(qe)); track('cerca-vuota'); return; }
     // via i video fuori tema: tengo quelli che nel titolo o nel canale nominano qualcosa della ricerca (se ne restano almeno 4)
@@ -493,18 +506,23 @@ function inspLoad(q, loc, qx) {
     var items = x.via === 'cerca' ? x.items : keep.length >= 4 ? keep : x.items;
     if (buy && x.via !== 'cerca') { var RV = /recension|review|reseña|miglior|best|mejor|vs\b|confronto|comparison|unboxing|prova|test|consigli|guida|guide|quale|which|top \d/i, rv = items.filter(function (v) { return RV.test(v.t); }); if (rv.length >= 3) items = rv; }
     var act = actPick(x, qx || q, qq);
-    L.appendChild(titoLine(x.via === 'cerca' && x.cmp ? LXT('Ecco cosa ho trovato: prima il mio confronto onesto, poi i video veri.') : LXT('Ecco i video veri che ho trovato: tocca per guardarli.')));
+    L.appendChild(titoLine(x.via === 'cerca' && x.cmp ? LXT('Ecco cosa ho trovato: prima il mio confronto onesto, poi i video veri.') : x.piu ? LXT('Ecco 3 posti veri. Intanto cerco un bel video per ognuno…') : LXT('Ecco i video veri che ho trovato: tocca per guardarli.')));
     if (x.via === 'cerca' && x.cmp) { x.cmp.city = x.city || ''; L.appendChild(cmpCard(x.cmp, x.k, x.items && x.items[0] ? 'https://www.youtube.com/shorts/' + x.items[0].id : '')); if (!xplStory) xplAuto = false; track('cerca-confronto'); }
     if (x.via === 'cerca' && items && items.length) try { act1(); } catch (e) {}
     if (items && items.length) try { xStep(2); } catch (e) {}
-    if (x.via === 'cerca' && items && items.length && !xplStory) L.appendChild(refineCard(q, loc, qx, x.k));
+    var RFN = x.via === 'cerca' && items && items.length && !xplStory ? refineCard(q, loc, qx, x.k) : null, posti = x.via === 'cerca' && (items || []).length + ((x.np && x.np.length) || 0) <= 3 && !!((x.np && x.np.length) || (items || []).some(function (v) { return v.pl && v.pl.n; }));
+    L.classList.toggle('posti', posti); if (RFN && !posti) L.appendChild(RFN); // v395: con 3 posti, prima i posti (larghi, uno sotto l'altro) e «Affina» in fondo
     var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.t].filter(Boolean).join(' · '), pr: p.p || '' }; };
     if (items && items.length > 3) { var strong = items.filter(vidStrong); if (strong.length >= 3) items = strong.concat(items.filter(function (v) { return !vidStrong(v); }).filter(function (v) { return (+v.vw || 0) >= 2000; })); }
+    var ord = x.ord || {}, CS = [], metti = function (c, ref) { if (ref) { c.dataset.ref = ref; if (fatti[ref]) { var nb = c.querySelector('.xpb'); if (nb) nb.replaceWith(fatti[ref]); } } CS.push([ref && ord[ref] !== undefined ? ord[ref] : 9 + CS.length, c]); };
+    if (x.ord) items = items.slice().sort(function (a, b) { return (ord[a.ref] === undefined ? 9 : ord[a.ref]) - (ord[b.ref] === undefined ? 9 : ord[b.ref]); });
     var LV = items.map(function (v) { var u = 'https://www.youtube.com/shorts/' + v.id, pp = plOf(v); return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: pp ? v.pl.n : v.t, d: pp ? pp.d.replace(/^📍 $/, '📍 ' + (city || v.ch)) : v.ch, pr: pp ? pp.pr : '', l: pp ? pp.u : act ? act.u : loc ? gmaps(qq) : u, b: pp ? 'Mappa' : act ? act.t : loc ? 'Mappa' : 'YouTube' }, st: { u: u } }; });
     var FT = (x.feat || []).map(function (f) { return { k: 'ft-' + f.id, it: { s: 'ft-' + f.id, e: '⭐', t: f.name, d: '⭐ ' + LXT('In evidenza'), l: f.action_url, b: f.action_label || 'Prenota' }, st: { u: f.video_url } }; });
     if (FT.length) { LV = FT.concat(LV); FT.forEach(function (o2, fi) { var c = el('div', 'insc feat'), th = el('button', 'inth'); th.type = 'button'; th.appendChild(el('span', 'inpl', '▶')); th.onclick = function () { IV.list = LV; ideaView(fi); track('feat-guarda'); }; c.appendChild(th); c.appendChild(el('div', 'ftag', '⭐ ' + LXT('In evidenza'))); c.appendChild(el('div', 'intt', o2.it.t)); var ab = el('a', 'btn wide inact', LXT(o2.it.b) + ' ↗'); ab.href = o2.it.l; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('feat-azione'); }; c.appendChild(ab); L.appendChild(c); }); }
+    // v395: se qualche posto non ha un video buono, si vede l'elenco con tutti i posti (a schermo intero sparirebbero)
+    if (xplAuto && x.np && x.np.length) { xplAuto = false; setTimeout(function () { if (curPane() === 'xpl') L.scrollIntoView({ behavior: RMO ? 'auto' : 'smooth', block: 'start' }); }, 80); }
     if (xplAuto && !LV.length) xplAuto = false; // v391: solo schede dei posti, nessun video da aprire
-    if (xplAuto) { xplAuto = false; IV.list = LV; setTimeout(function () { ideaView(0); }, 60); track(xplStory ? 'storia-video' : 'cerca-video'); }
+    if (xplAuto) { xplAuto = false; IV.list = LV; setTimeout(function () { ideaView(0, 1); }, 60); track(xplStory ? 'storia-video' : 'cerca-video'); }
     xplStory = false;
     items.forEach(function (v, vi) {
       var u = 'https://www.youtube.com/shorts/' + v.id, sent = feed.some(function (r) { return r.u === u; });
@@ -516,21 +534,25 @@ function inspLoad(q, loc, qx) {
       c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', v.ch));
       var go = el('button', 'btn-o sm inmand', sent ? '✓ Nel cerchio' : '➕ Mandalo'); go.type = 'button'; go.disabled = sent;
       go.onclick = function () { postAll(u, ''); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.disabled = true; track('insp-manda'); };
-      var AR = el('div', 'inacts'); c.appendChild(AR); c.appendChild(go); if (pp) { var mp = el('a', 'btn-o inact', '📍 ' + LXT('Mappa e prezzi')); mp.href = pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-locale-mappa'); }; AR.appendChild(mp); AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: v.pl.n, o: [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '), q: [v.pl.n, v.pl.a, city].filter(Boolean).join(' ') })); } else if (act) { var ab = el('a', 'btn inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; AR.appendChild(ab); } if (!AR.childNodes.length) AR.remove(); L.appendChild(c);
+      var AR = el('div', 'inacts'); c.appendChild(AR); c.appendChild(go); if (pp) { var mp = el('a', 'btn-o inact', '📍 ' + LXT('Mappa e prezzi')); mp.href = pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-locale-mappa'); }; AR.appendChild(mp); AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: v.pl.n, o: [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '), q: [v.pl.n, v.pl.a, city].filter(Boolean).join(' ') })); } else if (act) { var ab = el('a', 'btn inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; AR.appendChild(ab); } if (!AR.childNodes.length) AR.remove(); metti(c, v.ref);
     });
     // 📊 v390 · contatore anonimo del pilot: quanti posti veri ha dato la ricerca (0–3) e se è passata dalla ricerca nuova
-    if (x.via === 'cerca' && /^(cibo|esperienza)$/.test(x.k || '')) { var nP = Math.min(3, (items || []).filter(function (v) { return v.pl && v.pl.n; }).length + ((x.np && x.np.length) || 0)); track('cerca-posti-' + nP + (x.np ? '-nuova' : '')); }
+    if (x.via === 'cerca' && /^(cibo|esperienza)$/.test(x.k || '') && !x.piu) { var nP = Math.min(3, (items || []).filter(function (v) { return v.pl && v.pl.n; }).length + ((x.np && x.np.length) || 0)); track('cerca-posti-' + nP + (x.np ? '-nuova' : '')); }
     // v391 · ricerca universale: i posti veri (verificati su Google Maps) senza un video buono restano come scheda, con mappa e voto. Il posto conta più del video
     if (x.via === 'cerca' && x.np && x.np.length) x.np.slice(0, 3).forEach(function (p) {
-      if (!p || !p.n) return; var c = el('div', 'insc inpos'), pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + p.n)); var mt = [p.a, p.t].filter(Boolean).join(' · '); if (mt) pc.appendChild(el('div', 'plm', mt)); c.appendChild(pc);
-      c.appendChild(el('div', 'inch', LXT('Posto verificato su Google Maps · ancora nessun video buono')));
+      if (!p || !p.n) return; var c = el('div', 'insc inpos'), pc = el('div', 'plc'); if (x.piu) { c.classList.add('incerca'); c.appendChild(el('div', 'inth')); } pc.appendChild(el('b', null, '📍 ' + p.n)); var mt = [p.a, p.t].filter(Boolean).join(' · '); if (mt) pc.appendChild(el('div', 'plm', mt)); c.appendChild(pc);
+      c.appendChild(el('div', 'inch', x.piu ? '🎬 ' + LXT('Cerco un bel video di questo posto…') : LXT('Posto verificato su Google Maps · ancora nessun video buono')));
       var AR = el('div', 'inacts'), mp = el('a', 'btn-o inact', '📍 ' + LXT('Mappa e prezzi')); mp.href = gmaps([p.n, p.a, city].filter(Boolean).join(' ')); mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track('cerca-posto-mappa'); }; AR.appendChild(mp);
-      AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: p.n, o: [p.a, p.t].filter(Boolean).join(' · '), q: [p.n, p.a, city].filter(Boolean).join(' ') })); c.appendChild(AR); L.appendChild(c);
+      AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: p.n, o: [p.a, p.t].filter(Boolean).join(' · '), q: [p.n, p.a, city].filter(Boolean).join(' ') })); c.appendChild(AR); metti(c, p.ref);
     });
+    CS.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (z) { L.appendChild(z[1]); }); // i posti già mostrati restano al loro posto
+    if (x.piu) piuVideo(RQ, L, x, mostra);
     // v386 · pochi video per un posto (es. Reggio Calabria: ne esiste 1 buono): completo con la mappa, invece di lasciare la pagina quasi vuota. Solo un link: niente dati salvati
     if (x.via === 'cerca' && /^(cibo|esperienza|viaggio)$/.test(x.k || '') && items.length + ((x.np && x.np.length) || 0) < 3 && (city || x.shop)) { var mc = el('div', 'insc inmap'), ma = el('a', 'btn wide', '📍 ' + (x.k === 'cibo' ? LXT('Altri ristoranti su Google Maps') : LXT('Altri posti su Google Maps'))); ma.href = gmaps(x.shop || (qq + ' ' + city)); ma.target = '_blank'; ma.rel = 'noopener'; ma.onclick = function () { track('cerca-mappa-piu'); }; mc.appendChild(el('p', 'refn', items.length ? LXT('Qui ho trovato pochi video davvero buoni. Sulla mappa ne vedi altri, con foto e recensioni:') : LXT('Sulla mappa vedi i posti con foto e recensioni:'))); mc.appendChild(ma); L.appendChild(mc); }
-    try { titoCrazySearch(L, q); } catch (e) {}
-  }, function () { L.textContent = ''; L.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: la ricerca torna con la rete.') : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); L.appendChild(elsewhere(qe)); });
+    if (RFN && posti) L.appendChild(RFN);
+    if (!x.piu) try { titoCrazySearch(L, q); } catch (e) {}
+  };
+  call.then(function (x) { return featP.then(function (F) { if (x && F.length) x.feat = F; return x; }); }).then(mostra, function () { L.textContent = ''; L.appendChild(el('p', null, navigator.onLine === false ? LXT('Sei offline: la ricerca torna con la rete.') : 'Non sono riuscito a cercare adesso: intanto guarda i video veri direttamente lì.')); L.appendChild(elsewhere(qe)); });
 }
 /* ---- 📍 Idee in città: cose da fare in due (o in gruppo) dove vivi, con il link per prenotare. Contiamo chi lo tocca. ---- */
 // dal video alla realtà: sotto ogni video trovato, dove comprarlo o prenotarlo, in base a cosa si cerca.
@@ -584,18 +606,6 @@ function refineCard(q, loc, qx, k) {
   return c;
 }
 var xplAnsShown = '';
-// 💞 «mettetevi d'accordo»: a uno piace una cosa, all'altro un'altra → posti che vanno bene a tutti e due
-function accordoForm() {
-  var F = el('div', 'ogf acc'); F.appendChild(el('h3', null, '💞 ' + LXT('Mettetevi d’accordo')));
-  F.appendChild(el('p', 'refn', LXT('Scrivete cosa piace a ciascuno: Reelta cerca i posti che vanno bene a tutti e due.')));
-  var kind = 'cibo', bud = '';
-  var kw = el('div', 'xex'); [['cibo', '🍽️ Dove mangiare'], ['fare', '🎟️ Cosa fare']].forEach(function (t, ix) { var b = el('button', 'chip', LXT(t[1])); b.type = 'button'; b.setAttribute('aria-pressed', String(ix === 0)); b.onclick = function () { kind = t[0]; kw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; kw.appendChild(b); }); F.appendChild(kw);
-  var a = el('input'), b2 = el('input'); a.type = b2.type = 'text'; a.maxLength = b2.maxLength = 25; a.id = 'accA'; b2.id = 'accB'; a.placeholder = LXT('A me piace… (es. sushi)'); b2.placeholder = LXT('All’altra persona piace… (es. pizza)'); F.appendChild(a); F.appendChild(b2);
-  var bw = el('div', 'xex'); ['£', '££', '£££'].forEach(function (t) { var b = el('button', 'chip', t); b.type = 'button'; b.onclick = function () { bud = bud === t ? '' : t; bw.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === bud)); }); }; bw.appendChild(b); }); F.appendChild(bw);
-  var go = withIco(el('button', 'btn wide', ''), 'search', LXT('Trova posti per tutti e due')); go.type = 'button'; go.id = 'accGo';
-  go.onclick = function () { var x = clean(a.value, 25), y = clean(b2.value, 25); if (!x || !y) { (x ? b2 : a).focus(); return; } var q = (kind === 'cibo' ? LXT('Dove mangiare') : LXT('Cosa fare')) + ': ' + x + ' + ' + y + ' ' + LXT('insieme'); if (kind === 'cibo' || kind === 'fare') q = inspCity(q); track('cerca-accordo'); xplAuto = true; xplAns = bud ? LXT('budget') + ' ' + bud : '-'; inspLoad(clean(q, 80), true); };
-  F.appendChild(go); return F;
-}
 // ⚙️ i tuoi gusti: restano sul telefono e accompagnano ogni ricerca (così l'app non chiede ogni volta)
 function gustiGet() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gusti') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 // 🎟️ «Il biglietto di oggi per voi due»: tre video veri al giorno, scelti dai gusti di tutti e due.
@@ -1036,29 +1046,43 @@ setTimeout(decorateStatic, 0);
 /* ---- ▶ le idee come i Reel: video a tutto schermo dai canali ufficiali, sotto «Fatelo insieme» e «Prenota» ---- */
 var IV = { list: [], i: 0 };
 function ideaVidOf(o) { if (o.st && /^\.\/v\/[\w-]+\.mp4$/.test(o.st.u)) return o.st.u; return o.st && /^https:\/\/(www\.)?(youtube\.com|youtu\.be|instagram\.com|tiktok\.com|vm\.tiktok\.com|facebook\.com)\//.test(o.st.u) ? o.st.u : ''; }
-function ideaView(i) {
+// v395 · `cop`: si vede prima la copertina grande (nostra, quindi si scorre col dito ovunque); il lettore di YouTube si crea solo al tocco su «Guarda il video».
+// Sopra un lettore già partito il dito lo prende YouTube, e le sue regole vietano di metterci sopra uno strato nostro
+function ideaView(i, cop) {
   if (!IV.list.length) return; var V = $('ideaV');
   if (!V) {
     V = el('div'); V.id = 'ideaV'; V.setAttribute('role', 'dialog'); V.setAttribute('aria-modal', 'true');
     V.innerHTML = '<div class="ivtop"><button type="button" class="ivx" id="ivX" aria-label="Chiudi">✕</button><span id="ivN"></span><button type="button" class="ivsv" id="ivSv" aria-label="Salva per dopo" aria-pressed="false"></button></div><div class="ivst" id="ivS"></div><div class="ivp" id="ivP"><b id="ivT"></b><span id="ivD"></span><div class="ivb"><button type="button" class="btn" id="ivGo"></button><a class="btn-o" id="ivBk" target="_blank" rel="noopener"></a></div><div class="ivnav"><button type="button" class="btn-o" id="ivPr" aria-label="Precedente">‹</button><span id="ivC"></span><button type="button" class="btn-o" id="ivNx" aria-label="Successivo">›</button></div></div>';
     document.body.appendChild(V);
-    $('ivX').onclick = ideaViewClose; $('ivPr').onclick = function () { ideaViewAt(IV.i - 1); }; $('ivNx').onclick = function () { ideaViewAt(IV.i + 1); };
+    $('ivX').onclick = ideaViewClose; $('ivPr').onclick = function () { ideaViewAt(IV.i - 1, 1); }; $('ivNx').onclick = function () { ideaViewAt(IV.i + 1, 1); }; $('ivNx').textContent = LXT('Prossimo') + ' ›'; $('ivNx').classList.add('ivnx');
     // 👆 gesti: su/giù o destra/sinistra su tutto il lettore (i bordi neri accanto al video, il titolo, la parte sotto) → video dopo/prima
-    var g0 = null, g1 = null, gEnd = function () { if (!g0 || !g1) { g0 = null; return; } var dx = g1.x - g0.x, dy = g1.y - g0.y, g00 = g0; g0 = null; var ax = Math.abs(dx), ay = Math.abs(dy); var inV = g00.inV; if (Math.max(ax, ay) < 30) return; /* v345: basta un gesto più corto */ if (ay > ax && (!inV || ay < 60)) return; /* v383: in verticale si cambia video solo strisciando sul video, e con un gesto deciso */ ideaViewAt(IV.i + ((ay > ax ? dy : dx) < 0 ? 1 : -1)); track('idee-video-gesto'); };
+    var g0 = null, g1 = null, gEnd = function () { if (!g0 || !g1) { g0 = null; return; } var dx = g1.x - g0.x, dy = g1.y - g0.y, g00 = g0; g0 = null; var ax = Math.abs(dx), ay = Math.abs(dy); var inV = g00.inV; if (Math.max(ax, ay) < 30) return; /* v345: basta un gesto più corto */ if (ay > ax && (!inV || ay < 60)) return; /* v383: in verticale si cambia video solo strisciando sul video, e con un gesto deciso */ IV.gt = Date.now(); ideaViewAt(IV.i + ((ay > ax ? dy : dx) < 0 ? 1 : -1), 1); track('idee-video-gesto'); };
     V.addEventListener('touchstart', function (e) { var t = e.target, sr = $('ivS') ? $('ivS').getBoundingClientRect() : null, y0 = e.touches[0].clientY; g0 = t && t.closest && t.closest('a,button,input,iframe,video') ? null : { x: e.touches[0].clientX, y: y0, inV: !sr || (y0 >= sr.top && y0 <= sr.bottom) }; g1 = g0; }, { passive: true }); /* v383: sotto il video si scorre il testo, non si salta al video dopo */
     V.addEventListener('touchmove', function (e) { if (g0) g1 = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
     V.addEventListener('touchend', gEnd, { passive: true }); V.addEventListener('touchcancel', gEnd, { passive: true }); // Android/Samsung: se il browser inizia a scorrere manda «cancel» invece di «end»
-    document.addEventListener('keydown', function (e) { if (!V.classList.contains('open')) return; if (e.key === 'Escape') ideaViewClose(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') ideaViewAt(IV.i + 1); if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ideaViewAt(IV.i - 1); });
+    document.addEventListener('keydown', function (e) { if (!V.classList.contains('open')) return; if (e.key === 'Escape') ideaViewClose(); if (e.key === 'ArrowDown' || e.key === 'ArrowRight') ideaViewAt(IV.i + 1, 1); if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ideaViewAt(IV.i - 1, 1); });
   }
   $('ivSv').onclick = function () { var o = IV.list[IV.i]; if (!o || !o.it) return; var on = savToggle(o); $('ivSv').setAttribute('aria-pressed', String(on)); $('ivSv').textContent = ''; $('ivSv').appendChild(icoEl('mark')); $('mh').textContent = on ? LXT(OGGI_ON ? '🔖 Salvato · lo ritrovi in ☰ → Cerca con Tito' : '🔖 Salvato · lo trovi in Cerca') : ''; track(on ? 'cerca-salva' : 'cerca-salva-togli'); };
   withIco($('ivGo'), 'heart', LXT('Fatelo insieme')); $('ivGo').onclick = function () { ideaWhat(IV.list[IV.i]); };
-  V.classList.add('open'); track('idee-video-apri'); ideaViewAt(i || 0);
-  if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('p', 'ivtipi', '👆 ' + LXT('Scorri di lato fuori dal video, o tocca › per il video dopo')); $('ivP').insertBefore(tp, $('ivP').firstChild); /* v389: nel testo sotto, fuori dal riquadro di YouTube */ setTimeout(function () { tp.remove(); }, 7000); } // una volta sola
+  V.classList.add('open'); track('idee-video-apri'); ideaViewAt(i || 0, cop);
+  if (IV.list.length > 1 && !get('ivSw', 0)) { put('ivSw', 1); var tp = el('p', 'ivtipi', '👆 ' + LXT(cop ? 'Scorri per il video dopo' : 'Scorri di lato fuori dal video, o tocca › per il video dopo')); $('ivP').insertBefore(tp, $('ivP').firstChild); /* v389: nel testo sotto, fuori dal riquadro di YouTube */ setTimeout(function () { tp.remove(); }, 7000); } // una volta sola
 }
-function ideaViewAt(i) {
+// la copertina di un video: verticale e nitida (oar2) per gli Shorts, quella normale per gli altri
+function ivCopertina(S, yid, nome) {
+  var c = el('div', 'ivcop'), im = document.createElement('img'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', LXT('Guarda il video') + ': ' + nome);
+  im.alt = ''; im.draggable = false; im.onerror = function () { im.onerror = null; im.src = 'https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg'; }; im.src = 'https://i.ytimg.com/vi/' + yid + '/oar2.jpg'; c.appendChild(im);
+  c.appendChild(el('span', 'ivcopb', '▶ ' + LXT('Guarda il video')));
+  var via = function () { if (Date.now() - (IV.gt || 0) < 350) return; track('idee-copertina-guarda'); ideaViewAt(IV.i); }; // il dito che ha appena scorso non fa partire il video
+  // al dito si risponde quando si alza (non al click: dopo uno scorrimento alcuni telefoni non lo mandano, e un click in ritardo finirebbe sul lettore appena nato)
+  var p0 = null; c.addEventListener('touchstart', function (e) { p0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  c.addEventListener('touchend', function (e) { var t = e.changedTouches[0], p = p0; p0 = null; if (!p || Math.max(Math.abs(t.clientX - p.x), Math.abs(t.clientY - p.y)) > 12) return; if (e.cancelable) e.preventDefault(); via(); });
+  c.onclick = via; c.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); via(); } }; S.appendChild(c);
+}
+function ideaViewAt(i, cop) {
   var n = IV.list.length; if (!n) return; IV.i = (i + n) % n; var o = IV.list[IV.i], it = o.it, S = $('ivS'); var keep = ivKeep(S); S.style.backgroundImage = '';
   var u = ideaVidOf(o); try { var sn = JSON.parse(localStorage.getItem(LSG + 'ivseen') || '{}'); if (!sn[o.k]) { sn[o.k] = 1; localStorage.setItem(LSG + 'ivseen', JSON.stringify(sn)); } } catch (e) {}
-  if (u && /^\.\/v\//.test(u)) { // video del locale caricato da noi (con il loro permesso): parte da solo, in loop; un tocco per l'audio
+  if (cop && ivYid(u)) { if (keep) ivCmd('pauseVideo'); ivCopertina(S, ivYid(u), LXT(it.t)); }
+  else if (u && /^\.\/v\//.test(u)) { // video del locale caricato da noi (con il loro permesso): parte da solo, in loop; un tocco per l'audio
     var vd = document.createElement('video'); vd.src = u; vd.autoplay = true; vd.muted = true; vd.loop = true; vd.playsInline = true; vd.setAttribute('playsinline', ''); vd.style.objectFit = 'cover';
     var sb = el('button', 'ivsnd', '🔇'); sb.type = 'button'; sb.setAttribute('aria-label', LXT('Audio')); sb.onclick = function () { vd.muted = !vd.muted; sb.textContent = vd.muted ? '🔇' : '🔊'; if (!vd.muted) vd.play().catch(function () {}); };
     vd.onclick = function () { sb.click(); }; var wr = el('div', 'ivvw'); wr.appendChild(vd); wr.appendChild(sb); S.appendChild(wr); vd.play().catch(function () {}); track('idea-guarda-' + o.k);
@@ -1080,11 +1104,12 @@ function ideaViewAt(i) {
       if (yid) { IV.yw = m; IV.yf = m.querySelector('iframe'); if (IV.yf) { IV.yf.dataset.vid = yid; var yf = IV.yf;
         yf.addEventListener('load', function () { try { yf.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'iv' }), '*'); } catch (e) {} });
         // v347: se il proprietario non lascia vedere il video fuori da YouTube (errori 100/101/150), si passa da soli al prossimo
-        yf.__onErr = function (c) { if (!/^(100|101|150)$/.test(String(c)) || !$('ideaV').classList.contains('open') || IV.list.length < 2) return; track('idee-video-bloccato'); try { bkToast('⏭️ ' + LXT('Questo video si vede solo su YouTube: passo al prossimo')); } catch (e) {} ideaViewAt(IV.i + 1); }; } }
+        ivGuardia(S, yf, u, it);
+        yf.__onErr = function (c) { if (!$('ideaV').classList.contains('open') || IV.yf !== yf) return; if (!/^(100|101|150)$/.test(String(c)) || IV.list.length < 2) { ivRiserva(S, yf, 'err' + c); return; } track('idee-video-bloccato'); try { bkToast('⏭️ ' + LXT('Questo video si vede solo su YouTube: passo al prossimo')); } catch (e) {} ideaViewAt(IV.i + 1); }; } }
     }
   }
   else { var ph = el('div', 'ivph'); ph.appendChild(el('span', null, it.e)); S.appendChild(ph); }
-  $('ivN').textContent = '📍 ' + (cityGet() || '');
+  $('ivN').textContent = '📍 ' + LXT(cityGet() || '');
   $('ivT').textContent = LXT(it.t); $('ivD').textContent = typeof it.d === 'string' ? LXT(it.d) : LXT(it.d.f) + ' ' + it.d.c;
   // 💷 il prezzo in vista, non nascosto dietro la mappa (feedback: «non si capisce che il prezzo è nella mappa»)
   if (it.pr) { var pz = el('span', 'ivpr', '💷 ' + it.pr); $('ivD').insertBefore(pz, $('ivD').firstChild); }
@@ -1121,7 +1146,16 @@ function ideaViewClose() { var V = $('ideaV'); if (!V) return; V.classList.remov
 // non per il singolo video: dato una volta, i video dopo (e quelli rivisti) partono già con l'audio, anche chiudendo e riaprendo il lettore.
 function ivYid(u) { var e = embedFor(u) || '', m = /youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/.exec(e); return m ? m[1] : ''; }
 function ivCmd(fn, args) { var f = IV.yf; if (!f || !f.contentWindow) return; try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: args || [] }), '*'); } catch (e) {} }
-function ivKeep(S) { var k = IV.yw && IV.yw.isConnected && IV.yw.parentNode === S && IV.yf && IV.yf.isConnected ? IV.yw : null; if (!k) IV.yw = IV.yf = null;
+// v391 · copertina di riserva: se il video non dà segni di vita entro 6 secondi (o dà errore) si vede la copertina con «Guarda su YouTube»
+function ivGuardia(S, yf, u, it) { if (navigator.webdriver && !window.LX_GW) return; setTimeout(function () { if (IV.yf === yf && yf.isConnected && !yf.__vivo && $('ideaV').classList.contains('open')) ivRiserva(S, yf, 'muto'); }, window.LX_GW || 6000); }
+function ivRiserva(S, yf, why) {
+  var id = yf.dataset.vid || ''; if (!id || S.querySelector('.ivko')) return;
+  yf.__ko = 1; var w = yf.closest('.mwrap') || yf.parentNode; if (w) w.style.display = 'none';
+  var a = el('a', 'ivko'); a.href = 'https://www.youtube.com/watch?v=' + id; a.target = '_blank'; a.rel = 'noopener'; a.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + id + '/hqdefault.jpg)';
+  var b = el('span', 'ivkob'); b.appendChild(el('b', null, '▶')); b.appendChild(el('span', null, LXT('Guarda su YouTube'))); a.appendChild(b);
+  a.appendChild(el('small', null, LXT('Qui non parte: si apre su YouTube, poi torni qui'))); a.onclick = function () { track('video-riserva-apre'); }; S.appendChild(a); track('video-errore-yt-' + why);
+}
+function ivKeep(S) { var k = IV.yw && IV.yw.isConnected && IV.yw.parentNode === S && IV.yf && IV.yf.isConnected && !IV.yf.__ko ? IV.yw : null; if (!k) IV.yw = IV.yf = null;
   Array.prototype.slice.call(S.childNodes).forEach(function (c) { if (c !== k) S.removeChild(c); }); if (k) k.style.display = 'none'; return k; }
 // «Fatelo insieme»: proporlo alla propria persona (diventa un piano da decidere), scegliere già il giorno, o mandare il video nel cerchio
 function ideaWhat(o) {

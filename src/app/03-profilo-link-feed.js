@@ -47,6 +47,7 @@ var vMuted = false; try { vMuted = localStorage.getItem(LSG + 'mute') === '1'; }
 function sndSess(on) { try { if (on) localStorage.setItem(LSG + 'snd', '1'); return localStorage.getItem(LSG + 'snd') === '1'; } catch (e) { return false; } }
 window.addEventListener('message', function (e) {
   if (!/youtube/.test(e.origin || '')) return; var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+  document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) f.__vivo = Date.now(); }); // v391: questo video dà segni di vita
   if (d && d.event === 'onError') { document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source && typeof f.__onErr === 'function') f.__onErr(d.info); }); return; } // v347: video che non si può vedere fuori da YouTube
   var st = d && (d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number' ? d.info.playerState : null); if (st === null || st === undefined) return;
   document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) { f.__st = st; if (st === 1 && f.__rev) f.__rev(); } });

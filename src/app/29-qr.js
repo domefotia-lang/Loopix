@@ -123,13 +123,6 @@ function qrInvite(force) {
   var k = el('button', 'btn go', LXT('Fatto')); k.type = 'button'; k.onclick = function () { M.remove(); };
   D.appendChild(w); D.appendChild(k); C.appendChild(D); document.body.appendChild(M);
 }
-// in Oggi, finché non hai invitato nessuno: la prima cosa da fare, non l'ultima da cercare
-function qrOggiBtn() {
-  if (!me || me.role !== 'host' || Object.keys(allowed).length) return null;
-  var b = el('button', 'ogqr'); b.type = 'button';
-  b.appendChild(el('span', 'ogqri', '🔳')); var t = el('span'); t.appendChild(el('b', null, LXT('Invita la tua persona con un QR'))); t.appendChild(el('small', null, LXT('Lo inquadra ed è dentro con te. Vale 24 ore.'))); b.appendChild(t);
-  b.onclick = qrInvite; return b;
-}
 (function () { var b = $('invQr'); if (b) b.onclick = function () { $('invM').classList.remove('open'); qrInvite(true); }; })();
 
 // 🌍 v376 · il QR di «Consiglia Reelta»: porta alla pagina pubblica, ognuno crea il suo cerchio. Nel tuo non entra nessuno: si può mostrare a chiunque

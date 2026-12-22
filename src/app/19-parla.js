@@ -270,6 +270,16 @@ function talkDraw(n) {
   b.onclick = say; i.onkeydown = function (e) { if (e.key === 'Enter') say(); }; r.appendChild(i); r.appendChild(b); c.appendChild(r);
   var sk = el('button', 'lnk', LXT('Salta, cerca subito')); sk.type = 'button'; sk.onclick = function () { TALK.asked = 9; track('parla-salta'); talkRun(); }; c.appendChild(sk);
   X.appendChild(qBubble(TALK.q, '')); X.appendChild(c); try { xStep(1); } catch (e) {}
+  talkVedi(X, c);
+}
+// v392 · la domanda deve vedersi subito: prima compariva sotto lo schermo e sembrava che la ricerca non fosse partita
+function talkVedi(X, c) {
+  setTimeout(function () {
+    if (!c.isConnected || curPane() !== 'xpl') return;
+    var P = $('xpl'), a = P.getBoundingClientRect(), r = c.getBoundingClientRect(), nav = $('tabs'), sotto = nav ? Math.min(a.bottom, nav.getBoundingClientRect().top) : a.bottom;
+    if (r.top >= a.top && r.bottom <= sotto) return; // si vede già tutta: la pagina non si muove
+    X.scrollIntoView({ behavior: RMO ? 'auto' : 'smooth', block: 'start' });
+  }, 60);
 }
 // «Ho capito»: una chip per dato; toccandola si cambia solo quello
 function talkSummary(box, skip) {

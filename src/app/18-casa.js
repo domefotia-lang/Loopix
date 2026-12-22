@@ -5,7 +5,7 @@ function undoFlush() { if (undoCur) { var u = undoCur; undoCur = null; clearTime
 function undoDo(id, label, commit, redraw) {
   undoFlush(); undoHid[id] = 1; try { redraw && redraw(); } catch (e) {}
   var T = el('div', 'undot'); T.id = 'undoT'; T.setAttribute('role', 'status'); T.appendChild(el('span', null, label));
-  var b = el('button', null, LXT('Annulla')); b.type = 'button'; T.appendChild(b); document.body.appendChild(T);
+  var b = el('button', null, annullaT()); b.type = 'button'; T.appendChild(b); document.body.appendChild(T);
   var u = { id: id, commit: commit, t: setTimeout(undoFlush, 5000) }; undoCur = u;
   b.onclick = function () { if (undoCur !== u) return; clearTimeout(u.t); undoCur = null; delete undoHid[id]; T.remove(); track('annulla'); try { redraw && redraw(); } catch (e) {} };
 }

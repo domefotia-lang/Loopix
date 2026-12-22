@@ -46,7 +46,7 @@ function guessKind(t) {
   for (var i = 0; i < order.length; i++) if (new RegExp('[^a-zà-ú](' + KWORDS[order[i]] + ')').test(t)) return order[i];
   return '';
 }
-function setKind(k) {
+function setKind(k) { if (!KPH[k]) k = 'altro'; /* v401: risposta dell'AI senza tipo */
   $('ik').value = k;
   if (aiLast && aiLast.k !== k && !$('iAi').classList.contains('busy')) { $('iAi').querySelector('b').textContent = '↻ ' + LXT('Cerca') + ' ' + LXT(KAI[k]) + ' ' + LXT('nel video'); $('iAi').querySelector('span').textContent = ''; }
   else if (aiLast && aiLast.k === k) { $('iAi').querySelector('b').textContent = '↻ ' + LXT('Un’altra idea'); $('iAi').querySelector('span').textContent = ''; }
@@ -302,7 +302,10 @@ function renderIdeas() {
     c.appendChild(el('div', 'k', (window.LX_T ? LX_T(KINDS[i.k]) : KINDS[i.k]) + (i.n ? ', proposto da ' + i.n : '')));
     if (!i.d && stg < 1) { var sg = ideaSig(ideaWild(i.p, i.wd)); if (sg) c.appendChild(sg); }
     c.appendChild(el('h3', null, i.p));
-    if (i.o) c.appendChild(el('p', null, i.o));
+    // v401: l'indirizzo del video diventa un pulsante (prima si leggeva «https://www.youtube.com/…» sotto il nome)
+    var vy = ogYt(i.o), vu = /^https?:\/\/\S+$/.test(i.o || '');
+    if (vy || vu) { var vb = el('button', 'btn-o sm plvid', '▶ ' + LXT(vy ? 'Guarda il video' : 'Apri il link')); vb.type = 'button'; vb.onclick = function () { track('piano-video'); if (vy) ogView([{ k: 'yt-' + vy, it: { s: 'yt-' + vy, e: '▶', t: i.p, d: '', l: gmaps(i.p + ' ' + (cityGet() || '')), b: 'Mappa' }, st: { u: 'https://www.youtube.com/shorts/' + vy } }], 0); else window.open(i.o, '_blank', 'noopener'); }; c.appendChild(vb); }
+    else if (i.o) c.appendChild(el('p', null, i.o));
     if (i.w) { var wl = el('div', 'when'); if (titoOn()) { wl.classList.add('tyw'); wl.appendChild(titySvg('tymini')); wl.appendChild(document.createTextNode('✅ ' + LXT('Segnato:') + ' ' + fmtDay(i.w))); } else wl.textContent = '📅 ' + fmtDay(i.w); c.appendChild(wl); }
     var fk = Object.keys(i.f || {}).filter(function (n) { return i.f[n] !== 'no'; }); if (fk.length) c.appendChild(el('div', 'when', '💭 ' + fk.map(function (n) { return n + ' ' + i.f[n]; }).join(' · '))); if (i.fn) Object.keys(i.fn).forEach(function (n) { c.appendChild(el('div', 'when fbnt', '✍️ ' + n + ': «' + i.fn[n] + '»')); });
     // un solo passo avanti, ben visibile: quello che serve adesso

@@ -50,7 +50,7 @@ function decidiOpen() {
     if (p.loose) B.appendChild(el('p', 'hint', LXT('Avete già provato quasi tutto qui: ripropongo anche qualche posto già visto.')));
     p.forEach(function (v, i) {
       var S = el('div', 'dcs'); S.appendChild(el('span', 'dcn', String(i + 1)));
-      var tx = el('div'); tx.appendChild(el('b', null, v.pl.n)); tx.appendChild(el('small', null, ['📍 ' + (v.pl.a || 'London'), v.pl.t, v.pl.p].filter(Boolean).join(' · '))); S.appendChild(tx);
+      var tx = el('div'); tx.appendChild(el('b', null, v.pl.n)); tx.appendChild(el('small', null, ['📍 ' + (v.pl.a || 'London'), ogTipo(v.pl), /^gratis$/i.test(v.pl.p || '') ? LXT('Gratis') : v.pl.p].filter(Boolean).join(' · '))); S.appendChild(tx);
       var vb = el('button', 'dcv', '▶'); vb.type = 'button'; vb.setAttribute('aria-label', LXT('Guarda il video')); vb.onclick = function () { ogView(p.map(function (z) { return ogLV(z, 'London'); }), i); track('decidi-video'); }; S.appendChild(vb);
       B.appendChild(S);
     });

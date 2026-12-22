@@ -96,7 +96,7 @@ function ogUndo(f) {
   var o = $('bkT'); if (o) o.remove();
   o = el('div', 'bkt ogun'); o.id = 'bkT'; o.setAttribute('role', 'status');
   o.appendChild(el('span', null, LXT('Scartata')));
-  var b = el('button', null, '↩️ ' + LXT('Annulla')); b.type = 'button'; o.appendChild(b); document.body.appendChild(o);
+  var b = el('button', null, '↩️ ' + annullaT()); b.type = 'button'; o.appendChild(b); document.body.appendChild(o);
   var t = setTimeout(function () { if (o.isConnected) o.remove(); }, 4000);
   b.onclick = function () { clearTimeout(t); o.remove(); try { f(); } catch (e) {} ogSoon(); track('oggi-annulla'); };
 }
@@ -112,10 +112,10 @@ function ogPrefOpen() {
   ].concat(nh ? [{ t: '↩️ ' + LXT('Rimetti quello che hai tolto') + ' (' + nh + ')', f: function () { var q = ogTaste(); q.hide = {}; q.less = {}; put('ogpref', q); try { bkToast('↩️ ' + LXT('Rimesso tutto')); } catch (e) {} ogSoon(); } }] : []));
 }
 function ogMore(v) {
-  var k = ogTyKey(v), nm = v.pl && v.pl.n ? v.pl.n : v.t, ty = v.pl && v.pl.t ? v.pl.t : '';
+  var k = ogTyKey(v), nm = v.pl && v.pl.n ? v.pl.n : v.t, ty = ogTipo(v.pl);
   sheet('⋯ ' + clean(nm, 40), '', [
     { t: '🙈 ' + LXT('Non mostrarmelo più'), f: function () { var q = ogTaste(); q.hide[v.id] = Date.now(); put('ogpref', q); track('oggi-togli'); try { bkToast('🙈 ' + LXT('Non lo vedrai più')); } catch (e) {} ogSoon(); } }
-  ].concat(k ? [{ t: '👎 ' + LXT('Meno di questo tipo') + ' (' + ty + ')', f: function () { var q = ogTaste(); q.less[k] = (q.less[k] || 0) + 1; q.hide[v.id] = Date.now(); put('ogpref', q); track('oggi-meno-tipo');
+  ].concat(k && ty ? [{ t: '👎 ' + LXT('Meno di questo tipo') + ' (' + ty + ')', f: function () { var q = ogTaste(); q.less[k] = (q.less[k] || 0) + 1; q.hide[v.id] = Date.now(); put('ogpref', q); track('oggi-meno-tipo');
       try { bkToast(q.less[k] >= 2 ? '👍 ' + LXT('Ok, niente più') + ' ' + ty + '. ' + LXT('Puoi cambiarlo in «Le tue proposte».') : '👍 ' + LXT('Ok, meno') + ' ' + ty); } catch (e) {} ogSoon(); } }] : [])
     .concat([{ t: '🎯 ' + LXT('Le tue proposte'), f: ogPrefOpen }]));
 }
@@ -185,7 +185,9 @@ function ogCover(img, emo, who, fb) {
   var c = el('span', 'ogimg');
   if (img) { var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; // v367: le copertine fuori dallo schermo si caricano solo quando ci arrivi
     // v349: copertina in alta definizione (maxres); se YouTube non ce l'ha (dà un'immagine grigia di 120 px o un errore) si torna a quella normale
-    im.onerror = function () { if (fb && im.src !== fb) { im.src = fb; return; } im.remove(); c.classList.add('noimg'); }; im.onload = function () { if (fb && im.naturalWidth && im.naturalWidth < 200 && im.src !== fb) im.src = fb; }; im.src = img; c.appendChild(im); }
+    // v399: prima il fotogramma verticale grande (oar2), che riempie il riquadro: la copertina larga degli Shorts ha due fasce scure ai lati
+    var FB = [].concat(fb || []), poi = function () { if (!FB.length) return false; im.src = FB.shift(); return true; };
+    im.onerror = function () { if (poi()) return; im.remove(); c.classList.add('noimg'); }; im.onload = function () { if (im.naturalWidth && im.naturalWidth < 200) poi(); }; im.src = img; c.appendChild(im); }
   else c.classList.add('noimg');
   c.appendChild(el('span', 'ogemo', emo || '🎟️')); if (who) { var a = el('span', 'ogwho'); a.appendChild(avatar(who)); c.appendChild(a); }
   return c;
@@ -232,7 +234,10 @@ function chatPlanBar() {
 }
 function ogWrite(t) { var pi = ideas.filter(function (x) { return x.p === t; }).pop(); CHAT_PLAN = pi ? { id: pi.id, at: Date.now() } : null; track('chat-da-piano'); showPane('chat'); try { renderChat(); } catch (e) {} setTimeout(function () { var c = $('cin'); if (!c) return; c.value = '📍 ' + clean(t, 60) + ': '; try { c.focus(); c.setSelectionRange(c.value.length, c.value.length); } catch (e) {} }, 120); }
 function ogView(list, i) { IV.list = list; ideaView(i); }
-function ogLV(v, city) { var u = ogVu(v), p = v.pl && v.pl.n; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: p ? v.pl.n : v.t, d: p ? '📍 ' + [v.pl.a, v.pl.t].filter(Boolean).join(' · ') : v.ch, pr: p ? v.pl.p || '' : '', l: p ? gmaps([v.pl.n, v.pl.a, city].filter(Boolean).join(' ')) : u, b: p ? 'Mappa' : (v.u ? 'Apri' : 'YouTube') }, st: { u: u } }; }
+// v396 · che tipo di posto è, nella lingua di chi guarda («Ristorante palestinese» → «Palestinian restaurant»). Se la traduzione manca non si scrive niente: meglio di una parola italiana nell'app inglese
+var OG_TY_OK = /^(rooftop|(cocktail|wine|sushi|ramen|tapas) bar|pizzeria|trattoria|osteria|(gastro)?pub|comedy club|bbq|bistro|brasserie|sushi|ramen|brunch|bar|zoo|escape room|karaoke|fish and chips|food market)$/i;
+function ogTipo(pl) { var t = (pl && pl.t) || ''; if (!t || !window.LX_LANG || window.LX_LANG === 'it') return t; var x = LXT(t); return x !== t ? x : pl.te || (OG_TY_OK.test(t) ? t : ''); }
+function ogLV(v, city) { var u = ogVu(v), p = v.pl && v.pl.n; return { k: 'yt-' + v.id, it: { s: 'yt-' + v.id, e: '▶', t: p ? v.pl.n : v.t, d: p ? '📍 ' + [v.pl.a, ogTipo(v.pl)].filter(Boolean).join(' · ') : v.ch, pr: p ? v.pl.p || '' : '', l: p ? gmaps([v.pl.n, v.pl.a, city].filter(Boolean).join(' ')) : u, b: p ? 'Mappa' : (v.u ? 'Apri' : 'YouTube') }, st: { u: u } }; }
 // 💌 v366 · dopo il Sì una conferma che non si perde (Marianna: «ho toccato ok e non sapevo se era successo»):
 // a chi è andata, cosa succede adesso (riceve un avviso e risponde Sì, Un altro giorno o No) e dove la ritrovi.
 function ogSaid(duo, t) { if (!duo) { if (!ogOthers().length && !get('demoDone', 0)) { ogDemo(t); return; } try { bkToast('✓ ' + LXT('Nei Piani')); } catch (e) {} return; } ogSent(t); }
@@ -241,14 +246,14 @@ function ogGuestSeen() { try { if (me && me.name && me.role && me.role !== 'host
 // 🎮 v375 · la prova con Tito, per chi è ancora da solo: al primo Sì Tito «gioca» con te e vedi la festa vera, dichiarata PROVA, mai finta.
 // Così si capisce Reelta in 30 secondi; poi l'invito. Una volta sola.
 function ogDemo(t) {
-  put('demoDone', 1); track('prova-tito'); try { confetti(); } catch (e) {}
+  put('demoDone', 1); track('prova-tito');
+  // v401: niente coriandoli e niente «Siete d'accordo»: ha detto sì solo una persona. Si dice cosa manca
   var M = $('demoM'); if (M) M.remove(); M = el('div', 'mod open demom'); M.id = 'demoM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
   var C = el('div', 'card democ'); M.appendChild(C); M.addEventListener('click', function (e) { if (e.target === M) M.remove(); });
-  C.appendChild(el('span', 'demob', '🎮 ' + LXT('PROVA · Tito gioca con te')));
   if (titoOn()) C.appendChild(titoSvg('tmini'));
-  C.appendChild(el('h2', null, '🎉 ' + LXT('Siete d’accordo!')));
+  C.appendChild(el('h2', null, '👍 ' + LXT('Il tuo Sì c’è')));
   C.appendChild(el('p', 'ogst1', '«' + clean(t || '', 60) + '»'));
-  C.appendChild(el('p', null, LXT('Tito ha detto sì anche lui. Con la tua persona succede così: tu dici Sì, a lei arriva la proposta, e quando dice Sì anche lei diventa il vostro piano, con mappa, giorno e prenotazione.')));
+  C.appendChild(el('p', null, LXT('Ora manca solo la tua persona. Invitala: vede questa proposta e, se dice Sì anche lei, è deciso, con mappa e giorno.')));
   var D = el('div', 'duo'); D.style.marginTop = '14px';
   var inv = el('button', 'btn go', '💌 ' + LXT('Invita la tua persona')); inv.type = 'button'; inv.onclick = function () { M.remove(); track('prova-tito-invita'); invite(); };
   var later = el('button', 'btn-o', LXT('Più tardi')); later.type = 'button'; later.onclick = function () { M.remove(); try { bkToast('✓ ' + LXT('Nei Piani')); } catch (e) {} };
@@ -323,9 +328,9 @@ function ogReelCard(r) {
 }
 function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
-  return ogCard({ limit: 1, save: v, key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg', imgFb: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg',
+  return ogCard({ limit: 1, save: v, key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : 'https://i.ytimg.com/vi/' + v.id + '/oar2.jpg', imgFb: v.u ? '' : ['maxresdefault', 'hqdefault'].map(function (z) { return 'https://i.ytimg.com/vi/' + v.id + '/' + z + '.jpg'; }),
     badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Tity consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
-    where: v.pl && (v.pl.a || v.pl.p) ? '📍 ' + [v.pl.a || D.city || '', v.pl.p ? v.pl.p + (/[£€$\d]/.test(v.pl.p) ? ' · ' + LXT('indicativo') : '') : ''].filter(Boolean).join(' · ') : '', // v368: zona e prezzo solo se li abbiamo davvero, mai inventati
+    where: v.pl && (v.pl.a || v.pl.p) ? '📍 ' + [v.pl.a || D.city || '', v.pl.p ? (/^gratis$/i.test(v.pl.p) ? LXT('Gratis') : v.pl.p) + (/[£€$\d]/.test(v.pl.p) ? ' · ' + LXT('indicativo') : '') : ''].filter(Boolean).join(' · ') : '', // v368: zona e prezzo solo se li abbiamo davvero, mai inventati
     meta: v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : '', // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
     play: function () { ogView(list.map(function (x) { return ogLV(x, D.city); }), idx); track('oggi-guarda'); },
     more: function () { ogMore(v); },
@@ -380,27 +385,32 @@ function ogWelcome() {
   var b = el('button', 'btn go wide', LXT('Iniziamo')); b.type = 'button'; b.onclick = function () { M.remove(); track('benvenuto-ok'); }; C.appendChild(b);
   document.body.appendChild(M); try { b.focus(); } catch (e) {}
 }
+// 👍 v392 · hai già detto almeno un «Sì» (su questo telefono, per sempre)
+function ogDettoSi() { if (get('ogsi1', 0)) return true; var s = !!me && ideas.some(function (i) { return i.v && i.v[me.name]; }); if (s) put('ogsi1', 1); return s; }
 function oggiRender() {
   ogGuestSeen();
   var P = $('oggi'); if (!P || !P.classList.contains('show') || !me || !me.name) return;
-  var S = ogS(), duo = ogDuo(), L = $('ogL'), H = $('ogH'), top = P.scrollTop;
+  var S = ogS(), duo = ogDuo(), L = $('ogL'), H = $('ogH'), X = $('ogX'), top = P.scrollTop;
   setTimeout(ogWelcome, 400);
-  H.textContent = '';
+  document.body.classList.toggle('calmo', !feed.length); // v401: finché non c'è nessun Reel, «Incolla» non è il pulsante più grande
+  H.textContent = ''; X.textContent = '';
   // ✨ v364 · si comincia da qui: la domanda vera («Cosa facciamo stasera?»), il contesto (meteo e città), le strade, poi il mazzo di video
   var hd = el('div', 'ogh og2'), ht = el('div'); ht.appendChild(el('h2', 'ogq', ogQuestion()));
   var cx = ogCtxLine(); if (cx) { var cxe = el('button', 'ogcx', cx + ' · ' + LXT('cambia')); cxe.type = 'button'; cxe.onclick = function () { track('citta-cambia-oggi'); cityPick(function () { oggiRender(); }); }; ht.appendChild(cxe); } /* v383: la città si cambia toccandola (prima restava Milano anche a Reggio Calabria) */ hd.appendChild(ht); try { if (titoOn()) hd.appendChild(titoHelpBtn('oggi')); } catch (e) {} H.appendChild(hd);
   // v389 · la ricerca in cima, impossibile da non vedere: Reelta è uno strumento a cui chiedere, non solo 3 consigli al giorno
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Cosa vi va? Cena, brunch, una gita… scrivilo qui'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
+  // v392 · prima si decide: titolo, barra e subito la prima proposta con il suo «Sì». Tutto il resto (#ogX) sta dopo le prime 3 proposte;
+  // le domande di Tito, la domanda del giorno, la serata a casa e la nota sulla privacy arrivano solo dopo il primo «Sì»
+  var gia = ogDettoSi();
   // v387 · ogni pezzo per conto suo: se uno si rompe (dati non ancora pronti all'avvio) la pagina non resta vuota, e l'errore ci arriva
-  var sf = function (n, f) { try { var x = f(); if (x) H.appendChild(x); } catch (e) { try { errAuto('oggi ' + n + ': ' + (e && e.message), 'oggiRender'); } catch (e2) {} } };
-  sf('primo', function () { if (!get('ogwho', '')) return ogFirst(); if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) return ogTip(); /* v375: chi ha già detto sì l'ha capito */ if (!get('privok', 0) && typeof privNote === 'function') return privNote(); return null; }); // v373: la privacy in breve, una volta
-  sf('qr', function () { return typeof qrOggiBtn === 'function' ? qrOggiBtn() : null; }); /* v376: finché non hai invitato */
-  sf('domanda', function () { return typeof qdCard === 'function' ? qdCard() : null; }); // v375: la domanda del giorno
-  sf('casa', ogCasaNote); // v374: la sera dei feriali, la serata a casa per prima
+  var sf = function (n, f) { try { var x = f(); if (x) X.appendChild(x); } catch (e) { try { errAuto('oggi ' + n + ': ' + (e && e.message), 'oggiRender'); } catch (e2) {} } };
+  sf('domanda', function () { return gia && typeof qdCard === 'function' ? qdCard() : null; }); // v375: la domanda del giorno
+  sf('casa', function () { return gia ? ogCasaNote() : null; }); // v374: la sera dei feriali, la serata a casa per prima
   sf('decidi', function () { return isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function' ? ogDecBtn() : null; }); // v372
   sf('dopo', ogLaterNote); // v374: «Per dopo» (il sabato mattina in evidenza)
   sf('strade', ogStrade);
+  sf('primo', function () { if (gia && !get('ogwho', '')) return ogFirst(); if (!get('ogtip', 0) && !(ogOthers().length && ideas.some(function (i) { return i.v && i.v[me.name]; }))) return ogTip(); /* v375: chi ha già detto sì l'ha capito */ if (gia && !get('privok', 0) && typeof privNote === 'function') return privNote(); return null; }); // v373: la privacy in breve, una volta // v398: dopo le proposte prima si decide, poi la domanda di Tito; il QR sta in «Invita»
   var F = document.createDocumentFragment(), keys = {}, n = 0; try { // v387: se il mazzo si rompe, le strade sopra restano
   var d = oggiDeck();
   var sec = function (t) { F.appendChild(el('h3', 'ogsec', LXT(t))); };
@@ -424,7 +434,10 @@ function oggiRender() {
   var mt = ideas.filter(function (i) { return isMatch(i) && !i.d; }).length;
   if (mt > Math.min(2, pl.length)) { var pm = el('button', 'lnk ogpiani', '💞 ' + mt + ' ' + LXT(mt === 1 ? 'piano deciso insieme' : 'piani decisi insieme') + ' →'); pm.type = 'button'; pm.onclick = function () { showPane('ideas'); }; F.appendChild(pm); }
   } catch (e) { try { errAuto('oggi mazzo: ' + (e && e.message), 'oggiRender'); } catch (e2) {} }
-  L.textContent = ''; L.appendChild(F); S.keys = keys; P.scrollTop = top;
+  L.textContent = ''; L.appendChild(F); S.keys = keys;
+  // v392 · dopo le prime 3 proposte (o in fondo, se sono meno): «Decidi per noi», invito e strade non finiscono sotto 10 schede
+  var tre = L.querySelectorAll('.ogc.prop')[2]; if (tre && tre.nextSibling) L.insertBefore(X, tre.nextSibling); else P.appendChild(X);
+  P.scrollTop = top;
 }
 // 🚦 v374 · al massimo 3 proposte in attesa alla volta: così l'altra persona non ne trova dieci e non risponde a nessuna
 function ogPending() { var mine = me.name, isk = get('iskip', {}), now = Date.now(); return ideas.filter(function (i) { return !i.d && i.v && i.v[mine] && !isk[i.id] && !isMatch(i) && !(i.no && Object.keys(i.no).length) && now - (+i.ts || 0) < 21 * 864e5; }); }

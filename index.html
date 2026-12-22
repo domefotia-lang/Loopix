@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="app.css">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="preload" href="app.js?v390" as="script">
+<link rel="preload" href="app.js?v401" as="script">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".5" stop-color="#F6E2B4"/><stop offset="1" stop-color="#3BE8D8"/></linearGradient><linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".35" stop-color="#9A6BFF"/><stop offset=".65" stop-color="#3BE8D8"/><stop offset="1" stop-color="#F6E2B4"/></linearGradient></defs></svg>
@@ -75,13 +75,14 @@
     </div>
     <button class="btn-o wide" id="sCancel" hidden style="margin-top:8px">Annulla</button>
     <div class="hint" id="sH" aria-live="polite"></div>
-    <button class="btn-o wide" id="bkR2" style="margin-top:10px">🔑 Hai un codice di recupero o una copia? Ripristina</button>
-    <button class="btn-o" id="inf2" style="margin-top:10px">ℹ️ Come funziona e privacy</button>
+    <p class="fid">Gratis · Progetto indipendente · Non vendiamo i vostri dati</p>
+    <button class="linkb" id="bkR2">🔑 Hai un codice di recupero o una copia? Ripristina</button>
+    <button class="linkb" id="inf2">ℹ️ Come funziona e privacy</button>
   </div>
   <p style="font-size:14px;padding:0 4px">I Reel restano sui telefoni del cerchio. Non servono account né carte.</p>
 </section>
 
-<section class="pane" id="oggi" aria-label="Oggi"><div id="ogH"></div><div id="ogL"></div></section>
+<section class="pane" id="oggi" aria-label="Oggi"><div id="ogH"></div><div id="ogL"></div><div id="ogX"></div></section>
 
 <section class="pane" id="main">
   <div id="storW"></div>
@@ -229,18 +230,16 @@
 
  <div class="mod" id="invM" role="dialog" aria-modal="true" aria-labelledby="invT"><div class="card" style="max-width:350px;width:100%;max-height:88dvh;overflow-y:auto">
   <h2 id="invT"></h2><p id="invS" style="margin-top:0"></p>
-  <ol class="steps" style="margin:6px 0 12px">
-    <li><span class="n">1</span><span>Manda l’invito a chi vuoi (basta un tocco qui sotto).</span></li>
-    <li><span class="n">2</span><span>Lei/lui apre il link e scrive il suo nome.</span></li>
-    <li><span class="n">3</span><span>Entra da solo nel cerchio, anche se tu hai Reelta chiusa.</span></li>
-  </ol>
-  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px"><span style="font-weight:700;margin-right:2px">Lingua dell’invito:</span><span id="invL" data-nt style="display:flex;gap:6px"></span></div>
+  <p class="invc">Apre il link, scrive il nome ed è dentro con te.</p>
   <button class="btn" id="invWA">💬 Invia su WhatsApp</button>
-  <button class="btn-o wide" id="invSh" style="margin-top:8px">📤 Altre app…</button>
-  <button class="btn-o wide" id="invCp" style="margin-top:8px">📋 Copia invito</button>
   <button class="btn-o wide" id="invQr" style="margin-top:8px">🔳 Mostra il QR (è qui con te)</button>
   <div class="hint" id="invH" aria-live="polite" style="white-space:pre-wrap;word-break:break-all"></div>
+  <details class="more" id="invMo"><summary>Altri modi</summary>
+  <button class="btn-o wide" id="invSh" style="margin-top:8px">📤 Altre app…</button>
+  <button class="btn-o wide" id="invCp" style="margin-top:8px">📋 Copia invito</button>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0"><span style="font-weight:700;margin-right:2px">Lingua dell’invito:</span><span id="invL" data-nt style="display:flex;gap:6px"></span></div>
   <button class="btn-o wide" id="refGo2" style="margin-top:10px;font-size:14px">💌 Vuoi solo consigliare Reelta? Manda l’app ad altre persone</button>
+  </details>
   <button class="btn-o wide" id="invX" style="margin-top:8px">Chiudi</button>
 </div></div>
 
@@ -357,7 +356,7 @@
   <button type="button" id="inote" class="btn-o wide" style="border:0;background:none;font-size:14.5px;min-height:0;padding:6px;justify-content:flex-start">＋ Aggiungi una nota</button>
   <input id="io" placeholder="Nota (facoltativa)" maxlength="200" aria-label="Nota">
   <label class="isec" id="iSec" hidden><input type="checkbox" id="iSecC"> <span>🤫 Tienilo segreto (solo tu)</span></label>
-  <button class="btn" id="iok">Salva il piano</button><button class="btn-o wide" id="iok2" hidden style="border:0;background:none;text-decoration:underline;font-size:14.5px;min-height:0;padding:8px">＋ Salva e fanne un altro da questo Reel</button><button class="btn-o wide" id="ino">Annulla</button>
+  <button class="btn" id="iok">Salva il piano</button><button type="button" class="btn-o wide" id="iPiu" hidden>⋯ Altro</button><button class="btn-o wide" id="iok2" hidden style="border:0;background:none;text-decoration:underline;font-size:14.5px;min-height:0;padding:8px">＋ Salva e fanne un altro da questo Reel</button><button class="btn-o wide" id="ino">Annulla</button>
   <div class="hint" id="iH" aria-live="polite"></div>
 </div></div>
 

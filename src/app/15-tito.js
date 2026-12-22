@@ -43,7 +43,7 @@ function titoBar() {
   var q = $('inspQ'); if (!q) return; var bar = q.parentNode, ico = bar && bar.firstChild; if (!ico) return;
   var on = titoOn(), isT = ico.classList && ico.classList.contains('tito');
   if (on && !isT) { var tf = titoSvg('tbar'); tf.removeAttribute('aria-hidden'); tf.setAttribute('role', 'button'); tf.setAttribute('aria-label', LXT('Tito: a cosa serve questa pagina')); tf.title = LXT('Aiuto'); if (!get('tbUsed', 0)) tf.classList.add('tbnudge'); tf.onclick = function (e) { e.stopPropagation(); titoAnim(tf, 'tpoke'); track('tito-barra-aiuto'); if (!get('tbUsed', 0)) { put('tbUsed', 1); tf.classList.remove('tbnudge'); } titoHelp('xpl'); }; bar.replaceChild(tf, ico); } else if (!on && isT) bar.replaceChild(icoEl('search'), ico);
-  q.placeholder = on ? LXT('Chiedi a Tito: posti, regali, piani…') : LXT('Cosa cerchi?');
+  q.placeholder = LXT('Cosa cerchi?') /* v396: corto, prima era tagliato a metà */;
 }
 // 🎟️ Tito è un personaggio, non un tasto: un tocco = saltello e una frase corta; tanti tocchi = solletico; tieni premuto = l'aiuto completo
 var TITO_HI = ['Ehi! Che si fa stasera?', 'Sono qui! Hai fame o voglia di uscire?', 'Dimmi tutto: posti, regali, piani…', 'Ciao! Cerchiamo qualcosa insieme?', 'Oggi come va? Ti trovo un’idea?'];

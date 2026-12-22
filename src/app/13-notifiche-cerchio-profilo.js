@@ -68,6 +68,8 @@ function openIdea(rid, opts) {
   $('idT').textContent = rid ? 'Trasforma in piano' : 'Nuovo piano';
   var auto = !!(r0 && srvOn()) && !(opts && opts.again) && !prev;
   if (prev) $('iH').textContent = '✓ ' + LXT('Da questo Reel hai già il piano') + ' «' + prev.p + '» (' + (window.LX_T ? LX_T(KINDS[prev.k] || '') : KINDS[prev.k] || '') + '). ' + LXT('Puoi farne un altro qui sotto.');
+  // v397: dal video restano nome, tipo e «Salva»; ricerca nel video, altra idea, nota e «fanne un altro» stanno in «Altro»
+  var sem = !!r0 && !(opts && opts.again); $('idm').classList.toggle('sem', sem); $('iPiu').hidden = !sem; $('iPiu').onclick = function () { $('idm').classList.remove('sem'); $('iPiu').hidden = true; };
   $('idm').classList.toggle('auto', !!r0); $('idm').classList.remove('aid'); $('ikS').hidden = !r0; $('ikS').onclick = function () { $('idm').classList.toggle('auto'); }; $('iSecC').checked = false;
   $('idm').classList.add('open');
   if (auto) { $('iAi').hidden = true; $('iAiR').hidden = false; aiPlan(); if (!r0.aiX) { $('iAiR').textContent = '✨ Guardo il video…'; $('iAiR').hidden = false; } }
@@ -92,10 +94,10 @@ function saveIdea(more) {
 /* ---- cerchio e ricordi ---- */
 function ask(t, p, ok, red) {
   return new Promise(function (res) {
-    $('askT').textContent = t; $('askP').textContent = p; $('askOk').textContent = ok; $('askOk').classList.toggle('red', !!red);
+    $('askT').textContent = t; $('askP').textContent = p; $('askOk').textContent = ok || LXT('Ok'); $('askNo').hidden = !ok; $('askOk').classList.toggle('red', !!red); // v396: senza etichetta è solo un avviso: un pulsante «Ok» (prima era blu e vuoto)
     function done(v) { $('ask').classList.remove('open'); $('askOk').onclick = $('askNo').onclick = null; res(v); }
     $('askOk').onclick = function () { done(true); }; $('askNo').onclick = function () { done(false); };
-    $('ask').classList.add('open'); setTimeout(function () { $('askNo').focus(); }, 50);
+    $('ask').classList.add('open'); setTimeout(function () { $(ok ? 'askNo' : 'askOk').focus(); }, 50);
   });
 }
 function removeMember(k) {
@@ -379,6 +381,8 @@ function guide(force) {
   put('guided', 1);
   var host = me.role === 'host', ol = $('gdS'); ol.textContent = '';
   var alone = host && !Object.keys(allowed).length;
+  // v401: un benvenuto solo. Chi è da solo vede quello di Oggi (tre passi); chi è invitato vede questo e non l'altro
+  if (!force && OGGI_ON) { if (alone) { lsSet(LSG + 'packSeen', '1'); track('benvenuto-oggi'); showPane('oggi'); return; } put('ogwel', 1); }
   (alone ? [
     OGGI_ON ? 'Ogni giorno qui trovi 3 proposte vere: tocca 👍 Sì su quelle che ti piacciono, oppure incolla un Reel (Condividi → Copia link, poi qui “Incolla”).' : 'Scegli un’idea in alto, oppure incolla un Reel che ti piace (Condividi → Copia link, poi qui “Incolla”).',
     'Mandalo alla tua persona: le arriva su WhatsApp con il video ed entra con un tocco.'

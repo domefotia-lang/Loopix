@@ -63,6 +63,8 @@ function p2Scheda(x, bt, fin) {
   if (bt) C.appendChild(bt);
   return C;
 }
+function p2Nome(n) { return String(n || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+function p2Cosa(y) { return /^(cibo|bere|caff[eè]|cultura|aperto|attrazione|esperienza|evento|eventi|sport|viaggio)$/i.test(String(y && y.k || 'cibo')) ? p2t('un’uscita', 'a night out') : p2t('un’idea', 'an idea'); }
 function p2Box(c, dir) { return mbBox(c.s, dir); }
 function p2Manda(c, m) { m.at = Date.now(); return Promise.all([p2Box(c, c.me), mbSeal(c.s, m)]).then(function (v) { return mbCall({ a: 'put', box: v[0], sender: v[0].slice(0, 16), payload: v[1], notify: false }); }).then(function (x) { if (!x || x.error) throw new Error('put'); return true; }); }
 function p2Leggi(c) { // nuove risposte dell'altro (solo lettura, a partire dall'ultima vista)
@@ -82,6 +84,7 @@ function p2Rifai(c) {
     var all = [].concat(L[0], L[1]).filter(Boolean).sort(function (a, b) { return (+a.m.at || 0) - (+b.m.at || 0) || a.id - b.id; }), oth = c.me === 'i' ? 'r' : 'i';
     all.forEach(function (x) {
       if (x.d === oth) c.dopo = Math.max(c.dopo || 0, x.id);
+      if (x.m.t === 'chi' && x.d === oth) { var nm = p2Nome(x.m.n); if (nm) c.nm = nm; return; }
       if (c.fine) return;
       if (x.m.t === 'pro' && x.m.id) { c.cur = String(x.m.id).slice(0, 40); c.by = x.d; c.no = (c.no || 0) + 1; }
       else if (x.m.t === 'si' && String(x.m.id) === c.cur && x.d !== c.by) c.fine = +x.m.at || Date.now();
@@ -89,6 +92,7 @@ function p2Rifai(c) {
     return c;
   });
 }
+// v391 · il nome di chi manda (cifrato, solo tra i due telefoni) e che tipo di proposta è
 function p2Condividi(testo, url, fatto) {
   var ok = function () { fatto && fatto(true); };
   if (navigator.share) return navigator.share({ text: testo, url: url }).then(ok, function (e) { if (e && e.name === 'AbortError') return fatto && fatto(false); copia(); });
@@ -129,6 +133,7 @@ function p2Apri() {
     if (!c) { // prima proposta: nasce la chiave e il link
       var sec = mbEnc(crypto.getRandomValues(new Uint8Array(18)));
       c = { s: sec, me: 'i', cur: p2Pid(y.id), c0: p2Pid(y.id), by: 'i', t0: Date.now(), dopo: 0 }; p2Set(c);
+      var mio = p2Nome(typeof me !== 'undefined' && me && me.name); if (mio) p2Manda(c, { t: 'chi', n: mio }).catch(function () {});
       p2Condividi(p2t('Ti va? ', 'Fancy this? ') + y.n + ' · ' + p2Linea(y).toLowerCase() + ' →', base + '?pilot=london#p2=' + c.cur + '.' + sec, function (ok) { if (!ok) { p2Set(null); c = null; return scegli(); } track('p1-manda'); attesa(); });
       return;
     }
@@ -139,15 +144,19 @@ function p2Apri() {
   var errore = function () { S.appendChild(el('p', 'refn', p2t('⚠️ Non sono riuscito a mandarla: controlla la connessione e riprova.', '⚠️ Couldn’t send it: check your connection and try again.'))); };
   var proposta = function () { // l'altro ha proposto: «Ci sto» / «Proponi altro»
     var y = trova(c.cur); if (!y) return titolo(p2t('Questa idea non c’è più.', 'This idea is no longer available.'));
-    titolo(c.me === 'i' ? p2t('Ti propongono invece:', 'They suggest this instead:') : p2t('Ti hanno proposto:', 'You’ve been invited to:'));
+    var prima = c.me === 'r' && !c.t1 && !c.no, cosa = p2Cosa(y), chi = c.me === 'r' ? p2Nome(c.nm) : '';
+    if (prima) titolo(chi ? p2t('💌 ' + chi + ' ti propone ' + cosa, '💌 ' + chi + ' suggests ' + cosa) : p2t('💌 Ti propongono ' + cosa, '💌 Someone suggests ' + cosa), p2t('Rispondi con un tocco: «Ci sto» o proponi altro. Niente da scaricare, niente account.', 'Answer with one tap: «I’m in» or suggest something else. Nothing to download, no account.'));
+    else titolo(c.me === 'i' ? p2t('Ti propongono invece:', 'They suggest this instead:') : chi ? p2t(chi + ' ti propone:', chi + ' suggests:') : p2t('Ti hanno proposto:', 'You’ve been invited to:'));
     var row = el('div', 'p2r');
     row.appendChild(btn(p2t('✅ Ci sto', '✅ I’m in'), 'btn', function () { risposta(); p2Manda(c, { t: 'si', id: c.cur }).then(function () { accordo(true); }, errore); }));
     row.appendChild(btn(p2t('🔁 Proponi altro', '🔁 Suggest another'), 'btn-o', function () { scegli([y.id]); }));
-    S.appendChild(p2Scheda(y, row));
+    var sc = p2Scheda(y, row), vd = sc.querySelector('.plth'); if (vd) sc.insertBefore(row, vd); S.appendChild(sc); // i pulsanti sopra il video
     if (!visto) { visto = true; track('p2-vede-' + p2Fascia(performance.now(), P2_T1[0], P2_T1[1])); }
   };
   var attesa = function () {
-    var y = trova(c.cur); titolo(p2t('⏳ Aspetto la risposta', '⏳ Waiting for an answer'), p2t('Si aggiorna da sola: lascia aperta questa pagina, o riapri Reelta più tardi da questo telefono.', 'It updates by itself: keep this page open, or reopen Reelta later on this phone.'));
+    var y = trova(c.cur), chi = c.me === 'r' ? p2Nome(c.nm) : '';
+    if (c.t1 && c.by === c.me) titolo(chi ? p2t('✅ Mandata! ' + chi + ' la vede adesso', '✅ Sent! ' + chi + ' sees it now') : p2t('✅ Mandata! L’altra persona la vede adesso', '✅ Sent! The other person sees it now'), p2t('Hai finito: quando risponde, questa pagina si aggiorna da sola. Puoi anche chiuderla e riaprire il link più tardi.', 'You’re done: when they answer, this page updates by itself. You can also close it and reopen the link later.'));
+    else titolo(p2t('⏳ Aspetto la risposta', '⏳ Waiting for an answer'), p2t('Si aggiorna da sola: lascia aperta questa pagina, o riapri Reelta più tardi da questo telefono.', 'It updates by itself: keep this page open, or reopen Reelta later on this phone.'));
     if (y) S.appendChild(p2Scheda(y));
     if (c.me === 'i' && !c.t1) S.appendChild(btn(p2t('🔗 Rimanda il link', '🔗 Send the link again'), 'btn-o wide', function () { p2Condividi(y ? y.n : 'Reelta', base + '?pilot=london#p2=' + c.cur + '.' + c.s); }));
   };

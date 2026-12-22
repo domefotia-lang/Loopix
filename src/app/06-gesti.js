@@ -7,6 +7,8 @@ function curPane() { var p = document.querySelector('.pane.show'); return p ? p.
 function inHScroll(t) { for (var e = t; e && e !== document.body && e.nodeType === 1; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2) { var o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 function gestOk(t) { return !document.querySelector('.mod.open,#dw.open') && !(t && t.closest && t.closest('input,textarea,select,.fview,.retr,#decC')) && !inHScroll(t); }
 // ☰ menu laterale: le cose che si usano ogni tanto. Quelle di tutti i giorni restano nelle schede in basso.
+// «Annulla» dopo un gesto = Undo; nelle finestre invece = Cancel (dizionario)
+function annullaT() { return window.LX_LANG === 'en' ? 'Undo' : window.LX_LANG === 'es' ? 'Deshacer' : 'Annulla'; }
 function dwNews() {
   var n = { keep: 0, pin: 0, dec: 0 };
   try { n.keep = Object.keys(keeps).length; } catch (e) {}
@@ -35,23 +37,25 @@ function dwOpen() {
   var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(typeof e === 'string' ? el('span', 'dwe', e) : e); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
   var nN = $('bellN').hidden ? 0 : (+$('bellN').textContent || 1); tile('🔔', 'Novità', function () { dwClose(); bellOpen(); }, nN, nN ? 1 : 0); // la campanella vive qui, con il suo numero
   tile('👥', 'Persone e inviti', function () { dwGo('circle'); });
-  tile('🔒', 'Privacy in breve', function () { dwClose(); privOpen('menu'); }); // v373
   tile(dwDuo(), 'I vostri gusti', function () { dwGo('xpl', null, function () { inspLoad('§gusti'); }); });
-  if (n.dec && !OGGI_ON) tile('💘', 'Piani da decidere', function () { dwGo('ideas', null, decOpen); }, n.dec, 1);
-  if (OGGI_ON) { tile('🔍', 'Cerca con Tito', function () { dwGo('xpl'); }); tile('🎞️', 'Tutti i vostri Reel', function () { dwGo('main'); }, newCount ? newCount() : 0, 1); }
+  // v397: niente doppioni della barra in basso (Cerca, Piani, Libreria); le cose rare stanno in «Altro»
   if (n.keep) tile('🔖', 'Reel tenuti', function () { dwGo('main', null, function () { fview = 'keep'; render(); }); }, n.keep);
   if (n.pin) tile('📌', 'Pinned', function () { dwGo('chat', null, pinOpen); }, n.pin);
   if (srvOn() && !OGGI_ON) tile(dwMap(), 'Idee per uscire', function () { dwClose(); inspOpen(); });
-  if (typeof dropOk === 'function' && dropOk()) tile('📲', 'Condividi da Instagram', function () { dwClose(); dropOpen(); });
-  if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) tile('🏠', 'Mettila sulla Home', function () { dwClose(); instGo(); });
   P.appendChild(G);
   if (typeof wrapOn === 'function' && wrapOn() && feed.length >= 3) { var wb = el('button', 'dwplus dwwrap'); wb.type = 'button'; wb.appendChild(el('span', 'wre0', '🎁')); var wx = el('div'); wx.appendChild(el('b', null, LXT('Il vostro anno con Reelta'))); wx.appendChild(el('small', null, LXT('Tito ha fatto i conti: guardate!'))); wb.appendChild(wx); wb.onclick = function () { dwClose(); wrapOpen(); }; P.appendChild(wb); }
   var plusShown = false && srvOn() && smartPlus(); /* v375: niente annunci di un Plus prima del consenso scritto dell'HR */
   if (plusShown) { var tp = el('button', 'dwplus'); tp.type = 'button'; if (titoOn()) tp.appendChild(titoSvg('tmini')); var tpx = el('div'); tpx.appendChild(el('b', null, '✨ Tito Plus')); tpx.appendChild(el('small', null, LXT('In arrivo · scopri cosa farà'))); tp.appendChild(tpx); tp.onclick = function () { dwClose(); plusOpen('menu'); }; P.appendChild(tp); }
-  // ⚙️ impostazioni e aiuto: pillole, niente lista lunga
-  var pills = function (t, rows) { var s = el('div', 'sec dwps'); s.appendChild(el('h4', null, LXT(t))); var w = el('div', 'dwpw'); rows.forEach(function (r) { var b = el('button', 'dwpl'); b.type = 'button'; b.textContent = r[0] + ' ' + LXT(r[1]); b.onclick = r[2]; w.appendChild(b); }); s.appendChild(w); P.appendChild(s); };
-  pills('Impostazioni', [['🔔', 'Notifiche', function () { dwGo('style', 'ntC'); }], ['💾', 'Copia di sicurezza', function () { dwGo('style', 'bkC'); }], ['🔒', 'Privacy e PIN', function () { dwGo('style', 'rsC'); }], ['🎯', 'Le tue proposte', function () { try { dwClose(); } catch (e) {} setTimeout(ogPrefOpen, 200); }], ['⚙️', 'Tutte le impostazioni', function () { dwGo('style'); }]]);
-  pills('Reelta', [['❓', 'Come si usa', function () { dwClose(); $('help').click(); }], ['🛠️', 'Segnala un problema', function () { dwClose(); $('bug').click(); }]].concat(plusShown ? [] : [['⭐', 'Reelta Plus · in arrivo', function () { dwClose(); plusAsk(); }]]));
+  // ⚙️ v397: in vista solo le 5 voci che servono; il resto si apre con «Altro»
+  var pills = function (rows, cl) { var w = el('div', 'dwpw' + (cl || '')); rows.forEach(function (r) { var b = el('button', 'dwpl'); b.type = 'button'; b.textContent = r[0] + ' ' + LXT(r[1]); b.onclick = r[2]; w.appendChild(b); }); return w; };
+  var SZ = el('div', 'sec dwps'), altro = [];
+  if (typeof dropOk === 'function' && dropOk()) altro.push(['📲', 'Condividi da Instagram', function () { dwClose(); dropOpen(); }]);
+  if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) altro.push(['🏠', 'Mettila sulla Home', function () { dwClose(); instGo(); }]);
+  altro.push(['🎯', 'Le tue proposte', function () { try { dwClose(); } catch (e) {} setTimeout(ogPrefOpen, 200); }], ['💾', 'Copia di sicurezza', function () { dwGo('style', 'bkC'); }], ['🔑', 'Privacy e PIN', function () { dwGo('style', 'rsC'); }]);
+  if (!plusShown) altro.push(['⭐', 'Reelta Plus · in arrivo', function () { dwClose(); plusAsk(); }]);
+  var W1 = pills([['🔔', 'Notifiche', function () { dwGo('style', 'ntC'); }], ['🔒', 'Privacy in breve', function () { dwClose(); privOpen('menu'); }], ['❓', 'Come si usa', function () { dwClose(); $('help').click(); }], ['🛠️', 'Segnala un problema', function () { dwClose(); $('bug').click(); }], ['⚙️', 'Tutte le impostazioni', function () { dwGo('style'); }]]), W2 = pills(altro, ' dwalt'); W2.hidden = true; W2.id = 'dwAlt';
+  var ba = el('button', 'dwpl dwpiu', '⋯ ' + LXT('Altro')); ba.type = 'button'; ba.setAttribute('aria-expanded', 'false'); ba.setAttribute('aria-controls', 'dwAlt'); ba.onclick = function () { W2.hidden = !W2.hidden; ba.setAttribute('aria-expanded', String(!W2.hidden)); if (!W2.hidden) W2.scrollIntoView({ block: 'nearest' }); }; W1.appendChild(ba);
+  SZ.appendChild(W1); SZ.appendChild(W2); P.appendChild(SZ);
   P.appendChild(el('div', 'ft', 'Reelta ' + APP_VER + ' · privata e cifrata'));
   P.appendChild(el('div', 'ft', '© 2026 Reelta. Tutti i diritti riservati.'));
   var D = $('dw'); D.classList.add('open'); D.setAttribute('aria-hidden', 'false'); $('hdSet').setAttribute('aria-expanded', 'true'); $('av').setAttribute('aria-expanded', 'true');
@@ -92,7 +96,7 @@ function trashHide(r) {
   var i = feed.indexOf(r), k = !!keeps[r.id]; hideReel(r.id); track('cestino');
   var old = document.querySelector('.undob'); if (old) old.remove();
   var u = el('div', 'undob'); u.setAttribute('role', 'status'); u.appendChild(el('span', null, LXT('Tolto dal tuo telefono.')));
-  var b = el('button', null, LXT('Annulla')); b.type = 'button';
+  var b = el('button', null, annullaT()); b.type = 'button';
   b.onclick = function () { u.remove(); rhid = rhid.filter(function (x) { return x !== r.id; }); put('rhid', rhid); if (!find(r.id)) { feed.splice(Math.max(0, Math.min(i, feed.length)), 0, r); put('feed', feed); } if (k) { keeps[r.id] = keeps[r.id] || 1; put('keep', keeps); } render(); track('cestino-annulla'); $('mh').textContent = LXT('Rimesso.'); };
   u.appendChild(b); document.body.appendChild(u); setTimeout(function () { u.remove(); }, 6000);
 }
@@ -139,6 +143,7 @@ function reelMenu(r) {
   var ptr = el('div', null, '↓ Tira per aggiornare'); ptr.id = 'ptr';
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { tg = null; return; }
+    var iv = $('ideaV'); if (iv && iv.classList.contains('open')) { tg = null; return; } // v395: nel lettore i gesti sono suoi: prima lo stesso dito cambiava anche la pagina sotto
     tg = e.target; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); moved = false; pull = 0;
     clearTimeout(lp);
     var item = tg.closest && tg.closest('#feed .item');
