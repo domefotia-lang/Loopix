@@ -2198,3 +2198,14 @@ body:has(#ideaV.open) .plfab{display:none}
 .dwg .dwt:last-child:nth-child(odd){grid-column:1/-1}
 #idm.sem #iFoc,#idm.sem #iAi,#idm.sem #inote,#idm.sem #iok2{display:none!important}
 #iPiu{border:0;background:none;font-size:14.5px;min-height:44px;padding:8px}#iPiu[hidden]{display:none}
+
+/* v399 · la domanda di oggi si risponde con un tocco */
+.qdopt{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.qdo{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:2px solid #16151A;border-radius:16px;background:#fff;color:#16151A;box-shadow:2px 3px 0 #16151A;font:inherit;text-align:left;cursor:pointer}
+.qdo span{font-size:22px;line-height:1;flex:none}.qdo b{font-size:15px;font-weight:800;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.qdo:active{transform:translate(1px,2px);box-shadow:1px 1px 0 #16151A}
+.qdo:last-child:nth-child(odd){grid-column:1/-1}
+:root:not(.light) .qdo{background:#24222C;color:#fff;border-color:rgba(255,255,255,.25);box-shadow:none}
+.qdwr{display:block;min-height:44px;padding:8px 4px;margin:2px 0 0;font-size:14px}
+.qdmine{font-size:18px}.qdug{margin:12px 0 0;font-weight:900;font-size:18px}
+.ogc.prop .ogimg img{object-position:50% 38%}
