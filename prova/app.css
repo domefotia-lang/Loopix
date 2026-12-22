@@ -2189,3 +2189,12 @@ body:has(#ideaV.open) .plfab{display:none}
 /* si toccano meglio: l'area è più grande della scritta */
 .ogsave,button.ogcx{position:relative}
 .ogsave::after,button.ogcx::after{content:'';position:absolute;inset:-11px -10px}
+
+/* v397 · prima i posti, poi i video: lo spazio del video è già lì, così la pagina non salta */
+.incerca .inth{background:var(--s2);border-radius:12px;cursor:default}
+@media (prefers-reduced-motion:no-preference){.incerca .inth{animation:skp 1.2s ease-in-out infinite}}
+/* v397 · menu corto e «Trasforma in piano» semplice */
+.dwpw[hidden]{display:none}.dwalt{margin-top:12px}.dwpl{min-height:40px}
+.dwg .dwt:last-child:nth-child(odd){grid-column:1/-1}
+#idm.sem #iFoc,#idm.sem #iAi,#idm.sem #inote,#idm.sem #iok2{display:none!important}
+#iPiu{border:0;background:none;font-size:14.5px;min-height:44px;padding:8px}#iPiu[hidden]{display:none}
