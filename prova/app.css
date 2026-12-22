@@ -2216,3 +2216,11 @@ body:has(#ideaV.open) .plfab{display:none}
 .xpka{display:block;min-height:44px;padding:8px 4px;font-size:14.5px;text-align:left}
 .pkh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px}.pkb{min-height:44px;padding:8px 10px 8px 0;font-size:15px;text-decoration:none}.pks{padding:5px 10px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:700}
 .pkc h3{margin:0 0 10px}.pkt{display:block;min-height:44px;padding:10px 4px 4px;font-size:14px}
+
+/* v401 · i primi due minuti */
+.fid{margin:12px 0 4px;font-size:13.5px;font-weight:700;text-align:center;opacity:.8}
+#setup:not(.inv) #bkR2,#setup #inf2{display:block;width:100%;min-height:44px;text-align:center;font-size:14px}
+.invc{margin:0 0 12px;font-size:16px}#invMo{margin-top:6px}#invMo summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
+.plvid{margin:4px 0 8px}
+.democ .demob{width:auto;margin:0 auto 8px}
+body.calmo .tabs .fab .ring{width:44px;height:44px;margin-top:-10px}body.calmo .tabs .fab .ring svg{width:22px;height:22px}
