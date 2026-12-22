@@ -398,7 +398,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #ptr{position:absolute;left:50%;top:6px;transform:translate(-50%,-60px);transition:transform .15s;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;z-index:6;pointer-events:none}
 .item{position:relative}
 .item>.mph{flex:1;min-height:0;display:flex;flex-direction:column;background:#000;margin:0 -14px;width:calc(100% + 28px)}.item>.mph>*{flex:1;min-height:0}.item>.mph>.mwrap,.item>.mph>iframe{margin:0;width:100%}
-.item .bar,#pr{flex:none;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.item .bar,#pr{flex:none;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .item .bar::-webkit-scrollbar,#pr::-webkit-scrollbar{display:none}
 .item .bar .r-btn,#pr .r-btn{flex:none;padding:6px 8px;min-width:40px;min-height:42px;font-size:15px;justify-content:center}
 .item .bar .r-btn.plan,#pr .r-btn.plan{flex:1 0 auto;justify-content:center;font-size:15px}
@@ -2227,3 +2227,10 @@ body.calmo .tabs .fab .ring{width:44px;height:44px;margin-top:-10px}body.calmo .
 
 /* v402 · copertine di Cerca a tutto riquadro */
 #inspL .insc .inth img{object-fit:cover;object-position:50% 38%}
+.sapyt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}.sapyt small{flex-basis:100%}.sapyt a{min-height:36px;display:inline-flex;align-items:center;font-weight:700}
+/* v406 · con il riassunto aperto il video resta grande (YouTube: mai sotto 200 px) e sotto si scorre */
+#ideaV .ivst{min-height:max(240px,42vh)}
+#ideaV .ivp{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#ideaV .ivp>*{flex-shrink:0}
+#ideaV .sapyt a{color:#C9C5FF}#ideaV .sapg{color:#fff;opacity:.9}
+#ideaV #ivSap .xbridge,#ideaV #ivSap .sapo>[class*=plus]{display:none!important}
