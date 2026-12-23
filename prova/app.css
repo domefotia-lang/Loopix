@@ -2276,3 +2276,6 @@ button.mzv{padding:0;cursor:pointer}
 .mzf .mzv,.mzdf .mzv{left:50%;top:50%;right:auto;width:62px;height:62px;margin:-31px 0 0 -31px}.mzf .mzv svg,.mzdf .mzv svg{width:26px;height:26px}
 .mzdz{flex:none;display:flex;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}.mzdz .mzdx{position:static}.mzdf{cursor:pointer}.mzdt{margin-top:0;border-radius:0;padding-top:18px}
 html:not(.light) .mzi{border-color:rgba(255,255,255,.28)}
+/* v410 · le scelte da mandare */
+.mzp.vdm{background:#FFD23F}.mzp.vda{background:var(--s1,#fff);color:var(--t)}html:not(.light) .mzp.vda{border-color:rgba(255,255,255,.28)}
+.mzfin .mzp2{margin:0;max-width:290px;font-size:15px;line-height:1.35;opacity:.8}

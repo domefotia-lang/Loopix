@@ -5,18 +5,18 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https:; connect-src 'self' https://rvtxhsasngpqtojntpcn.supabase.co https://overpass-api.de https://overpass.kumi.systems https://*.peerjs.com wss://*.peerjs.com https://www.tiktok.com https://*.goatcounter.com https://gc.zgo.at; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark light">
 <script src="lang.js"></script>
 <script src="store.js"></script>
 <script src="boot.js"></script>
+<meta name="robots" content="noindex">
 <title>PROVA · Reelta</title>
-<meta name="description" content="Chiedi. Guarda. Scegli. Video veri per decidere cosa comprare, dove mangiare e cosa fare. Senza account.">
+<meta name="description" content="Cosa facciamo? Vediamo. Scegli un posto, mandalo, decidete insieme. Senza account.">
 <!-- anteprima quando si manda il link o l'invito (WhatsApp, iMessage…). Al cambio di indirizzo vanno aggiornati questi due URL. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Reelta">
-<meta property="og:title" content="Reelta · Chiedi. Guarda. Scegli.">
-<meta property="og:description" content="Tocca per entrare: scrivi il tuo nome e sei dentro. Video veri per decidere cosa comprare, dove mangiare e cosa fare.">
+<meta property="og:title" content="Cosa facciamo? Vediamo. · Reelta">
+<meta property="og:description" content="Scegli un posto, mandalo, decidete insieme. Niente account.">
 <meta property="og:image" content="https://joinreelta.github.io/og.jpg?p3">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://joinreelta.github.io/">
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="app.css">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="preload" href="app.js?v409" as="script">
+<link rel="preload" href="app.js?v410" as="script">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".5" stop-color="#F6E2B4"/><stop offset="1" stop-color="#3BE8D8"/></linearGradient><linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".35" stop-color="#9A6BFF"/><stop offset=".65" stop-color="#3BE8D8"/><stop offset="1" stop-color="#F6E2B4"/></linearGradient></defs></svg>
@@ -47,7 +47,7 @@
 <div class="inv2" id="pb" hidden style="cursor:pointer"><span>Hai copiato un Reel? <b>Tocca qui</b> per aggiungerlo.</span><button class="btn-o" id="pbx" aria-label="Chiudi">✕</button></div>
 
 <section class="pane" id="setup">
-  <div class="hero"><img class="big-mark" src="logo-reelta.webp?p3" width="170" height="170" alt="Reelta"><h1>Chiedi. Guarda. Scegli.</h1><p>Video veri per decidere cosa comprare, dove mangiare e cosa fare. Meno scroll, più uscite.</p></div>
+  <div class="hero"><img class="big-mark" src="logo-reelta.webp?p3" width="170" height="170" alt="Reelta"><h1>Cosa facciamo? Vediamo.</h1><p>Scegli un posto, mandalo, decidete insieme.</p></div>
   <div class="card">
     <h2 id="sT">Crea il tuo cerchio</h2>
     <p id="sP">Tu e una persona, in privato.</p>
@@ -62,10 +62,10 @@
     <div id="scopoBox" role="group" aria-label="Cosa vuoi fare per prima">
       <button type="button" class="scpb2" id="sScC" aria-pressed="true"><b>🔍 Devo decidere qualcosa</b><small>Dove andare, cosa regalare: chiedi a Tito.</small></button>
       <button type="button" class="scpb2" id="sScL" aria-pressed="false"><b>📚 Salvo Reel e poi non li ritrovo</b><small>Mandali qui: si mettono in ordine da soli.</small></button></div>
-    <button type="button" class="btn-o wide" id="haveInv" style="margin:0 0 10px">📋 Ho ricevuto un invito</button>
+    <button class="btn" id="go">Inizia</button>
+    <button type="button" class="btn-o wide" id="haveInv" style="margin:10px 0 0">📋 Ho ricevuto un invito</button>
     <input id="ic" placeholder="Hai un invito? Incolla qui il link" aria-label="Link di invito" autocomplete="off">
     <p id="icHelp">Se qualcuno ti ha invitato, incolla il suo link. Se no, lascia vuoto: creerai il tuo cerchio.</p>
-    <button class="btn" id="go">Inizia</button>
     <button type="button" class="btn-o wide" id="instQ" hidden style="margin-top:10px;font-size:14.5px">📲 Ho già Reelta sulla Home</button>
     <div id="inst" hidden class="inv2" style="margin:10px 0 0;flex-direction:column;align-items:stretch">
       <span id="instA"><b>📲 Hai già Reelta sulla schermata Home?</b> Su iPhone i link si aprono in Safari, che è una copia separata. Entra dall’app:</span>
