@@ -398,7 +398,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #ptr{position:absolute;left:50%;top:6px;transform:translate(-50%,-60px);transition:transform .15s;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;z-index:6;pointer-events:none}
 .item{position:relative}
 .item>.mph{flex:1;min-height:0;display:flex;flex-direction:column;background:#000;margin:0 -14px;width:calc(100% + 28px)}.item>.mph>*{flex:1;min-height:0}.item>.mph>.mwrap,.item>.mph>iframe{margin:0;width:100%}
-.item .bar,#pr{flex:none;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.item .bar,#pr{flex:none;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .item .bar::-webkit-scrollbar,#pr::-webkit-scrollbar{display:none}
 .item .bar .r-btn,#pr .r-btn{flex:none;padding:6px 8px;min-width:40px;min-height:42px;font-size:15px;justify-content:center}
 .item .bar .r-btn.plan,#pr .r-btn.plan{flex:1 0 auto;justify-content:center;font-size:15px}
@@ -2260,3 +2260,19 @@ button.mzv{padding:0;cursor:pointer}
 .mzd>.mza{position:sticky;bottom:0;z-index:2;background:inherit;padding-top:10px;padding-bottom:8px}
 @media (max-height:640px){.mzdf{height:34vh}}
 .sapyt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}.sapyt small{flex-basis:100%}.sapyt a{min-height:36px;display:inline-flex;align-items:center;font-weight:700}
+/* v406 · con il riassunto aperto il video resta grande (YouTube: mai sotto 200 px) e sotto si scorre */
+#ideaV .ivst{min-height:max(240px,42vh)}
+#ideaV .ivp{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#ideaV .ivp>*{flex-shrink:0}
+#ideaV .sapyt a{color:#C9C5FF}#ideaV .sapg{color:#fff;opacity:.9}
+#ideaV #ivSap .xbridge,#ideaV #ivSap .sapo>[class*=plus]{display:none!important}
+/* v408 · regole di YouTube: niente sopra la copertina */
+.mzc{display:flex;flex-direction:column;background:var(--s1,#fff);color:var(--t)}.mzf{position:relative;flex:1;min-height:0;background:#1D1C24;overflow:hidden}
+.mzi{position:relative;left:auto;right:auto;bottom:auto;flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px 13px 18px;border-top:3px solid #16151A;pointer-events:auto}.mzit{flex:1;min-width:0}
+.mzi b{font-size:clamp(22px,6.6vw,30px);line-height:1.06}.mzi .mzit>span{margin-top:3px;font-size:15.5px}.mzi em{margin-top:7px;padding:5px 11px;font-size:14px}.mzi small{display:block;margin-top:5px;font-size:13px;font-weight:600;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mzi .mzpi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:24px;line-height:1;font-weight:800;background:color-mix(in srgb,var(--t) 9%,transparent)}
+.mzit .mzb{position:static;display:inline-block;max-width:100%;margin:0 0 6px;padding:4px 11px;font-size:13.5px}
+.mzi .mzs,.mzi .mzs.si,.mzi .mzs.no{left:0;right:0;top:0;bottom:0;margin:0;padding:0;transform:none;border:0;border-radius:0;display:grid;place-items:center;font-size:30px;letter-spacing:.02em;color:#fff;background:#12915A}.mzi .mzs.no{background:#D93A1D}
+.mzf .mzv,.mzdf .mzv{left:50%;top:50%;right:auto;width:62px;height:62px;margin:-31px 0 0 -31px}.mzf .mzv svg,.mzdf .mzv svg{width:26px;height:26px}
+.mzdz{flex:none;display:flex;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}.mzdz .mzdx{position:static}.mzdf{cursor:pointer}.mzdt{margin-top:0;border-radius:0;padding-top:18px}
+html:not(.light) .mzi{border-color:rgba(255,255,255,.28)}
