@@ -2279,3 +2279,8 @@ html:not(.light) .mzi{border-color:rgba(255,255,255,.28)}
 /* v410 · le scelte da mandare */
 .mzp.vdm{background:#FFD23F}.mzp.vda{background:var(--s1,#fff);color:var(--t)}html:not(.light) .mzp.vda{border-color:rgba(255,255,255,.28)}
 .mzfin .mzp2{margin:0;max-width:290px;font-size:15px;line-height:1.35;opacity:.8}
+/* v411 · la prima volta, un tocco solo */
+#setup.nuovo #sT,#setup.nuovo #sP,#setup.nuovo #nm,#setup.nuovo #kMore,#setup.nuovo #kindBox,#setup.nuovo #scopoBox{display:none!important}
+#setup.nuovo .big-mark{width:132px;height:132px}#setup.nuovo .hero{padding-top:min(7vh,56px)}#setup.nuovo .hero h1{font-size:clamp(32px,9.6vw,42px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}#setup.nuovo .hero p{font-size:18px;text-wrap:balance}
+#setup.nuovo #go{min-height:62px;font-size:20px}#setup .eta{margin:12px 0 4px;font-size:13.5px;line-height:1.4;text-align:center;opacity:.8}#setup .eta a{color:inherit}
+.mzal{margin:4px 0 0;font-size:13.5px;line-height:1.3;opacity:.8}
