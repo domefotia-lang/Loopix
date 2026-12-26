@@ -47,8 +47,10 @@ function oggiLoad(force) {
     } else S.fail = true;
     oggiRender();
   };
-  var old = function () { try { if (eve) seraLoad(done, function () { done(null); }); else tkLoad(done, function () { done(null); }); } catch (e) { done(null); } };
-  poolLoad(eve, done, old); // v334: prima il serbatoio dei canali locali, se manca o è povero la ricerca di prima
+  // v412: mai «le proposte non sono arrivate» solo perché il telefono è in un'altra città: si mostrano quelle pronte di Londra
+  var ko = function () { if (isLon(cityGet())) { done(null); return; } poolLoad(eve, done, function () { done(null); }, 1); };
+  var old = function () { try { if (eve) seraLoad(done, ko); else tkLoad(done, ko); } catch (e) { ko(); } };
+  poolLoad(eve, done, cityGet() ? old : ko); // v334: prima il serbatoio dei canali locali, se manca o è povero la ricerca di prima
 }
 // 🪣 v334 · il serbatoio: video recenti dei canali della città, già capiti da Gemini sul server (nessuna ricerca YouTube).
 // Stesso ordine sui due telefoni: si mescola con un seme fatto dai nomi del cerchio + giorno + città, così gli id «tk…»/«sm…» combaciano.
@@ -126,8 +128,8 @@ function poolPick(items, eve, city) {
   a = a.map(function (v) { return { v: v, r: rnd() - 0.15 * Math.log10(1 + (+v.vw || 0)) / 6 - (v.u ? 1 : 0) }; }) /* v346: i Reel scelti a mano dallo sviluppatore vengono prima */.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.v; }); // un po' di peso ai più visti, ma ogni giorno cambia
   var st = ogBal(a, eve, true); return ogAuAl(st.length >= 10 ? st : ogBal(a, eve)); // giri da 10 bilanciati; se le cose da fare non bastano nemmeno per il primo giro, si riempie
 }
-function poolLoad(eve, cb, fallback) {
-  var city = cityGet() || '';
+function poolLoad(eve, cb, fallback, forza) {
+  var city = forza ? 'Londra' : cityGet() || '';
   if (!isLon(city) || (navigator.webdriver && !window.LX_POOL)) { fallback(); return; } // per ora il serbatoio c'è solo per Londra
   var key = LSG + 'pool', c = null, today = tkDay(), use = function (x) {
     var it = poolPick(x.items || [], eve, city); // ogni giro (e il pomeriggio) prende i 10 dopo: niente ripetizioni nella giornata

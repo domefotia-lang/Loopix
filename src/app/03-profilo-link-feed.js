@@ -49,9 +49,17 @@ window.addEventListener('message', function (e) {
   if (!/youtube/.test(e.origin || '')) return; var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
   document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) f.__vivo = Date.now(); }); // v391: questo video dà segni di vita
   if (d && d.event === 'onError') { document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source && typeof f.__onErr === 'function') f.__onErr(d.info); }); return; } // v347: video che non si può vedere fuori da YouTube
+  if (d && d.info && typeof d.info.muted === 'boolean') document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) f.__mu = d.info.muted; }); // v407: l'audio di QUESTO lettore, acceso o spento da chi guarda
   var st = d && (d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number' ? d.info.playerState : null); if (st === null || st === undefined) return;
   document.querySelectorAll('iframe').forEach(function (f) { if (f.contentWindow === e.source) { f.__st = st; if (st === 1 && f.__rev) f.__rev(); } });
 });
+// v407 · video nuovo nello stesso lettore YouTube. Su iPhone prima mandavamo «accendi l'audio»: Safari blocca un video con l'audio che nessuno ha toccato, YouTube riprovava e il video lampeggiava senza partire.
+// Ora l'audio resta com'era: acceso solo se l'ha acceso chi guarda, dentro il lettore. Se dopo 2,5 secondi non va, si riparte senza audio
+function ytCarica(fr, yid) {
+  var c = function (fn, a) { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: a || [] }), '*'); } catch (e) {} }, tk = fr.__tk = (fr.__tk || 0) + 1, ios = isIOSdev();
+  if (ios && fr.__mu !== false) c('mute'); fr.__st = -1; c('loadVideoById', [{ videoId: yid, startSeconds: 0 }]); if (!ios) { if (!vMuted && sndSess()) c('unMute'); return; }
+  setTimeout(function () { if (fr.__tk !== tk || !fr.isConnected || fr.__st === 1 || fr.__st === 3) return; c('mute'); c('playVideo'); track('video-riparte-muto'); }, 2500);
+}
 // tasto del volume in stile Reelta (adesivo con bordo nero): altoparlante disegnato, giallo quando è muto, un timbro al tocco
 var SPK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/>';
 function muteSet(b, off) {

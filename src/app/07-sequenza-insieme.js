@@ -191,7 +191,7 @@ function seqKeep(st, r) {
   var w = st.querySelector(':scope > .mwrap'), fr = w && w.querySelector('iframe'), yid = r && !get('riserv', 0) && typeof ivYid === 'function' ? ivYid(r.u) : '';
   if (!fr || !yid || !/youtube(-nocookie)?\.com\/embed/.test(fr.src || '') || fr.__dead) return null;
   w.remove(); w.classList.remove('sup', 'sdn'); w.style.transform = ''; w.style.transition = '';
-  try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'loadVideoById', args: [{ videoId: yid, startSeconds: 0 }] }), '*'); if (!vMuted && sndSess()) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*'); } catch (e) {}
+  ytCarica(fr, yid);
   fr.__pz = false; fr.title = 'Reel di ' + r.n; fr.dataset.vid = yid;
   var ov = w.querySelector('.ovl'); if (ov) ov.href = r.u;
   w.querySelectorAll('.swf, .vpost.peek').forEach(function (x) { x.remove(); });

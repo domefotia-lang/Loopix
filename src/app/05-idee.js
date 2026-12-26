@@ -530,8 +530,8 @@ function inspLoad(q, loc, qx) {
       var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; copV(im, v.id); th.appendChild(im); th.appendChild(el('span', 'inpl', '▶'));
       th.onclick = function () { IV.list = LV; ideaView(vi); track('insp-guarda'); }; // a schermo intero, come le storie: si scorre al video dopo
       c.appendChild(th);
-      var pp = plOf(v); if (pp && (v.pl.p || v.pl.a)) th.appendChild(el('span', 'inbadge', [v.pl.p, v.pl.a].filter(Boolean).join(' · '))); if (fmtViews(v.vw)) th.appendChild(el('span', 'inviews', '👁 ' + fmtViews(v.vw))); if (pp) { var pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + v.pl.n)); var meta = [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '); if (meta) pc.appendChild(el('div', 'plm', meta)); if (!gitaV(v)) pc.appendChild(el('div', 'plsrc', '✨ ' + LXT('Dal video: verifica su Mappa e prezzi'))); c.appendChild(pc); }
-      c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', '▶ YouTube · ' + v.ch)); // v406: si vede sempre che il video viene da YouTube
+      var pp = plOf(v); /* v407: niente scritte sopra la copertina di YouTube; zona, prezzo e visualizzazioni stanno sotto */ if (pp) { var pc = el('div', 'plc'); pc.appendChild(el('b', null, '📍 ' + v.pl.n)); var meta = [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '); if (meta) pc.appendChild(el('div', 'plm', meta)); if (!gitaV(v)) pc.appendChild(el('div', 'plsrc', '✨ ' + LXT('Dal video: verifica su Mappa e prezzi'))); c.appendChild(pc); }
+      c.appendChild(el('div', 'intt', v.t)); c.appendChild(el('div', 'inch', '▶ YouTube · ' + v.ch + (fmtViews(v.vw) ? ' · 👁 ' + fmtViews(v.vw) : ''))); // v406: si vede sempre che il video viene da YouTube
       var go = el('button', 'btn-o sm inmand', sent ? '✓ Nel cerchio' : '➕ Mandalo'); go.type = 'button'; go.disabled = sent;
       go.onclick = function () { postAll(u, ''); go.textContent = '✓ ' + (window.LX_T || String)('Mandato'); go.disabled = true; track('insp-manda'); };
       var AR = el('div', 'inacts'); c.appendChild(AR); c.appendChild(go); var gm = gitaV(v); if (pp) { var mp = el('a', 'btn-o inact', gm ? '🚆 ' + LXT('Come arrivare') : '📍 ' + LXT('Mappa e prezzi')); mp.href = gm ? gitaUrl(gm) : pp.u; mp.target = '_blank'; mp.rel = 'noopener'; mp.onclick = function () { track(gm ? 'gita-come-arrivare' : 'cerca-locale-mappa'); }; AR.appendChild(mp); AR.appendChild(planBtn({ k: x.k === 'come' ? 'altro' : x.k, p: v.pl.n, o: [v.pl.a, v.pl.p, v.pl.t].filter(Boolean).join(' · '), q: gm ? 'gita: ' + gm : [v.pl.n, v.pl.a, city].filter(Boolean).join(' ') })); } else if (act) { var ab = el('a', 'btn inact', act.b); ab.href = act.u; ab.target = '_blank'; ab.rel = 'noopener'; ab.onclick = function () { track('insp-' + act.k); }; AR.appendChild(ab); } if (!AR.childNodes.length) AR.remove(); metti(c, v.ref);
@@ -922,7 +922,7 @@ function tzName() { try { return Intl.DateTimeFormat().resolvedOptions().timeZon
 // il nome della città nella lingua dell'app (Londra / London / Londres…)
 var CITY_N = { londra: 'Londra', london: 'Londra', londres: 'Londra', roma: 'Roma', rome: 'Roma', milano: 'Milano', milan: 'Milano', 'milán': 'Milano', parigi: 'Parigi', paris: 'Parigi', napoli: 'Napoli', naples: 'Napoli', 'nápoles': 'Napoli', firenze: 'Firenze', florence: 'Firenze', florencia: 'Firenze', venezia: 'Venezia', venice: 'Venezia', venecia: 'Venezia', torino: 'Torino', turin: 'Torino', 'turín': 'Torino' };
 function cityShow(c) { var k = CITY_N[String(c || '').trim().toLowerCase()]; return k ? LXT(k) : c; }
-function cityGet() { var c = ''; try { c = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} return c || CITY_TZ[tzName()] || ''; }
+function cityGet() { var c = ''; try { c = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} return c || CITY_TZ[tzName()] || (tzName() === 'Europe/Rome' ? '' : 'Londra'); /* v412: un fuso che non conosciamo non deve lasciare l'app vuota */ }
 function citySet(c, auto) { lsSet(LSG + 'cityman', auto ? '' : '1'); lsSet(LSG + 'city', c); pkvBusy = 0; setTimeout(function () { try { storiesRender(); packPrefetch(); } catch (e) {} }, 0); track('citta-' + c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 24)); }
 // 📍 v390 · città automatica, senza disturbare: mai una richiesta di posizione all'apertura. Solo se il permesso è GIÀ dato,
 // e mai sopra una città scelta a mano. Resta sul telefono solo il nome della città (il server non la salva). Al massimo ogni 6 ore
@@ -1096,7 +1096,7 @@ function ideaViewAt(i, cop) {
     S.style.backgroundImage = yid ? 'url(https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg)' : ''; // v367: la copertina subito, mentre YouTube si prepara (prima: nero)
     if (yid && keep) { // v340: stesso lettore, video nuovo → su iPhone l'audio già concesso resta acceso (niente nuovo permesso)
       keep.style.display = ''; IV.yf.title = 'Reel di ' + LXT(it.t); IV.yf.__pz = false; IV.yf.dataset.vid = yid;
-      ivCmd('loadVideoById', [{ videoId: yid, startSeconds: 0 }]); if (!vMuted && sndSess()) ivCmd('unMute');
+      ytCarica(IV.yf, yid);
       var ovk = keep.querySelector('.ovl'); if (ovk) ovk.href = u; track('idea-guarda-' + o.k); track('audio-riuso'); ivGestures(S, keep, o);
     } else {
       if (IV.yw) { IV.yw.remove(); IV.yw = IV.yf = null; }
@@ -1141,7 +1141,7 @@ function ivGestures(S, m, o) {
   if ($('ideaV').classList.contains('big')) fs.classList.add('on');
   S.appendChild(fs);
 }
-function ideaViewClose() { var V = $('ideaV'); if (!V) return; V.classList.remove('open', 'big'); ivKeep($('ivS')); ivCmd('pauseVideo'); try { storiesRender(); } catch (e) {} }
+function ideaViewClose() { var V = $('ideaV'); if (!V) return; V.classList.remove('open', 'big'); ivKeep($('ivS')); ivCmd('pauseVideo'); if (IV.yf) IV.yf.__tk = (IV.yf.__tk || 0) + 1; /* chiuso: non deve ripartire da solo */ try { storiesRender(); } catch (e) {} }
 // v340: un solo lettore YouTube che resta vivo (nascosto e in pausa) e cambia video. Su iPhone il permesso dell'audio vale per il lettore,
 // non per il singolo video: dato una volta, i video dopo (e quelli rivisti) partono già con l'audio, anche chiudendo e riaprendo il lettore.
 function ivYid(u) { var e = embedFor(u) || '', m = /youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/.exec(e); return m ? m[1] : ''; }
