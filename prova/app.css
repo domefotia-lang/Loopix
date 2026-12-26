@@ -2296,3 +2296,6 @@ html.light #dw .dwt{background:var(--s1,#fff)!important}
 html{--on-g:#fff}html:not(.light){--on-g:#16151A}
 html:not(.light) #dw .dwt{background:#1D1C24!important;border-color:rgba(255,255,255,.14)!important}
 .thelp{border-color:var(--line,#E4E1EA)!important}
+@keyframes ptHey{0%,100%{transform:none}30%{transform:scale(1.03)}60%{transform:scale(.99)}}
+#pasteTop.hey{animation:ptHey .9s ease 2}
+@media (prefers-reduced-motion:reduce){#pasteTop.hey{animation:none;outline:3px solid var(--g);outline-offset:2px}}
