@@ -1,0 +1,2 @@
+/* Reelta: chi usa l'app in inglese (o spagnolo) apre la privacy e le condizioni in inglese. «?it» = resta in italiano */
+(function () { try { if (/[?&]it\b/.test(location.search)) return; var l = window.LX_LANG || ''; if (l !== 'en' && l !== 'es') return; var f = /termini/.test(location.pathname) ? 'terms-en.html' : 'privacy-en.html'; location.replace(location.pathname.replace(/[^/]*$/, '') + f + location.hash); } catch (e) {} })();

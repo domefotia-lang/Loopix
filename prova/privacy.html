@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <script src="lang.js"></script>
+<script src="inglese.js"></script>
 <title>Privacy · Reelta</title>
 <meta name="description" content="Come Reelta tratta i tuoi dati: cosa salva, dove, chi lo vede e come cancellare tutto.">
 <meta name="theme-color" content="#241A13">
@@ -31,7 +32,7 @@ footer{margin-top:40px;color:var(--m);font-size:15px}
 <main>
 <a class="top" href="./">← Torna a Reelta</a>
 <h1>Privacy</h1>
-<p class="lead">Ultimo aggiornamento: 21 novembre 2026. Reelta è in beta su invito.</p>
+<p class="lead">Ultimo aggiornamento: 26 dicembre 2026. Reelta è in beta su invito. <a href="privacy-en.html" translate="no">🇬🇧 English version</a></p>
 
 <div class="box">
   <p><b>In breve:</b> Reelta non ha account e non ha un archivio online. Reel, piani e messaggi restano sui telefoni delle persone del tuo cerchio. Non vendiamo dati e non li usiamo per pubblicità.</p>
@@ -47,7 +48,7 @@ footer{margin-top:40px;color:var(--m);font-size:15px}
   <li><b>Chiavi tecniche casuali</b> che servono a riconoscere il tuo telefono nel cerchio e a proteggere i collegamenti.</li>
   <li><b>Un conteggio anonimo</b>, una volta al giorno: un codice casuale del telefono, il tipo di telefono, la versione dell’app e pochi numeri (quanti Reel e piani ci sono nel cerchio, quanti hanno una data e quanti sono stati fatti). Mai nomi, link o contenuti.</li>
 </ul>
-<p>Reelta <b>non</b> chiede email, numero di telefono, posizione, rubrica, foto o dati di pagamento.</p>
+<p>Reelta <b>non</b> chiede email, numero di telefono, rubrica, foto o dati di pagamento. Usa la posizione solo se le hai già dato il permesso sul telefono, e solo per trovare il nome della città più vicina: la posizione resta sul telefono.</p>
 
 <h2>Dove finiscono i dati</h2>
 <ul>
@@ -62,14 +63,13 @@ footer{margin-top:40px;color:var(--m);font-size:15px}
 <ul>
   <li><b>PeerJS</b> (servizio pubblico di collegamento): aiuta i telefoni a trovarsi. Vede gli indirizzi di rete e i codici casuali dei telefoni, non i contenuti.</li>
   <li><b>Supabase</b> (server a Londra, Regno Unito): quando una persona del cerchio non è collegata, Reel e messaggi la aspettano lì, <b>cifrati sul telefono prima di partire</b>: il server vede solo caselle con nomi casuali e testo illeggibile, e li cancella appena consegnati (al massimo dopo 14 giorni). Se attivi gli avvisi ad app chiusa, conserva l’indirizzo tecnico delle notifiche del telefono: la notifica dice solo “Hai qualcosa di nuovo su Reelta”, mai chi né cosa. Serve anche ad aprire i link corti di Facebook, Snapchat, LinkedIn e Spotify per mostrarli nell’app.</li>
-  <li><b>I posti che mandi con un link</b> («Cosa facciamo? Vediamo.»): i posti scelti, il tuo nome e la risposta restano sul server <b>cifrati</b>, al massimo 14 giorni. La chiave sta solo nel link, dopo il #, e non arriva al server. Chi ha il link può aprirlo: mandalo solo alla persona giusta. Contiamo in modo anonimo quante volte viene aperto e quante risposte arrivano, mai chi o dove.</li>
   <li><b>«Condividi → Reelta» su iPhone</b> (solo se installi il comando rapido dall’app): il comando manda al server (Supabase, Londra) <b>solo il link pubblico del video</b>, sotto un codice casuale creato sul tuo telefono e non collegato al tuo nome né al tuo cerchio. È l’unica cosa che arriva al server non cifrata: Reelta la ritira e il server la cancella subito; se nessuno la ritira, sparisce comunque dopo 24 ore. Si accettano solo link di siti di video.</li>
   <li><b>Foto e video nei messaggi</b>: vengono cifrati sul telefono, con una chiave nuova per ogni file che viaggia solo dentro il messaggio. Sul server (Supabase, Londra) restano solo finché chi deve riceverli li ha scaricati, al massimo 14 giorni, poi si cancellano. Sul telefono non si salvano: restano solo se li fissi 📌 o li salvi tu nella galleria. I video durano al massimo 30 secondi.</li>
   <li><b>Conteggio anonimo</b>: una volta al giorno il telefono manda solo “sono attivo”, con un codice casuale creato sul telefono, il tipo di telefono (iPhone o Android) e la versione dell’app. Per contare i cerchi manda un’impronta irreversibile di ciascuno: serve a sapere quanti sono, non quali. Niente nomi, messaggi o Reel. Questi dati si cancellano dopo 90 giorni.</li>
   <li><b>«Bentornato»</b>: se riapri Reelta dopo qualche giorno, una volta sola ti chiediamo cosa ti aveva allontanato. Se rispondi, parte la risposta con quanti giorni eri via, la versione, la lingua e se è un iPhone. Niente nomi.</li>
   <li><b>Errori dell’app</b>: se qualcosa si rompe, Reelta ci manda da sola una riga con l’errore tecnico, la versione, la lingua, il tipo di telefono e la schermata in cui eri. Mai nomi, cerchi, link, Reel o messaggi. Al massimo 3 al giorno. Con la <b>Modalità riservata</b> accesa non parte niente.</li>
   <li><b>Segnalazioni dall’app</b>: se tocchi “Invia a Reelta” in “Segnala un problema”, partono il testo che scrivi e alcuni dettagli tecnici (versione, tipo di telefono, misure dello schermo), mai Reel, messaggi o chiavi.</li>
-  <li><b>Google Gemini</b> (intelligenza artificiale): quando arriva un Reel, per preparare in anticipo il piano, o quando tocchi “✨”, riceve il link del video, il suo titolo e la descrizione pubblici, e l’eventuale commento di chi l’ha mandato. Se scrivi “Cosa ti interessa?” riceve quella parola; se aggiungi uno <b>screenshot</b>, riceve anche quello, solo per quella ricerca (Reelta non lo salva). Una volta a settimana, per “✨ Un’idea per voi”, riceve solo le etichette dei Reel recenti (tipo, cosa e riassunto scritti dall’AI). Mai i vostri nomi, i messaggi o altro. Durante la prova usiamo il piano gratuito di Google, che può usare questi testi per migliorare i suoi servizi.</li>
+  <li><b>Google Gemini</b> (intelligenza artificiale): quando arriva un Reel, per preparare in anticipo il piano, o quando tocchi “✨”, riceve il link del video, il suo titolo e la descrizione pubblici, e l’eventuale commento di chi l’ha mandato. Se scrivi “Cosa ti interessa?” riceve quella parola; se aggiungi uno <b>screenshot</b>, riceve anche quello, solo per quella ricerca (Reelta non lo salva). Quando cerchi, aiuta a scegliere i video pubblici più adatti dai loro titoli, canali e descrizioni pubbliche. Per <b>«Da sapere prima di andare»</b> riceve i commenti pubblici principali di quel solo video di YouTube, per scriverne un breve riassunto: Reelta non salva i commenti, e il riassunto si cancella dopo circa 7 giorni. Una volta a settimana, per “✨ Un’idea per voi”, riceve solo le etichette dei Reel recenti (tipo, cosa e riassunto scritti dall’AI). Mai i vostri nomi, i messaggi o altro. Durante la prova usiamo il piano gratuito di Google, che può usare questi testi per migliorare i suoi servizi.</li>
   <li><b>Groq</b> (intelligenza artificiale, società con sede negli Stati Uniti): solo quando usi <b>Cerca</b>, riceve il testo che scrivi nella ricerca e i titoli, i canali e le descrizioni pubbliche dei video trovati, per scegliere quelli giusti. Lavora in gara con Google Gemini: risponde il più veloce. Mai i vostri nomi, la chat o i vostri Reel.</li>
   <li><b>Google Maps (Places API)</b>: quando usi <b>Cerca</b> per mangiare o uscire, il nostro server chiede a Google se i posti proposti esistono davvero e sono aperti. Google riceve solo il nome del posto e la città, mai il tuo nome o i tuoi messaggi. Teniamo solo l’identificativo del posto (Place ID), mai indirizzi, orari, prezzi o recensioni di Google. Vedi la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy di Google</a>.</li>
   <li><b>YouTube</b> (quando usi Cerca, le idee per uscire o «Da sapere prima di andare»): Reelta usa i <b>Servizi API di YouTube</b>. YouTube riceve solo l’argomento che cerchi (o il video di cui chiedi i commenti), mai il tuo nome o i tuoi messaggi. Le anteprime e i video vengono da YouTube, come su qualsiasi sito che li mostra. I risultati ricevuti da YouTube restano in memoria al massimo 30 giorni, poi vengono cancellati. Per YouTube vale l’<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Informativa sulla privacy di Google</a>.</li>
