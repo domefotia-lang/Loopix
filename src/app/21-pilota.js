@@ -207,7 +207,8 @@ function pilotOpen() {
   if (s.c.length) draw(); else load();
 }
 
-if (PL_CURA) setTimeout(function () { // l'indirizzo può perdere «?cura=1» all'avvio: nella pagina di prova c'è sempre un pulsante
+if (PL_CURA && ((typeof isDev !== 'undefined' && isDev) || /[?&]cura=1(&|$)/.test(location.search))) setTimeout(function () { // v411: chi prova l'app non lo vede più
+  // l'indirizzo può perdere «?cura=1» all'avvio: nella pagina di prova c'è sempre un pulsante
   if ($('plFab')) return; var f = el('button', 'plfab', '🗳️ Pilot'); f.id = 'plFab'; f.type = 'button'; f.onclick = function () { pilotOpen(); }; document.body.appendChild(f);
   if (/[?&]cura=1(&|$)/.test(location.search)) try { pilotOpen(); } catch (e) {}
 }, 1200);

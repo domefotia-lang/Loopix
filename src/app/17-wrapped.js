@@ -51,7 +51,7 @@ function wrapShare(D) {
   txt(LXT('Il nostro') + ' ' + D.yr, 300, 110); txt(LXT('con Reelta'), 430, 90, '#FFD43B');
   var rows = [['🎬', D.reels + ' Reel'], ['❤️', D.hearts + ' ' + LXT('reazioni')], ['💡', D.plans + ' ' + LXT('piani') + ' · ' + D.done + ' ' + LXT('fatti')]]; if (D.shelf) rows.push([D.shelf.e || '📚', D.shelf.n]);
   rows.forEach(function (r, k) { var y = 700 + k * 230; g.fillStyle = '#16151A'; g.fillRect(118, y - 130 + 10, 860, 180); g.fillStyle = '#FFD43B'; g.fillRect(110, y - 130, 860, 180); g.font = '90px sans-serif'; g.textAlign = 'left'; g.fillText(r[0], 150, y - 10); g.font = '900 72px -apple-system,Helvetica,Arial,sans-serif'; g.fillStyle = '#16151A'; g.fillText(r[1], 280, y - 15, 660); });
-  txt('Chiedi. Guarda. Scegli.', 1720, 64); txt('joinreelta.github.io', 1810, 44, '#FFD43B');
+  txt('Cosa facciamo? Vediamo.', 1720, 64); txt('joinreelta.github.io', 1810, 44, '#FFD43B');
   c.toBlob(function (b) {
     if (!b) return; var f = null; try { f = new File([b], 'reelta-' + D.yr + '.png', { type: 'image/png' }); } catch (e) {}
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: LXT('Il nostro anno con Reelta') }).catch(function () {}); return; }

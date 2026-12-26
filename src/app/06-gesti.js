@@ -5,7 +5,7 @@ var TABS = ['xpl', 'main', 'ideas', 'chat'];
 function curPane() { var p = document.querySelector('.pane.show'); return p ? p.id : ''; }
 // dentro una fila che scorre di lato (storie, esempi, schermate): lo scorrimento è suo, non cambia scheda
 function inHScroll(t) { for (var e = t; e && e !== document.body && e.nodeType === 1; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2) { var o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
-function gestOk(t) { return !document.querySelector('.mod.open,#dw.open') && !(t && t.closest && t.closest('input,textarea,select,.fview,.retr,#decC')) && !inHScroll(t); }
+function gestOk(t) { return !document.querySelector('.mod.open,#dw.open') && !(t && t.closest && t.closest('input,textarea,select,.fview,.retr,#decC,.mz,.mzd')) && !inHScroll(t); }
 // ☰ menu laterale: le cose che si usano ogni tanto. Quelle di tutti i giorni restano nelle schede in basso.
 // «Annulla» dopo un gesto = Undo; nelle finestre invece = Cancel (dizionario)
 function annullaT() { return window.LX_LANG === 'en' ? 'Undo' : window.LX_LANG === 'es' ? 'Deshacer' : 'Annulla'; }
@@ -32,7 +32,7 @@ function dwOpen() {
   var mb = el('button', 'me'); mb.type = 'button'; mb.appendChild(avatar(me.name)); var tx = el('div'); tx.appendChild(el('b', null, me.name)); tx.appendChild(el('small', null, 'Il tuo profilo ›')); mb.appendChild(tx);
   mb.onclick = function () { dwGo('prof'); }; P.appendChild(mb);
   var rf = el('button', 'dwref'); rf.type = 'button'; rf.appendChild(el('b', null, '💌 Consiglia Reelta')); rf.appendChild(el('small', null, 'Mandala a chi vuoi: arriva con il link giusto'));
-  rf.onclick = function () { dwClose(); track('consiglia-menu'); $('refGo').click(); }; P.insertBefore(rf, P.firstChild); // v362: sempre visibile e in cima (prima compariva solo dopo 3 Reel: chi era nuovo non poteva consigliarla)
+  rf.onclick = function () { dwClose(); track('consiglia-menu'); $('refGo').click(); }; // v413: non più in cima: prima si usa l'app, poi la si consiglia (in fondo al menu)
   // 🎟️ adesivi: le cose che si usano davvero, con il contatore quando c'è qualcosa
   var G = el('div', 'dwg'), tile = function (e, t, f, cnt, hot) { var b = el('button', 'dwt'); b.type = 'button'; b.appendChild(typeof e === 'string' ? el('span', 'dwe', e) : e); b.appendChild(el('b', null, LXT(t))); if (cnt) b.appendChild(el('em', hot ? 'hot' : null, String(cnt))); b.onclick = f; G.appendChild(b); };
   var nN = $('bellN').hidden ? 0 : (+$('bellN').textContent || 1); tile('🔔', 'Novità', function () { dwClose(); bellOpen(); }, nN, nN ? 1 : 0); // la campanella vive qui, con il suo numero
@@ -53,9 +53,10 @@ function dwOpen() {
   if (typeof inBrowser !== 'undefined' && inBrowser && !window.__inst) altro.push(['🏠', 'Mettila sulla Home', function () { dwClose(); instGo(); }]);
   altro.push(['🎯', 'Le tue proposte', function () { try { dwClose(); } catch (e) {} setTimeout(ogPrefOpen, 200); }], ['💾', 'Copia di sicurezza', function () { dwGo('style', 'bkC'); }], ['🔑', 'Privacy e PIN', function () { dwGo('style', 'rsC'); }]);
   if (!plusShown) altro.push(['⭐', 'Reelta Plus · in arrivo', function () { dwClose(); plusAsk(); }]);
-  var W1 = pills([['🔔', 'Notifiche', function () { dwGo('style', 'ntC'); }], ['🔒', 'Privacy in breve', function () { dwClose(); privOpen('menu'); }], ['❓', 'Come si usa', function () { dwClose(); $('help').click(); }], ['🛠️', 'Segnala un problema', function () { dwClose(); $('bug').click(); }], ['⚙️', 'Tutte le impostazioni', function () { dwGo('style'); }]]), W2 = pills(altro, ' dwalt'); W2.hidden = true; W2.id = 'dwAlt';
+  altro.unshift(['🔔', 'Notifiche', function () { dwGo('style', 'ntC'); }], ['🔒', 'Privacy in breve', function () { dwClose(); privOpen('menu'); }]); // v413: in vista solo 3 voci + «Altro»
+  var W1 = pills([['❓', 'Come si usa', function () { dwClose(); $('help').click(); }], ['🛠️', 'Segnala un problema', function () { dwClose(); $('bug').click(); }], ['⚙️', 'Tutte le impostazioni', function () { dwGo('style'); }]]), W2 = pills(altro, ' dwalt'); W2.hidden = true; W2.id = 'dwAlt';
   var ba = el('button', 'dwpl dwpiu', '⋯ ' + LXT('Altro')); ba.type = 'button'; ba.setAttribute('aria-expanded', 'false'); ba.setAttribute('aria-controls', 'dwAlt'); ba.onclick = function () { W2.hidden = !W2.hidden; ba.setAttribute('aria-expanded', String(!W2.hidden)); if (!W2.hidden) W2.scrollIntoView({ block: 'nearest' }); }; W1.appendChild(ba);
-  SZ.appendChild(W1); SZ.appendChild(W2); P.appendChild(SZ);
+  SZ.appendChild(W1); SZ.appendChild(W2); P.appendChild(SZ); rf.classList.add('dwrefq'); P.appendChild(rf); // «Consiglia Reelta» in fondo, quieto
   P.appendChild(el('div', 'ft', 'Reelta ' + APP_VER + ' · privata e cifrata'));
   P.appendChild(el('div', 'ft', '© 2026 Reelta. Tutti i diritti riservati.'));
   var D = $('dw'); D.classList.add('open'); D.setAttribute('aria-hidden', 'false'); $('hdSet').setAttribute('aria-expanded', 'true'); $('av').setAttribute('aria-expanded', 'true');
@@ -168,7 +169,7 @@ function reelMenu(r) {
     if (bm) { bm.classList.remove('swp'); bm.style.transform = ''; if (Math.abs(dx) > Math.abs(dy) * 1.5 && Math.abs(dx) > 20) { if (dx > 55) startReply(bm.dataset.id); return; } }
     var horiz = Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && dt < 700;
     if ($('dw').classList.contains('open')) { if (horiz && dx < 0) dwClose(); return; }
-    if (horiz && dx > 0 && x0 < 28 && !inHScroll(t) && curPane() !== 'pl' && curPane() !== 'setup' && !document.querySelector('.mod.open')) { dwOpen(); return; }
+    if (horiz && dx > 0 && x0 < 28 && !inHScroll(t) && !(t.closest && t.closest('.mz,.mzd')) && curPane() !== 'pl' && curPane() !== 'setup' && !document.querySelector('.mod.open')) { dwOpen(); return; }
     if (!gestOk(t)) return;
     var pane = curPane();
     // sul Reel nel feed: verso sinistra = ✨ Piano; sopra i video niente cambio di scheda per sbaglio
@@ -332,7 +333,7 @@ function cleanWarn() {
   if (!n || document.querySelector('.mod.open')) return; put('cwarn', Date.now());
   ask('🧹 Domani si puliscono ' + (n === 1 ? '1 Reel' : n + ' Reel'), 'Sono quelli senza ⭐. Se ne vuoi conservare qualcuno, tocca ☆ accanto al nome.', 'Vedi i Reel').then(function (y) { if (y) { fview = 'all'; showPane('main'); render(); } });
 }
-function render() {
+function render() { try { document.body.classList.toggle("calmo", !feed.length); var pt0 = $("pasteTop"); if (pt0) pt0.hidden = !feed.length; } catch (e) {} // v413: anche qui, così la Libreria vuota sparisce subito dalla barra (e torna col primo Reel)
   var bad = feed.filter(function (r) { return isInvite(r.u); });
   if (bad.length) { bad.forEach(function (r) { if (gone.indexOf(r.id) < 0) gone.push(r.id); }); feed = feed.filter(function (r) { return !isInvite(r.u); }); put('feed', feed); put('gone', gone); }
   syncComp();
@@ -348,6 +349,8 @@ function render() {
   var shv = []; try { shv = shelvesOf(vis0); } catch (e) {}
   if (fview.indexOf('l:') === 0 && !shv.some(function (x) { return 'l:' + x.id === fview; })) fview = 'all';
   if (feed.length) {
+    // v413 · la scheda «Reel» è anche il posto da cui si incolla: un pulsante solo, in cima
+    var pt = $('pasteTop'); if (!pt) { pt = el('button', 'btn go wide', '📋 ' + LXT('Incolla un Reel')); pt.type = 'button'; pt.id = 'pasteTop'; pt.onclick = function () { track('incolla-da-reel'); var b = $('paste'); if (b) b.click(); }; var fw = document.querySelector('#main .fw'); if (fw) fw.parentNode.insertBefore(pt, fw); } /* fuori dal feed: il feed scorre a scatti e lo nasconderebbe */
     var fv = el('div', 'fview lbar'); fv.id = 'libBar';
     var lb = el('button', 'chip libb', '📚 ' + LXT('Libreria')); lb.type = 'button'; lb.id = 'libOpen'; lb.onclick = function () { libOpen(vis0, function (v) { fview = v; render(); }); }; fv.appendChild(lb);
     var F = [['all', LXT('Tutti')]];
@@ -385,6 +388,12 @@ function emptyFeed() {
   d.appendChild(el('div', 'ei', solo ? '🎬' : '💌'));
   d.appendChild(el('b', null, solo ? 'Manca solo la tua persona' : 'Manda il primo Reel'));
   d.appendChild(el('p', null, solo ? 'Reelta è fatta per due (o pochi): mandale il link su WhatsApp, entra in 10 secondi. Intanto puoi già mettere qui dei Reel: li trova appena entra.' : who ? 'Copia il link di un Reel da Instagram, TikTok o YouTube: ' + who + ' lo vede qui.' : 'Copia il link di un Reel da Instagram, TikTok o YouTube e incollalo qui.'));
+  if (solo && !window.LX_LIBVECCHIA) { // v413 · pagina vuota = una strada sola: incollare il primo Reel. L'invito sta già in alto («Invita»), le idee in Oggi e Cerca
+    d.lastChild.textContent = LXT('Qui finiscono i Reel che vi mandate da Instagram, TikTok o YouTube. Copia il link di un video e incollalo: lo ritrovate qui, insieme, quando decidete.');
+    d.children[1].textContent = LXT('La vostra libreria di Reel');
+    var bp = el('button', 'btn go', '📋 ' + LXT('Incolla un Reel')); bp.type = 'button'; bp.onclick = function () { track('incolla-da-vuoto'); if (typeof dropOk === 'function' && dropOk() && !get('dropOn', 0)) dropOpen(); else $('paste').click(); }; d.appendChild(bp);
+    var bd = el('button', 'lnk', '▶ Guarda come funziona · 30 secondi'); bd.type = 'button'; bd.onclick = function () { demoOpen(); }; d.appendChild(bd); return d;
+  }
   if (solo) { var bi = el('button', 'btn go', '💌 Invita la tua persona'); bi.type = 'button'; bi.onclick = function () { track('invita-da-vuoto'); invite(); }; d.appendChild(bi); }
   var b1 = el('button', solo ? 'btn-o wide' : 'btn go', '📋 Incolla un Reel');
   if (srvOn()) { var bx = el('button', 'btn-o wide', '✨ Non hai Reel? Guarda le idee per uscire'); bx.type = 'button'; bx.style.marginTop = '8px'; bx.onclick = function () { track('insp-da-vuoto'); inspOpen(); }; setTimeout(function () { if (b1.parentNode) b1.parentNode.insertBefore(bx, b1.nextSibling); }, 0); } b1.type = 'button'; b1.onclick = function () { if (typeof dropOk === 'function' && dropOk() && !get('dropOn', 0)) dropOpen(); else $('paste').click(); }; d.appendChild(b1);

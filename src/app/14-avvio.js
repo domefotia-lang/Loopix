@@ -7,8 +7,9 @@ function backupNudge() {
     var last = +get('bkAt', 0), first = +get('bkFirst', 0), now = Date.now();
     if (!first) { put('bkFirst', now); return; }
     if (cloudOn()) return;
-    if (now - Math.max(last, first) < 7 * 864e5 || !feed.length) return;
-    put('bkFirst', now);
+    var nb = +get('bkN', 0), piani = ideas.some(function (i) { return isMatch(i); }); // v410: anche chi ha solo piani; la prima volta dopo un giorno, poi ogni settimana, al massimo 4 volte
+    if (nb >= 4 || now - Math.max(last, first) < (nb || !piani ? 7 : 1) * 864e5 || !(feed.length || piani)) return;
+    put('bkFirst', now); put('bkN', nb + 1);
     if (srvOn()) ask('💾 Attiviamo la copia automatica?', 'Se perdi o cambi telefono, con un codice ritrovi tutti i tuoi cerchi senza nuovi inviti. È cifrata sul telefono e si attiva in 10 secondi.', 'Attiva').then(function (y) { if (y) cloudStart(); });
     else ask('💾 Salviamo una copia?', 'Se cancelli l’app o cambi telefono, con una copia ritrovi tutti i tuoi cerchi senza nuovi inviti. Ci vogliono 10 secondi.', 'Salva adesso').then(function (y) { if (y) { showPane('circle'); bkSave(); } });
   } catch (e) {}
@@ -66,11 +67,11 @@ function syncKind() {
   var j = !!pastedId() || !!joinId, any = canCreateAny(), fr = firstRun() && !j && any;
   $('kindBox').hidden = j || !any || (fr && !kOpen); $('kMore').hidden = !fr || kOpen;
   $('ic').hidden = !!joinId || (fr && !icOpen && !$('ic').value.trim());
-  if (!j && any) { $('sT').textContent = REG.after ? 'Nuovo gruppo' : REG.list.length > 1 ? 'Nuovo cerchio' : 'Come ti chiami?'; if (!$('ic').value.trim()) $('go').textContent = fr ? 'Entra' : 'Inizia'; paintKind(); if (fr && !kOpen) $('sP').textContent = 'Entri subito. Le persone con cui uscire le aggiungi dopo, con un tocco.'; }
+  if (!j && any) { $('sT').textContent = REG.after ? 'Nuovo gruppo' : REG.list.length > 1 ? 'Nuovo cerchio' : 'Come ti chiami?'; if (!$('ic').value.trim()) $('go').textContent = $('setup').classList.contains('nuovo') ? LXT('Vediamo') + ' 👀' : fr ? 'Entra' : 'Inizia'; paintKind(); if (fr && !kOpen) $('sP').textContent = 'Entri subito. Le persone con cui uscire le aggiungi dopo, con un tocco.'; }
   $('icHelp').hidden = !!joinId || $('ic').hidden;
   $('icHelp').textContent = any ? 'Se qualcuno ti ha invitato, incolla il suo link. Se no, lascia vuoto: creerai il tuo cerchio.' : 'In WhatsApp tieni premuto il messaggio d’invito → “Copia”, poi tocca “Incolla l’invito” qui sopra e scrivi il tuo nome.';
   var fresh = REG.list.length <= 1 && ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
-  $('haveInv').className = any && !fresh ? 'btn-o wide' : 'btn wide'; $('haveInv').style.margin = '0 0 10px';
+  $('haveInv').className = any && !fresh ? 'btn-o wide' : 'btn wide'; $('haveInv').style.margin = '10px 0 0';
   if (!j && !any) { $('sT').textContent = 'Reelta è su invito'; $('sP').textContent = 'Per ora si entra solo con un invito. Apri il link che ti hanno mandato, oppure incollalo qui sotto.'; $('go').textContent = 'Entra con l’invito'; }
 }
 
@@ -197,7 +198,10 @@ $('haveInv').addEventListener('click', async function () {
   if (tryDev(t)) return;
   var mg = /#mig=[a-f0-9]{32}\.[\w.-]+/.exec(t || ''); if (mg) { location.replace(location.pathname + mg[0]); location.reload(); return; }
   var m = /#j=([\w-]{8,100})/.exec(t || '');
-  if (!m) { try { errAuto('incolla: niente invito (' + (t ? t.length : 0) + ' car.)', 'haveInv'); } catch (x) {} $('sH').textContent = 'Non trovo un invito copiato. In WhatsApp tieni premuto il messaggio d’invito → “Copia”, poi torna qui e riprova.'; ask('Non trovo niente da incollare', 'Negli appunti non c’è un invito né un pacchetto del trasloco. Copia di nuovo il link (tieni premuto → Copia) e riprova, oppure incollalo a mano nel campo qui sotto.', 'Ok'); return; }
+  if (!m) { try { errAuto('incolla: niente invito (' + (t ? t.length : 0) + ' car.)', 'haveInv'); } catch (x) {} $('sH').textContent = 'Non trovo un invito copiato. In WhatsApp tieni premuto il messaggio d’invito → “Copia”, poi torna qui e riprova.'; sheet(LXT('Non trovo il link dell’invito'), LXT('Non serve incollarlo: apri WhatsApp e tocca il link che ti hanno mandato. Si apre da solo.'), [
+    { t: '💬 ' + LXT('Chiedilo di nuovo su WhatsApp'), f: function () { track('invito-richiesto'); window.open('https://wa.me/?text=' + encodeURIComponent(LXT('Mi rimandi il link di Reelta? 🙏')), '_blank', 'noopener'); } },
+    { t: '📋 ' + LXT('Lo incollo a mano'), f: function () { $('ic').scrollIntoView({ block: 'center' }); $('ic').focus(); } },
+    { t: '✨ ' + LXT('Entro da solo, per ora'), f: function () { $('ic').value = ''; icOpen = false; syncKind(); $('nm').focus(); } }]); return; }
   $('ic').value = location.origin + location.pathname + '#j=' + m[1];
   $('ic').dispatchEvent(new Event('input'));
   $('sH').textContent = 'Invito trovato ✓ Scrivi il tuo nome e tocca il bottone.';
@@ -567,7 +571,7 @@ else {
     $('setup').classList.add('inv');
     var hh = document.querySelector('#setup .hero h1'), hp = document.querySelector('#setup .hero p');
     if (hh) hh.textContent = invBy ? '💌 ' + invBy + (window.LX_T || String)(' ti ha invitato') : (window.LX_T || String)('💌 Ti hanno invitato su Reelta');
-    if (hp) hp.textContent = 'Chiedi, guarda video veri e decidete insieme cosa comprare, dove mangiare e cosa fare.';
+    if (hp) hp.textContent = 'Scegli un posto, mandalo, decidete insieme.';
     $('sT').textContent = 'Ti hanno invitato'; $('kindBox').hidden = true; $('haveInv').hidden = true; $('sP').textContent = 'Scrivi il tuo nome e tocca il bottone: entri subito nel cerchio.'; $('go').textContent = 'Entra nel cerchio'; $('ic').hidden = true;
     var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
     var andr = /android/i.test(navigator.userAgent);

@@ -47,6 +47,11 @@ for name in ('store.js', 'boot.js', 'vault.js'):
     s = open('src/' + name, encoding='utf-8').read().replace('__BUILD__', ver)
     open(name, 'w', encoding='utf-8').write(HEAD % name + mini(s))
 
+# 💌 v410 · la pagina di chi riceve il link (leggera, senza app)
+if os.path.exists('src/v.js'):
+    open('v.js', 'w', encoding='utf-8').write(HEAD % 'v.js' + mini(open('src/v.js', encoding='utf-8').read()))
+    subprocess.run([sys.executable, 'tools/pagine-v.py'] + ([os.environ['REELTA_URL']] if os.environ.get('REELTA_URL') else []), check=True)
+
 # controlli: la versione del service worker e nessuno script dentro l'HTML (la CSP li bloccherebbe)
 errs = []
 sw = open('sw.js', encoding='utf-8').read()

@@ -189,7 +189,7 @@ function pushBoxes() {
   if (me.role === 'host') return Promise.all(Object.keys(allowed).map(function (k) { return mbBox(k, 'h'); }).concat(codesNow().map(function (x) { return mbBox(me.hostId + '_' + x.c, 'j'); })));
   return me.tok ? mbBox(me.tok, 'g').then(function (b) { return [b]; }) : Promise.resolve([]);
 }
-function pushBoxesAll() { return pushBoxes().then(function (L) { return isDev ? L.concat([DEVBOX]) : L; }); }
+function pushBoxesAll() { return pushBoxes().then(function (L) { return isDev ? L.concat([DEVBOX]) : L; }).then(function (L) { return typeof vdBoxes === 'function' ? vdBoxes().then(function (V) { return L.concat(V); }, function () { return L; }) : L; }); }
 // telefono sviluppatore: avvisa delle nuove segnalazioni (i testi restano sul server, li legge chi gestisce Reelta)
 function devAlerts() {
   if (!isDev || !srvOn()) return;

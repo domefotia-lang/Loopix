@@ -70,7 +70,7 @@ function cleanV(v) { var o = {}; if (v && typeof v === 'object') Object.keys(v).
 function normIdea(i, who) {
   if (!i || typeof i.id !== 'string' || i.id.length > 40) return null;
   var p = cleanT(i.p, 60); if (!p) return null;
-  return { id: clean(i.id, 40), r: typeof i.r === 'string' ? clean(i.r, 40) : '', k: KINDS[i.k] ? i.k : 'altro', p: p, o: clean(i.o, 200), n: who || clean(i.n, 30) || 'Ospite', ts: +i.ts || Date.now(), v: cleanV(i.v), f: cleanF(i.f), d: !!i.d, w: /^\d{4}-\d{2}-\d{2}$/.test(i.w || '') ? i.w : '', q: clean(i.q || '', 60), u: /^https:\/\/[^\s<>"]{8,300}$/.test(i.u || '') ? String(i.u) : '', wa: Math.max(0, +i.wa || 0) || undefined, da: Math.max(0, +i.da || 0) || undefined, fn: cleanFN(i.fn) };
+  return { id: clean(i.id, 40), r: typeof i.r === 'string' ? clean(i.r, 40) : '', k: KINDS[i.k] ? i.k : 'altro', p: p, o: clean(i.o, 200), n: who || clean(i.n, 30) || 'Ospite', ts: +i.ts || Date.now(), v: cleanV(i.v), f: cleanF(i.f), d: !!i.d, w: /^\d{4}-\d{2}-\d{2}$/.test(i.w || '') ? i.w : '', q: clean(i.q || '', 60), u: /^https:\/\/[^\s<>"]{8,300}$/.test(i.u || '') ? String(i.u) : '', e: i.e ? 1 : undefined, wa: Math.max(0, +i.wa || 0) || undefined, da: Math.max(0, +i.da || 0) || undefined, fn: cleanFN(i.fn) };
 }
 function findIdea(id) { return ideas.filter(function (x) { return x.id === id; })[0]; }
 function ideasChanged(rid) { try { var tkd = $('tkDay'); if (tkd && tkd._x && tkd.isConnected) tkd._draw(tkd._x); } catch (e) {}
@@ -107,7 +107,7 @@ function applyIdea(d, who) {
   if (d.a === 'add') {
     var i = normIdea(d.i, who); if (!i) return null;
     var old = findIdea(i.id);
-    if (old) { var was0 = isMatch(old); Object.keys(i.v).forEach(function (n) { old.v[n] = 1; }); if (i.u && !old.u) old.u = i.u; old.f = old.f || {}; Object.keys(i.f || {}).forEach(function (n) { if (!old.f[n]) old.f[n] = i.f[n]; }); if (i.d) old.d = true; if (i.w && !old.w) old.w = i.w; ideasChanged(old.r); if (!was0 && isMatch(old)) matchIn(old); return who === me.name && i.v[me.name] ? { t: 'idea', a: 'vote', id: old.id, on: true, n: me.name } : null; } // v366: un sì ridato dopo averlo ritirato riarriva all'altra persona
+    if (old) { var was0 = isMatch(old); Object.keys(i.v).forEach(function (n) { old.v[n] = 1; }); if (i.u && !old.u) old.u = i.u; old.f = old.f || {}; Object.keys(i.f || {}).forEach(function (n) { if (!old.f[n]) old.f[n] = i.f[n]; }); if (i.d) old.d = true; if (i.e) old.e = 1; if (i.w && !old.w) old.w = i.w; ideasChanged(old.r); if (!was0 && isMatch(old)) matchIn(old); return who === me.name && i.v[me.name] ? { t: 'idea', a: 'vote', id: old.id, on: true, n: me.name } : null; } // v366: un sì ridato dopo averlo ritirato riarriva all'altra persona
     ideas.push(i); if (ideas.length > 200) ideas.shift();
     if (i.n !== me.name && Date.now() - (+i.ts || 0) < 3 * 864e5) actLog('idea', i.n, i.p, i.id);
     if (i.n !== me.name && !(tab === 'ideas' && $('ideas').classList.contains('show'))) { if (!OGGI_ON) { ideaSeen++; ideaTab(); } noteIn('idea', i.n, i.p); }
@@ -132,7 +132,7 @@ function applyIdea(d, who) {
   if (d.a === 'del') { ideas = ideas.filter(function (y) { return y !== x; }); ideasChanged(x.r); return { t: 'idea', a: 'del', id: x.id }; }
   return null;
 }
-function ideaAct(m) { var out = applyIdea(m, me.name); if (out) sendEv(out); if (out && navigator.onLine === false && /^(add|vote|nope|when)$/.test(m.a || '')) try { bkToast('📶 ' + LXT('Salvato. Lo mando da solo appena torna la rete.')); } catch (e) {} } /* v380: senza rete niente si perde, e la coppia lo sa */
+function ideaAct(m) { var out = applyIdea(m, me.name); if (out) sendEv(out); if (out && m.a === 'when') try { vdGiorno(m.id); } catch (e) {} if (out && navigator.onLine === false && /^(add|vote|nope|when)$/.test(m.a || '')) try { bkToast('📶 ' + LXT('Salvato. Lo mando da solo appena torna la rete.')); } catch (e) {} } /* v380: senza rete niente si perde, e la coppia lo sa */
 function enc(t) { return encodeURIComponent(t); }
 function amzDom() { var g = ((navigator.language || '').split('-')[1] || '').toUpperCase(), l = window.LX_LANG || 'it'; return { GB: 'co.uk', IT: 'it', ES: 'es', DE: 'de', FR: 'fr', US: 'com' }[g] || { it: 'it', es: 'es', en: 'co.uk' }[l] || 'co.uk'; }
 function linksFor(i) { var L0 = linksFor0(i); if (i.u) L0.unshift({ t: '📅 ' + LXT('Prenota'), u: i.u }); return L0; }
@@ -367,7 +367,7 @@ function ideaMenu(i, links) {
   sheet(i.p, '', o);
 }
 function circleSize() { return me.role === 'host' ? Object.keys(allowed).length + 1 : Math.max(names.length, circMax ? 2 : 2); }
-function isMatch(i) { var n = circleSize(); return n >= 2 && Object.keys(i.v || {}).length >= n; }
+function isMatch(i) { if (i.e) return true; /* v410: ha detto sì dal link, senza entrare */ var n = circleSize(); return n >= 2 && Object.keys(i.v || {}).length >= n; }
 function toDecide() { var sk = get('iskip', {}); return ideas.filter(function (i) { return !i.d && !i.v[me.name] && !sk[i.id]; }); }
 var decCur = null;
 function decOpen() { $('decM').classList.remove('fest'); decMode = ''; $('decT').textContent = LXT('Decidete insieme'); $('decP').textContent = LXT('Scorri a destra se ti va, a sinistra se passi. Se piace anche all’altra persona, è un match!'); $('decM').classList.add('open'); decShow(); }
@@ -526,7 +526,8 @@ function matchIn(i) {
   try { if (OGGI_ON && srvOn() && !cloudOn() && !get('bkask', 0)) { put('bkask', 1); var bq = el('div', 'bkask'); bq.appendChild(el('b', null, '🔐 ' + LXT('Volete una copia di sicurezza?'))); bq.appendChild(el('small', null, LXT('Se perdi o cambi telefono, ritrovi piani e Reel con un codice di recupero. È cifrata: nemmeno noi la apriamo.'))); var bb = el('button', 'btn-o', LXT('Attivala')); bb.type = 'button'; bb.onclick = function () { track('copia-da-festa'); cloudStart(); bq.remove(); }; bq.appendChild(bb); c.appendChild(bq); track('copia-proposta'); } } catch (e) {}
   var go = el('button', i.u ? 'btn-o wide' : 'btn', '📅 ' + LXT(i.w ? 'Cambia giorno' : 'Scegliamo quando')); go.style.marginTop = i.u ? '8px' : '14px'; go.onclick = function () { m.classList.remove('open'); showPane('ideas'); pickDay(i); };
   c.appendChild(go);
-  if (OGGI_ON) { var wq = el('button', 'btn-o wide', '💬 ' + ogWriteLbl()); wq.style.marginTop = '8px'; wq.onclick = function () { m.classList.remove('open'); ogWrite(i.p); }; c.appendChild(wq); }
+  var q0 = c.querySelector('.bkask'); if (q0) c.appendChild(q0); // v410: prima il giorno, poi la copia
+  if (OGGI_ON && ogDuo()) { var wq = el('button', 'btn-o wide', '💬 ' + ogWriteLbl()); wq.style.marginTop = '8px'; wq.onclick = function () { m.classList.remove('open'); ogWrite(i.p); }; c.appendChild(wq); }
 }
 $('decSi').addEventListener('click', function () { if (decMode === 'rit') ritAnswer(true); else decAnswer(true); });
 $('decNo').addEventListener('click', function () { if (decMode === 'rit') ritAnswer(false); else decAnswer(false); });

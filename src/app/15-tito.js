@@ -259,11 +259,11 @@ function titoTour() {
   titoHide(); titoTourEnd(); track('tito-tour-via');
   var hasReel = typeof feed !== 'undefined' && feed.length;
   var S = OGGI_ON ? [ // v330: la presentazione sul flusso nuovo, tutta su Oggi
-    { p: 'oggi', q: '#ogL .ogc:not(.ogsk)', t: LXT('Ogni giorno qui trovi le proposte vere del giorno, i Reel che vi mandate e quello che aspetta un sì.') },
-    { p: 'oggi', q: '#ogL .ogsi', t: LXT('Tocca 👍 Sì su quello che ti piace: è già una proposta. Non ti convince? «Proponi altro».') },
+    { p: 'oggi', q: '.mzc[data-d="0"], #ogL .ogc:not(.ogsk)', t: LXT('Ogni giorno qui trovi le proposte vere del giorno, i Reel che vi mandate e quello che aspetta un sì.') },
+    { p: 'oggi', q: '.mz .mza, #ogL .ogsi', t: LXT(typeof mzOn === 'function' && mzOn() ? 'Ti piace? Tocca 👍 Sì o trascina la carta a destra. Non ti convince? A sinistra ne arriva un’altra.' : 'Tocca 👍 Sì su quello che ti piace: è già una proposta. Non ti convince? «Proponi altro».') },
     { p: '', q: '#paste', t: LXT('Vedi un Reel che vi piace? Copia il link e tocca Incolla: arriva in Oggi anche all’altra persona.') },
     { p: '', q: '#tabs [data-p="ideas"]', t: LXT('Quando dite sì tutti e due: festa, mappa e data. I piani decisi li ritrovate qui, in Piani.') },
-    { p: 'oggi', q: '#oggi .ogask', t: LXT('E per qualcosa di preciso chiedi a me, qui. Buon divertimento!') }
+    { p: 'oggi', q: '#oggi .mzq, #oggi .ogask', t: LXT('E per qualcosa di preciso chiedi a me, qui. Buon divertimento!') }
   ] : [
     { p: 'xpl', q: '.xbar', t: LXT('Qui mi chiedi cosa comprare, dove mangiare o cosa fare: ti mostro video veri e un confronto onesto.') },
     { p: '', q: '#paste', t: LXT('Qui mettete i Reel che vi mandate: copiate il link da Instagram, TikTok o YouTube e toccate Incolla.') },
@@ -376,7 +376,7 @@ function saperBox(o, auto) {
       if (x.pts && x.pts.length) { var ul = el('ul', 'sapl'); x.pts.forEach(function (p) { var li = el('li'); li.appendChild(el('span', 'sape', p.e || '⚠️')); var tx = el('span', null, p.t); li.appendChild(tx); if (p.w || p.s) li.appendChild(el('small', null, [p.w, p.s === 'video' ? LXT('commenti del video') : LXT('recensioni')].filter(Boolean).join(' · '))); ul.appendChild(li); }); out.appendChild(ul); }
       if (x.good) out.appendChild(el('p', 'sapg', '👍 ' + x.good));
       if (x.src && x.src.length) { var sr = el('div', 'saps'); sr.appendChild(el('small', null, LXT('Fonti:') + ' ')); x.src.forEach(function (z) { var a = el('a', null, z.t || LXT('recensione')); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; sr.appendChild(a); }); out.appendChild(sr); }
-      if (x.yt && o.v) { // v406: da dove viene il riassunto → il video e il canale originali, su YouTube
+      if (x.yt && o.v) { // v405: da dove viene il riassunto → il video e il canale originali, su YouTube
         var yl = el('div', 'saps sapyt'), ya = function (t, u) { var a = el('a', null, t + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; yl.appendChild(a); };
         yl.appendChild(el('small', null, '💬 ' + LXT('Commenti pubblici letti su YouTube:') + ' ' + x.yt)); ya(LXT('Video originale'), 'https://www.youtube.com/watch?v=' + o.v); if (/^UC[\w-]{22}$/.test(x.ch || '')) ya(LXT('Canale'), 'https://www.youtube.com/channel/' + x.ch); out.appendChild(yl); }
       out.appendChild(el('small', 'sapn', LXT('Riassunto di Tito da recensioni e commenti: può sbagliare, controlla sempre prima di prenotare.')));

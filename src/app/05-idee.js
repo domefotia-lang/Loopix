@@ -356,7 +356,7 @@ function xSugDraw(qi, go) {
 function xplBuild() {
   var C = $('inspM'); if (!C || C.children.length) return;
   // 🔍 «Chiedi. Guarda. Scegli.»: una sola barra per qualsiasi cosa (comprare, mangiare, viaggiare, fare, cucinare); escono i video e sotto il pulsante giusto
-  var hero = el('div', 'xhero'); var h1 = el('h2', 'xh1 sr', LXT('Chiedi. Guarda. Scegli.')); hero.appendChild(h1);
+  var hero = el('div', 'xhero'); var h1 = el('h2', 'xh1 sr', LXT('Cosa facciamo? Vediamo.')); hero.appendChild(h1);
   // 🎟️ lo slogan diventa tre biglietti: ognuno porta dove si fa quella cosa
   var tk3 = el('div', 'xtk3'); [['chiedi', '🔍', 'Chiedi', function () { var q = $('inspQ'); if (q) { q.focus(); try { q.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } }], ['guarda', '▶️', 'Guarda', function () { showPane('main'); }], ['scegli', '💘', 'Scegli', function () { showPane('ideas'); }]].forEach(function (o) {
     var b = el('button', 'xtk xtk-' + o[0] + (o[0] === 'chiedi' ? ' on' : '')); b.type = 'button'; b.appendChild(el('span', 'xtke', o[1])); b.appendChild(el('i', null, String(['chiedi', 'guarda', 'scegli'].indexOf(o[0]) + 1))); b.appendChild(el('b', null, LXT(o[2]))); b.onclick = function () { track('slogan-' + o[0]); o[3](); }; tk3.appendChild(b); });
@@ -512,7 +512,7 @@ function inspLoad(q, loc, qx) {
     if (items && items.length) try { xStep(2); } catch (e) {}
     var RFN = x.via === 'cerca' && items && items.length && !xplStory ? refineCard(q, loc, qx, x.k) : null, posti = x.via === 'cerca' && (items || []).length + ((x.np && x.np.length) || 0) <= 3 && !!((x.np && x.np.length) || (items || []).some(function (v) { return v.pl && v.pl.n; }));
     L.classList.toggle('posti', posti); if (RFN && !posti) L.appendChild(RFN); // v395: con 3 posti, prima i posti (larghi, uno sotto l'altro) e «Affina» in fondo
-    var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.t].filter(Boolean).join(' · '), pr: p.p || '' }; };
+    mapMem(x.items); mapMem(x.np); var city = x.city || '', plOf = function (v) { var p = v.pl; if (!p || !p.n) return null; return { u: gmaps([p.n, p.a, city].filter(Boolean).join(' ')), d: '📍 ' + [p.a, p.t].filter(Boolean).join(' · '), pr: p.p || '' }; };
     if (items && items.length > 3) { var strong = items.filter(vidStrong); if (strong.length >= 3) items = strong.concat(items.filter(function (v) { return !vidStrong(v); }).filter(function (v) { return (+v.vw || 0) >= 2000; })); }
     var ord = x.ord || {}, CS = [], metti = function (c, ref) { if (ref) { c.dataset.ref = ref; if (fatti[ref]) { var nb = c.querySelector('.xpb'); if (nb) nb.replaceWith(fatti[ref]); } } CS.push([ref && ord[ref] !== undefined ? ord[ref] : 9 + CS.length, c]); };
     if (x.ord) items = items.slice().sort(function (a, b) { return (ord[a.ref] === undefined ? 9 : ord[a.ref]) - (ord[b.ref] === undefined ? 9 : ord[b.ref]); });
@@ -836,7 +836,15 @@ function actForK(k, shop, q) {
   if (k === 'cibo') return { k: 'mappa', t: 'Mappa', b: '📍 ' + LXT('Vedi sulla mappa'), u: gmaps(x) };
   return null;
 }
-function gmaps(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+// 📍 v404 · il posto ESATTO: con le sole parole «London Museum» Google Maps apriva tutti i musei di Londra. Se il server ci ha dato il codice del posto (Place ID) lo aggiungiamo,
+// e lo ricordiamo sul telefono: così anche in Piani e nei messaggi la mappa apre quello giusto. Il nome deve combaciare per intero, zona e città comprese
+function mapNo(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function mapMem(L) {
+  var M = get('mapid', null) || {}, ch = false; (L || []).forEach(function (v) { var p = v && (v.pl || v), g = v && (v.g || (/^g:/.test(v.ref || '') ? v.ref.slice(2) : '')), k = p && mapNo(p.n); if (!k || !/^[\w-]{10,130}$/.test(g || '')) return; var a = mapNo(p.a); if (!M[k] || M[k][0] !== g || M[k][1] !== a) { delete M[k]; M[k] = [g, a]; ch = true; } });
+  if (!ch) return; var K = Object.keys(M); K.slice(0, Math.max(0, K.length - 300)).forEach(function (k) { delete M[k]; }); put('mapid', M);
+}
+function mapId(q) { var M = get('mapid', null), s = mapNo(q), C = ['london', 'londra', 'londres', mapNo(cityGet() || '')], w = s.split(' '); if (!M) return ''; for (var n = w.length; n > 0; n--) { var e = M[w.slice(0, n).join(' ')], r = w.slice(n).join(' '); if (e && (!r || r === e[1] || C.indexOf(r) >= 0 || C.some(function (c) { return c && r === (e[1] + ' ' + c).trim(); }))) return e[0]; } return ''; }
+function gmaps(q) { var g = ''; try { g = mapId(q); } catch (e) {} /* all'avvio (idee fisse) la memoria non è ancora pronta */ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + (g ? '&query_place_id=' + g : ''); }
 function gyg(q) { return 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(q); }
 var PACK_LON = [
   { s: 'stafford-bar', e: '🍸', t: 'American Bar al The Stafford', d: 'St James’s · cocktail in un bar leggendario', q: 'American Bar The Stafford London', l: gmaps('American Bar The Stafford London'), b: 'Prenota', v: 'https://www.instagram.com/reel/Dfo738_RFrq/' },
@@ -922,7 +930,7 @@ function tzName() { try { return Intl.DateTimeFormat().resolvedOptions().timeZon
 // il nome della città nella lingua dell'app (Londra / London / Londres…)
 var CITY_N = { londra: 'Londra', london: 'Londra', londres: 'Londra', roma: 'Roma', rome: 'Roma', milano: 'Milano', milan: 'Milano', 'milán': 'Milano', parigi: 'Parigi', paris: 'Parigi', napoli: 'Napoli', naples: 'Napoli', 'nápoles': 'Napoli', firenze: 'Firenze', florence: 'Firenze', florencia: 'Firenze', venezia: 'Venezia', venice: 'Venezia', venecia: 'Venezia', torino: 'Torino', turin: 'Torino', 'turín': 'Torino' };
 function cityShow(c) { var k = CITY_N[String(c || '').trim().toLowerCase()]; return k ? LXT(k) : c; }
-function cityGet() { var c = ''; try { c = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} return c || CITY_TZ[tzName()] || (tzName() === 'Europe/Rome' ? '' : 'Londra'); /* v412: un fuso che non conosciamo non deve lasciare l'app vuota */ }
+function cityGet() { var c = ''; try { c = localStorage.getItem(LSG + 'city') || ''; } catch (e) {} return c || CITY_TZ[tzName()] || (tzName() === 'Europe/Rome' ? '' : 'Londra'); /* v411: Reelta oggi è a Londra: un fuso che non conosciamo non deve lasciare l'app vuota */ }
 function citySet(c, auto) { lsSet(LSG + 'cityman', auto ? '' : '1'); lsSet(LSG + 'city', c); pkvBusy = 0; setTimeout(function () { try { storiesRender(); packPrefetch(); } catch (e) {} }, 0); track('citta-' + c.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 24)); }
 // 📍 v390 · città automatica, senza disturbare: mai una richiesta di posizione all'apertura. Solo se il permesso è GIÀ dato,
 // e mai sopra una città scelta a mano. Resta sul telefono solo il nome della città (il server non la salva). Al massimo ogni 6 ore

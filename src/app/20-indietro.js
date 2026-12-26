@@ -6,7 +6,7 @@
 var BK = { on: false, exitAt: 0, panes: [], busy: false, t: 0, ready: false, weak: false, d: 0, skip: false };
 try { BK.d = history.state && history.state.rlBack ? (+history.state.d || 0) : 0; BK.on = BK.d > 0; } catch (e) {}
 // pulsante di chiusura di ogni finestra fissa: Indietro = premere quel pulsante (stessa pulizia di oggi)
-var BK_X = { ask: 'askNo', pwM: 'pwNo', pinm: 'pNo', idm: 'ino', im: 'imc', invM: 'invX', ntfM: 'ntfX', actM: 'actX', bugM: 'bugX', gd: 'gdX', sumM: 'sumX', demoM: 'demoX', backM: 'backX', fbM: 'fbX', drM: 'drX', instM: 'instX', decM: 'decX', pinM: 'pinX', mvM: 'mvX', refM: 'refNo', svM: 'svNo' };
+var BK_X = { mzD: 'mzDx', ask: 'askNo', pwM: 'pwNo', pinm: 'pNo', idm: 'ino', im: 'imc', invM: 'invX', ntfM: 'ntfX', actM: 'actX', bugM: 'bugX', gd: 'gdX', sumM: 'sumX', demoM: 'demoX', backM: 'backX', fbM: 'fbX', drM: 'drX', instM: 'instX', decM: 'decX', pinM: 'pinX', mvM: 'mvX', refM: 'refNo', svM: 'svNo' };
 function bkAct() { var u = navigator.userActivation; return u ? !!u.isActive : null; } // il browser sa se c'è un gesto vero in corso (dito appena alzato, tasto): solo allora Chrome non salta la voce
 // v327: una «riserva» di 2 segnaposti validi, messi quando il dito si alza. Così due Indietro di fila funzionano anche se nel frattempo
 // si è toccato solo DENTRO il video (YouTube/Instagram sono pagine di altri siti: quei tocchi Reelta non li vede e non può rinnovare il segnaposto).

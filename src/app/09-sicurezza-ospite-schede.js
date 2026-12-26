@@ -73,6 +73,7 @@ function invText0() {
 }
 function invite() { try { window.LX_NEEDD && window.LX_NEEDD(); } catch (e) {}
   if (me.role !== 'host') return;
+  if (nuovoOn() && vdSolo() && !(arguments[0] && (arguments[0].diretto || arguments[0].again))) { vdInvita(); return; } // v411: da solo, la strada più facile è mandare un posto
   if (Object.keys(allowed).length >= cap() && !(arguments[0] && arguments[0].again)) {
     var grp = me.kind === 'group' || me.kind === 'big', mem = Object.keys(allowed).map(function (k) { return allowed[k]; });
     sheet(grp ? 'Il gruppo è al completo' : 'Il cerchio è completo', 'Se con ' + mem.join(', ') + ' non vi collegate, rimanda l’invito: aprendolo, il suo telefono si ricollega a questo cerchio senza perdere niente.', [
