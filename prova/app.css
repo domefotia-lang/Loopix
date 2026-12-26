@@ -1166,11 +1166,11 @@ a.btn-o,a.btn{text-decoration:none!important}
 #inew{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;border-radius:999px!important;background:#FFD23F!important;color:#16151A!important;font-weight:800}
 /* messaggi */
 #clog .msg{border:2px solid var(--tkb);box-shadow:0 2px 10px rgba(22,21,26,.12)}
-#clog .msg.me{background:#4F7BFF;color:#fff}
+#clog .msg.me{background:var(--g);color:var(--on-g,#fff)}
 #clog .msg:not(.me){background:#FFF4D6;color:#16151A}
 .cbar{border-top:0}
 #cin{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;border-radius:999px!important;background:#fff!important}
-#csend,.cbar .btn{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:#4F7BFF!important;color:#fff!important}
+#csend,.cbar .btn{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:var(--g)!important;color:var(--on-g,#fff)!important}
 /* Piani: i passi diventano piccoli biglietti numerati, l'esempio un biglietto vero */
 #ilist .iempty h3{font-size:22px}
 #ilist .isteps{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
@@ -1183,16 +1183,16 @@ a.btn-o,a.btn{text-decoration:none!important}
 #ilist .card.idea.ex .tag{background:#16151A;color:#fff;border:0}
 #ilist .card.idea.ex .acts{border-top:2.5px dashed rgba(0,0,0,.3);padding-top:12px;margin-top:12px}
 #ilist .card.idea.ex .r-btn{background:#fff;border:2px solid var(--tkb);color:#16151A}
-#ilist .row2 .btn{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:#4F7BFF!important;color:#fff!important}
+#ilist .row2 .btn{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:var(--g)!important;color:var(--on-g,#fff)!important}
 #ilist .row2 .btn-o{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:#fff!important;color:#16151A!important}
 /* Insieme: Libreria/Tutti a pillola, Tito che non esce dal bordo, Piano biglietto blu */
 #libBar.lbar{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px}
 #libBar .chip{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:#fff!important;color:#16151A!important;font-weight:800}
-#libBar .chip.on,#libBar .chip[aria-pressed="true"]{background:#4F7BFF!important;color:#fff!important}
+#libBar .chip.on,#libBar .chip[aria-pressed="true"]{background:var(--g)!important;color:var(--on-g,#fff)!important}
 #libBar .chip.libb{background:#FFF4D6!important}
 .lrow{overflow:visible}.lrow .thelp{margin-right:2px;flex:none}
 .item .mph{border:2.5px solid var(--tkb);box-shadow:0 2px 10px rgba(22,21,26,.12);border-radius:20px;overflow:hidden}
-.r-btn.plan{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:#4F7BFF!important;color:#fff!important}
+.r-btn.plan{border:2px solid var(--tkb)!important;box-shadow:0 2px 10px rgba(22,21,26,.12)!important;background:var(--g)!important;color:var(--on-g,#fff)!important}
 .etib{border:2px solid var(--tkb)!important;background:#FFF4D6!important;color:#16151A!important}
 .etib.sug{border-style:dashed!important}
 /* 🎟️ menu del Reel: una griglia di adesivi, compatta; le azioni rare sono link piccoli in fondo */
@@ -1222,7 +1222,7 @@ a.btn-o,a.btn{text-decoration:none!important}
 .xtk3{display:flex;gap:10px;margin:2px 0 10px}
 .xtk{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border:1.5px solid rgba(22,21,26,.78);border-radius:14px;box-shadow:0 2px 10px rgba(22,21,26,.10);font:inherit;font-size:17px;color:#16151A;cursor:pointer;position:relative}
 .xtk b{font-weight:900;letter-spacing:-.01em}.xtk .xtke{font-size:18px}
-.xtk-chiedi{background:#FFD23F;transform:rotate(-2deg)}.xtk-guarda{background:#4F7BFF;color:#fff;transform:rotate(1.2deg)}.xtk-scegli{background:#FF9BC4;transform:rotate(-1deg)}
+.xtk-chiedi{background:#FFD23F;transform:rotate(-2deg)}.xtk-guarda{background:var(--g);color:var(--on-g,#fff);transform:rotate(1.2deg)}.xtk-scegli{background:#FF9BC4;transform:rotate(-1deg)}
 .xtk:before,.xtk:after{content:'';position:absolute;top:50%;margin-top:-6px;width:11px;height:11px;border-radius:50%;background:var(--bg);left:-7px;border-right:2.5px solid #16151A}
 .xtk:after{left:auto;right:-7px;border-right:0;border-left:2.5px solid #16151A}
 .xtk:active{transform:translate(2px,3px);box-shadow:0 2px 10px rgba(22,21,26,.10)}
@@ -1292,7 +1292,7 @@ html,body{overflow-x:hidden}
 #pl .strip{gap:8px}
 #pl .strip select{border:1.5px solid rgba(22,21,26,.78);border-radius:999px;box-shadow:0 2px 10px rgba(22,21,26,.10);background:#fff;color:#16151A;font-weight:700}
 #pl .strip .btn-o,#pl .nav .btn-o,#lsend{border:1.5px solid rgba(22,21,26,.78)!important;box-shadow:0 2px 10px rgba(22,21,26,.10)!important;background:#fff!important;color:#16151A!important;border-radius:999px}
-#pl .nav .btn.go,#pn{border:1.5px solid rgba(22,21,26,.78)!important;box-shadow:0 2px 10px rgba(22,21,26,.10)!important;background:#4F7BFF!important;color:#fff!important}
+#pl .nav .btn.go,#pn{border:1.5px solid rgba(22,21,26,.78)!important;box-shadow:0 2px 10px rgba(22,21,26,.10)!important;background:var(--g)!important;color:var(--on-g,#fff)!important}
 #pl .stage{border-top:2.5px solid #16151A;border-bottom:1.5px solid rgba(22,21,26,.78)}
 /* Impostazioni: card a biglietto, righe come pillole */
 #style .list>.card{border:1.5px solid rgba(22,21,26,.78)!important;box-shadow:0 2px 10px rgba(22,21,26,.10)!important;border-radius:20px!important}
@@ -1328,7 +1328,7 @@ html,body{overflow-x:hidden}
 /* 📺 Guardiamolo insieme: biglietto in vetrina */
 #sp:not([hidden]){border:1.5px solid rgba(22,21,26,.78)!important;box-shadow:0 2px 10px rgba(22,21,26,.10)!important;background:#FF9BC4!important;color:#16151A!important;font-weight:900}
 #ib{border:1.5px solid rgba(22,21,26,.78);box-shadow:0 2px 10px rgba(22,21,26,.10);border-radius:18px;background:#FFF4D6;color:#16151A}
-#ib #ij{background:#4F7BFF!important;color:#fff!important;border:1.5px solid rgba(22,21,26,.78)!important}
+#ib #ij{background:var(--g)!important;color:var(--on-g,#fff)!important;border:1.5px solid rgba(22,21,26,.78)!important}
 /* 🎟️ il biglietto di oggi per voi due */
 .tkday{margin:12px 0 6px;background:#FF9BC4;border:1.5px solid rgba(22,21,26,.78);border-radius:22px;box-shadow:0 2px 10px rgba(22,21,26,.10);padding:12px 12px 14px;color:#16151A;position:relative}
 .tkday:before,.tkday:after{content:'';position:absolute;top:44px;width:18px;height:18px;border-radius:50%;background:var(--bg);left:-11px;border-right:2.5px solid #16151A}
@@ -1344,7 +1344,7 @@ html,body{overflow-x:hidden}
 .tkdo{font-size:11px;font-weight:800;color:#C2185B;padding:0 6px}
 .tkdb{display:flex;gap:4px;padding:6px;margin-top:auto}
 .tkdb button{flex:1;border:1.5px solid rgba(22,21,26,.78);border-radius:10px;font:inherit;font-size:12px;font-weight:900;padding:6px 2px;cursor:pointer;box-shadow:0 2px 10px rgba(22,21,26,.10)}
-.tkdb .tksi{background:#4F7BFF;color:#fff}.tkdb .tkno{background:#fff;color:#16151A}.tkdb .tkok{background:#FFD23F;color:#16151A}
+.tkdb .tksi{background:var(--g);color:var(--on-g,#fff)}.tkdb .tkno{background:#fff;color:#16151A}.tkdb .tkok{background:#FFD23F;color:#16151A}
 .tkday .refn{color:#16151A;margin:0;padding:4px 6px}
 :root:not(.light) .tkdc{background:#24222C;color:#fff}:root:not(.light) .tkdo{color:#FF9BC4}
 .gst textarea{width:100%;font:inherit;font-size:15px;line-height:1.35;padding:10px 12px;border:1.5px solid rgba(22,21,26,.78);border-radius:14px;background:#fff;color:#16151A;resize:vertical;box-sizing:border-box}
@@ -1741,7 +1741,7 @@ header #bd.live,header #bd.live:not(:empty){font-size:0!important;width:12px!imp
 .ogca{display:flex;gap:10px;padding:10px 14px 14px}
 .ogca button{flex:1;border:1.5px solid rgba(22,21,26,.78);border-radius:14px;font:inherit;font-size:16px;font-weight:900;padding:12px 6px;cursor:pointer;box-shadow:0 2px 10px rgba(22,21,26,.10);-webkit-tap-highlight-color:transparent;transition:transform .1s,box-shadow .1s}
 .ogca button:active{transform:translate(2px,3px);box-shadow:0 0 0 #16151A}
-.ogsi{background:#4F7BFF;color:#fff;flex:1.25!important}.ogal{background:#fff;color:#16151A}
+.ogsi{background:var(--g);color:var(--on-g,#fff);flex:1.25!important}.ogal{background:#fff;color:#16151A}
 :root:not(.light) .ogal{background:#3A3843;color:#fff}
 .ogc.ogin{animation:ogin .5s cubic-bezier(.2,.9,.3,1.15) backwards}
 @keyframes ogin{from{opacity:0;transform:translateY(26px) scale(.96)}}
@@ -1994,8 +1994,8 @@ html.rs:not(.light) .xsc{filter:none!important}html.rs:not(.light) .xsb{box-shad
 .ogpt .ogm{display:block;margin-top:2px;font-weight:700}.ogpt .ogm.todo{color:#C2185B}:root:not(.light) .ogpt .ogm.todo{color:#FF8FB8}
 .ogpa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ogpc{display:inline-flex;align-items:center;gap:4px;border:1.5px solid rgba(22,21,26,.78);border-radius:999px;background:#fff;color:#16151A;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ogpc.go{background:#4F7BFF;color:#fff}
-:root:not(.light) .ogpc{background:#2A2933;color:#fff;border-color:rgba(255,255,255,.2)}:root:not(.light) .ogpc.go{background:#4F7BFF}
+.ogpc.go{background:var(--g);color:var(--on-g,#fff)}
+:root:not(.light) .ogpc{background:#2A2933;color:#fff;border-color:rgba(255,255,255,.2)}:root:not(.light) .ogpc.go{background:var(--g)}
 /* v368 · prima le informazioni, poi il video; Tito spiega il sì; WhatsApp nel piano */
 #ogL .ogc.info1{display:flex;flex-direction:column}
 #ogL .ogc.info1 .ogcb{order:-1;padding:14px 16px 8px}
@@ -2291,3 +2291,8 @@ html.light #dw .dwt{background:var(--s1,#fff)!important}
 #dw .dwref.dwrefq small{opacity:.75}
 
 #pasteTop{margin:8px 12px 4px;width:calc(100% - 24px);padding:11px 16px;font-size:15px;min-height:0}
+
+/* v414 · un colore solo per le azioni, chiaro e scuro (prima: viola di giorno, arancione di notte, azzurro sui Reel) */
+html{--on-g:#fff}html:not(.light){--on-g:#16151A}
+html:not(.light) #dw .dwt{background:#1D1C24!important;border-color:rgba(255,255,255,.14)!important}
+.thelp{border-color:var(--line,#E4E1EA)!important}
