@@ -2299,3 +2299,10 @@ html:not(.light) #dw .dwt{background:#1D1C24!important;border-color:rgba(255,255
 @keyframes ptHey{0%,100%{transform:none}30%{transform:scale(1.03)}60%{transform:scale(.99)}}
 #pasteTop.hey{animation:ptHey .9s ease 2}
 @media (prefers-reduced-motion:reduce){#pasteTop.hey{animation:none;outline:3px solid var(--g);outline-offset:2px}}
+.invrel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.invrq{font-weight:700;margin-right:2px}
+.ogcerchio{display:block;width:100%;margin:10px 0 2px;padding:11px 14px;border-radius:14px;border:1.5px dashed var(--line,#E4E1EA);background:none;color:var(--t);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+/* v421 · barra della Libreria più pulita */
+.lrow .thelp{display:none!important} /* l'Aiuto resta nel menu («Come si usa»): qui era di troppo e su iPhone finiva tagliato */
+/* v421 · «Libreria» nella barra: niente giallo, come gli altri bottoni calmi */
+#libBar .chip.libb,#libOpen{background:var(--s1,#fff)!important;color:var(--t)!important;border:1.5px solid var(--line,#E4E1EA)!important;box-shadow:none!important}
+html:not(.light) #libBar .chip.libb,html:not(.light) #libOpen{background:#1D1C24!important;border-color:rgba(255,255,255,.14)!important}
