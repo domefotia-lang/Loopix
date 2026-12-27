@@ -175,7 +175,7 @@ function memCard(i) {
   var fk = Object.keys(i.f || {}).filter(function (n) { return i.f[n] !== 'no'; }); if (fk.length) body.appendChild(el('div', 'memfeel', fk.map(function (n) { return n + ' ' + i.f[n]; }).join(' · ')));
   var go = el('div', 'inext');
   if (!i.ph) { var pb = el('button', 'btn-o', '📸 ' + LXT('Aggiungi una vostra foto')); pb.type = 'button'; pb.onclick = function () { memPic(i); }; go.appendChild(pb); }
-  var sh = el('button', 'r-btn ic'); sh.type = 'button'; sh.appendChild(icoEl('share')); sh.setAttribute('aria-label', LXT('Condividi il ricordo')); sh.onclick = function () { memShare(i); }; go.appendChild(sh);
+  var sh = el('button', 'r-btn ic'); sh.type = 'button'; sh.appendChild(icoEl('share')); sh.setAttribute('aria-label', LXT('Condividi il ricordo')); sh.onclick = function () { memShare(i); }; if (!LX_TOLTI.cartolina) go.appendChild(sh);
   var mb = el('button', 'r-btn ic'); mb.type = 'button'; mb.appendChild(icoEl('dots')); mb.setAttribute('aria-label', LXT('Altre azioni per questo piano')); mb.onclick = function () { ideaMenu(i, []); }; go.appendChild(mb);
   body.appendChild(go); c.appendChild(body);
   return c;
@@ -672,7 +672,7 @@ function plansEmpty() {
   var g = el('div', 'iempty plempty');
   g.appendChild(el('p', null, LXT('Nessun piano ancora. Qui arrivano le cose che decidete insieme.')));
   var lon = typeof decidiOpen === 'function' && isLon(cityGet() || 'Londra'); /* v385: «Decidi per noi» esiste solo a Londra: altrove il bottone porta alle proposte di oggi */
-  var b = el('button', 'btn go', lon ? '🎲 ' + LXT('Decidi per noi') : '👀 ' + LXT('Guardate le proposte di oggi')); b.type = 'button';
+  var b = el('button', 'btn go', lon ? '🎲 ' + LXT(ogDecLbl()) : '👀 ' + LXT('Guardate le proposte di oggi')); b.type = 'button';
   b.onclick = function () { track('piani-vuoti-decidi'); if (lon) decidiOpen(); else showPane('oggi'); };
   g.appendChild(b);
   if (lon) { var o = el('button', 'plalt', LXT('Oppure guardate le proposte di oggi') + ' →'); o.type = 'button'; o.onclick = function () { showPane('oggi'); }; g.appendChild(o); }

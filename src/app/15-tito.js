@@ -72,7 +72,7 @@ function titoPokeOn(f, p) {
     if (n > 1) return; // il secondo tocco veloce aspetta il terzo (solletico)
     setTimeout(function () {
       if (n !== 1 || Date.now() - t0 < 350) return;
-      if (ty) { f._tn = (f._tn || 0) + 1; var Wp = f.parentNode; if (f._tn % 2 === 0 && Wp && Wp._crazy) { track('tity-tito-entra'); Wp._crazy(); return; } } // 🤪 tocchi Tity di nuovo? Tito le ruba la scena
+      if (ty) { f._tn = (f._tn || 0) + 1; var Wp = f.parentNode; if (f._tn % 2 === 0 && Wp && Wp._crazy) { track('tity-tito-entra'); Wp._crazy(); return; } } // 🤪 tocchi Zuli di nuovo? Tito le ruba la scena
       var HH = ty ? TITY_HI : TITO_HI; say(LXT(HH[Math.floor(Math.random() * HH.length)]), [
         { t: '🗓️ ' + LXT('Cosa c’è oggi'), f: function () { titoHide(); showPane('xpl'); inspLoad('§oggi'); } },
         { t: '✍️ ' + LXT('Chiedimi qualcosa'), f: function () { titoHide(); showPane('xpl'); var q = $('inspQ'); if (q) q.focus(); } },
@@ -165,7 +165,7 @@ function titoTips() {
   T.push(P.pioggia); if (T.length < 3) T.push(P.casa);
   T = T.slice(0, 3);
   var W = el('div', 'ttip'); W.id = 'titoTip'; if (!titoOn()) W.hidden = true;
-  var tfl = titySvg('tito tflo'); tfl.setAttribute('role', 'button'); tfl.setAttribute('aria-label', 'Tity'); if (TITO_WX) titoWxAcc(tfl); titoPokeOn(tfl, 'xpl'); W.appendChild(tfl);
+  var tfl = titySvg('tito tflo'); tfl.setAttribute('role', 'button'); tfl.setAttribute('aria-label', 'Zuli'); if (TITO_WX) titoWxAcc(tfl); titoPokeOn(tfl, 'xpl'); W.appendChild(tfl);
   var bub = el('div', 'ttb'), msg = el('p', 'ttm'), pr = el('div', 'ttp'); bub.appendChild(msg); bub.appendChild(pr); W.appendChild(bub);
   var i = 0, shown = 0, show = function () {
     var t = T[i % T.length]; msg.textContent = t[0]; pr.textContent = ''; W.dataset.i = String(i % T.length);
@@ -173,7 +173,7 @@ function titoTips() {
     bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
   };
   show(); W._next = function () { i++; show(); };
-  // 🤪 Tito irrompe al posto di Tity con una proposta pazza, poi lei torna e lo rimette in riga
+  // 🤪 Tito irrompe al posto di Zuli con una proposta pazza, poi lei torna e lo rimette in riga
   W._crazy = function () {
     if (W._czOn) return; W._czOn = true; W.classList.add('tczon'); var tz = titoSvg('tflo tczin'); tfl.style.display = 'none'; W.insertBefore(tz, tfl);
     var L = TITO_CZ_LINES; W._say(LXT(L[Math.floor(Math.random() * L.length)]), titoCrazyPick(2).map(function (o) { return { t: o[0], f: function () { titoCrazyGo(o); } }; }), 7000);
@@ -185,7 +185,7 @@ function titoTips() {
     T = T.filter(function (x) { return x !== P.pioggia; }); T.unshift(e); T = T.slice(0, 3); i = 0; if (!W._busy) show();
   };
   setTimeout(function () { titoWx(function (w) { var n = 0, go = function () { if (W.isConnected) W._wx(w); else if (++n < 20) setTimeout(go, 500); }; go(); }); }, 0);
-  // 🤪 accanto alla proposta sicura di Tity (menta), Tito propone la sua idea pazza (giallo): si vede chi suggerisce cosa
+  // 🤪 accanto alla proposta sicura di Zuli (menta), Tito propone la sua idea pazza (giallo): si vede chi suggerisce cosa
   if (titoOn()) { var nz = 0, goz = function () { if (W.isConnected && W.parentNode) { if (!$('titoCz')) W.parentNode.insertBefore(titoCrazyRow(), W.nextSibling); } else if (++nz < 20) setTimeout(goz, 500); }; setTimeout(goz, 0); }
   // 🎟️ quando tocchi Tito qui, risponde nel SUO fumetto (accanto a lui), non in un riquadro sopra che lo copre
   var hold = 0; W._say = function (m, btns, ms) {
@@ -435,24 +435,24 @@ function spesaOpen(o) {
   box.appendChild(x0);
 }
 
-// 📋 Tity, la compagna di Tito: precisissima (occhiali, matita dietro l'orecchio, segna tutto). Lui stravagante, lei organizza. Esce solo quando si decide e si organizza.
-function tityMarkup() { return '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(6 50 50)"><circle cx="50" cy="8" r="9" fill="#5A3A2E" stroke="#16151A" stroke-width="3.5"/><path d="M42 6 Q50 0 58 6" stroke="#FFD23F" stroke-width="3" fill="none"/><path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" transform="translate(5 5)" fill="#16151A"/><path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" fill="#AFF5D2" stroke="#16151A" stroke-width="4"/><line x1="28" y1="22" x2="28" y2="78" stroke="#16151A" stroke-width="3" stroke-dasharray="5 5"/><path d="M36 17 Q48 30 60 17 Q70 26 82 18" fill="#5A3A2E" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><g class="tyeye"><ellipse cx="50" cy="45" rx="4.5" ry="6" fill="#16151A"/><ellipse cx="70" cy="45" rx="4.5" ry="6" fill="#16151A"/><circle cx="51.5" cy="43" r="1.7" fill="#fff"/><circle cx="71.5" cy="43" r="1.7" fill="#fff"/></g><path d="M44 38 l-3 -3 M64 38 l-3 -3" stroke="#16151A" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="46" r="9" fill="none" stroke="#16151A" stroke-width="3"/><circle cx="70" cy="46" r="9" fill="none" stroke="#16151A" stroke-width="3"/><path d="M59 46 L61 46" stroke="#16151A" stroke-width="3"/><circle cx="42" cy="60" r="4.5" fill="#FF7A8A" opacity=".8"/><circle cx="78" cy="60" r="4.5" fill="#FF7A8A" opacity=".8"/><path d="M54 62 q6 5 12 0" fill="none" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/><g class="typen" transform="rotate(-35 92 26)"><rect x="80" y="22" width="26" height="7" rx="1.5" fill="#FFD23F" stroke="#16151A" stroke-width="2.5"/><path d="M106 22 L114 25.5 L106 29Z" fill="#F4D3B0" stroke="#16151A" stroke-width="2.5" stroke-linejoin="round"/><rect x="76" y="22" width="5" height="7" fill="#FF9BC4" stroke="#16151A" stroke-width="2.5"/></g></g></svg>'; } // funzione (non var): così Tity c'è anche se la pagina la disegna prima che questo file sia arrivato in fondo;
+// 📋 Zuli, la compagna di Tito: precisissima (occhiali, matita dietro l'orecchio, segna tutto). Lui stravagante, lei organizza. Esce solo quando si decide e si organizza.
+function tityMarkup() { return '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(6 50 50)"><circle cx="50" cy="8" r="9" fill="#5A3A2E" stroke="#16151A" stroke-width="3.5"/><path d="M42 6 Q50 0 58 6" stroke="#FFD23F" stroke-width="3" fill="none"/><path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" transform="translate(5 5)" fill="#16151A"/><path d="M18 16h64a8 8 0 0 1 8 8v18a8 8 0 0 0 0 16v18a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V58a8 8 0 0 0 0-16V24a8 8 0 0 1 8-8z" fill="#AFF5D2" stroke="#16151A" stroke-width="4"/><line x1="28" y1="22" x2="28" y2="78" stroke="#16151A" stroke-width="3" stroke-dasharray="5 5"/><path d="M36 17 Q48 30 60 17 Q70 26 82 18" fill="#5A3A2E" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><g class="tyeye"><ellipse cx="50" cy="45" rx="4.5" ry="6" fill="#16151A"/><ellipse cx="70" cy="45" rx="4.5" ry="6" fill="#16151A"/><circle cx="51.5" cy="43" r="1.7" fill="#fff"/><circle cx="71.5" cy="43" r="1.7" fill="#fff"/></g><path d="M44 38 l-3 -3 M64 38 l-3 -3" stroke="#16151A" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="46" r="9" fill="none" stroke="#16151A" stroke-width="3"/><circle cx="70" cy="46" r="9" fill="none" stroke="#16151A" stroke-width="3"/><path d="M59 46 L61 46" stroke="#16151A" stroke-width="3"/><circle cx="42" cy="60" r="4.5" fill="#FF7A8A" opacity=".8"/><circle cx="78" cy="60" r="4.5" fill="#FF7A8A" opacity=".8"/><path d="M54 62 q6 5 12 0" fill="none" stroke="#16151A" stroke-width="3.5" stroke-linecap="round"/><g class="typen" transform="rotate(-35 92 26)"><rect x="80" y="22" width="26" height="7" rx="1.5" fill="#FFD23F" stroke="#16151A" stroke-width="2.5"/><path d="M106 22 L114 25.5 L106 29Z" fill="#F4D3B0" stroke="#16151A" stroke-width="2.5" stroke-linejoin="round"/><rect x="76" y="22" width="5" height="7" fill="#FF9BC4" stroke="#16151A" stroke-width="2.5"/></g></g></svg>'; } // funzione (non var): così Zuli c'è anche se la pagina la disegna prima che questo file sia arrivato in fondo;
 function titySvg(cls) { var s = el('span', 'tity' + (cls ? ' ' + cls : '')); s.innerHTML = tityMarkup(); return s; }
 function tityLine(txt, cls) { var d = el('div', 'tyline' + (cls ? ' ' + cls : '')); d.appendChild(titySvg()); var b = el('p', null, txt); d.appendChild(b); return d; }
 
-// 🎟️ chi firma un'idea: Tito quelle stravaganti, Tity quelle serie e sicure
+// 🎟️ chi firma un'idea: Tito quelle stravaganti, Zuli quelle serie e sicure
 function wildRe() { return /escape|karaok|bungee|zip ?line|zipwire|axe|asce|paracad|parachut|skydiv|immers|al buio|in the dark|dark dining|segret|secret|hidden|nascost|insolit|unusual|weird|strano|crazy|pazz|bizzar|quirky|silent disco|drag (show|brunch)|circus|circo|go ?kart|laser|paintball|trampolin|realtà virtuale|virtual reality|\bvr\b|ghost|fantasm|mystery|sorpresa|surprise|speakeasy|cat caf|gatti|jungle|giungla|igloo|ice bar|mongolfier|hot air|treetop|kayak|surf|rage room|stanza della rabbia|murder|delitto|haunted|infestat|sorprend|raro|rare|stravagan|extravagan/i; }
 function ideaWild(t, flag) { return !!flag || wildRe().test(String(t || '')); }
 function ideaSig(wild) {
   if (!titoOn()) return null; var d = el('div', 'isig ' + (wild ? 'isw' : 'iss'));
   d.appendChild(wild ? titoSvg('tmini') : titySvg('tymini'));
-  d.appendChild(el('span', null, wild ? LXT('Tito: «Questa è pazza… quindi è perfetta» 🤪') : LXT('Tity: «Va sul sicuro, ho controllato» 📋')));
+  d.appendChild(el('span', null, wild ? LXT('Tito: «Questa è pazza… quindi è perfetta» 🤪') : LXT('Zuli: «Va sul sicuro, ho controllato» 📋')));
   return d;
 }
 
-// 🤪 le proposte stravaganti di Tito (quando ruba la scena a Tity, o ogni 2 ricerche)
+// 🤪 le proposte stravaganti di Tito (quando ruba la scena a Zuli, o ogni 2 ricerche)
 var TITO_CZ = [['🔐 Escape room', 'escape room'], ['🌑 Cena al buio', 'cena al buio'], ['🎤 Karaoke privato', 'karaoke privato'], ['🍸 Bar segreto', 'bar segreto speakeasy'], ['🪓 Lancio dell’ascia', 'lancio dell ascia bar'], ['🎭 Cena con delitto', 'cena con delitto'], ['🛶 Kayak in città', 'kayak in città'], ['🕹️ Bar con giochi arcade', 'bar con giochi arcade'], ['🎨 Pittura e vino', 'serata pittura e vino'], ['🪩 Silent disco', 'silent disco']];
-var TITO_CZ_LINES = ['Psst! Basta cose serie: e se stasera…? 🤪', 'Tity non guarda: provate questa! 🤫', 'Io dico: una follia! 🎉', 'Sorpresa! Un’idea che non vi aspettate 😜'];
+var TITO_CZ_LINES = ['Psst! Basta cose serie: e se stasera…? 🤪', 'Zuli non guarda: provate questa! 🤫', 'Io dico: una follia! 🎉', 'Sorpresa! Un’idea che non vi aspettate 😜'];
 function titoCrazyPick(n) { var a = TITO_CZ.slice(), o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return o.map(function (x) { return [x[0].replace(/^(\S+) (.*)$/, function (_, e, t) { return e + ' ' + LXT(t); }), x[1]]; }); }
 function titoCrazyGo(o) { track('tito-pazza'); titoHide(); xplAuto = true; xplAns = '-'; showPane('xpl'); inspLoad(inspCity(o[1]), true); var L = $('inspL'); if (L && L.scrollIntoView) try { L.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
 // ogni 2 ricerche, in fondo ai risultati, sbuca Tito con un'idea fuori dal comune
@@ -482,7 +482,7 @@ function titoCrazyRow() {
   var b = el('div', 'tczrb'), lab = el('b', null, LXT('Oppure…')); b.appendChild(lab);
   var fill = function () { b.querySelectorAll('.chip').forEach(function (x) { x.remove(); }); titoCrazyPick(2).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('tito-pazza-riga'); titoCrazyGo(o); }; b.appendChild(k); }); };
   fill();
-  // 🤪 toccare Tito: salta, fa l'occhiolino e tira fuori altre due idee pazze (come Tity che risponde quando la tocchi)
+  // 🤪 toccare Tito: salta, fa l'occhiolino e tira fuori altre due idee pazze (come Zuli che risponde quando la tocchi)
   f.setAttribute('role', 'button'); f.setAttribute('tabindex', '0'); f.setAttribute('aria-label', LXT('Tito: altre idee pazze'));
   var poke = function () { track('tito-pazzo-tocco'); f.classList.remove('tczjump'); void f.getBoundingClientRect(); f.classList.add('tczjump'); lab.textContent = LXT(TITO_CZ_LINES[Math.floor(Math.random() * TITO_CZ_LINES.length)]); fill(); clearTimeout(r._t); r._t = setTimeout(function () { lab.textContent = LXT('Oppure…'); }, 5000); };
   f.addEventListener('click', poke); f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });

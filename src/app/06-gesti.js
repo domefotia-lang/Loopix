@@ -22,7 +22,7 @@ function dwGo(pane, card, f) {
   if (card) setTimeout(function () { var c = $(card); if (!c) return; accOpen(c, true); c.scrollIntoView({ block: 'start', behavior: 'smooth' }); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }, 80);
   if (f) setTimeout(f, 120);
 }
-// 🎟️ i personaggi negli adesivi del menu: Tito e Tity con il cuore (i vostri gusti), Tito con la mappa (idee per uscire)
+// 🎟️ i personaggi negli adesivi del menu: Tito e Zuli con il cuore (i vostri gusti), Tito con la mappa (idee per uscire)
 function dwDuo() { var s = el('span', 'dwe dwart dwduo'); if (typeof titoOn === 'function' && !titoOn()) { s.textContent = '❤️'; return s; } s.appendChild(titoSvg('dwa')); s.appendChild(titySvg('dwb')); s.appendChild(el('span', 'dwh', '❤️')); return s; }
 var DW_MAP = '<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M3 8 L20 3 L40 9 L57 4 V36 L40 41 L20 35 L3 40Z" fill="#FFF4D6" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M20 3 V35 M40 9 V41" stroke="#16151A" stroke-width="2"/><path d="M8 32 Q16 18 26 24 T48 14" fill="none" stroke="#FF5A3C" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M48 18 C45 14 44 12 44 10 A4 4 0 0 1 52 10 C52 12 51 14 48 18Z" fill="#FF5A3C" stroke="#16151A" stroke-width="2"/></svg>';
 function dwMap() { var s = el('span', 'dwe dwart dwmap'); if (typeof titoOn === 'function' && !titoOn()) { s.textContent = '🗺️'; return s; } s.appendChild(titoSvg('dwa')); var m = el('span', 'dwm'); m.innerHTML = DW_MAP; s.appendChild(m); return s; }
@@ -252,13 +252,13 @@ function aiCard(r, nd) {
   if (x.k === 'compra') pick = L[2] || L[0]; if (x.k === 'viaggio') pick = L.filter(function (l) { return /Hotel/.test(l.t); })[0] || L[0]; if (x.k === 'esperienza') pick = L.filter(function (l) { return /Attivit/.test(l.t); })[0] || L[0]; if (isCruise({ p: x.p, o: x.o }) || (L[0] && L[0].ai)) pick = L[0];
   var lab = { cibo: 'Prenota', esperienza: 'Prenota', viaggio: 'Hotel', compra: 'Dove comprarlo', ricetta: 'Ricetta' }[x.k] || 'Mappa';
   var info = el('button', 'aici'); info.type = 'button'; info.appendChild(icoEl(AIC_IC[x.k] || 'pin'));
-  var tx = el('span', 'aict'); tx.appendChild(el('b', null, x.p)); if (x.o) tx.appendChild(el('span', null, x.o)); info.appendChild(tx);
+  var tx = el('span', 'aict'); tx.appendChild(el('b', null, x.p)); if (x.o && (x.k !== 'compra' || /\d|£|€|\$/.test(x.o) || x.o.length <= 32)) tx.appendChild(el('span', null, x.o)); /* v421: sugli acquisti la riga sotto solo se dice qualcosa di concreto (prezzo, misura): niente frasi dell'AI tipo «Consider alternative ways…» */ info.appendChild(tx);
   info.setAttribute('aria-label', LXT('Fatene un piano') + ': ' + x.p); info.onclick = function () { track('scheda-apri-' + x.k); openIdea(r.id, { auto: true }); };
   c.appendChild(info);
   // «Prenota» solo se c'è un posto o un evento vero da prenotare (l'AI lo dice con book); i vecchi Reel senza book: niente per le esperienze
   var bookable = !!pl || x.k === 'compra' || x.k === 'ricetta' || (x.book === undefined ? x.k !== 'esperienza' : x.book === true); // piano salvato da voi: decidete voi
   if (pick && pick.ai) bookable = true;
-  if (pick && bookable) { var a = document.createElement('a'); a.className = 'aicb'; a.href = pick.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (pick.ai ? pick.t : LXT(lab)) + ' ↗'; a.onclick = function () { track('scheda-link-' + x.k); }; c.appendChild(a); }
+  if (pick && bookable) { var a = document.createElement('a'); a.className = 'aicb'; a.href = pick.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (x.k === 'compra' ? '🛒 ' + LXT('Compralo online') : pick.ai ? pick.t : LXT(lab)) + ' ↗'; /* v417: per gli acquisti l'etichetta è sempre la nostra, tradotta (l'AI scriveva «Shop online», «Buy online», «Compralo online»…) */ a.onclick = function () { track('scheda-link-' + x.k); }; c.appendChild(a); }
 }
 function sumLabel(r) {
   var has = !!(r.s || r.g), asks = Object.keys(r.q || {}).length;
@@ -289,7 +289,7 @@ function refresh(r) {
   var tb = el('button', 'r-btn ic trash'); tb.appendChild(icoEl('trash')); tb.setAttribute('aria-label', 'Cestino: togli questo Reel'); tb.onclick = function () { reelTrash(r); }; nd.bar.appendChild(tb);
   var has = ideas.some(function (i) { return i.r === r.id; });
   var tip = !has && !get('ptip', 0) && !document.querySelector('.r-btn.plan.tip');
-  var ib = el('button', 'r-btn plan' + (tip ? ' tip' : '')); ib.appendChild(icoEl(has ? 'check' : 'spark')); ib.appendChild(document.createTextNode(LXT('Piano'))); if (tip) setTimeout(function () { put('ptip', 1); }, 6000); ib.setAttribute('aria-label', has ? 'Piano salvato' : 'Trasforma in piano'); ib.onclick = function () { openIdea(r.id); }; try { var eb = etiBtn(r); eb.classList.add('ebar'); nd.bar.appendChild(eb); } catch (e) {} nd.bar.appendChild(ib);
+  var ib = el('button', 'r-btn plan' + (tip ? ' tip' : '')); ib.appendChild(icoEl(has ? 'check' : 'spark')); ib.appendChild(document.createTextNode(LXT('Piano'))); if (tip) setTimeout(function () { put('ptip', 1); }, 6000); ib.setAttribute('aria-label', has ? 'Piano salvato' : 'Trasforma in piano'); ib.onclick = function () { openIdea(r.id); }; try { var eb = etiBtn(r); eb.classList.add('ebar'); nd.bar.appendChild(eb); } catch (e) {} if (has || (typeof rcat === 'function' ? rcat(r) : '') !== 'compra') nd.bar.appendChild(ib); /* v417: un acquisto non si pianifica come un'uscita: su «Da comprare» resta solo «Compralo online» (la scheda sopra apre comunque il piano) */
   nd.list.textContent = '';
   var myV = (r.v || {})[me.name] || 0;
   (r.k || []).forEach(function (c) {

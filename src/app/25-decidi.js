@@ -32,8 +32,8 @@ function dcPick(t, m, loose) {
 }
 function dcDefT() { var h = new Date().getHours(), wd = new Date().getDay(); return (wd === 0 || wd === 6) && h < 13 ? 'giorno' : h >= 17 ? 'sera' : '2h'; }
 function decidiOpen() {
-  if (!isLon(cityGet() || 'Londra')) { ask('🎲 ' + LXT('Decidi per noi'), LXT('Per ora Tito sa decidere solo a Londra: lì ogni posto è verificato. Arriva presto anche nella vostra città.')); return; }
-  if (dcPool().length < 6 && !decidiOpen.wait) { decidiOpen.wait = 1; poolLoad(false, function () { decidiOpen.wait = 0; decidiOpen(); }, function () { decidiOpen.wait = 0; ask('🎲 ' + LXT('Decidi per noi'), LXT('Adesso non riesco a caricare i posti. Riprova tra poco.')); }); return; } // il serbatoio non è ancora sul telefono: lo prendo e riapro
+  if (!isLon(cityGet() || 'Londra')) { ask('🎲 ' + LXT(ogDecLbl()), LXT('Per ora Tito sa decidere solo a Londra: lì ogni posto è verificato. Arriva presto anche nella vostra città.')); return; }
+  if (dcPool().length < 6 && !decidiOpen.wait) { decidiOpen.wait = 1; poolLoad(false, function () { decidiOpen.wait = 0; decidiOpen(); }, function () { decidiOpen.wait = 0; ask('🎲 ' + LXT(ogDecLbl()), LXT('Adesso non riesco a caricare i posti. Riprova tra poco.')); }); return; } // il serbatoio non è ancora sul telefono: lo prendo e riapro
   decidiOpen.wait = 0; track('decidi-apri'); DC.t = DC.t || dcDefT(); DC.m = DC.m || 'romantico';
   var M = $('dcM'); if (M) M.remove(); M = el('div', 'mod open dcm'); M.id = 'dcM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
   var C = el('div', 'card dcc'); M.appendChild(C); M.addEventListener('click', function (e) { if (e.target === M) M.remove(); });
@@ -70,4 +70,4 @@ function dcGo(p) {
   var mem = dcMem(); p.forEach(function (x) { mem[x.id] = Date.now(); }); put('dcmem', mem); // non tornano per 30 giorni
   track('decidi-facciamolo'); try { ogSaid(ogDuo(), title); } catch (e) {}
 }
-function ogDecBtn() { var b = el('button', 'ogdec', '🎲 ' + LXT('Decidi per noi')); b.type = 'button'; b.appendChild(el('small', null, LXT('un piano solo, in due tocchi'))); b.onclick = decidiOpen; return b; }
+function ogDecBtn() { var b = el('button', 'ogdec', '🎲 ' + LXT(ogDecLbl())); b.type = 'button'; b.appendChild(el('small', null, LXT(ogIoSolo() ? 'un piano solo, in un tocco' : 'un piano solo, in due tocchi'))); b.onclick = decidiOpen; return b; }

@@ -57,6 +57,6 @@ function qBubble(q, ans) { var d = el('div', 'qbub'); var b = el('div', 'qb'); b
 // 🧠 funzioni intelligenti: ognuna compare solo quando serve davvero (così l'app resta semplice)
 var SMART_K = { cibo: 1, viaggio: 1, esperienza: 1, compra: 1 };
 function smartSapere(r) { var k = r && r.aiX && r.aiX.k; return !k || !!SMART_K[k]; } // posti e cose da comprare (o se non sappiamo ancora cos'è)
-function smartGift(r) { var k = r && r.aiX && r.aiX.k; return k === 'compra' || (typeof giftXmas === 'function' && giftXmas()); } // cose da comprare, o sotto le feste
+function smartGift(r) { if (LX_TOLTI.regali) return false; var k = r && r.aiX && r.aiX.k; return k === 'compra' || (typeof giftXmas === 'function' && giftXmas()); } // cose da comprare, o sotto le feste
 function smartLibBridge() { var n = typeof feed !== 'undefined' ? feed.length : 0; return !get('libSeen', 0) && (n >= 3 || n === 0); } // finché non l'hai scoperta
 function smartPlus() { return !!get('plusT', 0) || !!get('plusInt', 0); } // Tito Plus nel menu solo dopo che ti è servito qualcosa in più

@@ -10,12 +10,12 @@
 <script src="store.js"></script>
 <script src="boot.js"></script>
 <title>Reelta</title>
-<meta name="description" content="Cosa facciamo? Vediamo. Scegli un posto, mandalo, decidete insieme. Senza account.">
+<meta name="description" content="Cosa facciamo? Vediamo. Scegli cosa fare: da solo o con chi vuoi. Senza account.">
 <!-- anteprima quando si manda il link o l'invito (WhatsApp, iMessage…). Al cambio di indirizzo vanno aggiornati questi due URL. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Reelta">
 <meta property="og:title" content="Cosa facciamo? Vediamo. · Reelta">
-<meta property="og:description" content="Scegli un posto, mandalo, decidete insieme. Niente account.">
+<meta property="og:description" content="Scegli cosa fare: da solo o con chi vuoi. Niente account.">
 <meta property="og:image" content="https://joinreelta.github.io/og.jpg?p3">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://joinreelta.github.io/">
@@ -32,9 +32,10 @@
 <link rel="stylesheet" href="app.css">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="preload" href="app.js?v416" as="script">
+<link rel="preload" href="app.js?v425" as="script">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="logo-reelta.webp?p3" width="104" height="104" alt=""><p>Cosa facciamo? Vediamo.</p></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".5" stop-color="#F6E2B4"/><stop offset="1" stop-color="#3BE8D8"/></linearGradient><linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#FF4FA3"/><stop offset=".35" stop-color="#9A6BFF"/><stop offset=".65" stop-color="#3BE8D8"/><stop offset="1" stop-color="#F6E2B4"/></linearGradient></defs></svg>
 <div class="app" id="app">
 <header><button class="hset" id="hdSet" aria-label="Menu" aria-expanded="false" aria-controls="dw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="hdDot" hidden></i></button><button class="logo" id="home" aria-label="Reelta, torna alla Home"><img class="mark" src="icon-180.png?p3" alt=""><span data-nt translate="no">Reelta</span></button><div class="ppl" id="av" role="button" tabindex="0" aria-label="Il tuo profilo" style="cursor:pointer"></div><button class="hset" id="hdChat" aria-label="Messaggi" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg><i id="hdChatN" hidden></i></button><button class="hset" id="bell" aria-label="Notifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i id="bellN" hidden></i></button><button class="badge" id="bd" aria-live="polite"></button></header>
@@ -46,7 +47,7 @@
 <div class="inv2" id="pb" hidden style="cursor:pointer"><span>Hai copiato un Reel? <b>Tocca qui</b> per aggiungerlo.</span><button class="btn-o" id="pbx" aria-label="Chiudi">✕</button></div>
 
 <section class="pane" id="setup">
-  <div class="hero"><img class="big-mark" src="logo-reelta.webp?p3" width="170" height="170" alt="Reelta"><h1>Cosa facciamo? Vediamo.</h1><p>Scegli un posto, mandalo, decidete insieme.</p></div>
+  <div class="hero"><img class="big-mark" src="logo-reelta.webp?p3" width="170" height="170" alt="Reelta"><h1>Cosa facciamo? Vediamo.</h1><p>Scegli cosa fare: da solo o con chi vuoi.</p></div>
   <div class="card">
     <h2 id="sT">Crea il tuo cerchio</h2>
     <p id="sP">Tu e una persona, in privato.</p>

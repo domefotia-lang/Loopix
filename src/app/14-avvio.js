@@ -143,11 +143,21 @@ function instGuide(steps, act, arrow) {
   var A = $('instA'); A.hidden = !act; if (act) { A.textContent = act[0]; A.onclick = act[1]; }
   $('instM').classList.add('open'); instArrow(arrow);
 }
+// 📦 v421 · su iPhone l'icona sulla Home è un telefono «nuovo»: chi ha già Reel, piani o idee mandate se li porta dietro col trasloco cifrato
+// (lo stesso del cambio d'indirizzo: il server vede solo byte illeggibili, la chiave resta nel link copiato). Si copia subito, dentro il tocco.
+var INST_MIG = false;
+function instCopyMig() {
+  INST_MIG = false;
+  try { var ios = /iphone|ipad|ipod/i.test(navigator.userAgent); if (!ios || !me || me.role !== 'host' || typeof window.__migPack !== 'function' || !navigator.clipboard || typeof ClipboardItem === 'undefined') return false;
+    var p = window.__migPack(location.origin + location.pathname).then(function (u) { return new Blob([u], { type: 'text/plain' }); });
+    navigator.clipboard.write([new ClipboardItem({ 'text/plain': p })]).then(function () { track('installa-trasloco'); }, function () {}); INST_MIG = true; return true; } catch (e) { return false; }
+}
 function instCopyInvite() {
+  if (instCopyMig()) return;
   try { if (me && me.role !== 'host' && me.hostId && me.code && me.tok && navigator.clipboard) navigator.clipboard.writeText(location.origin + location.pathname + '#j=' + me.hostId + '_' + me.code + '_' + me.tok).catch(function () {}); } catch (e) {}
 }
 // un tocco: dove il telefono lo permette installa subito, altrimenti guida passo passo con la freccia che indica dove toccare
-function instS3() { return me && me.role !== 'host' ? 'Tocca <b>“Aggiungi”</b>. Poi apri Reelta dall’icona e tocca <b>“Ho già un invito”</b> (è già copiato).' : 'Tocca <b>“Aggiungi”</b>. Poi apri Reelta dall’icona.'; }
+function instS3() { return (me && me.role !== 'host') || INST_MIG ? 'Tocca <b>“Aggiungi”</b>. Poi apri Reelta dall’icona e tocca <b>“Ho ricevuto un invito”</b>: ritrovi tutto (è già copiato).' : 'Tocca <b>“Aggiungi”</b>. Poi apri Reelta dall’icona.'; }
 function instGo() {
   track('installa-tocco');
   if (window.__bip) {
@@ -319,6 +329,7 @@ function hintPaste() {
   // solo se sei stato fuori almeno 5 secondi (probabilmente a copiare un link), sei sui Reel, e non più di una volta ogni 3 minuti
   if (!me || $('setup').classList.contains('show') || $('lock').classList.contains('open') || !$('main').classList.contains('show')) return;
   var now = Date.now(); if (!pbAway || now - pbAway < 5000 || now - pbLast < 180000 || now - pbNo < 600000) return;
+  var pt = $('pasteTop'); if (pt && !pt.hidden && pt.offsetHeight) { pbLast = now; pt.classList.remove('hey'); void pt.offsetWidth; pt.classList.add('hey'); setTimeout(function () { pt.classList.remove('hey'); }, 2600); return; } // v417: c'è già «Incolla un Reel» lì sopra: niente secondo avviso, lo facciamo solo brillare
   pbLast = now; $('pb').hidden = false; clearTimeout(pbT); pbT = setTimeout(function () { $('pb').hidden = true; }, 10000);
 }
 document.addEventListener('visibilitychange', function () { if (document.hidden) pbAway = Date.now(); else hintPaste(); });
@@ -439,7 +450,7 @@ function fbDue() {
 }
 var fbCur = null;
 // 💌 v376 · subito dopo un ❤️ o un 😊 (il momento in cui vi è piaciuto davvero): la cartolina per le storie e il passaparola, una volta per piano
-function fbAfter(i) {
+function fbAfter(i) { if (LX_TOLTI.cartolina) return;
   var a = get('fbAfter', {}); if (a[i.id]) return; a[i.id] = 1; put('fbAfter', a); track('cartolina-proposta');
   sheet('🎉 ' + LXT('Che bello!'), LXT('Volete la cartolina del ricordo da mettere nelle storie?'), [
     { t: '📸 ' + LXT('Crea la cartolina'), f: function () { track('cartolina-crea'); memShare(i); } },
@@ -571,7 +582,7 @@ else {
     $('setup').classList.add('inv');
     var hh = document.querySelector('#setup .hero h1'), hp = document.querySelector('#setup .hero p');
     if (hh) hh.textContent = invBy ? '💌 ' + invBy + (window.LX_T || String)(' ti ha invitato') : (window.LX_T || String)('💌 Ti hanno invitato su Reelta');
-    if (hp) hp.textContent = 'Scegli un posto, mandalo, decidete insieme.';
+    if (hp) hp.textContent = 'Scegli cosa fare: da solo o con chi vuoi.';
     $('sT').textContent = 'Ti hanno invitato'; $('kindBox').hidden = true; $('haveInv').hidden = true; $('sP').textContent = 'Scrivi il tuo nome e tocca il bottone: entri subito nel cerchio.'; $('go').textContent = 'Entra nel cerchio'; $('ic').hidden = true;
     var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
     var andr = /android/i.test(navigator.userAgent);

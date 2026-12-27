@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v416', errLog = [];
+var APP_VER = 'v425', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -369,7 +369,7 @@ function coverFor(r) {
     w.appendChild(el('div', 'covs', LXT('Tocca per guardarlo')));
     c.appendChild(w);
   } else c.appendChild(el('span', 'covp', '▶'));
-  if (y && cap) c.appendChild(el('div', 'covc', cap.length > 80 ? cap.slice(0, 78) + '…' : cap));
+  if (y && cap && (r.c || '').trim()) c.appendChild(el('div', 'covc', cap.length > 80 ? cap.slice(0, 78) + '…' : cap)); // v417: sulla copertina vera solo il vostro commento; la frase dell'AI («The video shows…») si sovrapponeva alle scritte del video e ripeteva la scheda sotto
   if (!y && /instagram\.com\/p\//.test(s)) igCover(c, s, cap);
   if (!y && pk[0] === 'TikTok') ttCover(r.u, function (t, a) {
     if (a && /^[\w.]{2,40}$/.test(a)) b.textContent = 'TikTok · @' + a;

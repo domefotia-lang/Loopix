@@ -89,9 +89,19 @@ function invite() { try { window.LX_NEEDD && window.LX_NEEDD(); } catch (e) {}
   }
   var left = cap() - Object.keys(allowed).length;
   if (left <= 0) { $('invT').textContent = 'Rimanda l’invito'; $('invS').textContent = 'Mandalo a chi è già nel cerchio: aprendolo si ricollega. Il link vale 24 ore.'; $('invH').textContent = ''; invLangUI(); $('invM').classList.add('open'); return; }
-  $('invT').textContent = LXT(me.kind === 'group' || me.kind === 'big' ? 'Invita qualcuno nel gruppo' : 'Invita la tua persona');
+  var gr0 = me.kind === 'group' || me.kind === 'big'; $('invT').textContent = LXT(gr0 ? 'Invita qualcuno nel gruppo' : invRel() === 'amico' ? 'Invita un amico o un’amica' : invRel() === 'partner' ? 'Invita il tuo partner' : 'Invita la tua persona');
+  if (!gr0) invRelUI(); else if ($('invRel')) $('invRel').remove();
   $('invS').textContent = (left > 1 ? LXT('Posti liberi:') + ' ' + left + '.' : LXT('C’è ancora 1 posto.')) + ' ' + LXT('Il link vale 24 ore.');
   $('invH').textContent = ''; invLangUI(); $('invM').classList.add('open');
+}
+// 👥 v421 · il cerchio non è solo per le coppie: chi inviti? Partner o amico. Cambia le parole e il mazzo di «Oggi» (con un amico niente cene romantiche)
+function invRel() { var v = ''; try { v = localStorage.getItem(LSG + 'invRel') || ''; } catch (e) {} return /^(partner|amico)$/.test(v) ? v : ''; }
+function invRelUI() {
+  var S = $('invS'); if (!S) return; var box = $('invRel'); if (!box) { box = el('div', 'invrel'); box.id = 'invRel'; S.parentNode.insertBefore(box, S.nextSibling); }
+  box.textContent = ''; box.appendChild(el('span', 'invrq', LXT('Chi inviti?')));
+  [['partner', '💑', 'Il partner'], ['amico', '🍻', 'Un amico']].forEach(function (x) { var b = el('button', 'chip', x[1] + ' ' + LXT(x[2])); b.type = 'button'; b.setAttribute('aria-pressed', String(invRel() === x[0]));
+    b.onclick = function () { lsSet(LSG + 'invRel', x[0]); var w = get('ogwho', get('ogwho1', '')); if (!w || w === 'solo' || w === 'coppia' || w === 'amici') put('ogwho', x[0] === 'partner' ? 'coppia' : 'amici'); track('invito-' + x[0]); $('invT').textContent = LXT(x[0] === 'amico' ? 'Invita un amico o un’amica' : 'Invita il tuo partner'); invRelUI(); try { ogSoon(); } catch (e) {} };
+    box.appendChild(b); });
 }
 function invDone(m) { track('invito-inviato'); $('invH').textContent = m; }
 // Apre direttamente l'app WhatsApp (dall'app sulla Home l'indirizzo wa.me resta bloccato su una pagina bianca)

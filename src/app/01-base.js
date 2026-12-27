@@ -1,3 +1,5 @@
+// ✂️ v420 · tolte dalla vista (il codice resta, per rimetterle basta togliere la voce): non aiutavano a decidere in due
+var LX_TOLTI = (typeof window !== 'undefined' && window.LX_TOLTI) || { domanda: 1, regali: 1, cartolina: 1 };
 // ricarica la pagina solo dopo che i dati sono stati scritti davvero (evita di perdere modifiche appena salvate)
 function safeReload() { setTimeout(function () { location.reload(); }, 600); }
 

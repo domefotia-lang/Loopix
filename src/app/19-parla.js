@@ -1,4 +1,4 @@
-/* ---- 💬 Parla con Tito & Tity: scrivi come parli, loro capiscono e chiedono solo quello che manca ----
+/* ---- 💬 Parla con Tito & Zuli: scrivi come parli, loro capiscono e chiedono solo quello che manca ----
    Non è un motore nuovo. Dalle parole si riempiono i parametri dei motori che Reelta ha già e si lancia quello giusto:
    - 🎁 Regali (rgRun: per, eta, occ, bud) quando si cerca un regalo;
    - 🗓️ Oggi (ogRun: who, when, date, bud, where; la città è quella scelta) quando si cerca cosa fare in un giorno preciso;
@@ -33,7 +33,7 @@ function talkDay(dow, now) { var d = new Date((now || talkNow()).getTime()); d.s
 // Le fasce sono quelle dei motori (relay): Regali low < £25, mid £25–75, high £75–250; Oggi a persona: free, low < £15, mid £15–50, high qualsiasi.
 // Le soglie dei motori sono in sterline. Un budget in un'altra valuta NON si converte (nessun cambio fisso o presunto):
 // quel motore non si usa, si usa Cerca con budget e valuta originali, e si spiega perché (decisione v322b, 7 dic).
-// Oggi lavora a persona: se non è detto «a persona» o «in totale», Tity lo chiede; «in totale» o domanda saltata → Cerca.
+// Oggi lavora a persona: se non è detto «a persona» o «in totale», Zuli lo chiede; «in totale» o domanda saltata → Cerca.
 function talkTier(eng, b) {
   if (!b) return { t: 'any', def: true };
   if (b.t) return (eng === 'regali' ? /^(low|mid|high|any)$/ : /^(free|low|mid|high|any)$/).test(b.t) ? { t: b.t } : { why: 'tier' };
@@ -86,8 +86,8 @@ function talkParse(t, s, m, k) {
     } else hit('bud', /\bgratis\b|\bfree\b|gratuit/, { n: 0, c: cur, pp: true }) || hit('bud', /economic|low cost|risparmi|\bcheap\b|affordable|barat|económic/, { w: 1 }) || hit('bud', /elegant|lusso|stellat|fancy|posh|luxury|fine dining|lujo/, { w: 3 }) || hit('bud', /via di mezzo|normale|\bmedio\b|mid.?range|moderate|intermedio/, { w: 2 });
   }
   // 📍 città e zona si leggono SEPARATAMENTE, in qualunque ordine (v322d): «a Manchester, vicino a Soho» = città + zona.
-  // Un nome che non è né una città né un quartiere noto NON diventa una zona: è un luogo incerto (place) e Tity chiede.
-  // «vicino a casa / a me» non è un posto che conosciamo: si segna (home) e Tity chiede la zona o «Vicino a me».
+  // Un nome che non è né una città né un quartiere noto NON diventa una zona: è un luogo incerto (place) e Zuli chiede.
+  // «vicino a casa / a me» non è un posto che conosciamo: si segna (home) e Zuli chiede la zona o «Vicino a me».
   var cityRe = new RegExp('(?:^|[^\\p{L}])((?:a|in|at|en|di|de|da)\\s+)?(' + Object.keys(TALK_CITIES).join('|') + ')(?![\\p{L}])', 'iu');
   if (s.city == null && (mm = o.match(cityRe))) { s.city = TALK_CITIES[mm[2].toLowerCase()]; m.city = (mm[1] || '') + mm[2]; }
   var isCity = function (x) { return !!TALK_CITIES[String(x).toLowerCase()]; }, isArea = function (x) { return TALK_AREAS.indexOf(String(x).toLowerCase()) >= 0; };
@@ -145,7 +145,7 @@ function talkNext(k, s, asked) {
     if (!s.who) return talkQWho();
     if (k === 'fare' && s.when && s.place) return talkQPlace(s.place);
     if (k === 'fare' && s.when && s.home) return talkQHome();
-    var b = s.bud; // budget per Oggi senza «a persona» né «in totale»: Tity chiede (solo se si andrebbe davvero su Oggi)
+    var b = s.bud; // budget per Oggi senza «a persona» né «in totale»: Zuli chiede (solo se si andrebbe davvero su Oggi)
     if (k === 'fare' && s.when && b && b.n > 0 && b.c === '£' && !b.pp && !b.tot) { var amt = b.c + b.n; return talkQ('pp', 'tity', LXT('Intendi') + ' ' + LXT('sotto') + ' ' + amt + ' ' + LXT('a persona o in totale?'), [['👤 ' + LXT('A persona'), { bud: { n: b.n, c: b.c, cw: b.cw, pp: true } }], ['👥 ' + LXT('In totale'), { bud: { n: b.n, c: b.c, cw: b.cw, tot: true } }]]); }
     return null;
   }
@@ -236,7 +236,7 @@ function talkSet(patch) {
   if (patch.when === 'data' && patch.date) S.date = patch.date; else if ('when' in patch) delete S.date;
   if (S.per === 'nipote' && S.eta) S.per = S.eta === '17+' ? 'x:nipote' : 'bimbi';
 }
-// la domanda: chi la fa (Tito o Tity), le risposte da toccare, oppure scritta a parole; «Salta» cerca subito
+// la domanda: chi la fa (Tito o Zuli), le risposte da toccare, oppure scritta a parole; «Salta» cerca subito
 function talkDraw(n) {
   var X = $('xTalk'); if (!X) { talkRun(); return; } X.textContent = ''; X.hidden = false;
   var c = el('div', 'ogf askc talkq' + (n.by === 'tity' ? ' bytity' : '')), h = el('h3', 'askh');
@@ -321,7 +321,7 @@ function talkPaint(R, pending) {
       eng.appendChild(el('p', 'talkwhy', '💡 ' + LXT('Ho usato la ricerca generale perché') + ' ' + nm + ' ' + LXT('non può applicare:') + ' ' + why.join(', ') + '. ' + LXT('Così non perdo niente di quello che mi hai detto.')));
     }
     c.appendChild(eng);
-    c.appendChild(el('p', 'talkn', '✨ ' + LXT(R.eng === 'regali' ? 'Idee regalo scelte dall’AI: prezzi indicativi, controlla sul negozio prima di comprare.' : 'Le idee le scelgono Tito e Tity dai video veri. Prezzi, orari e indirizzi controllali su «Mappa e prezzi».')));
+    c.appendChild(el('p', 'talkn', '✨ ' + LXT(R.eng === 'regali' ? 'Idee regalo scelte dall’AI: prezzi indicativi, controlla sul negozio prima di comprare.' : 'Le idee le scelgono Tito e Zuli dai video veri. Prezzi, orari e indirizzi controllali su «Mappa e prezzi».')));
     if (pending) c.insertBefore(el('p', 'talkwhy talkpend', '✏️ ' + LXT('Hai cambiato i filtri nel modulo: tocca «Trova idee» per aggiornare i risultati.')), eng);
     X.appendChild(c); X.hidden = false;
   }

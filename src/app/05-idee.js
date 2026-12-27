@@ -182,6 +182,7 @@ function giftAdd(pre) {
   $('actM').classList.add('open'); if (!inp.value) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 300);
 }
 function rgShared(L) {
+  if (LX_TOLTI.regali) { if ($('rgL')) $('rgL').remove(); return; }
   var old = $('rgL'), B = el('div', 'ogf'); B.id = 'rgL';
   B.appendChild(el('h3', null, '🎁 ' + LXT('La lista regali del cerchio')));
   B.appendChild(el('p', 'refn', gifts.length ? LXT('Lista condivisa nel cerchio: chi compra segna ✓ e gli altri lo vedono, così niente doppioni. Puoi mandarla anche a nonni e parenti: loro ti rispondono su cosa prendono.') : LXT('Tieni premuto un Reel → «Nella lista regali», oppure aggiungilo qui. La vedete tutti.')));
@@ -293,6 +294,9 @@ var STORIE = [
   ['pioggia', '☔', 'Se piove', 'cose da fare al chiuso quando piove', 1],
   ['gite', '🚆', 'Gite di un giorno', 'gite di un giorno in treno', 1],
   ['brunch', '☕', 'Brunch', 'migliori brunch', 1],
+  ['partita', '⚽', 'Guardare la partita', 'pub e sports bar dove guardare la partita', 1],
+  ['giocare', '🎮', 'Giocare', 'posti dove giocare: bowling, freccette, ping pong, giochi da tavolo', 1],
+  ['pub', '🍺', 'Un buon pub', 'pub tradizionali consigliati', 1],
   ['parchi', '🌳', 'Passeggiate', 'passeggiate e parchi più belli', 1],
   ['show', '🎭', 'Spettacoli e mostre', 'spettacoli e mostre da vedere', 1],
   ['casa', '🏠', 'Serata a casa', 'idee per una serata a casa in coppia', 0],
@@ -377,7 +381,7 @@ function xplBuild() {
   C.appendChild(storieBar());
   if (giftXmas()) { var xb = el('button', 'xmas', ''); xb.type = 'button'; xb.id = 'xXmas'; xb.appendChild(el('b', null, '🎄 ' + LXT('Regali di Natale'))); xb.appendChild(el('span', null, LXT('Una lista per tutta la famiglia: basta doppioni!'))); xb.appendChild(el('i', 'xchev', '›')); xb.onclick = rgXmas; C.appendChild(xb); }
   // le ultime ricerche di questo telefono (mai mandate a nessuno), poi 4 esempi generici: il «commesso» fa la domanda giusta
-  var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go);
+  var rc = el('div', 'xex xrec'); rc.id = 'xRec'; C.appendChild(rc); xRecDraw(go); try { C.insertBefore(rc, rr.nextSibling); } catch (e) {} /* v425: le ricerche recenti subito sotto la barra, come nelle app dei negozi */
   // un'unica fila di scorciatoie (scorre di lato): niente doppioni con le storie, il riquadro di Natale e «Oggi»
   var ex = el('div', 'xex xone'); ex.id = 'xOne';
   var P = [['🗓️', 'Oggi', '§oggi'], ['🍕', 'Stasera cosa mangiamo?', '§stasera'], ['🍽️', 'Dove mangiare', ''], ['🛒', 'Qualcosa da comprare', ''], ['💞', 'Mettetevi d’accordo', '§accordo'], ['📍', 'Idee in città', '§pack'], ['❤️', 'I vostri gusti', '§gusti']];
@@ -392,7 +396,7 @@ function xplBuild() {
   tp.hidden = true; C.appendChild(tp);
   try { C.appendChild(titoTips()); } catch (e) {} // Tito subito sotto le scorciatoie: niente vuoto in mezzo
   try { if (!OGGI_ON) C.appendChild(dayTicket()); } catch (e) {}
-  var XT = el('div', 'xtalk'); XT.id = 'xTalk'; XT.hidden = true; C.appendChild(XT); /* 💬 Tito e Tity chiedono qui, sopra i risultati */
+  var XT = el('div', 'xtalk'); XT.id = 'xTalk'; XT.hidden = true; C.appendChild(XT); /* 💬 Tito e Zuli chiedono qui, sopra i risultati */
   var L = el('div', 'insg'); L.id = 'inspL'; C.appendChild(L);
   var rf = el('p', 'refn', 'Video pubblici da YouTube. Reelta manda a YouTube solo l’argomento che scegli.'); rf.id = 'ytNote';
   // link sempre visibili: la nostra privacy, i Termini di YouTube e la privacy di Google (li chiede YouTube a chi usa le sue API)
@@ -462,7 +466,7 @@ function piuVideo(RQ, L, x, mostra) {
 function inspCity(q) { var c = cityGet(); if (!c) return q; var cn = isLon(c) ? 'London' : c, l = q.toLowerCase(); return l.indexOf(cn.toLowerCase()) >= 0 || l.indexOf(c.toLowerCase()) >= 0 ? q : q + ' ' + cn; }
 function inspLoad(q, loc, qx) {
   pickHide();
-  if (typeof TALK !== 'undefined' && TALK.via !== q && TALK.q !== q) { TALK.q = ''; TALK.via = ''; talkHide(); } // un'altra ricerca (scorciatoie, storie): il riepilogo di Tito e Tity sparisce
+  if (typeof TALK !== 'undefined' && TALK.via !== q && TALK.q !== q) { TALK.q = ''; TALK.via = ''; talkHide(); } // un'altra ricerca (scorciatoie, storie): il riepilogo di Tito e Zuli sparisce
   document.querySelectorAll('#inspT .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q === q)); });
   if (q === '§pack') { packLoad(); return; }
   if (q === '§regali') { var L1 = $('inspL'); L1.textContent = ''; L1.appendChild(rgForm()); rgSaved(L1); rgShared(L1); track('regali-apri'); return; }
@@ -579,7 +583,7 @@ function xSavDraw() {
     B.appendChild(r);
   });
 }
-function xRecList() { try { var a = JSON.parse(lsGet(LSG + 'recenti') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }).slice(0, 3) : []; } catch (e) { return []; } }
+function xRecList() { try { var a = JSON.parse(lsGet(LSG + 'recenti') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }).slice(0, 4) : []; } catch (e) { return []; } }
 function xRecAdd(v, go) { var GEN = [LXT('Un regalo'), LXT('Dove mangiare'), LXT('Cosa fare questo weekend'), LXT('Qualcosa da comprare')]; if (GEN.indexOf(v) >= 0) return; var a = xRecList().filter(function (x) { return x.toLowerCase() !== v.toLowerCase(); }); a.unshift(v); lsSet(LSG + 'recenti', JSON.stringify(a.slice(0, 3))); xRecDraw(go); }
 function xRecDraw(go) {
   var R = $('xRec'); if (!R) return; R.textContent = ''; var a = xRecList(); R.hidden = !a.length;
@@ -609,7 +613,7 @@ var xplAnsShown = '';
 // ⚙️ i tuoi gusti: restano sul telefono e accompagnano ogni ricerca (così l'app non chiede ogni volta)
 function gustiGet() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gusti') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 // 🎟️ «Il biglietto di oggi per voi due»: tre video veri al giorno, scelti dai gusti di tutti e due.
-// Un «sì» lo mette nei Piani con il tuo voto; se dice sì anche l'altra persona, è fatta (con Tito e Tity).
+// Un «sì» lo mette nei Piani con il tuo voto; se dice sì anche l'altra persona, è fatta (con Tito e Zuli).
 // Una sola ricerca al giorno per coppia: la richiesta è uguale sui due telefoni, così il server risponde dalla cache.
 var TK_Q = ['cose da fare insieme questo weekend', 'ristoranti per una cena a due', 'idee per una serata diversa', 'posti belli da scoprire in città', 'esperienze da fare in coppia', 'mercatini ed eventi questa settimana', 'brunch e caffè speciali', 'musei e mostre da vedere', 'locali con musica dal vivo', 'passeggiate e parchi più belli', 'cocktail bar consigliati', 'cose insolite da fare in città', 'cibo di strada e mercati', 'attività al chiuso per due'];
 function tkPref() { var all = {}, o = gustiOthers(); Object.keys(o).forEach(function (n) { all[n] = o[n]; }); if (me && me.name) all[me.name] = gustiGet(); return clean(Object.keys(all).sort().map(function (n) { var t = gustiLine(all[n] || {}); return t ? n + ': ' + t : ''; }).filter(Boolean).join(' | '), 220); }
@@ -669,7 +673,7 @@ function dayTicket() {
     });
     if (!R.childNodes.length) { W.appendChild(el('p', 'refn', '✓ ' + LXT('Per oggi è tutto: domani Tito ne porta altri tre.'))); return; }
     W.appendChild(R);
-    // 🤪 sotto le tre idee «serie» di Tity, Tito mette la sua idea pazza del giorno (si tocca Tito per cambiarla)
+    // 🤪 sotto le tre idee «serie» di Zuli, Tito mette la sua idea pazza del giorno (si tocca Tito per cambiarla)
     try { if (titoOn()) { var z = el('div', 'tkdz'), zf = titoCrazySvg('tmini tczf'), zb = el('div', 'tkdzb'); zb.appendChild(el('b', null, LXT('E se invece…'))); var zfill = function () { zb.querySelectorAll('.chip').forEach(function (k) { k.remove(); }); titoCrazyPick(1).forEach(function (o) { var k = el('button', 'chip', o[0]); k.type = 'button'; k.onclick = function () { track('biglietto-pazza'); titoCrazyGo(o); }; zb.appendChild(k); }); }; zfill();
       zf.setAttribute('role', 'button'); zf.setAttribute('tabindex', '0'); zf.setAttribute('aria-label', LXT('Tito: un’altra idea pazza')); zf.addEventListener('click', function () { zf.classList.remove('tczjump'); void zf.getBoundingClientRect(); zf.classList.add('tczjump'); zfill(); track('biglietto-pazza-cambia'); });
       z.appendChild(zf); z.appendChild(zb); W.appendChild(z); } } catch (e) {}
@@ -678,7 +682,7 @@ function dayTicket() {
   return W;
 }
 // 🍕 «Stasera cosa mangiamo?»: 5 posti veri con il loro video; ognuno scorre sul suo telefono (❤️ / ❌).
-// Ogni ❤️ è un voto nei Piani: il primo posto che piace a tutti e due vince («Siete d'accordo!», con Tito e Tity).
+// Ogni ❤️ è un voto nei Piani: il primo posto che piace a tutti e due vince («Siete d'accordo!», con Tito e Zuli).
 // Una sola ricerca a sera per coppia: stessa richiesta sui due telefoni → il server risponde dalla cache.
 function seraLoad(cb, fail) {
   var key = LSG + 'sera', c = null, today = tkDay(); try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
@@ -733,7 +737,7 @@ function seraOpen() {
 function gustiOthers() { try { var o = JSON.parse(localStorage.getItem(LSG + 'gustiO') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 var GUSTI_T = [['pizza', '🍕', 'Pizza'], ['indiano', '🍛', 'Indiano'], ['sushi', '🍣', 'Sushi'], ['pub', '🍺', 'Pub'], ['cocktail', '🍸', 'Cocktail'], ['brunch', '🥞', 'Brunch'], ['parchi', '🌳', 'Parchi'], ['musei', '🎨', 'Musei'], ['teatro', '🎭', 'Teatro'], ['live', '🎶', 'Musica dal vivo'], ['mercatini', '🛍️', 'Mercatini'], ['sport', '⚽', 'Sport']];
 function gustiLine(g) { var L = [], tl = function (k) { var t = GUSTI_T.find(function (x) { return x[0] === k; }); return t ? t[2] : ''; }; if (g.L && g.L.length) L.push(LXT('ci piace') + ': ' + g.L.map(tl).filter(Boolean).join(', ')); if (g.N && g.N.length) L.push(LXT('no') + ': ' + g.N.map(tl).filter(Boolean).join(', ')); if (g.w) L.push(g.w); if (g.b) L.push('budget ' + g.b); if (g.d) L.push(LXT('dieta') + ': ' + g.d); if (g.k) L.push(LXT('bimbi') + ': ' + g.k); if (g.z) L.push(LXT('zona') + ': ' + g.z); if (g.n) L.push(LXT('da evitare') + ': ' + g.n); return L.join('; '); }
-// 🧠 i gusti di tutti e due: i miei + quelli che il partner ha condiviso (Tity li «segna»)
+// 🧠 i gusti di tutti e due: i miei + quelli che il partner ha condiviso (Zuli li «segna»)
 function gustiPref() { var L = [], m = gustiLine(gustiGet()); if (m) L.push(m); var o = gustiOthers(); Object.keys(o).forEach(function (n) { if (n !== (me && me.name)) { var t = gustiLine(o[n] || {}); if (t) L.push(n + ': ' + t); } }); return clean(L.join(' | '), 220); }
 function gustiShare(g) { if (!me || !me.name || !circleSize || circleSize() < 2) return; var x = { w: clean(g.w || '', 140), b: g.b || '', d: g.d || '', k: g.k || '', z: g.z || '', n: g.n || '', L: (g.L || []).slice(0, 12), N: (g.N || []).slice(0, 12) }; try { sendEv({ t: 'gusti', g: x, n: me.name }); } catch (e) {} }
 function gustiIn(d, who) {
@@ -766,7 +770,7 @@ function gustiForm() {
   var multi = circleSize && circleSize() > 1, sh = null;
   if (multi) { sh = el('button', 'gssh'); sh.type = 'button'; sh.id = 'gs_sh'; var on = g.sh !== false; var pt = function () { sh.setAttribute('aria-pressed', String(on)); sh.textContent = (on ? '💞 ' : '🙈 ') + LXT(on ? 'Condiviso con il cerchio: Tito sceglie per tutti e due' : 'Solo per me'); }; sh.onclick = function () { on = !on; pt(); }; sh._on = function () { return on; }; pt(); F.appendChild(sh); }
   var o = gustiOthers(), on2 = Object.keys(o).filter(function (n) { return n !== (me && me.name) && gustiLine(o[n] || {}); });
-  if (on2.length) { var ob = el('div', 'gso'); ob.appendChild(el('b', null, '📋 ' + LXT('Segnato da Tity:'))); on2.forEach(function (n) { ob.appendChild(el('p', null, n + ': ' + gustiLine(o[n]))); }); F.appendChild(ob); }
+  if (on2.length) { var ob = el('div', 'gso'); ob.appendChild(el('b', null, '📋 ' + LXT('Segnato da Zuli:'))); on2.forEach(function (n) { ob.appendChild(el('p', null, n + ': ' + gustiLine(o[n]))); }); F.appendChild(ob); }
   var sv = el('button', 'btn wide', '✓ ' + LXT('Salva')); sv.type = 'button'; sv.id = 'gsSave';
   sv.onclick = function () { g.w = clean(w.value, 140); g.d = ''; g.z = ''; g.n = ''; if (sh) g.sh = sh._on(); try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} if (!sh || sh._on()) gustiShare(g); track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Segnato! Tito lo userà nelle ricerche'); };
   F.appendChild(sv); return F;

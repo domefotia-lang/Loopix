@@ -2296,3 +2296,49 @@ html.light #dw .dwt{background:var(--s1,#fff)!important}
 html{--on-g:#fff}html:not(.light){--on-g:#16151A}
 html:not(.light) #dw .dwt{background:#1D1C24!important;border-color:rgba(255,255,255,.14)!important}
 .thelp{border-color:var(--line,#E4E1EA)!important}
+@keyframes ptHey{0%,100%{transform:none}30%{transform:scale(1.03)}60%{transform:scale(.99)}}
+#pasteTop.hey{animation:ptHey .9s ease 2}
+@media (prefers-reduced-motion:reduce){#pasteTop.hey{animation:none;outline:3px solid var(--g);outline-offset:2px}}
+.invrel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.invrq{font-weight:700;margin-right:2px}
+.ogcerchio{display:block;width:100%;margin:10px 0 2px;padding:11px 14px;border-radius:14px;border:1.5px dashed var(--line,#E4E1EA);background:none;color:var(--t);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+/* v421 · barra della Libreria più pulita */
+.lrow .thelp{display:none!important} /* l'Aiuto resta nel menu («Come si usa»): qui era di troppo e su iPhone finiva tagliato */
+/* v421 · «Libreria» nella barra: niente giallo, come gli altri bottoni calmi */
+#libBar .chip.libb,#libOpen{background:var(--s1,#fff)!important;color:var(--t)!important;border:1.5px solid var(--line,#E4E1EA)!important;box-shadow:none!important}
+html:not(.light) #libBar .chip.libb,html:not(.light) #libOpen{background:#1D1C24!important;border-color:rgba(255,255,255,.14)!important}
+/* v425 · apertura: logo e frase, poi sparisce da sola (non blocca i tocchi) */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg,#F5F4F8);pointer-events:none;animation:splOut .35s ease .65s forwards}
+#splash img{width:104px;height:104px;border-radius:26px;animation:splIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+#splash p{margin:0;font-weight:800;font-size:20px;letter-spacing:-.01em;color:var(--t,#16151A);animation:splIn .5s ease .12s both}
+html:not(.light) #splash{background:#0E0D12}
+html.nosplash #splash{display:none}
+@keyframes splIn{from{opacity:0;transform:scale(.9) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes splOut{to{opacity:0;visibility:hidden}}
+/* v425 · barra di ricerca in cima a «Oggi» */
+.mzask{display:flex;align-items:center;gap:9px;width:100%;margin:8px 0 4px;padding:0 14px;height:42px;border-radius:14px;border:1.5px solid var(--line,#E4E1EA);background:var(--s1,#fff);color:var(--t2,#6B6876);font:inherit;font-size:15px;text-align:left;cursor:pointer;box-sizing:border-box}
+.mzask .ico{width:18px;height:18px;flex:0 0 auto}
+html:not(.light) .mzask{background:#1D1C24;border-color:rgba(255,255,255,.14);color:#B9B6C6}
+/* v425 · «Ti era piaciuto…» */
+.ogric{position:relative;margin:8px 0 6px;padding:12px 40px 12px 14px;border-radius:16px;background:var(--s1,#fff);border:1.5px solid var(--line,#E4E1EA)}
+html:not(.light) .ogric{background:#1D1C24;border-color:rgba(255,255,255,.14)}
+.ogrict{margin:0 0 9px;font-size:15px;line-height:1.35}
+.ogricb{display:flex;gap:8px;flex-wrap:wrap}.ogricb .btn,.ogricb .btn-o{width:auto;min-height:38px;padding:8px 14px;font-size:14px;margin:0}
+.ogricx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:var(--t2,#6B6876);font-size:16px;cursor:pointer;border-radius:50%}
+/* v425 · primo ingresso: due domande di Tito (stile Duolingo) */
+.onbm{position:fixed;inset:0;z-index:9000;overflow-y:auto;background:var(--bg,#F5F4F8)}
+html:not(.light) .onbm{background:#0E0D12}
+.onbc{display:flex;flex-direction:column;gap:18px;width:100%;max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;min-height:100%}
+.onbt{display:flex;align-items:center;gap:12px}
+.onbbar{flex:1;height:12px;border-radius:99px;background:var(--line,#E4E1EA);overflow:hidden}.onbbar i{display:block;height:100%;border-radius:99px;background:var(--g);transition:width .3s ease}
+html:not(.light) .onbbar{background:rgba(255,255,255,.12)}
+.onbsk{border:0;background:none;color:var(--t2,#6B6876);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:8px}
+.onbh{display:flex;align-items:center;gap:12px;margin-top:6px}.onbh .tbig{width:86px;height:86px;flex:0 0 auto}
+.onbq{margin:0;padding:12px 14px;border:1.5px solid var(--line,#E4E1EA);border-radius:16px;font-size:17px;font-weight:600;line-height:1.35;background:var(--s1,#fff)}
+html:not(.light) .onbq{background:#1D1C24;border-color:rgba(255,255,255,.14)}
+.onbl{display:flex;flex-direction:column;gap:10px}
+.onbo{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 16px;border-radius:16px;border:1.5px solid var(--line,#E4E1EA);background:var(--s1,#fff);color:var(--t);font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+html:not(.light) .onbo{background:#1D1C24;border-color:rgba(255,255,255,.14)}
+.onbo:active{transform:scale(.98)}.onbe{font-size:24px;width:30px;text-align:center}
+.ogric{padding:9px 38px 9px 12px;margin:6px 0 4px}.ogrict{margin:0 0 6px;font-size:14.5px}.ogricb .btn,.ogricb .btn-o{min-height:32px;padding:5px 12px;font-size:13.5px}
+/* schermi bassi (telefoni piccoli con le barre del browser): torna la lente, così carta e pulsanti restano in vista */
+@media (max-height:600px){.mzask{display:none}#mzQ[hidden]{display:inline-flex!important}}

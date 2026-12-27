@@ -9,6 +9,29 @@
    Quando dite sì tutti e due parte matchIn (festa, mappa, prenota, data). Le vecchie porte restano nel codice, spente da OGGI_ON. */
 function ogS() { return window.__OG || (window.__OG = { data: null, eve: null, busy: false, fail: false, keys: {}, t: 0, gone: {} }); }
 function ogOthers() { return (typeof names !== 'undefined' ? names : []).filter(function (n) { return n && me && n !== me.name; }); }
+// 🙋 v421 · Reelta anche per chi è da solo: ha scelto «Da solo» e nel cerchio non c'è ancora nessuno
+function ogIoSolo() { return get('ogwho', get('ogwho1', '')) === 'solo' && !ogOthers().length; }
+function ogDecLbl() { return typeof ogIoSolo === 'function' && ogIoSolo() ? 'Decidi per me' : 'Decidi per noi'; }
+// 💭 v425 · «Ti era piaciuto…»: riaprendo l'app, in cima, un posto a cui hai detto Sì negli ultimi giorni e che non ha ancora un giorno.
+// Una scheda tranquilla nella pagina (niente finestre che si aprono da sole): «Sì, oggi», «Un altro giorno», ✕ e per 3 giorni non torna.
+function ogRicordoIdea() {
+  var mine = me && me.name, now = Date.now(), no = get('ricordoNo', {});
+  return ideas.filter(function (i) { return mine && i.v && i.v[mine] && !i.d && !i.w && i.p && i.k !== 'compra' && i.k !== 'ricetta' && now - (+i.ts || 0) > 12 * 36e5 && now - (+i.ts || 0) < 10 * 864e5 && !(no[i.id] && now - no[i.id] < 3 * 864e5); })
+    .sort(function (a, b) { return (+b.ts || 0) - (+a.ts || 0); })[0] || null;
+}
+function ogRicordo() {
+  var i = ogRicordoIdea(); if (!i) return null;
+  var sera = new Date().getHours() >= 14, C = el('div', 'ogric'), t = el('p', 'ogrict');
+  t.appendChild(document.createTextNode('💭 ' + LXT('Ti era piaciuto') + ' ')); t.appendChild(el('b', null, i.p)); t.appendChild(document.createTextNode('. ' + LXT(sera ? 'Ci vai stasera?' : 'Ci vai oggi?')));
+  var R = el('div', 'ogricb'), si = el('button', 'btn go', '📅 ' + LXT('Sì, oggi')), al = el('button', 'btn-o', LXT('Un altro giorno')), x = el('button', 'ogricx', '✕');
+  si.type = al.type = x.type = 'button'; x.setAttribute('aria-label', LXT('Non ora'));
+  var d = new Date(), iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  si.onclick = function () { ideaAct({ t: 'idea', a: 'when', id: i.id, w: iso }); track('ricordo-oggi'); try { bkToast('✓ ' + LXT('Segnato per oggi, nei Piani')); } catch (e) {} oggiRender(); };
+  al.onclick = function () { track('ricordo-altro-giorno'); pickDay(i, function (v) { ideaAct({ t: 'idea', a: 'when', id: i.id, w: v }); oggiRender(); }); };
+  x.onclick = function () { var n = get('ricordoNo', {}); n[i.id] = Date.now(); put('ricordoNo', n); track('ricordo-no'); C.remove(); };
+  R.appendChild(si); R.appendChild(al); C.appendChild(x); C.appendChild(t); C.appendChild(R); return C;
+}
+function ogPerMe(t) { try { bkToast('✓ ' + LXT('Nei tuoi Piani: buon divertimento!')); } catch (e) {} track('oggi-si-solo'); }
 function ogDuo() { try { return circleSize() > 1; } catch (e) { return false; } }
 function ogEve() { return new Date().getHours() >= 17; }
 // 🔄 v340 · giri di proposte: mattina (fino alle 13), pomeriggio (13–17), sera. «Altre idee» passa al giro dopo su TUTTI e due i telefoni
@@ -142,10 +165,12 @@ function ogPulisci(L) {
     if (!/^gratis$/i.test(v.pl.p || '') || v.pl.fee === 'no') return v;
     var w = Object.assign({}, v); w.pl = Object.assign({}, v.pl, { p: '' }); return w; });
 }
+var OG_SOLO_SI = /\bpub\b|sport|bowling|freccette|darts|ping ?pong|arcade|giochi|games|karaoke|comedy|cinema|museo|museum|galleria|gallery|mercato|market|caff|coffee|minigolf|crazy golf|shuffle/i, OG_SOLO_NO = /romantic|romantico|date night|per coppie|couples?\b|\bspa\b/i;
 function poolPick(items, eve, city) {
   var a = items.filter(function (v) { return v && v.id && v.pl && v.pl.n && (!eve || ogFood(v) || ogNight(v)); }); // v340: la sera anche cose da fare al chiuso (teatro, comedy, cinema…), non parchi o mercati
   var nm = (typeof names !== 'undefined' ? names : []).slice().sort().join('|'), rnd = poolSeed(nm + '#' + tkDay() + '#' + city + '#' + (eve ? 'e' : 'd'));
-  a = a.map(function (v) { return { v: v, r: rnd() - 0.15 * Math.log10(1 + (+v.vw || 0)) / 6 - (v.u ? 1 : 0) + (v.fp && v.fp < 3 ? 1 : 0) }; }) /* v403: chi non ha una foto che fa vedere il posto va in fondo */ /* v346: i Reel scelti a mano dallo sviluppatore vengono prima */.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.v; }); // un po' di peso ai più visti, ma ogni giorno cambia
+  var so = typeof ogIoSolo === 'function' && ogIoSolo(); // v424: da soli prima pub con lo sport, posti dove giocare, comedy, mostre, mercati; le cose romantiche in fondo
+  a = a.map(function (v) { var tx = (v.pl.t || '') + ' ' + (v.pl.n || '') + ' ' + (v.t || ''); return { v: v, r: rnd() - 0.15 * Math.log10(1 + (+v.vw || 0)) / 6 - (v.u ? 1 : 0) + (v.fp && v.fp < 3 ? 1 : 0) + (so ? (OG_SOLO_NO.test(tx) ? 0.6 : OG_SOLO_SI.test(tx) ? -0.4 : 0) : 0) }; }) /* v403: chi non ha una foto che fa vedere il posto va in fondo */ /* v346: i Reel scelti a mano dallo sviluppatore vengono prima */.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.v; }); // un po' di peso ai più visti, ma ogni giorno cambia
   var st = ogBal(a, eve, true); return ogAuAl(st.length >= 10 ? st : ogBal(a, eve)); // giri da 10 bilanciati; se le cose da fare non bastano nemmeno per il primo giro, si riempie
 }
 function poolLoad(eve, cb, fallback, forza) {
@@ -182,8 +207,8 @@ function oggiDeck() {
     props.push(v);
   });
   var wait = ogDuo() ? ideas.filter(function (i) { return !i.d && i.v[mine] && !isk[i.id] && !isMatch(i) && now - (+i.ts || 0) < 21 * 864e5; }).sort(byTs).slice(0, 8) : [];
-  // v334: 10 proposte alternate tra Tity (le sicure: posti veri, molto visti) e Tito (le pazze: idee insolite), Tity per prima
-  // Tity (sicure) e Tito (pazze) alternati, ma dentro i posti che il limite del cibo lascia: prima si decide dove va il cibo, poi chi
+  // v334: 10 proposte alternate tra Zuli (le sicure: posti veri, molto visti) e Tito (le pazze: idee insolite), Zuli per prima
+  // Zuli (sicure) e Tito (pazze) alternati, ma dentro i posti che il limite del cibo lascia: prima si decide dove va il cibo, poi chi
   var tw = function (L) { var slots = ogBal(L, S.data && S.data.eve).map(ogFood), F = L.filter(ogFood), N = L.filter(function (v) { return !ogFood(v); });
     var AU = L.filter(function (v) { return v.au; }), LL = L.filter(function (v) { return !v.au; }); slots = ogBal(LL, S.data && S.data.eve).map(ogFood); F = LL.filter(ogFood); F = F.filter(cm).concat(F.filter(function (v) { return !cm(v); })); N = LL.filter(function (v) { return !ogFood(v); });
     var o = slots.map(function (f, k) { var Q = f ? F : N, wantW = k % 2 === 1, pick = Q.filter(function (v) { return !!ideaWild(v.t, v.wd) === wantW; })[0] || Q[0]; Q.splice(Q.indexOf(pick), 1); return pick; });
@@ -222,7 +247,7 @@ function ogCard(o) {
   if (mzOn() && /^[pir]:/.test(o.key)) return C; // v403: nel mazzo serve solo il contenuto
   var cv = el('button', 'ogcv'); cv.type = 'button'; cv.setAttribute('aria-label', LXT('Guarda') + ': ' + o.title);
   cv.appendChild(ogCover(o.img, o.emo, o.who, o.imgFb));
-  if (o.badge) { var bg = el('span', 'ogb', o.badge); // v344: sul bollino la faccina vera di Tity (sicure) o di Tito (pazze), non l'emoji
+  if (o.badge) { var bg = el('span', 'ogb', o.badge); // v344: sul bollino la faccina vera di Zuli (sicure) o di Tito (pazze), non l'emoji
     var who2 = /\bsafe\b/.test(o.cls || '') ? 'tity' : /\bwild\b/.test(o.cls || '') ? 'tito' : '';
     if (who2 && titoOn()) { try { bg.textContent = o.badge.replace(/^\S+\s/, ''); bg.insertBefore(who2 === 'tity' ? titySvg('ogbf') : titoSvg('ogbf'), bg.firstChild); bg.classList.add('hasf'); } catch (e) {} }
     cv.appendChild(bg); }
@@ -353,12 +378,12 @@ function ogReelCard(r) {
 function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
   return ogCard({ limit: 1, save: v, key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : ogFoto(v), imgFb: v.u ? '' : ogFotoFb(v), why: mzWhy(v), mappa: v.pl && v.pl.n ? gmaps([v.pl.n, v.pl.a, D.city].filter(Boolean).join(' ')) : '',
-    badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Tity consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
-    where: v.pl && (v.pl.a || v.pl.p) ? '📍 ' + [v.pl.a || D.city || '', v.pl.p ? (/^gratis$/i.test(v.pl.p) ? LXT('Gratis') : v.pl.p) + (/[£€$\d]/.test(v.pl.p) ? ' · ' + LXT('indicativo') : '') : ''].filter(Boolean).join(' · ') : '', // v368: zona e prezzo solo se li abbiamo davvero, mai inventati
+    badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Zuli consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
+    where: v.pl && (v.pl.a || v.pl.p || v.pl.t) ? '📍 ' + [v.pl.a || D.city || '', v.pl.t && ((window.LX_LANG || 'it') === 'it' || LXT(v.pl.t) !== v.pl.t) ? LXT(v.pl.t) : '', v.pl.p ? (/^gratis$/i.test(v.pl.p) ? LXT('Gratis') : v.pl.p) + (/[£€$\d]/.test(v.pl.p) ? ' · ' + LXT('indicativo') : '') : ''].filter(Boolean).join(' · ') : '', // v368: zona e prezzo solo se li abbiamo davvero, mai inventati
     meta: v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : '', // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
     play: function () { ogView(list.map(function (x) { return ogLV(x, D.city); }), idx); track('oggi-guarda'); },
     more: function () { ogMore(v); },
-    yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: ogVu(v), ts: Date.now(), v: vv, q: '' } }); if (vdSolo()) { vdMetti(id, v); try { vdHome(); } catch (e) {} } else ogSaid(ogDuo(), name); track('oggi-si'); },
+    yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: ogVu(v), ts: Date.now(), v: vv, q: '' } }); if (ogIoSolo()) ogPerMe(name); else if (vdSolo()) { vdMetti(id, v); try { vdHome(); } catch (e) {} } else ogSaid(ogDuo(), name); track('oggi-si'); },
     no: function () { var s = get('oskip', {}); s[id] = Date.now(); put('oskip', s); track('oggi-altro'); },
     undo: function () { var s = get('oskip', {}); delete s[id]; put('oskip', s); }
   });
@@ -412,6 +437,8 @@ function ogWelcome() {
 // 👍 v392 · hai già detto almeno un «Sì» (su questo telefono, per sempre)
 function ogDettoSi() { if (get('ogsi1', 0)) return true; var s = !!me && ideas.some(function (i) { return i.v && i.v[me.name]; }); if (s) put('ogsi1', 1); return s; }
 function oggiRender() {
+  try { if (lsGet(LSG + 'primoOnb') === '1' && me) setTimeout(primoOnb, 250); } catch (e) {} // v425
+  try { if (lsGet(LSG + 'primoSolo') === '1' && me && !get('ogwho', '')) { put('ogwho', 'solo'); put('ogwho1', 'solo'); lsSet(LSG + 'primoSolo', ''); try { status(); } catch (e) {} } } catch (e) {} // v422: la scelta fatta al primo ingresso
   ogGuestSeen();
   var P = $('oggi'); if (!P || !P.classList.contains('show') || !me || !me.name) return;
   var S = ogS(), duo = ogDuo(), L = $('ogL'), H = $('ogH'), X = $('ogX'), top = P.scrollTop, mz = mzOn();
@@ -427,12 +454,13 @@ function oggiRender() {
   var ask = el('button', 'ogask'); ask.type = 'button'; if (titoOn()) ask.appendChild(titoSvg('tmini')); else ask.appendChild(el('span', null, '🔍'));
   ask.appendChild(el('span', null, LXT('Cosa vi va? Cena, brunch, una gita… scrivilo qui'))); ask.onclick = function () { track('oggi-chiedi'); inspOpen(); setTimeout(function () { var q = $('inspQ'); if (q) q.focus(); }, 120); }; H.appendChild(ask);
   if (mz) { H.textContent = ''; mzTesta(H, ask.onclick); } // v403: intestazione corta, la ricerca è la lente
+  try { var ric = ogRicordo(); if (ric) H.appendChild(ric); } catch (e) {} // v425
   // v392 · prima si decide: titolo, barra e subito la prima proposta con il suo «Sì». Tutto il resto (#ogX) sta dopo le prime 3 proposte;
   // le domande di Tito, la domanda del giorno, la serata a casa e la nota sulla privacy arrivano solo dopo il primo «Sì»
   var gia = ogDettoSi();
   // v387 · ogni pezzo per conto suo: se uno si rompe (dati non ancora pronti all'avvio) la pagina non resta vuota, e l'errore ci arriva
   var sf = function (n, f) { try { var x = f(); if (x) X.appendChild(x); } catch (e) { try { errAuto('oggi ' + n + ': ' + (e && e.message), 'oggiRender'); } catch (e2) {} } };
-  sf('domanda', function () { return gia && typeof qdCard === 'function' ? qdCard() : null; }); // v375: la domanda del giorno
+  sf('domanda', function () { return !LX_TOLTI.domanda && gia && typeof qdCard === 'function' ? qdCard() : null; }); // v375: la domanda del giorno
   sf('casa', function () { return gia ? ogCasaNote() : null; }); // v374: la sera dei feriali, la serata a casa per prima
   sf('decidi', function () { return isLon(cityGet() || 'Londra') && typeof ogDecBtn === 'function' ? ogDecBtn() : null; }); // v372
   sf('dopo', ogLaterNote); // v374: «Per dopo» (il sabato mattina in evidenza)
@@ -547,6 +575,7 @@ function ogWriteLbl(who) { if (!who) { var o = ogOthers(); who = o.length === 1 
 // tre casi: ancora da solo (spiega perché invitare), coppia (con il nome), gruppo
 function ogTipText() {
   var o = ogOthers();
+  if (ogIoSolo()) return LXT('Di’ Sì alle idee che ti piacciono: finiscono nei tuoi Piani, con mappa e link. Se un giorno vuoi decidere con qualcuno, c’è il cerchio.');
   if (!o.length) return LXT('Tieni le idee che ti piacciono. Quando inviti la persona con cui decidete, le arriveranno solo quelle a cui dici Sì.');
   if (o.length > 1) return LXT('Tu tieni le idee che ti piacciono. Agli altri del cerchio arrivano solo quelle a cui dici Sì. Quando piace a tutti, diventa il vostro piano.') + ' ❤️';
   return ogAd('Tu tieni le idee che ti piacciono. A', o[0]) + ' ' + LXT('arrivano solo quelle a cui dici Sì. Quando piace a tutti e due, diventa il vostro piano.') + ' ❤️';
@@ -554,7 +583,7 @@ function ogTipText() {
 function ogTip() {
   var B = el('div', 'ogtip'); if (titoOn()) B.appendChild(titoSvg('tmini')); var t = el('div'); t.appendChild(el('p', null, ogTipText()));
   var R = el('div', 'ogtipb'), k = el('button', 'btn go', LXT('Ho capito')); k.type = 'button'; k.onclick = function () { put('ogtip', 1); B.remove(); track('oggi-tito-capito'); }; R.appendChild(k);
-  if (!ogOthers().length) { var iv = el('button', 'btn-o', '💌 ' + LXT('Invita')); iv.type = 'button'; iv.onclick = function () { track('oggi-tito-invita'); invite(); }; R.appendChild(iv); }
+  if (!ogOthers().length && !ogIoSolo()) { var iv = el('button', 'btn-o', '💌 ' + LXT('Invita')); iv.type = 'button'; iv.onclick = function () { track('oggi-tito-invita'); invite(); }; R.appendChild(iv); }
   t.appendChild(R); B.appendChild(t); return B;
 }
 // 💬 v368 · «Scrivi» nel piano apre WhatsApp con il messaggio già scritto (lo mandi tu): le conversazioni di coppia vivono lì
@@ -562,8 +591,9 @@ function ogWa(i) { var L = [LXT('Abbiamo deciso') + ': ' + i.p]; if (i.w) L.push
 // ✨ v364 · la domanda giusta per il momento: oggi, stasera o il weekend
 function ogQuestion() {
   var d = new Date(window.LX_NOW || Date.now()), h = d.getHours(), g = d.getDay();
-  if (g === 5 && h >= 12 && h < 17) return LXT('Cosa facciamo nel weekend?');
-  return LXT(h >= 17 ? 'Cosa facciamo stasera?' : 'Cosa facciamo oggi?');
+  var io = ogIoSolo(); // v422: da solo la domanda è al singolare
+  if (g === 5 && h >= 12 && h < 17) return LXT(io ? 'Cosa fai nel weekend?' : 'Cosa facciamo nel weekend?');
+  return LXT(h >= 17 ? (io ? 'Cosa fai stasera?' : 'Cosa facciamo stasera?') : (io ? 'Cosa fai oggi?' : 'Cosa facciamo oggi?'));
 }
 function ogCtxLine() { // «☔ 2° e pioggia a Eltham · prima le idee al chiuso»
   var w = typeof TITO_WX !== 'undefined' && TITO_WX, c = LXT(cityGet() || 'Londra'), eve = new Date(window.LX_NOW || Date.now()).getHours() >= 17, t = '';
@@ -576,8 +606,8 @@ function ogCtxLine() { // «☔ 2° e pioggia a Eltham · prima le idee al chius
 function ogFirst() {
   var C = el('div', 'ogfirst'); if (titoOn()) C.appendChild(titoSvg('tmini hop'));
   var B = el('div', 'ogfb'), step = get('ogwho1', '') ? 2 : 1;
-  var q = el('p', 'ogfq', step === 1 ? LXT('Ciao! Di solito uscite in coppia, con i bimbi o con amici?') : LXT('Ultima cosa: cosa vi piace di più?'));
-  var R = el('div', 'ogfr'), opts = step === 1 ? [['coppia', '💑', 'In coppia'], ['bimbi', '🧸', 'Con i bimbi'], ['amici', '🍻', 'Con amici']] : [['mangiare', '🍝', 'Mangiare fuori'], ['uscire', '🎭', 'Spettacoli e mostre'], ['aperto', '🌳', 'All’aperto'], ['casa', '🏠', 'Stare a casa']];
+  var q = el('p', 'ogfq', step === 1 ? LXT('Ciao! Di solito esci da solo, in coppia, con i bimbi o con amici?') : get('ogwho1', '') === 'solo' ? LXT('Ultima cosa: cosa ti piace di più?') : LXT('Ultima cosa: cosa vi piace di più?'));
+  var R = el('div', 'ogfr'), opts = step === 1 ? [['solo', '🙋', 'Da solo'], ['coppia', '💑', 'In coppia'], ['bimbi', '🧸', 'Con i bimbi'], ['amici', '🍻', 'Con amici']] : (get('ogwho1', '') === 'solo' ? [['partita', '⚽', 'Lo sport'], ['giocare', '🎮', 'Giocare'], ['pub', '🍺', 'Un pub'], ['uscire', '🎭', 'Spettacoli e mostre']] : [['mangiare', '🍝', 'Mangiare fuori'], ['uscire', '🎭', 'Spettacoli e mostre'], ['aperto', '🌳', 'All’aperto'], ['casa', '🏠', 'Stare a casa']]);
   opts.forEach(function (o) { var b = el('button', 'chip', o[1] + ' ' + LXT(o[2])); b.type = 'button'; b.onclick = function () {
     if (step === 1) { put('ogwho1', o[0]); track('primo-chi-' + o[0]); if (o[0] === 'bimbi') { var P = ogTaste(); P.noal = true; P.noau = true; put('ogpref', P); } } // con i bimbi: niente alcol e niente cose «audaci» nel mazzo
     else { put('ogwho', get('ogwho1', 'coppia')); put('oglike', o[0]); track('primo-gusto-' + o[0]); }
@@ -588,11 +618,14 @@ function ogFirst() {
 function ogStrade() {
   // v376: «Decidi per noi» sopra, qui solo tre strade. Gita e Regali vivono in Cerca; la stagione (Natale…) è una striscia piccola
   var who = get('ogwho', get('ogwho1', 'coppia')), like = get('oglike', ''), W = el('div', 'ogstrw'), R = el('div', 'ogstr');
-  var S = [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa']];
+  var S = who === 'solo' ? [['partita', '⚽', 'Guardare la partita', 'partita'], ['giocare', '🎮', 'Giocare', 'giocare'], ['pub', '🍺', 'Un buon pub', 'pub'], ['uscire', '🎭', 'Uscire', 'show']]
+    : [['mangiare', '🍝', 'Mangiare fuori', who === 'coppia' ? 'cena' : 'domenica'], ['uscire', '🎭', 'Uscire', who === 'bimbi' ? 'bimbi' : 'show'], ['casa', '🏠', 'Serata a casa', 'casa']];
   if (like) S.sort(function (a, b) { return (b[0] === like) - (a[0] === like); });
   if (isLon(cityGet() || 'Londra')) W.appendChild(el('small', 'ogstrl', LXT('Oppure scegli tu:')));
   S.forEach(function (x) { var b = el('button', 'ogst', x[1] + ' ' + LXT(x[2])); b.type = 'button'; b.onclick = function () { track('strada-' + x[0]); ogStrada(x[3]); }; R.appendChild(b); });
   W.appendChild(R);
+  if (!ogOthers().length && who !== 'solo' && me && me.role === 'host') { var sb0 = el('button', 'ogcerchio', '🙋 ' + LXT('Esci da solo? Proposte pensate per te') + ' →'); sb0.type = 'button'; sb0.onclick = function () { put('ogwho', 'solo'); track('passa-a-solo'); ogSoon(); }; W.appendChild(sb0); }
+  if (ogIoSolo() && me && me.role === 'host') { var cb = el('button', 'ogcerchio', '👥 ' + LXT('Vuoi decidere con qualcuno? Partner o amico: crea il tuo cerchio') + ' →'); cb.type = 'button'; cb.onclick = function () { track('cerchio-da-oggi'); nomePoi(function () { invite({ diretto: true }); }); }; W.appendChild(cb); }
   var se = typeof seasonNow === 'function' && isLon(cityGet() || 'Londra') ? seasonNow() : null;
   if (se) { var sb = el('button', 'ogseas', se.e + ' ' + LXT(se.n) + ' →'); sb.type = 'button'; sb.onclick = function () { track('strada-stagione'); ogStrada('stagione'); }; W.appendChild(sb); }
   return W;

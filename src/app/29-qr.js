@@ -89,7 +89,7 @@ function qrCanvas(text, px, fc) {
   return c;
 }
 
-// 🎟️ v376 · i due QR sono due biglietti diversi: corallo con Tito = invito privato; menta con Tity = per tutti
+// 🎟️ v376 · i due QR sono due biglietti diversi: corallo con Tito = invito privato; menta con Zuli = per tutti
 function qrTicket(kind, url) {
   var T = el('div', 'qrtk qrtk-' + kind), top = el('div', 'qrtkt');
   top.appendChild(el('span', 'qrpill', kind === 'priv' ? '🔒 ' + LXT('Invito privato') : '🌍 ' + LXT('Per tutti')));

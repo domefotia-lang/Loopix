@@ -12,7 +12,7 @@ function status() {
   $('bd').textContent = off ? 'Offline' : live ? 'Collegato' : !others.length ? (me.role === 'host' ? '＋ Invita' : '') : others.length === 1 ? '👋 ' + LXT('Avvisa') : '👋 ' + LXT('Avvisa');
   $('bd').setAttribute('aria-label', live ? 'Collegato' : (others.length ? others.join(', ') + ' offline: tocca per avvisare con un messaggio' : 'Invita')); $('bd').classList.toggle('live', live); $('bd').classList.toggle('off', off); if (off) $('bd').setAttribute('aria-label', LXT('Sei offline: quello che mandi parte appena torna la rete.'));
   // v331: in coppia il pulsante in alto lascia il posto a 💬 Messaggi (l'avviso «👋 Avvisa» è dentro la chat); resta per «Invita» e «Offline»
-  if (OGGI_ON) { $('bd').hidden = !!others.length && !off; var hc = $('hdChat'); if (hc) hc.hidden = !others.length; }
+  if (OGGI_ON) { $('bd').hidden = (!!others.length && !off) || (!others.length && !off && typeof ogIoSolo === 'function' && ogIoSolo()); /* v422: chi ha scelto «Da solo» non ha «＋ Invita» in alto (il cerchio resta in «Oggi», discreto) */ var hc = $('hdChat'); if (hc) hc.hidden = !others.length; }
   $('inv').hidden = me.role !== 'host';
   if (tab === 'circle' && $('circle').classList.contains('show')) renderCircle();
 }
