@@ -59,9 +59,12 @@ function oggiShow() { oggiRender(); ogTab(); oggiLoad(false); setTimeout(functio
 function oggiLoad(force) {
   var S = ogS(), eve = ogEve();
   if (S.busy || (!force && S.data && S.eve === eve && S.slot === ogSlot()) || !srvOn()) return;
-  S.busy = true; S.fail = false; S.eve = eve; S.slot = ogSlot(); S.data = null; ogSoon();
+  S.busy = true; S.fail = false; S.ult = false; S.eve = eve; S.slot = ogSlot(); S.data = null; ogSoon();
   var done = function (c) {
     S.busy = false;
+    // v427 (Grok: «il mazzo a volte non arriva»): se il server non risponde, si mostrano le ultime proposte buone (max 7 giorni) invece dell'errore
+    if (c && c.items && c.items.length) { try { lsSet(LSG + 'ogUlt' + (eve ? 'S' : 'G'), JSON.stringify({ t: Date.now(), c: c })); } catch (e) {} }
+    else if (!(c && c.pool && c.fine)) { try { var u = JSON.parse(lsGet(LSG + 'ogUlt' + (eve ? 'S' : 'G')) || 'null'); if (u && u.c && u.c.items && u.c.items.length && Date.now() - u.t < 7 * 864e5) { c = u.c; S.ult = true; track('oggi-ultime'); } } catch (e) {} }
     if (c && c.items && c.items.length) {
       var all = (c.items || []).concat(c.res || []), seen = {};
       all = all.filter(function (v) { if (!v || !v.id || seen[v.id]) return false; seen[v.id] = 1; return true; });
