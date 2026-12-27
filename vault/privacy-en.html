@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Privacy · Reelta</title>
+<meta name="description" content="How Reelta handles your data: what it saves, where, who sees it and how to delete everything.">
+<meta name="theme-color" content="#241A13">
+<link rel="icon" href="icon-192.png?p3">
+<style>
+:root{color-scheme:dark;--bg:#241A13;--s1:#31251B;--line:rgba(226,190,128,.26);--g:#DDB574;--gl:#F6E2B4;--t:#FBF2E4;--m:#CDB89D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(120% 40% at 50% -6%,#4A3624 0%,var(--bg) 60%) var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 60px}
+a{color:var(--g)}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(32px,8vw,44px);color:var(--gl);line-height:1.1;margin-bottom:8px}
+h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:22px;color:var(--gl);margin:30px 0 8px}
+p,li{font-size:17px;color:var(--t)}
+p+p{margin-top:10px}
+ul{padding-left:22px;margin-top:8px}li+li{margin-top:6px}
+.lead{color:var(--m);font-size:18px}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:18px}
+.box b{color:var(--g)}
+.top{display:inline-block;margin-bottom:22px;text-decoration:none;font-weight:700}
+footer{margin-top:40px;color:var(--m);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<a class="top" href="./">← Back to Reelta</a>
+<h1>Privacy</h1>
+<p class="lead">Last updated: 26 December 2026. Reelta is an invite-only beta. <a href="privacy.html?it">Versione italiana</a></p>
+
+<div class="box">
+  <p><b>In short:</b> Reelta has no accounts and no online archive. Reels, plans and messages stay on the phones of the people in your circle. We don’t sell data and we don’t use it for advertising.</p>
+</div>
+
+<h2>Who is responsible</h2>
+<p>Reelta is an independent project developed by Domenico, who is the data controller for the processing described on this page. For any privacy question you can use «Report a problem» inside the app: the request goes straight to the person who runs Reelta. A dedicated email address will be added here soon.</p>
+
+<h2>What data Reelta uses</h2>
+<ul>
+  <li><b>The name you choose</b> when you join. It can be a nickname.</li>
+  <li><b>What you share in your circle</b>: Reel links, reactions, comments, plans and messages.</li>
+  <li><b>Random technical keys</b> that recognise your phone in the circle and protect the connections.</li>
+  <li><b>An anonymous count</b>, once a day: a random phone code, the type of phone, the app version and a few numbers (how many Reels and plans there are in the circle, how many have a date and how many were done). Never names, links or content.</li>
+</ul>
+<p>Reelta does <b>not</b> ask for your email, phone number, contacts, photos or payment details. It uses your location only if you have already allowed it on your phone, and only to find the name of the nearest city: the location stays on the phone.</p>
+
+<h2>Where the data goes</h2>
+<ul>
+  <li><b>On your phone</b>, in the app’s storage, and on the phones of the people in your circle. Our server has no readable copy.</li>
+  <li><b>Between phones</b>: connections are direct and encrypted. Each time, the phones recognise each other, so nobody can pretend to be someone else.</li>
+  <li><b>The backup</b>, if you make one, is a file encrypted with a password you choose and we don’t know. You keep it wherever you like (for example in Files or iCloud).</li>
+  <li><b>The automatic backup</b>, only if you turn it on, is encrypted on your phone with a recovery code that only you see. The server only receives unreadable text and a fingerprint of the code (not the code): neither we nor anyone else can open it. If you turn it off, we delete it straight away.</li>
+  <li><b>Invites</b>: when you invite someone, an encrypted package that only the holder of the link can open stays on the server for a short time, so they can join even if your app is closed. It is deleted as soon as the person joins.</li>
+</ul>
+
+<h2>External services used by Reelta</h2>
+<ul>
+  <li><b>PeerJS</b> (public connection service): helps phones find each other. It sees network addresses and the phones’ random codes, not the content.</li>
+  <li><b>Supabase</b> (servers in London, United Kingdom): when someone in the circle is offline, Reels and messages wait there, <b>encrypted on the phone before they leave</b>: the server only sees boxes with random names and unreadable text, and deletes them once delivered (after 14 days at most). If you turn on notifications while the app is closed, it keeps the phone’s technical notification address: the notification only says “You have something new on Reelta”, never who or what. It is also used to open short links from Facebook, Snapchat, LinkedIn and Spotify so they can be shown in the app.</li>
+  <li><b>«Share → Reelta» on iPhone</b> (only if you install the shortcut from the app): the shortcut sends the server (Supabase, London) <b>only the public link of the video</b>, under a random code created on your phone and not linked to your name or circle. It is the only thing that reaches the server unencrypted: Reelta collects it and the server deletes it at once; if nobody collects it, it disappears after 24 hours anyway. Only links from video sites are accepted.</li>
+  <li><b>Photos and videos in messages</b>: encrypted on the phone, with a new key for each file that travels only inside the message. On the server (Supabase, London) they stay only until the recipients have downloaded them, 14 days at most, then they are deleted. They are not saved on the phone unless you pin 📌 them or save them to your gallery. Videos last 30 seconds at most.</li>
+  <li><b>Anonymous count</b>: once a day the phone only sends “I’m active”, with a random code created on the phone, the type of phone (iPhone or Android) and the app version. To count circles it sends an irreversible fingerprint of each one: it tells us how many there are, not which. No names, messages or Reels. This data is deleted after 90 days.</li>
+  <li><b>«Welcome back»</b>: if you reopen Reelta after a few days, we ask once what kept you away. If you answer, the answer is sent with how many days you were away, the version, the language and whether it is an iPhone. No names.</li>
+  <li><b>App errors</b>: if something breaks, Reelta automatically sends us one line with the technical error, the version, the language, the type of phone and the screen you were on. Never names, circles, links, Reels or messages. At most 3 a day. With <b>Private mode</b> on, nothing is sent.</li>
+  <li><b>Reports from the app</b>: if you tap “Send to Reelta” in “Report a problem”, the text you write and some technical details (version, type of phone, screen size) are sent, never Reels, messages or keys.</li>
+  <li><b>Google Gemini</b> (artificial intelligence): when a Reel arrives, to prepare the plan in advance, or when you tap “✨”, it receives the link of the video, its public title and description, and any comment from the person who sent it. If you write “What are you interested in?” it receives that word; if you add a <b>screenshot</b>, it receives that too, only for that search (Reelta doesn’t save it). When you search, it helps choose the most relevant public videos from their public titles, channels and descriptions. For <b>«Good to know before you go»</b> it receives the public top-level comments of that one YouTube video, to write a short summary: Reelta does not store the comments, and the summary is deleted after about 7 days. Once a week, for “✨ An idea for you”, it only receives the labels of recent Reels (type, item and summary written by the AI). Never your names, messages or anything else. During the trial we use Google’s free tier, which may use these texts to improve its services.</li>
+  <li><b>Groq</b> (artificial intelligence, company based in the United States): only when you use <b>Search</b>, it receives the text you type and the public titles, channels and descriptions of the videos found, to choose the right ones. It works in a race with Google Gemini: the fastest answers. Never your names, chat or Reels.</li>
+  <li><b>Google Maps (Places API)</b>: when you use <b>Search</b> to eat or go out, our server asks Google whether the suggested places really exist and are open. Google only receives the name of the place and the city, never your name or your messages. We only keep the place identifier (Place ID), never Google’s addresses, opening hours, prices or reviews. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>.</li>
+  <li><b>YouTube</b> (when you use Search, the ideas for going out or «Good to know before you go»): Reelta uses the <b>YouTube API Services</b>. YouTube only receives the topic you search for (or the video whose comments you ask about), never your name or your messages. Reelta only uses public data and never accesses anyone’s YouTube account. Thumbnails and videos come from YouTube and play in the official YouTube player, as on any site that shows them; videos are never downloaded or re-hosted. Results received from YouTube are kept for 30 days at most, then deleted. By using these features you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>; the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> applies.</li>
+  <li><b>Ideas in your city</b>: you choose the city (or Reelta works it out from the phone’s time zone). If you have already given Reelta location permission, the phone updates the name of the nearest city by itself: the location stays on the phone, it never reaches us, and a city chosen by hand is never changed. In the anonymous statistics we count which city is chosen and which ideas are tapped or opened, to understand what people like. Links lead to external sites (Google Maps, ticket offices, venues’ websites), which have their own privacy rules.</li>
+  <li><b>Tito’s weather</b>: for the umbrella, the scarf and the right ideas for tonight, the phone only sends Reelta’s server the name of the city you chose (never your location). The server asks MET Norway (the Norwegian Meteorological Institute) for the forecast with the city’s coordinates, with no data about you. If you turn Tito off, the weather is not requested.</li>
+  <li><b>«What shall we do today?» and Gifts</b>: the artificial intelligence (Google Gemini) only receives the choices you tap: the area (never your exact location: with «Near me» the phone only sends the name of the neighbourhood), who with, when and the budget; for gifts, who for, the occasion and the budget. The gifts you save stay only on your phone: the other people in the circle don’t see them.</li>
+  <li><b>Friday notification</b>: if you turned on notifications and used Reelta in the last 14 days, once a week you get the same message as everyone («choose your weekend plan»). It contains nothing of yours; turning off notifications stops it.</li>
+  <li><b>Reelta Plus · coming soon</b>: if you tap «I’m interested», we count anonymously how many people are interested. You pay nothing and we ask for no data.</li>
+  <li><b>GitHub Pages</b>: hosts the app. Like any website, it may log the network address of whoever opens it.</li>
+  <li><b>Google Fonts</b>: provides some of the app’s fonts. Google receives the network address when they load.</li>
+  <li><b>Video platforms</b> (Instagram, TikTok, YouTube, Facebook and others): Reels are shown inside Reelta from their pages, so those platforms may record that you watch them, under their own privacy rules. In the feed you see the thumbnails: YouTube and TikTok ones come from their servers (for TikTok our server asks TikTok for the thumbnail link, sending only the video link). With <b>Private mode</b> on there are no thumbnails: no video loads until you open it.</li>
+  <li><b>Plan reminders</b>: when a plan has a date, the phone asks our server to remind it the evening before, the same morning and the day after («How did it go?»). The server only receives the time and the type of reminder, linked to a random box: never the name of the plan, the place or who is going. The notification text is the same for everyone. Past reminders delete themselves.</li>
+  <li><b>Memories</b>: the photo you add to a plan you did travels encrypted like message photos and stays only on your phones; it is deleted from our server as soon as you have received it.</li>
+  <li><b>Shops and bookings</b> (Amazon, Booking.com, GetYourGuide, Google Maps): under the videos there are «Where to buy», «Book» or «See on the map» buttons. They open only if you tap them, and those sites only receive what you searched for. Later some of these may become affiliate links: if you buy or book, Reelta may receive a small commission, at no extra cost to you.</li>
+  <li><b>Feedback (optional)</b>: now and then Reelta asks 3 questions. If you tap “Send”, the answers and a few usage numbers from that phone (Reels and plans per week, days of use) are sent, with a random code instead of names. Before sending you see exactly the text that leaves. Answers are kept on Supabase, in London (United Kingdom), and read only by the people who develop Reelta.</li>
+  <li><b>Recommend Reelta</b>: the link you send to others contains a random code (like R-4F7K2M), not your name. It only tells us how many Duos joined thanks to you, for future rewards.</li>
+  <li><b>GoatCounter</b>: counts anonymously how often Reelta is used (for example opens, shared Reels, circles created). No cookies, no names and no content.</li>
+  <li><b>Booking links</b> in Plans (Google Maps, Booking, GetYourGuide): they open on their sites. If a button says “partner”, Reelta may receive a commission when you book from there; your price doesn’t change.</li>
+  <li><b>«Featured» videos</b>: public videos from businesses that asked us to show them. When you search, your phone only sends our server the search words; no data about you.</li>
+  <li><b>Businesses that send us a video</b> («For local businesses» page): we keep the business name, email and link only to reply and manage the «Featured» video. We delete them when the business asks or stops taking part. Legal basis: legitimate interest in handling the request it made.</li>
+</ul>
+
+<h2>Why we use this data</h2>
+<p>Only to make Reelta work the way you use it: showing Reels to your circle, connecting the phones, finding ideas and videos, and keeping the connections safe. The anonymous statistics help us understand whether the app works and improve it.</p>
+
+<h2>How long</h2>
+<p>Data stays on the phone until you delete it. Each circle keeps the latest Reels and messages (up to a few hundred): older ones delete themselves. Invite links expire after 24 hours. The automatic backup updates when something changes and, if it isn’t updated for 180 days, deletes itself.</p>
+
+<h2>How to delete everything</h2>
+<ul>
+  <li><b>A circle</b>: in Reelta go to Circle → “Leave this circle and delete it from the phone”.</li>
+  <li><b>All of Reelta, with one tap</b>: in Reelta go to Settings → “🗑️ Delete my data”. It deletes everything from this phone and, from the server, the backup, the reminders and anything waiting to reach you.</li>
+  <li>You can also delete the app from the Home Screen: on iPhone this removes all the data saved on the phone.</li>
+  <li><b>What you sent to others</b> stays on their phones until they delete it. You can delete one of your Reels with 🗑: it disappears for the rest of the circle too.</li>
+  <li><b>A person in your circle</b>: whoever created the circle can remove them at any time.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>Under data protection law (UK GDPR and EU GDPR) you have the right to know what data concerns you, to correct it, delete it and object to its use. Since the data is on the circle’s phones, you can exercise most of these rights directly in the app. For anything else you can contact us as explained above. If you think your data is being mishandled, you can contact the data protection authority: in the United Kingdom it is the ICO (ico.org.uk), in Italy the Garante per la protezione dei dati personali.</p>
+
+<h2>Minimum age</h2>
+<p>Reelta is only for people aged 18 or over, because the ideas for going out include bars and cocktails. The app asks you to confirm this the first time you open it. See also the <a href="terms-en.html">terms of use</a>.</p>
+
+<h2>Security</h2>
+<p>We use encrypted connections, mutual recognition of phones, invites that expire and encrypted backups. If you turn on the PIN, the data saved on the phone is encrypted and opens only with the PIN. No system is 100% secure: if you notice anything strange, use «Report a problem» in the app.</p>
+
+<h2>Changes</h2>
+<p>Reelta is in beta and growing. When something changes in how data is used, we update this page before doing it, explaining what changes.</p>
+
+<footer><a href="./">← Back to Reelta</a><p>© 2026 Reelta. All rights reserved.</p></footer>
+</main>
+</body>
+</html>
