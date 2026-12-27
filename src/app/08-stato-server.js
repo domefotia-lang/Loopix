@@ -189,7 +189,10 @@ function pushBoxes() {
   if (me.role === 'host') return Promise.all(Object.keys(allowed).map(function (k) { return mbBox(k, 'h'); }).concat(codesNow().map(function (x) { return mbBox(me.hostId + '_' + x.c, 'j'); })));
   return me.tok ? mbBox(me.tok, 'g').then(function (b) { return [b]; }) : Promise.resolve([]);
 }
-function pushBoxesAll() { return pushBoxes().then(function (L) { return isDev ? L.concat([DEVBOX]) : L; }).then(function (L) { return typeof vdBoxes === 'function' ? vdBoxes().then(function (V) { return L.concat(V); }, function () { return L; }) : L; }); }
+// v429: una casella tutta del telefono (dall'id anonimo dell'installazione): così l'avviso del venerdì arriva anche a chi usa Reelta da solo, senza cerchio
+function pushMia() { var i = lsGet(LSG + 'iid') || ''; return /^[a-z0-9]{16}$/.test(i) ? mbBox(i, 'w') : Promise.resolve(''); }
+function pushMiaVista() { try { if (!pushOK() || Notification.permission !== 'granted' || navigator.webdriver) return; pushMia().then(function (b) { if (b) mbCall({ a: 'get', box: b }).catch(function () {}); }); } catch (e) {} }
+function pushBoxesAll() { return pushBoxes().then(function (L) { return pushMia().then(function (m) { return m ? L.concat([m]) : L; }, function () { return L; }); }).then(function (L) { return isDev ? L.concat([DEVBOX]) : L; }).then(function (L) { return typeof vdBoxes === 'function' ? vdBoxes().then(function (V) { return L.concat(V); }, function () { return L; }) : L; }); }
 // telefono sviluppatore: avvisa delle nuove segnalazioni (i testi restano sul server, li legge chi gestisce Reelta)
 function devAlerts() {
   if (!isDev || !srvOn()) return;
@@ -317,8 +320,8 @@ function srvStart() {
   setTimeout(devAlerts, 5000); document.addEventListener('visibilitychange', function () { if (!document.hidden) devAlerts(); });
   if (me.role !== 'host' && (!me.joined || me.rejoin || me.pend)) setTimeout(function () { if (!me.joined || me.rejoin || me.pend) srvJoin(); }, me.rejoin ? 1500 : 7000);
   setTimeout(function () { knock(false); }, 12000);
-  if (pushOK() && Notification.permission === 'granted') pushSync();
-  else if (pushOK() && Notification.permission === 'default' && !get('pushAsked', 0) && (me.joined || me.role === 'host')) {
+  if (pushOK() && Notification.permission === 'granted') { pushSync(); setTimeout(pushMiaVista, 5000); }
+  else if (pushOK() && Notification.permission === 'default' && !get('pushAsked', 0) && (me.joined || me.role === 'host') && ideas.some(function (i) { return i.v && i.v[me.name]; })) { // v429: solo dopo il primo Sì
     setTimeout(function () {
       if (get('pushAsked', 0)) return; put('pushAsked', 1);
       ask('Avvisi anche ad app chiusa?', 'Quando arriva un Reel o un messaggio, una notifica discreta: “Hai qualcosa di nuovo su Reelta”. Mai chi, né cosa.', 'Sì, avvisami').then(function (y) { if (y) pushAsk(); });

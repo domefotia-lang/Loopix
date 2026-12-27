@@ -23,7 +23,7 @@ function dwGo(pane, card, f) {
   if (f) setTimeout(f, 120);
 }
 // 🎟️ i personaggi negli adesivi del menu: Tito e Zuli con il cuore (i vostri gusti), Tito con la mappa (idee per uscire)
-function dwDuo() { var s = el('span', 'dwe dwart dwduo'); if (typeof titoOn === 'function' && !titoOn()) { s.textContent = '❤️'; return s; } s.appendChild(titoSvg('dwa')); s.appendChild(titySvg('dwb')); s.appendChild(el('span', 'dwh', '❤️')); return s; }
+function dwDuo() { var s = el('span', 'dwe dwart dwduo'); if (typeof titoOn === 'function' && !titoOn()) { s.textContent = '❤️'; return s; } s.appendChild(titoSvg('dwa')); s.appendChild(el('span', 'dwh', '❤️')); return s; }
 var DW_MAP = '<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M3 8 L20 3 L40 9 L57 4 V36 L40 41 L20 35 L3 40Z" fill="#FFF4D6" stroke="#16151A" stroke-width="3" stroke-linejoin="round"/><path d="M20 3 V35 M40 9 V41" stroke="#16151A" stroke-width="2"/><path d="M8 32 Q16 18 26 24 T48 14" fill="none" stroke="#FF5A3C" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M48 18 C45 14 44 12 44 10 A4 4 0 0 1 52 10 C52 12 51 14 48 18Z" fill="#FF5A3C" stroke="#16151A" stroke-width="2"/></svg>';
 function dwMap() { var s = el('span', 'dwe dwart dwmap'); if (typeof titoOn === 'function' && !titoOn()) { s.textContent = '🗺️'; return s; } s.appendChild(titoSvg('dwa')); var m = el('span', 'dwm'); m.innerHTML = DW_MAP; s.appendChild(m); return s; }
 function dwOpen() {

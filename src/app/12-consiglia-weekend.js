@@ -514,7 +514,7 @@ function matchIn(i) {
   if (OGGI_ON && !i.w && !(tab === 'ideas' && $('ideas').classList.contains('show'))) { ideaSeen++; ideaTab(); } // 🔴 Piani si accende solo per un piano appena deciso (manca la data)
   try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
   var c = $('decC'), m = $('decM'); m.classList.add('open', 'fest'); $('decB').hidden = true; decCur = null; c.className = ''; c.textContent = '';
-  if (titoOn()) { var duo = el('div', 'big tyduo'); var t1 = el('div', 'tyd'); t1.appendChild(titoSvg('tbig hop')); t1.appendChild(el('b', null, LXT('Evvai! 🎉'))); var t2 = el('div', 'tyd'); t2.appendChild(titySvg('tywrite')); t2.appendChild(el('b', null, LXT('Ora la data: la segno io ✏️'))); duo.appendChild(t1); duo.appendChild(t2); c.appendChild(duo); }
+  if (titoOn()) { var duo = el('div', 'big tyduo'); var t1 = el('div', 'tyd'); t1.appendChild(titoSvg('tbig hop')); t1.appendChild(el('b', null, LXT('Evvai! 🎉 Ora la data: la segno io ✏️'))); var t2 = el('div', 'tyd'); t2.appendChild(titySvg('tywrite')); t2.appendChild(el('b', null, LXT('Ora la data: la segno io ✏️'))); duo.appendChild(t1); c.appendChild(duo); }
   else c.appendChild(el('div', 'big', '💞'));
   c.appendChild(el('h3', null, (circleSize() > 2 ? 'Siete tutti d’accordo!' : 'Siete d’accordo!')));
   c.appendChild(el('p', null, (circleSize() > 2 ? 'Lo volete tutti: ' : 'Lo volete entrambi: ') + i.p));

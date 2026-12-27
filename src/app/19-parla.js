@@ -239,7 +239,7 @@ function talkSet(patch) {
 // la domanda: chi la fa (Tito o Zuli), le risposte da toccare, oppure scritta a parole; «Salta» cerca subito
 function talkDraw(n) {
   var X = $('xTalk'); if (!X) { talkRun(); return; } X.textContent = ''; X.hidden = false;
-  var c = el('div', 'ogf askc talkq' + (n.by === 'tity' ? ' bytity' : '')), h = el('h3', 'askh');
+  var c = el('div', 'ogf askc talkq' + ''), h = el('h3', 'askh');
   h.appendChild(n.by === 'tity' ? titySvg('tymini') : titoSvg('tmini hop')); h.appendChild(el('span', null, n.q)); c.appendChild(h);
   talkSummary(c, n.f);
   var next = function () { TALK.asked++; talkStep(); };
@@ -321,7 +321,7 @@ function talkPaint(R, pending) {
       eng.appendChild(el('p', 'talkwhy', '💡 ' + LXT('Ho usato la ricerca generale perché') + ' ' + nm + ' ' + LXT('non può applicare:') + ' ' + why.join(', ') + '. ' + LXT('Così non perdo niente di quello che mi hai detto.')));
     }
     c.appendChild(eng);
-    c.appendChild(el('p', 'talkn', '✨ ' + LXT(R.eng === 'regali' ? 'Idee regalo scelte dall’AI: prezzi indicativi, controlla sul negozio prima di comprare.' : 'Le idee le scelgono Tito e Zuli dai video veri. Prezzi, orari e indirizzi controllali su «Mappa e prezzi».')));
+    c.appendChild(el('p', 'talkn', '✨ ' + LXT(R.eng === 'regali' ? 'Idee regalo scelte dall’AI: prezzi indicativi, controlla sul negozio prima di comprare.' : 'Le idee le sceglie Tito dai video veri. Prezzi, orari e indirizzi controllali su «Mappa e prezzi».')));
     if (pending) c.insertBefore(el('p', 'talkwhy talkpend', '✏️ ' + LXT('Hai cambiato i filtri nel modulo: tocca «Trova idee» per aggiornare i risultati.')), eng);
     X.appendChild(c); X.hidden = false;
   }

@@ -131,7 +131,12 @@ function ogUndo(f) {
 // 🎯 v349 · le scelte di ognuno (solo sul suo telefono): «Non mostrarmelo più», «Meno di questo tipo», niente alcol, niente spettacoli audaci
 function ogTaste() { var p = get('ogpref', null) || {}; p.hide = p.hide || {}; p.less = p.less || {}; return p; }
 function ogTyKey(v) { return String((v && v.pl && v.pl.t) || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-function ogBlocked(v, p) { p = p || ogTaste(); if (p.hide[v.id]) return true; if (p.noal && v.al) return true; if (p.noau && v.au) return true; var k = ogTyKey(v); return !!(k && (p.less[k] || 0) >= 2); }
+// v429: un posto dove siete stati e che è andato «così così» non si ripropone più (anche con un altro video)
+function ogMese(pub) { var t = Date.parse(pub || ''); if (!t) return ''; try { return ' · ' + LXT('video di') + ' ' + new Date(t).toLocaleDateString(window.LX_LANG === 'en' ? 'en-GB' : window.LX_LANG === 'es' ? 'es-ES' : 'it-IT', { month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+// v429: il permesso per gli avvisi si chiede dopo il primo Sì, con il motivo vero (le idee del venerdì), una volta sola
+function ogAvvisiDopoSi() { try { if (navigator.webdriver || typeof pushOK !== 'function' || !pushOK() || !srvOn() || Notification.permission !== 'default' || get('pushAsked', 0)) return; put('pushAsked', 1); track('avvisi-dopo-si'); setTimeout(function () { ask('🔔 ' + LXT('Ogni venerdì 3 idee per il weekend?'), LXT('Una notifica discreta, una volta a settimana. Mai chi sei, né cosa hai scelto.'), LXT('Sì, avvisami')).then(function (y) { if (y) pushAsk(); }); }, 1400); } catch (e) {} }
+function ogNk(n) { return String(n || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, ''); }
+function ogBlocked(v, p) { p = p || ogTaste(); if (p.hide[v.id]) return true; if (v.pl && v.pl.n) { var no = p.no || (p.no = get('oNo', {})); if (no[ogNk(v.pl.n)]) return true; } if (p.noal && v.al) return true; if (p.noau && v.au) return true; var k = ogTyKey(v); return !!(k && (p.less[k] || 0) >= 2); }
 function ogPrefOpen() {
   var p = ogTaste(), nh = Object.keys(p.hide).length + Object.keys(p.less).length, on = function (b) { return b ? '✓ ' : '○ '; };
   sheet('🎯 ' + LXT('Le tue proposte'), LXT('Valgono solo sul tuo telefono. Nessuno vede cosa togli.'), [
@@ -381,12 +386,12 @@ function ogReelCard(r) {
 function ogPropCard(v, idx, list) {
   var S = ogS(), D = S.data, id = ogId(v, D.eve), name = v.pl && v.pl.n ? v.pl.n : v.t;
   return ogCard({ limit: 1, save: v, key: 'p:' + id, title: name, emo: D.eve ? '🍽️' : (KINDS[D.k] || '🎟️').split(' ')[0], img: v.u ? '' : ogFoto(v), imgFb: v.u ? '' : ogFotoFb(v), why: mzWhy(v), mappa: v.pl && v.pl.n ? gmaps([v.pl.n, v.pl.a, D.city].filter(Boolean).join(' ')) : '',
-    badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Zuli consiglia'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
+    badge: !titoOn() ? (D.eve ? '🌙 ' + LXT('Per stasera') : '🎟️ ' + LXT('Oggi')) : ideaWild(v.t, v.wd) ? '🤪 ' + LXT('Tito osa') : '📋 ' + LXT('Va sul sicuro'), cls: 'prop ' + (ideaWild(v.t, v.wd) ? 'wild' : 'safe'), views: fmtViews(v.vw),
     where: v.pl && (v.pl.a || v.pl.p || v.pl.t) ? '📍 ' + [v.pl.a || D.city || '', v.pl.t && ((window.LX_LANG || 'it') === 'it' || LXT(v.pl.t) !== v.pl.t) ? LXT(v.pl.t) : '', v.pl.p ? (/^gratis$/i.test(v.pl.p) ? LXT('Gratis') : v.pl.p) + (/[£€$\d]/.test(v.pl.p) ? ' · ' + LXT('indicativo') : '') : ''].filter(Boolean).join(' · ') : '', // v368: zona e prezzo solo se li abbiamo davvero, mai inventati
-    meta: v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) : '', // v334: anche chi l'ha girato sig: ideaSig(ideaWild(v.t, v.wd)),
+    meta: v.ch ? (String(v.ch).charAt(0) === '@' ? v.ch : '▶ ' + v.ch) + ogMese(v.pub) : '', // v334: anche chi l'ha girato · v429: e quando (niente delusioni con video vecchi) sig: ideaSig(ideaWild(v.t, v.wd)),
     play: function () { ogView(list.map(function (x) { return ogLV(x, D.city); }), idx); track('oggi-guarda'); },
     more: function () { ogMore(v); },
-    yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: ogVu(v), ts: Date.now(), v: vv, q: '' } }); if (ogIoSolo()) ogPerMe(name); else if (vdSolo()) { vdMetti(id, v); try { vdHome(); } catch (e) {} } else ogSaid(ogDuo(), name); track('oggi-si'); },
+    yes: function () { var vv = {}; vv[me.name] = 1; ideaAct({ t: 'idea', a: 'add', i: { id: id, r: '', k: D.k, p: clean(name, 60), o: ogVu(v), ts: Date.now(), v: vv, q: '' } }); if (ogIoSolo()) ogPerMe(name); else if (vdSolo()) { vdMetti(id, v); try { vdHome(); } catch (e) {} } else ogSaid(ogDuo(), name); track('oggi-si'); ogAvvisiDopoSi(); },
     no: function () { var s = get('oskip', {}); s[id] = Date.now(); put('oskip', s); track('oggi-altro'); },
     undo: function () { var s = get('oskip', {}); delete s[id]; put('oskip', s); }
   });

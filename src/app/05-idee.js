@@ -770,7 +770,7 @@ function gustiForm() {
   var multi = circleSize && circleSize() > 1, sh = null;
   if (multi) { sh = el('button', 'gssh'); sh.type = 'button'; sh.id = 'gs_sh'; var on = g.sh !== false; var pt = function () { sh.setAttribute('aria-pressed', String(on)); sh.textContent = (on ? '💞 ' : '🙈 ') + LXT(on ? 'Condiviso con il cerchio: Tito sceglie per tutti e due' : 'Solo per me'); }; sh.onclick = function () { on = !on; pt(); }; sh._on = function () { return on; }; pt(); F.appendChild(sh); }
   var o = gustiOthers(), on2 = Object.keys(o).filter(function (n) { return n !== (me && me.name) && gustiLine(o[n] || {}); });
-  if (on2.length) { var ob = el('div', 'gso'); ob.appendChild(el('b', null, '📋 ' + LXT('Segnato da Zuli:'))); on2.forEach(function (n) { ob.appendChild(el('p', null, n + ': ' + gustiLine(o[n]))); }); F.appendChild(ob); }
+  if (on2.length) { var ob = el('div', 'gso'); ob.appendChild(el('b', null, '📋 ' + LXT('Segnato da Tito:'))); on2.forEach(function (n) { ob.appendChild(el('p', null, n + ': ' + gustiLine(o[n]))); }); F.appendChild(ob); }
   var sv = el('button', 'btn wide', '✓ ' + LXT('Salva')); sv.type = 'button'; sv.id = 'gsSave';
   sv.onclick = function () { g.w = clean(w.value, 140); g.d = ''; g.z = ''; g.n = ''; if (sh) g.sh = sh._on(); try { localStorage.setItem(LSG + 'gusti', JSON.stringify(g)); } catch (e) {} if (!sh || sh._on()) gustiShare(g); track('gusti-salvati'); sv.textContent = '✓ ' + LXT('Segnato! Tito lo userà nelle ricerche'); };
   F.appendChild(sv); return F;

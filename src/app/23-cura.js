@@ -26,7 +26,7 @@ function curaForm(x, after) {
   var k = x.k || '', kr = el('div', 'curk'); kr.setAttribute('role', 'radiogroup');
   CURA_K.forEach(function (c) { var b = el('button', 'chip', c[1] + ' ' + LXT(c[2])); b.type = 'button'; b.dataset.k = c[0]; b.setAttribute('aria-pressed', String(k === c[0])); b.onclick = function () { k = c[0]; kr.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-pressed', String(z === b)); }); }; kr.appendChild(b); });
   F.appendChild(kr);
-  var wd = !!x.wd, wb = el('button', 'chip curwd'); wb.type = 'button'; wb.id = 'curWd'; var paint = function () { wb.textContent = wd ? '🤪 ' + LXT('Tito osa (insolito)') : '📋 ' + LXT('Zuli consiglia (sicuro)'); wb.setAttribute('aria-pressed', String(wd)); }; paint(); wb.onclick = function () { wd = !wd; paint(); }; F.appendChild(wb);
+  var wd = !!x.wd, wb = el('button', 'chip curwd'); wb.type = 'button'; wb.id = 'curWd'; var paint = function () { wb.textContent = wd ? '🤪 ' + LXT('Tito osa (insolito)') : '📋 ' + LXT('Va sul sicuro'); wb.setAttribute('aria-pressed', String(wd)); }; paint(); wb.onclick = function () { wd = !wd; paint(); }; F.appendChild(wb);
   var msg = el('p', 'curerr'); F.appendChild(msg);
   var go = el('button', 'btn wide', '✓ ' + LXT('Giusto, mettilo nel serbatoio')); go.id = 'curGo'; go.type = 'button'; go.style.marginTop = '10px';
   go.onclick = function () {
