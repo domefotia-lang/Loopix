@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v429', errLog = [];
+var APP_VER = 'v431', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -77,7 +77,7 @@ function pingDay() {
   var hosts = []; (REG.list || []).forEach(function (x) { try { var m = JSON.parse(localStorage.getItem(lsOf(x.id) + 'me') || 'null'); if (m && m.hostId && (m.role === 'host' || m.joined)) hosts.push(m.hostId); } catch (e) {} });
   Promise.all(hosts.slice(0, 12).map(function (h) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode('reelta-c:' + h)).then(function (d) { return Array.from(new Uint8Array(d).slice(0, 6), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }); })).then(function (circ) {
     return fetch(FEEDBACK.url + '/rest/v1/pings', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FEEDBACK.anon, Prefer: 'return=minimal' },
-      body: JSON.stringify(Object.assign({ iid: iid, plat: isIOS ? 'ios' : isAndroid ? 'android' : 'other', ver: APP_VER, circ: circ }, funnel())) });
+      body: JSON.stringify(Object.assign({ iid: iid, plat: isIOS ? 'ios' : isAndroid ? 'android' : 'other', ver: (LX_VAULT ? 'vault-' : '') + APP_VER, circ: circ }, funnel())) });
   }).then(function (r) { if (r && (r.ok || r.status === 409)) lsSet(LSG + 'pingDay', today); }).catch(function () {});
 }
 var DEVBOX = 'reeltaDevAlerts_v1_7Hq2xP9mL4nB8sK3';

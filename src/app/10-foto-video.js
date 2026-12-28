@@ -11,7 +11,7 @@ function cleanAtt(a) {
 function mdE(u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function mdD(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 var idbP = null;
-function idb() { if (!idbP) idbP = new Promise(function (res, rej) { try { var r = indexedDB.open('reelta-media', 1); r.onupgradeneeded = function () { r.result.createObjectStore('m'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); return idbP; }
+function idb() { if (!idbP) idbP = new Promise(function (res, rej) { try { var r = indexedDB.open('reelta-media' + (window.LX_IDBNS ? '-' + window.LX_IDBNS : ''), 1); r.onupgradeneeded = function () { r.result.createObjectStore('m'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); return idbP; }
 function idbKey(id) { return lsOf(REG.active) + id; }
 function idbGet(id) { return idb().then(function (db) { return new Promise(function (res) { var q = db.transaction('m').objectStore('m').get(idbKey(id)); q.onsuccess = function () { var v = q.result || null; res(v && v.ab ? new Blob([v.ab], { type: v.t || '' }) : v); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
 // v386: Safari in navigazione privata non salva i Blob in IndexedDB (errore senza messaggio): allora salvo i byte e il tipo, e idbGet rifà il Blob

@@ -289,7 +289,7 @@ function refresh(r) {
   var tb = el('button', 'r-btn ic trash'); tb.appendChild(icoEl('trash')); tb.setAttribute('aria-label', 'Cestino: togli questo Reel'); tb.onclick = function () { reelTrash(r); }; nd.bar.appendChild(tb);
   var has = ideas.some(function (i) { return i.r === r.id; });
   var tip = !has && !get('ptip', 0) && !document.querySelector('.r-btn.plan.tip');
-  var ib = el('button', 'r-btn plan' + (tip ? ' tip' : '')); ib.appendChild(icoEl(has ? 'check' : 'spark')); ib.appendChild(document.createTextNode(LXT('Piano'))); if (tip) setTimeout(function () { put('ptip', 1); }, 6000); ib.setAttribute('aria-label', has ? 'Piano salvato' : 'Trasforma in piano'); ib.onclick = function () { openIdea(r.id); }; try { var eb = etiBtn(r); eb.classList.add('ebar'); nd.bar.appendChild(eb); } catch (e) {} if (has || (typeof rcat === 'function' ? rcat(r) : '') !== 'compra') nd.bar.appendChild(ib); /* v417: un acquisto non si pianifica come un'uscita: su «Da comprare» resta solo «Compralo online» (la scheda sopra apre comunque il piano) */
+  var ib = el('button', 'r-btn plan' + (tip ? ' tip' : '')); ib.appendChild(icoEl(has ? 'check' : 'spark')); ib.appendChild(document.createTextNode(LXT('Piano'))); if (tip) setTimeout(function () { put('ptip', 1); }, 6000); ib.setAttribute('aria-label', has ? 'Piano salvato' : 'Trasforma in piano'); ib.onclick = function () { openIdea(r.id); }; try { var eb = etiBtn(r); eb.classList.add('ebar'); nd.bar.appendChild(eb); } catch (e) {} if (LX_VAULT) { var vb = vaultBtn(r); if (vb) nd.bar.appendChild(vb); } else if (has || (typeof rcat === 'function' ? rcat(r) : '') !== 'compra') nd.bar.appendChild(ib); /* v417: un acquisto non si pianifica come un'uscita: su «Da comprare» resta solo «Compralo online» (la scheda sopra apre comunque il piano) */
   nd.list.textContent = '';
   var myV = (r.v || {})[me.name] || 0;
   (r.k || []).forEach(function (c) {
@@ -362,6 +362,7 @@ function render() { try { document.body.classList.toggle("calmo", !feed.length);
     try { if (titoOn()) lrow.appendChild(titoHelpBtn('main')); } catch (e) {}
     box.appendChild(lrow);
   }
+  if (LX_VAULT && fview === 'all') { try { var rs = vaultRiscopri(vis0); if (rs) box.appendChild(rs); } catch (e) {} }
   var lv = null; try { lv = libFilter(vis0, fview); } catch (e) {} if (lv) { if (!lv.length) box.appendChild(el('div', 'empty', LXT('Nessun Reel qui.'))); lv.slice().reverse().forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = 0; return; } // v357: i più nuovi in cima
   if (fview.indexOf('c:') === 0) { var cf = fview.slice(2); vis0.filter(function (r) { return rcat(r) === cf; }).reverse().forEach(function (r) { box.appendChild(build(r)); }); box.scrollTop = 0; return; }
   if (fview === 'keep') { var kl = feed.filter(function (r) { return keeps[r.id] && !isMuted(r.n); }); if (!kl.length) box.appendChild(el('div', 'empty', 'Nessun Reel tenuto.\n\nTocca ☆ accanto al nome su un Reel che vuoi conservare: resta qui anche quando gli altri si puliscono.')); kl.slice().reverse().forEach(function (r) { box.appendChild(build(r)); }); return; }
@@ -385,6 +386,11 @@ function emptyFeed() {
   var solo = me && me.role === 'host' && !Object.keys(allowed).length, who = '';
   try { who = me.role === 'host' ? Object.keys(allowed).map(function (k) { return allowed[k]; })[0] || '' : (names || []).filter(function (n) { return n !== me.name; })[0] || ''; } catch (e) {}
   var d = el('div', 'empty e2');
+  if (LX_VAULT) { // 🗄️ Vault: una strada sola, incollare il primo Reel
+    d.appendChild(el('div', 'ei', '🗄️')); d.appendChild(el('b', null, LXT('La tua libreria di Reel')));
+    d.appendChild(el('p', null, LXT('Copia il link di un Reel da Instagram, TikTok o YouTube e incollalo qui. Si mette da solo nello scaffale giusto (Ricette, Posti, Viaggi…) e lo ritrovi scrivendo.')));
+    var vp = el('button', 'btn go', '📋 ' + LXT('Incolla un Reel')); vp.type = 'button'; vp.onclick = function () { track('vault-incolla-vuoto'); if (typeof dropOk === 'function' && dropOk() && !get('dropOn', 0)) dropOpen(); else $('paste').click(); }; d.appendChild(vp); return d;
+  }
   d.appendChild(el('div', 'ei', solo ? '🎬' : '💌'));
   d.appendChild(el('b', null, solo ? 'Manca solo la tua persona' : 'Manda il primo Reel'));
   d.appendChild(el('p', null, solo ? 'Reelta è fatta per due (o pochi): mandale il link su WhatsApp, entra in 10 secondi. Intanto puoi già mettere qui dei Reel: li trova appena entra.' : who ? 'Copia il link di un Reel da Instagram, TikTok o YouTube: ' + who + ' lo vede qui.' : 'Copia il link di un Reel da Instagram, TikTok o YouTube e incollalo qui.'));

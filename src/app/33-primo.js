@@ -3,7 +3,7 @@
 function nuovoOn() { return !navigator.webdriver || !!window.LX_NUOVO; } // le prove di sempre usano il percorso con il nome
 function primoSemplice() {
   try { if (me || joinId || !firstRun() || !canCreateAny() || !nuovoOn()) return; } catch (e) { return; }
-  var G = $('ageG'); if (G) G.remove(); $('setup').classList.add('nuovo'); var go = $('go'), p = el('p', 'eta'); go.textContent = LXT('Vediamo') + ' 👀';
+  var G = $('ageG'); if (G) G.remove(); $('setup').classList.add('nuovo'); var go = $('go'), p = el('p', 'eta'); go.textContent = LX_VAULT ? LXT('Apri il mio Vault') + ' 🗄️' : LXT('Vediamo') + ' 👀'; if (LX_VAULT) { try { scopoSet('lib'); var sb = $('scopoBox'); if (sb) sb.hidden = true; } catch (e) {} }
   p.appendChild(document.createTextNode(LXT('Continuando confermi di avere almeno 18 anni.') + ' ')); var a = el('a', null, LXT('Condizioni d’uso')); a.href = 'termini.html'; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a); go.parentNode.insertBefore(p, go.nextSibling);
   go.addEventListener('click', function () { if (pastedId() || $('ic').value.trim()) return; lsSet(LSG + 'primoOnb', '1'); }); // v425: dopo l'ingresso, le 2 domande di Tito (come Duolingo)
   go.addEventListener('click', function () { if (pastedId() || $('ic').value.trim()) { $('setup').classList.remove('nuovo'); return; } if (clean($('nm').value, 30)) return; $('nm').value = LXT('Io'); lsSet(LSG + 'age18', String(Date.now())); try { put('nomeda', 1); } catch (e) {} track('eta-ok'); track('ingresso-un-tocco'); }, true); // prima del click di sempre, che crea il cerchio
@@ -12,6 +12,7 @@ function primoSemplice() {
 // 🦉 v425 · come Duolingo: subito dopo «Vediamo», Tito fa 2 domande da un tocco, con la barra che dice quanto manca (e «Salta»).
 // Con chi esci e cosa ti piace: il mazzo di «Oggi» parte già su misura. Le risposte valgono come quelle che prima si davano più tardi.
 function primoOnb() {
+  if (LX_VAULT) { lsSet(LSG + 'primoOnb', ''); return; }
   if (lsGet(LSG + 'primoOnb') !== '1' || !me || $('onbM')) return; lsSet(LSG + 'primoOnb', '');
   var M = el('div', 'onbm'); M.id = 'onbM'; /* niente classe «mod»: altri pezzi dell'app chiudono tutte le finestre aperte */ M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true'); M.setAttribute('aria-label', LXT('Due domande veloci'));
   var C = el('div', 'onbc'); M.appendChild(C); var step = 0, who = '';

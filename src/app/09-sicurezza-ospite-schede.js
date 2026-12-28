@@ -42,7 +42,7 @@ function hostHi(c, d) {
         });
 }
 function invLang() { var v = ''; try { v = localStorage.getItem(LSG + 'invLang') || ''; } catch (e) {} return /^(it|en|es)$/.test(v) ? v : (window.LX_LANG || 'it'); }
-function homeUrl() { return window.MIG_HOME && location.protocol.indexOf('http') === 0 && !/^(localhost|127\.)/.test(location.hostname) ? window.MIG_HOME : location.origin + location.pathname.replace(/index\.html$/, ''); } // i link da mandare puntano sempre al nuovo indirizzo
+function homeUrl() { return !LX_VAULT && window.MIG_HOME && location.protocol.indexOf('http') === 0 && !/^(localhost|127\.)/.test(location.hostname) ? window.MIG_HOME : location.origin + location.pathname.replace(/index\.html$/, ''); } // i link da mandare puntano sempre al nuovo indirizzo
 // pacchetto di benvenuto: quando nasce un invito, il creatore lascia nella casella dell'invito (cifrata con il codice del link)
 // lo stato del cerchio. Chi apre il link entra subito anche se il creatore ha Reelta chiusa; il creatore lo registra appena la riapre.
 function welcomePut(c) {
@@ -52,7 +52,7 @@ function welcomePut(c) {
     mbPut(me.hostId + '_' + c, 'w', h, true).catch(function () {});
   } catch (e) {}
 }
-function link(lg) { var cs = codesNow(), c = uid(5); cs.push({ c: c, ts: Date.now() }); put('codes', cs.slice(-10)); welcomePut(c); return homeUrl() + (lg === 'en' || lg === 'es' ? lg + '.html' : '') + '#j=' + me.hostId + '_' + c + (lg ? '&l=' + lg : '') + '&n=' + encodeURIComponent(clean(me.name, 30)); }
+function link(lg) { var cs = codesNow(), c = uid(5); cs.push({ c: c, ts: Date.now() }); put('codes', cs.slice(-10)); welcomePut(c); return homeUrl() + (!LX_VAULT && (lg === 'en' || lg === 'es') ? lg + '.html' : '') + '#j=' + me.hostId + '_' + c + (lg ? '&l=' + lg : '') + '&n=' + encodeURIComponent(clean(me.name, 30)); }
 function invLangUI() {
   var box = $('invL'); if (!box) return; box.textContent = '';
   [['it', '🇮🇹 Italiano'], ['en', '🇬🇧 English'], ['es', '🇪🇸 Español']].forEach(function (x) {
@@ -69,11 +69,12 @@ function invText() {
 }
 function invText0() {
   var lg = invLang(), T = lg === 'it' ? String : (window.LX_TL ? function (x) { return window.LX_TL(x, lg); } : (window.LX_T || String));
+  if (LX_VAULT) return T('Ciao!') + ' ' + me.name + ' ' + T('ti invita su Reelta Vault: mettiamo qui i Reel che ci mandiamo, in ordine e sempre a portata.') + '\n\n👉 ' + T('Tocca il link e scrivi il tuo nome, fatto:') + '\n' + link(lg) + '\n\n⏱️ ' + T('Vale 24 ore.');
   return T('Ciao! ' + me.name + ' ti invita su Reelta: chiedi cosa comprare o cosa fare, guardi video veri e decidiamo insieme.\n\n👉 Tocca il link e scrivi il tuo nome, fatto:\n' + link(lg) + '\n\n⏱️ Vale 24 ore.');
 }
 function invite() { try { window.LX_NEEDD && window.LX_NEEDD(); } catch (e) {}
   if (me.role !== 'host') return;
-  if (nuovoOn() && vdSolo() && !(arguments[0] && (arguments[0].diretto || arguments[0].again))) { vdInvita(); return; } // v411: da solo, la strada più facile è mandare un posto
+  if (!LX_VAULT && nuovoOn() && vdSolo() && !(arguments[0] && (arguments[0].diretto || arguments[0].again))) { vdInvita(); return; } // v411: da solo, la strada più facile è mandare un posto
   if (Object.keys(allowed).length >= cap() && !(arguments[0] && arguments[0].again)) {
     var grp = me.kind === 'group' || me.kind === 'big', mem = Object.keys(allowed).map(function (k) { return allowed[k]; });
     sheet(grp ? 'Il gruppo è al completo' : 'Il cerchio è completo', 'Se con ' + mem.join(', ') + ' non vi collegate, rimanda l’invito: aprendolo, il suo telefono si ricollega a questo cerchio senza perdere niente.', [
@@ -241,6 +242,7 @@ function pauseAll() { try { pzQuiet = Date.now(); } catch (e) {} pauseIn(documen
 document.addEventListener('visibilitychange', function () { if (document.hidden) pauseAll(); });
 window.addEventListener('pagehide', pauseAll);
 function showPane(id) {
+  if (LX_VAULT && (id === 'oggi' || id === 'xpl' || id === 'ideas' || id === 'chat')) id = 'main'; // in Vault c'è solo la libreria
   if (id !== 'pl' && $('pl').classList.contains('show')) { try { pzQuiet = Date.now(); } catch (e) {} pauseIn($('st')); }
   if (id !== 'chat') pauseIn($('chat'));
   if (id === 'style') try { trUI(); } catch (e) {}

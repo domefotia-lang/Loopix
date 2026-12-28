@@ -40,7 +40,7 @@ function eraseAll() {
     try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.ready.then(function (r) { return r.pushManager && r.pushManager.getSubscription(); }).then(function (s) { return s && s.unsubscribe(); })); } catch (e) {}
     var fine = function () {
       try { localStorage.clear(); Storage.prototype.setItem = function () {}; } catch (e) {} try { sessionStorage.clear(); } catch (e) {} /* da qui in poi l'app non riscrive più niente prima di ricaricare */
-      try { indexedDB.deleteDatabase('reelta-media'); } catch (e) {}
+      try { indexedDB.deleteDatabase('reelta-media' + (window.LX_IDBNS ? '-' + window.LX_IDBNS : '')); } catch (e) {}
       try { if (window.caches) caches.keys().then(function (k) { k.forEach(function (n) { if (!/^loopix-v/.test(n)) caches.delete(n); }); }); } catch (e) {}
       window.__erased = 1;
       // v380 · si vede che è fatto, poi l'app riparte pulita

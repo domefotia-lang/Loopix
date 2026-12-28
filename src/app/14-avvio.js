@@ -67,7 +67,7 @@ function syncKind() {
   var j = !!pastedId() || !!joinId, any = canCreateAny(), fr = firstRun() && !j && any;
   $('kindBox').hidden = j || !any || (fr && !kOpen); $('kMore').hidden = !fr || kOpen;
   $('ic').hidden = !!joinId || (fr && !icOpen && !$('ic').value.trim());
-  if (!j && any) { $('sT').textContent = REG.after ? 'Nuovo gruppo' : REG.list.length > 1 ? 'Nuovo cerchio' : 'Come ti chiami?'; if (!$('ic').value.trim()) $('go').textContent = $('setup').classList.contains('nuovo') ? LXT('Vediamo') + ' 👀' : fr ? 'Entra' : 'Inizia'; paintKind(); if (fr && !kOpen) $('sP').textContent = 'Entri subito. Le persone con cui uscire le aggiungi dopo, con un tocco.'; }
+  if (!j && any) { $('sT').textContent = REG.after ? 'Nuovo gruppo' : REG.list.length > 1 ? 'Nuovo cerchio' : 'Come ti chiami?'; if (!$('ic').value.trim()) $('go').textContent = $('setup').classList.contains('nuovo') ? (LX_VAULT ? LXT('Apri il mio Vault') + ' 🗄️' : LXT('Vediamo') + ' 👀') : fr ? 'Entra' : 'Inizia'; paintKind(); if (fr && !kOpen) $('sP').textContent = 'Entri subito. Le persone con cui uscire le aggiungi dopo, con un tocco.'; }
   $('icHelp').hidden = !!joinId || $('ic').hidden;
   $('icHelp').textContent = any ? 'Se qualcuno ti ha invitato, incolla il suo link. Se no, lascia vuoto: creerai il tuo cerchio.' : 'In WhatsApp tieni premuto il messaggio d’invito → “Copia”, poi tocca “Incolla l’invito” qui sopra e scrivi il tuo nome.';
   var fresh = REG.list.length <= 1 && ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);

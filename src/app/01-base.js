@@ -7,7 +7,8 @@ var $ = function (i) { return document.getElementById(i); };
 var P2_LOC = { s: location.search, h: location.hash }; // 🎟️ percorso pilot: l'indirizzo si legge prima che l'avvio lo ripulisca
 var LSG = 'loopix3:', REGK = 'loopixreg';
 // v329: la home è il mazzo «Oggi per voi» (21-oggi.js). false = torna tutto come prima (Cerca, Biglietto, Stasera, Primo piano, Rituale, Decidi)
-var OGGI_ON = !window.LX_OGGI_OFF; // le prove del flusso classico (prima di Oggi) girano con LX_OGGI_OFF
+var LX_VAULT = window.LX_APP === 'vault'; // 🗄️ Reelta Vault: stesso codice, solo la libreria dei Reel (vault/index.html carica ns.js, che tiene i dati separati da Reelta)
+var OGGI_ON = !window.LX_OGGI_OFF && !LX_VAULT; // le prove del flusso classico (prima di Oggi) girano con LX_OGGI_OFF
 function regGet() { try { var r = JSON.parse(localStorage.getItem(REGK)); if (r && Array.isArray(r.list)) return r; } catch (e) {} return null; }
 function regSet(r) { lsSet(REGK, JSON.stringify(r)); }
 var REG = regGet();

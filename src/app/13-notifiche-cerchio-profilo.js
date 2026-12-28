@@ -379,6 +379,7 @@ async function savePin() {
 function guide(force) {
   if (!force && get('guided', 0)) return;
   put('guided', 1);
+  if (LX_VAULT && !force) return; // in Vault la libreria vuota spiega già tutto
   var host = me.role === 'host', ol = $('gdS'); ol.textContent = '';
   var alone = host && !Object.keys(allowed).length;
   // v401: un benvenuto solo. Chi è da solo vede quello di Oggi (tre passi); chi è invitato vede questo e non l'altro
