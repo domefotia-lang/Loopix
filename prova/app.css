@@ -2355,3 +2355,4 @@ a.r-btn.vgo{text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .vrt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.vri small{opacity:.6;white-space:nowrap;font-size:12px}
 html.vault .vtag{font-weight:800;color:var(--g);font-size:.8em;margin-left:2px}
 html.vault #home span{white-space:nowrap;font-size:.9em}html.vault .vtag{font-size:.78em}
+#inspL>.xnores,#inspL>.elsew,#inspL>.ailinks{grid-column:1/-1}.ailinks{align-items:flex-start;align-content:flex-start} /* v431: «Guarda su YouTube» era diventato un cerchio enorme accanto alle scorciatoie */
