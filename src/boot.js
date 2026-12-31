@@ -1,3 +1,5 @@
+/* v433 · lo stile Reelta (l'unico) già dal primo istante: prima, finché l'app non partiva, titolo e logo usavano Fraunces (84 KB scaricati per niente e un cambio di carattere visibile) */
+try { document.documentElement.classList.add('rs'); } catch (e) {}
 /* v425 · l'apertura con il logo: solo per chi ha già l'app, una volta per sessione; mai nelle prove automatiche né per chi riduce le animazioni */
 try { if (navigator.webdriver || !localStorage.getItem('loopixreg') || sessionStorage.getItem('lxSplash') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('nosplash'); else sessionStorage.setItem('lxSplash', '1'); } catch (e) { document.documentElement.classList.add('nosplash'); }
 window.__qback=/[?&]q=back\b/.test(location.search);window.__qrit=/[?&]q=rit\b/.test(location.search);window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;try{document.dispatchEvent(new Event("lx-bip"))}catch(x){}});window.addEventListener("appinstalled",function(){window.__bip=null;window.__inst=1;try{document.dispatchEvent(new Event("lx-bip"))}catch(x){}});

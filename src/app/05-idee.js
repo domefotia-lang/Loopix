@@ -930,7 +930,7 @@ function packFor(c) {
 }
 var CITY_TZ = { 'Europe/London': 'Londra', 'America/New_York': 'New York', 'Europe/Paris': 'Parigi', 'Europe/Madrid': 'Madrid', 'Europe/Berlin': 'Berlino', 'Europe/Dublin': 'Dublino', 'Europe/Amsterdam': 'Amsterdam', 'America/Los_Angeles': 'Los Angeles', 'America/Chicago': 'Chicago', 'Europe/Lisbon': 'Lisbona' };
 var CITY_IT = ['Milano', 'Roma', 'Napoli', 'Torino', 'Firenze', 'Bologna'];
-function tzName() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+var TZN = null; function tzName() { if (TZN === null) { try { TZN = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { TZN = ''; } } return TZN; } // v433: calcolato una volta sola
 // il nome della città nella lingua dell'app (Londra / London / Londres…)
 var CITY_N = { londra: 'Londra', london: 'Londra', londres: 'Londra', roma: 'Roma', rome: 'Roma', milano: 'Milano', milan: 'Milano', 'milán': 'Milano', parigi: 'Parigi', paris: 'Parigi', napoli: 'Napoli', naples: 'Napoli', 'nápoles': 'Napoli', firenze: 'Firenze', florence: 'Firenze', florencia: 'Firenze', venezia: 'Venezia', venice: 'Venezia', venecia: 'Venezia', torino: 'Torino', turin: 'Torino', 'turín': 'Torino' };
 function cityShow(c) { var k = CITY_N[String(c || '').trim().toLowerCase()]; return k ? LXT(k) : c; }

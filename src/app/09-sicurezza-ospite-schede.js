@@ -132,7 +132,7 @@ function soloNudge(u, t) {
 
 /* ---- ospite ---- */
 function startGuest() {
-  if (!window.Peer) { var pj = document.getElementById('pjs'); if (pj && !startGuest.w) { startGuest.w = 1; pj.addEventListener('load', function () { startGuest.w = 0; if (me && !peer) startGuest(); }, { once: true }); } return; }
+  if (!window.Peer) { var pj = pjLoad(); if (pj && !startGuest.w) { startGuest.w = 1; pj.addEventListener('load', function () { startGuest.w = 0; if (me && !peer) startGuest(); }, { once: true }); } return; }
   peer = new Peer();
   peer.on('disconnected', function () { again(); });
   peer.on('error', function (e) { $('mh').textContent = e.type === 'peer-unavailable' ? (srvOn() && !me.joined ? 'Chi ti ha invitato ha Reelta chiusa: gli ho mandato un avviso. Entri da solo appena la apre, anche se chiudi l’app.' : (srvOn() ? (get('hn', '') || 'Chi ti ha invitato') + ' ora ha Reelta chiusa: quello che mandi arriva lo stesso.' : 'Chi ti ha invitato non ha Reelta aperta in questo momento. Chiedigli di aprirla: ti colleghi da solo appena lo fa.')) : 'Problema di rete (' + e.type + ').'; if (e.type === 'peer-unavailable' && !me.joined) srvJoin(); again(); });

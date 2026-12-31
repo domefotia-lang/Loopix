@@ -7,6 +7,8 @@ var $ = function (i) { return document.getElementById(i); };
 var P2_LOC = { s: location.search, h: location.hash }; // 🎟️ percorso pilot: l'indirizzo si legge prima che l'avvio lo ripulisca
 var LSG = 'loopix3:', REGK = 'loopixreg';
 // v329: la home è il mazzo «Oggi per voi» (21-oggi.js). false = torna tutto come prima (Cerca, Biglietto, Stasera, Primo piano, Rituale, Decidi)
+// v433 · PeerJS (il collegamento diretto tra telefoni) non sta più nella pagina: si scarica solo quando serve, così l'app si apre prima
+function pjLoad() { var pj = document.getElementById('pjs'); if (pj) return pj; pj = document.createElement('script'); pj.id = 'pjs'; pj.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; pj.crossOrigin = 'anonymous'; pj.async = true; document.body.appendChild(pj); return pj; }
 var LX_VAULT = window.LX_APP === 'vault'; // 🗄️ Reelta Vault: stesso codice, solo la libreria dei Reel (vault/index.html carica ns.js, che tiene i dati separati da Reelta)
 var OGGI_ON = !window.LX_OGGI_OFF && !LX_VAULT; // le prove del flusso classico (prima di Oggi) girano con LX_OGGI_OFF
 function regGet() { try { var r = JSON.parse(localStorage.getItem(REGK)); if (r && Array.isArray(r.list)) return r; } catch (e) {} return null; }

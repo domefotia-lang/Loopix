@@ -1,5 +1,5 @@
 /* ---- segnala un problema ---- */
-var APP_VER = 'v431', errLog = [];
+var APP_VER = 'v433', errLog = [];
 // errori segnalati da soli, anonimi: solo cosa si è rotto e dove (mai nomi, cerchi, link o testi). Al massimo 3 al giorno, uno per tipo; spenti con la modalità riservata.
 function errAuto(msg, where, prova) {
   try {
@@ -232,7 +232,7 @@ function mediaRaw(r, pl) {
     if (pl && /facebook\.com\/plugins\/video/.test(src)) src += '&autoplay=true&mute=1';
     var fr = el('iframe'); fr.src = src; if (!pl) fr.loading = 'lazy'; fr.title = 'Reel di ' + r.n;
     fr.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-    fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation' + (/instagram\.com\/p\//.test(src) ? ' allow-popups allow-popups-to-escape-sandbox' : '')); // Instagram: come nelle storie, altrimenti il tocco su ▶ va a vuoto. Gli altri: senza allow-popups: un tocco dentro il video non apre Instagram/TikTok e non fa uscire dall'app (per uscire apposta c'è «Apri»)
+    if (!/youtube(-nocookie)?\.com\/embed/.test(src)) fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation' + (/instagram\.com\/p\//.test(src) ? ' allow-popups allow-popups-to-escape-sandbox' : '')); /* v432 · regole di YouTube (III.I.4): sul suo lettore nessun sandbox, così titolo, logo e «Guarda su YouTube» aprono YouTube */ // Instagram: come nelle storie, altrimenti il tocco su ▶ va a vuoto. Gli altri: senza allow-popups: un tocco dentro il video non apre Instagram/TikTok e non fa uscire dall'app (per uscire apposta c'è «Apri»)
     fr.referrerPolicy = 'strict-origin-when-cross-origin';
     var inner = fr;
     if (/instagram\.com\/p\//.test(src)) {

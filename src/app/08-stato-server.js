@@ -27,7 +27,7 @@ function cap() { return !me ? 1 : me.kind === 'big' ? BIG_MAX - 1 : me.kind === 
 var circMax = 0;
 function startHost() {
   // il collegamento diretto arriva in sottofondo (non blocca l'apertura): se non è ancora pronto, parte appena lo è
-  if (!window.Peer) { var pj = document.getElementById('pjs'); if (pj && !startHost.w) { startHost.w = 1; pj.addEventListener('load', function () { startHost.w = 0; if (me && !peer) startHost(); }, { once: true }); } return; }
+  if (!window.Peer) { var pj = pjLoad(); if (pj && !startHost.w) { startHost.w = 1; pj.addEventListener('load', function () { startHost.w = 0; if (me && !peer) startHost(); }, { once: true }); } return; }
   peer = new Peer(me.hostId);
   peer.on('open', function () { hostTries = 0; $('mh').textContent = ''; status(); });
   peer.on('disconnected', function () { setTimeout(function () { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 2000); });

@@ -9,7 +9,7 @@ I pezzi di src/app condividono lo stesso spazio globale, come prima quando erano
 <script>: unirli in ordine dà esattamente lo stesso programma.
 Uso: python3 tools/build.py      (dalla cartella Loopix)
 """
-import glob, os, re, sys
+import json, glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -51,6 +51,12 @@ for name in ('store.js', 'boot.js', 'vault.js'):
 if os.path.exists('src/v.js'):
     open('v.js', 'w', encoding='utf-8').write(HEAD % 'v.js' + mini(open('src/v.js', encoding='utf-8').read()))
     subprocess.run([sys.executable, 'tools/pagine-v.py'] + ([os.environ['REELTA_URL']] if os.environ.get('REELTA_URL') else []), check=True)
+
+# v433 · dizionario diviso per lingua: chi usa l'app in inglese scarica solo l'inglese (un terzo in meno); lang-dict.js intero resta per gli inviti in altre lingue
+_d = open('lang-dict.js', encoding='utf-8').read(); _D = json.loads(_d[_d.index('LX_SETD(') + 8:_d.rindex(')')])
+for _ix, _nm in ((0, 'en'), (1, 'es')):
+    _L = {k: ([v[0]] if _ix == 0 else [0, v[1]]) for k, v in _D['L'].items()}
+    open('lang-%s.js' % _nm, 'w', encoding='utf-8').write('/* Reelta: traduzioni (%s), generato da tools/build.py a partire da lang-dict.js */\nLX_SETD(' % _nm + json.dumps({'L': _L, 'FR': _D['FR'], 'g': [_ix]}, ensure_ascii=False, separators=(',', ':')) + ');\n')
 
 # controlli: la versione del service worker e nessuno script dentro l'HTML (la CSP li bloccherebbe)
 errs = []
