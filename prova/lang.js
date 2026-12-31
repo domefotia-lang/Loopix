@@ -13,8 +13,14 @@
   try { document.documentElement.lang = lang; } catch (e) {}
   function norm(x) { return x.replace(/\s+/g, ' ').trim(); }
   var map = {};
-  window.LX_SETD = function (d) { L = d.L; FR = d.FR; map = {}; window.LX_NK = null; window.LX_DOK = 1; if (ix >= 0) Object.keys(L).forEach(function (k) { map[norm(k)] = L[k][ix]; }); };
-  if (ix >= 0) { try { document.write('<script src="lang-dict.js"><\/script>'); } catch (e) {} }
+  var GOT = {}; // v433: quali lingue sono già arrivate (lang-en.js / lang-es.js portano la loro; lang-dict.js tutte e due)
+  window.LX_SETD = function (d) {
+    var g = d.g || [0, 1];
+    if (!Object.keys(L).length) L = d.L; else Object.keys(d.L).forEach(function (k) { var a = L[k] || (L[k] = []); d.L[k].forEach(function (v, i) { if (v) a[i] = v; }); });
+    FR = d.FR; g.forEach(function (i) { GOT[i] = 1; }); map = {}; window.LX_NK = null; window.LX_DOK = GOT[0] && GOT[1] ? 1 : 0;
+    if (ix >= 0) Object.keys(L).forEach(function (k) { if (L[k][ix]) map[norm(k)] = L[k][ix]; });
+  };
+  if (ix >= 0) { try { document.write('<script src="lang-' + lang + '.js"><\/script>'); } catch (e) {} }
   var asked = ix >= 0; window.LX_NEEDD = function () { if (asked) return; asked = true; var sc = document.createElement('script'); sc.src = 'lang-dict.js'; sc.async = true; document.head.appendChild(sc); };
   if (ix < 0) { var lazy = window.LX_NEEDD; if (document.readyState === 'complete') setTimeout(lazy, 4000); else window.addEventListener('load', function () { setTimeout(lazy, 4000); }); }
   function tr(x) {
@@ -30,7 +36,7 @@
   // traduce verso una lingua scelta (per esempio l'invito per chi parla un'altra lingua)
   window.LX_TL = function (x, lg) {
     var j = lg === 'en' ? 0 : lg === 'es' ? 1 : -1; if (j < 0 || typeof x !== 'string') return x;
-    if (!window.LX_DOK) { try { var q = new XMLHttpRequest(); q.open('GET', 'lang-dict.js', false); q.send(); if (q.status === 200) { var t = q.responseText; window.LX_SETD(JSON.parse(t.slice(t.indexOf('(') + 1, t.lastIndexOf(')')))); } } catch (e) {} } // raro: invito in un'altra lingua prima che il dizionario sia arrivato
+    if (!GOT[j]) { try { var q = new XMLHttpRequest(); q.open('GET', 'lang-dict.js', false); q.send(); if (q.status === 200) { var t = q.responseText; window.LX_SETD(JSON.parse(t.slice(t.indexOf('(') + 1, t.lastIndexOf(')')))); } } catch (e) {} } // raro: invito in un'altra lingua prima che il dizionario sia arrivato
     var n = norm(x), NK = window.LX_NK || (window.LX_NK = (function () { var o = {}; Object.keys(L).forEach(function (k) { o[norm(k)] = k; }); return o; })());
     if (Object.prototype.hasOwnProperty.call(NK, n)) return L[NK[n]][j];
     var out = x; for (var i = 0; i < FR.length; i++) { var f = FR[i]; if (out.indexOf(f) >= 0) out = out.split(f).join(L[f][j]); }
